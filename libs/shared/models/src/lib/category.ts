@@ -1,0 +1,34 @@
+export const CATEGORY_IDS = [
+  'groceries',
+  'restaurants',
+  'transport',
+  'subscriptions',
+  'utilities',
+  'health',
+  'shopping',
+  'travel',
+  'income',
+  'transfers',
+  'other',
+] as const;
+export type CategoryId = (typeof CATEGORY_IDS)[number];
+
+export interface CategoryInfo {
+  readonly id: CategoryId;
+  readonly label: string;
+  readonly icon: string;
+}
+
+export const CATEGORIES: Readonly<Record<CategoryId, CategoryInfo>> = {
+  groceries: { id: 'groceries', label: 'Groceries', icon: '🛒' },
+  restaurants: { id: 'restaurants', label: 'Cafés & restaurants', icon: '☕' },
+  transport: { id: 'transport', label: 'Transport', icon: '🚕' },
+  subscriptions: { id: 'subscriptions', label: 'Subscriptions', icon: '🔁' },
+  utilities: { id: 'utilities', label: 'Utilities & mobile', icon: '💡' },
+  health: { id: 'health', label: 'Health', icon: '💊' },
+  shopping: { id: 'shopping', label: 'Shopping', icon: '🛍️' },
+  travel: { id: 'travel', label: 'Travel', icon: '✈️' },
+  income: { id: 'income', label: 'Income', icon: '💰' },
+  transfers: { id: 'transfers', label: 'Own transfers', icon: '🔄' },
+  other: { id: 'other', label: 'Other', icon: '📦' },
+};
