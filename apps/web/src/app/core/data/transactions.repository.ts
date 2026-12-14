@@ -10,4 +10,7 @@ import { Observable } from 'rxjs';
  */
 export abstract class TransactionsRepository {
   abstract list(): Observable<readonly Transaction[]>;
+
+  /** Merchant names containing the term, for search-box suggestions. */
+  abstract suggestMerchants(term: string): Observable<readonly string[]>;
 }

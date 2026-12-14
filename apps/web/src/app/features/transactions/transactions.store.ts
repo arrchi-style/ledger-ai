@@ -9,7 +9,17 @@ import {
   withState,
 } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { catchError, EMPTY, pipe, switchMap, tap } from 'rxjs';
+import {
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  EMPTY,
+  map,
+  of,
+  pipe,
+  switchMap,
+  tap,
+} from 'rxjs';
 import { TransactionsRepository } from '../../core/data/transactions.repository';
 import {
   availableMonths,
@@ -26,6 +36,8 @@ interface TransactionsState {
   readonly status: LoadStatus;
   readonly error: string | null;
   readonly filter: TransactionFilter;
+  /** Merchant names for the search box, loaded as the user types. */
+  readonly suggestions: readonly string[];
 }
 
 const initialState: TransactionsState = {
@@ -33,7 +45,11 @@ const initialState: TransactionsState = {
   status: 'idle',
   error: null,
   filter: { month: null, sources: [], category: 'all', query: '' },
+  suggestions: [],
 };
+
+export const SUGGEST_DEBOUNCE_MS = 300;
+const MIN_SUGGEST_LENGTH = 2;
 
 /**
  * State of the transactions page. Not providedIn: 'root' — the page provides it,
@@ -83,10 +99,35 @@ export const TransactionsStore = signalStore(
         ),
       ),
     ),
+    /**
+     * Typeahead. Order matters:
+     * - debounce and distinct BEFORE switchMap: they act on keystrokes, not on requests;
+     * - switchMap: a new term cancels the request for the old one, so a slow stale
+     *   response can never overwrite fresh suggestions;
+     * - catchError INSIDE switchMap: only that request fails, the stream stays alive.
+     *   On the outer pipe it would complete the stream and suggestions would stop for good.
+     * Retries of GETs live in apiErrorInterceptor, so they are not repeated here.
+     */
+    searchSuggestions: rxMethod<string>(
+      pipe(
+        map((query) => query.trim()),
+        debounceTime(SUGGEST_DEBOUNCE_MS),
+        distinctUntilChanged(),
+        switchMap((term) =>
+          term.length < MIN_SUGGEST_LENGTH
+            ? of([])
+            : repository.suggestMerchants(term).pipe(catchError(() => of([]))),
+        ),
+        tap((suggestions) => patchState(store, { suggestions })),
+      ),
+    ),
   })),
   withHooks({
     onInit(store) {
       store.load();
+      // rxMethod accepts a signal: it re-runs on every change of the query and
+      // unsubscribes when the store (i.e. the page) is destroyed.
+      store.searchSuggestions(store.filter.query);
     },
   }),
 );

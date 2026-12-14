@@ -45,9 +45,16 @@ import {
         <input
           type="search"
           placeholder="Merchant or description"
+          list="merchant-suggestions"
+          autocomplete="off"
           [value]="filter().query"
           (input)="filterChange.emit({ query: asText($event) })"
         />
+        <datalist id="merchant-suggestions">
+          @for (name of suggestions(); track name) {
+            <option [value]="name"></option>
+          }
+        </datalist>
       </label>
     </div>
 
@@ -91,6 +98,7 @@ import {
 export class FilterBar {
   readonly filter = input.required<TransactionFilter>();
   readonly months = input.required<readonly MonthKey[]>();
+  readonly suggestions = input<readonly string[]>([]);
 
   readonly filterChange = output<Partial<TransactionFilter>>();
   readonly resetFilters = output<void>();

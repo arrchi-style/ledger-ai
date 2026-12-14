@@ -25,6 +25,7 @@ import { TransactionsStore } from './transactions.store';
           class="card"
           [filter]="store.filter()"
           [months]="store.months()"
+          [suggestions]="store.suggestions()"
           (filterChange)="store.updateFilter($event)"
           (resetFilters)="store.resetFilter()"
         />
