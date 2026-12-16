@@ -56,3 +56,8 @@ vitest.config.*.timestamp*
 .nx/migrate-runs
 __screenshots__/
 .vitest
+
+# secrets and local env
+.env
+.env.*
+!.env.example
