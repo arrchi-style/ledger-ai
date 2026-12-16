@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Transaction } from '@ledger-ai/shared/models';
+import { buildDemoTransactions, Transaction } from '@ledger-ai/shared/models';
 import { delay, Observable, of } from 'rxjs';
-import { buildDemoTransactions } from './demo-transactions';
 import { TransactionsRepository } from './transactions.repository';
 
 /** Demo data source used until the NestJS API exists. Simulates network latency. */

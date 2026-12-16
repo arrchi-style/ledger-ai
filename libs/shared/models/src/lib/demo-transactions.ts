@@ -1,16 +1,14 @@
-import {
-  CategoryId,
-  CurrencyCode,
-  SOURCES,
-  SourceId,
-  Transaction,
-} from '@ledger-ai/shared/models';
+import { CategoryId } from './category';
+import { CurrencyCode } from './money';
+import { SOURCES, SourceId } from './source';
+import { Transaction } from './transaction';
 
 /**
  * Fake but realistic demo data — never real statements.
- * Fixed rates keep the demo deterministic; the API will use NBU rates per booking date.
+ * Shared by the web demo repository and the API's in-memory store.
+ * Fixed rates keep the demo deterministic; later the API will use NBU rates per booking date.
  */
-const DEMO_RATE_TO_UAH: Readonly<Record<CurrencyCode, number>> = {
+export const DEMO_RATE_TO_UAH: Readonly<Record<CurrencyCode, number>> = {
   UAH: 1,
   USD: 41.5,
   EUR: 48.6,

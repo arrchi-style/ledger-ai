@@ -3,7 +3,8 @@
 All your spending from every bank, card and cash in one place: import monthly statements
 (Monobank, Wise, Binance), add cash by hand, and get AI help with categories and savings.
 
-> Status: early development. The web client runs on generated demo data; the API, statement import,
+> Status: early development. The web client runs on generated demo data. The API has a transactions
+> endpoint (in-memory, same demo data) behind a demo JWT login; Postgres, statement import,
 > Google sign-in and AI features are next.
 
 ## Stack
@@ -12,7 +13,7 @@ All your spending from every bank, card and cash in one place: import monthly st
 |---|---|
 | Monorepo | Nx — `apps/web`, `apps/api`, `libs/shared/models` (types shared by frontend and backend) |
 | Web | Angular 22 (zoneless, signals, standalone, `@defer`), NgRx SignalStore, installable PWA (planned) |
-| API | NestJS 12 (planned: MongoDB, Redis, Google OAuth, LLM provider abstraction) |
+| API | NestJS 12, class-validator, Swagger, JWT (planned: PostgreSQL + Prisma, Redis, Google OAuth, LLM provider abstraction) |
 | Tests | Vitest (unit), Playwright (e2e) |
 
 ## Run locally
@@ -20,6 +21,8 @@ All your spending from every bank, card and cash in one place: import monthly st
 ```bash
 npm install
 npx nx serve web          # http://localhost:4200
+npx nx serve api          # http://localhost:3000/api, Swagger at /api/docs
+                          # demo login: demo@ledger.local / demo-password (override via DEMO_USER_* env)
 npx nx run-many -t lint test build
 npx nx e2e web-e2e -- --project=chromium
 ```
@@ -35,3 +38,12 @@ npx nx e2e web-e2e -- --project=chromium
   the web app can import only shared code, never API code.
 - **Privacy first.** Real statements never go to the repo; AI features will send the minimum data
   needed (merchant names, aggregated totals), not raw transactions.
+
+## Roadmap (MVP)
+
+1. **Transactions API**: cash entries and a filterable feed, spending summary. ✅ in-memory
+2. **PostgreSQL + Prisma**: docker-compose, first migration, repository behind the service.
+3. **Statement import**: CSV parsers for Monobank, Wise and Binance; detect own transfers;
+   deduplicate re-imported rows by a row hash.
+4. **AI categorization**: the LLM sees only the merchant name, the user confirms the suggestion.
+5. **AI spending chat**: streaming over SSE, tools `getSpendingSummary` / `findTransactions`.
