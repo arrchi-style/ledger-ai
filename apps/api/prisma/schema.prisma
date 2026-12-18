@@ -1,0 +1,64 @@
+// Database schema for the API. Mirrors `Transaction` from libs/shared/models;
+// the repository maps rows to that type, so the rest of the app never sees Prisma types.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs" // the API is compiled to CommonJS
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Enums mirror SOURCE_IDS, CURRENCIES and CATEGORY_IDS in libs/shared/models.
+// Adding a value means a migration: acceptable while the lists are fixed in code.
+enum Source {
+  monobank
+  wise
+  binance
+  cash
+}
+
+enum Currency {
+  UAH
+  USD
+  EUR
+  USDT
+}
+
+enum Category {
+  groceries
+  restaurants
+  transport
+  subscriptions
+  utilities
+  health
+  shopping
+  travel
+  income
+  transfers
+  other
+}
+
+model Transaction {
+  id             String   @id @default(uuid()) @db.Uuid
+  source         Source
+  bookedAt       DateTime @map("booked_at") @db.Timestamptz(3)
+  description    String
+  /// Original amount in minor units (kopecks, cents). Negative = money out.
+  amountMinor    Int      @map("amount_minor")
+  currency       Currency
+  /// Same amount in UAH kopecks at the booking-date rate.
+  amountUahMinor Int      @map("amount_uah_minor")
+  category       Category
+  /// Transfer between own accounts: excluded from spending and income.
+  isTransfer     Boolean  @default(false) @map("is_transfer")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  // Feed: newest first, optionally narrowed by source.
+  @@index([bookedAt(sort: Desc)])
+  @@index([source, bookedAt(sort: Desc)])
+  @@map("transactions")
+}

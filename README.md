@@ -5,25 +5,29 @@
 All your spending from every bank, card and cash in one place: import monthly statements
 (Monobank, Wise, Binance), add cash by hand, and get AI help with categories and savings.
 
-> Status: early development. The web client runs on generated demo data. The API has a transactions
-> endpoint (in-memory, same demo data) behind a demo JWT login; Postgres, statement import,
-> Google sign-in and AI features are next.
+> Status: early development. The web client runs on generated demo data. The API stores transactions
+> in PostgreSQL (Prisma) behind a demo JWT login; statement import, Google sign-in and AI features are next.
 
 ![Transactions page: monthly spending by category and a daily feed across Monobank, Wise, Binance and cash (demo data)](docs/screenshot.png)
 
 ## Stack
 
-| Layer | Tech |
-|---|---|
-| Monorepo | Nx — `apps/web`, `apps/api`, `libs/shared/models` (types shared by frontend and backend) |
-| Web | Angular 22 (zoneless, signals, standalone, `@defer`), NgRx SignalStore, installable PWA (planned) |
-| API | NestJS 12, class-validator, Swagger, JWT (planned: PostgreSQL + Prisma, Redis, Google OAuth, LLM provider abstraction) |
-| Tests | Vitest (unit), Playwright (e2e) |
+| Layer    | Tech                                                                                                                        |
+| -------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Monorepo | Nx — `apps/web`, `apps/api`, `libs/shared/models` (types shared by frontend and backend)                                    |
+| Web      | Angular 22 (zoneless, signals, standalone, `@defer`), NgRx SignalStore, installable PWA (planned)                           |
+| API      | NestJS 12, class-validator, Swagger, JWT, PostgreSQL 18 + Prisma 7 (planned: Redis, Google OAuth, LLM provider abstraction) |
+| Tests    | Vitest (unit), Playwright (e2e)                                                                                             |
 
 ## Run locally
 
 ```bash
-npm install
+npm install               # also generates the Prisma client
+cp .env.example .env
+npm run db:up             # Postgres in Docker
+npm run db:migrate        # apply migrations
+npm run db:seed           # demo transactions (skipped if the table has rows)
+
 npx nx serve web          # http://localhost:4200
 npx nx serve api          # http://localhost:3000/api, Swagger at /api/docs
                           # demo login: demo@ledger.local / demo-password (override via DEMO_USER_* env)
@@ -38,6 +42,9 @@ npx nx e2e web-e2e -- --project=chromium
   it is flagged `isTransfer` and excluded from totals.
 - **Swappable data source.** Components depend on the abstract `TransactionsRepository`;
   `app.config.ts` chooses the implementation (`useClass`) — demo data now, HTTP API later.
+- **Repository behind the service.** `TransactionsService` holds business rules and depends on the
+  abstract `TransactionsRepository`: Prisma in the app, an in-memory array in unit tests. Prisma
+  types never leave the repository; filtering, paging and per-category sums run in SQL.
 - **Module boundaries.** Nx tags (`scope:web`, `scope:api`, `scope:shared`) are enforced by ESLint:
   the web app can import only shared code, never API code.
 - **Privacy first.** Real statements never go to the repo; AI features will send the minimum data
@@ -45,8 +52,8 @@ npx nx e2e web-e2e -- --project=chromium
 
 ## Roadmap (MVP)
 
-1. **Transactions API**: cash entries and a filterable feed, spending summary. ✅ in-memory
-2. **PostgreSQL + Prisma**: docker-compose, first migration, repository behind the service.
+1. **Transactions API**: cash entries and a filterable feed, spending summary. ✅
+2. **PostgreSQL + Prisma**: docker-compose, first migration, repository behind the service. ✅
 3. **Statement import**: CSV parsers for Monobank, Wise and Binance; detect own transfers;
    deduplicate re-imported rows by a row hash.
 4. **AI categorization**: the LLM sees only the merchant name, the user confirms the suggestion.

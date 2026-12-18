@@ -1,4 +1,16 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -10,11 +22,15 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { CreateCashTransactionDto } from './dto/create-cash-transaction.dto';
-import { ListTransactionsQuery, MonthQuery } from './dto/list-transactions.query';
+import {
+  ListTransactionsQuery,
+  MonthQuery,
+} from './dto/list-transactions.query';
 import { UpdateTransactionDto } from './dto/update-transaction.dto';
 import { TransactionsService } from './transactions.service';
 
 // Thin controller: routes, status codes, validation. Logic lives in the service.
+// Ids are UUIDs (the column type): ParseUUIDPipe turns a malformed id into 400, not a DB error.
 @ApiTags('transactions')
 @ApiBearerAuth()
 @ApiUnauthorizedResponse({ description: 'Missing or invalid JWT' })
@@ -29,7 +45,9 @@ export class TransactionsController {
   }
 
   @Get()
-  @ApiOkResponse({ description: 'Paginated feed: { items, total, page, limit }' })
+  @ApiOkResponse({
+    description: 'Paginated feed: { items, total, page, limit }',
+  })
   findAll(@Query() query: ListTransactionsQuery) {
     return this.transactions.findAll(query);
   }
@@ -44,23 +62,28 @@ export class TransactionsController {
   @Get(':id')
   @ApiOkResponse()
   @ApiNotFoundResponse()
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.transactions.findOne(id);
   }
 
   @Patch(':id')
   @ApiOkResponse({ description: 'Re-categorized or marked as own transfer' })
   @ApiNotFoundResponse()
-  update(@Param('id') id: string, @Body() dto: UpdateTransactionDto) {
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateTransactionDto,
+  ) {
     return this.transactions.update(id, dto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentResponse()
-  @ApiBadRequestResponse({ description: 'Only cash transactions can be deleted' })
+  @ApiBadRequestResponse({
+    description: 'Only cash transactions can be deleted',
+  })
   @ApiNotFoundResponse()
-  remove(@Param('id') id: string) {
-    this.transactions.remove(id);
+  remove(@Param('id', ParseUUIDPipe) id: string) {
+    return this.transactions.remove(id);
   }
 }

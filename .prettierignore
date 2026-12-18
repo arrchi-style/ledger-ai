@@ -6,3 +6,5 @@
 .angular
 
 .nx/self-healing
+# Prisma client, generated code
+apps/api/src/generated

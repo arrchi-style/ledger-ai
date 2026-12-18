@@ -7,6 +7,7 @@ export default [
   {
     ignores: [
       '**/dist',
+      '**/generated/prisma', // Prisma client, generated code
       '**/vite.config.*.timestamp*',
       '**/vitest.config.*.timestamp*',
     ],
