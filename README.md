@@ -27,6 +27,7 @@ npm install               # also generates the Prisma client
 cp .env.example .env
 npm start                 # Postgres in Docker + pending migrations + web and API
                           # → http://localhost:4200 (Docker Desktop must be running)
+                          # sign in: demo@ledger.local / demo-password
 npm run db:seed           # once: demo transactions (skipped if the table has rows)
 
 # or step by step
@@ -34,11 +35,14 @@ npm run db:up             # Postgres in Docker
 npm run db:migrate        # create/apply migrations (dev)
 npx nx serve web          # http://localhost:4200, starts the API too and proxies /api to it
 npx nx serve api          # http://localhost:3000/api, Swagger at /api/docs (port: API_PORT in .env)
-                          # demo login: demo@ledger.local / demo-password (override via DEMO_USER_* env)
 npx nx run-many -t lint test build
 npx nx run api:test-int    # repository tests on Postgres (ledger_test DB, created automatically)
 npx nx e2e web-e2e -- --project=chromium
 ```
+
+The demo login comes from `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` in `.env` (defaults above).
+Before importing real statements, set your own password and a long random `JWT_SECRET` there:
+the defaults are public in this repo.
 
 ## Design notes
 
