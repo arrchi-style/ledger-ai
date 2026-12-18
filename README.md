@@ -25,10 +25,13 @@ All your spending from every bank, card and cash in one place: import monthly st
 ```bash
 npm install               # also generates the Prisma client
 cp .env.example .env
-npm run db:up             # Postgres in Docker
-npm run db:migrate        # apply migrations
-npm run db:seed           # demo transactions (skipped if the table has rows)
+npm start                 # Postgres in Docker + pending migrations + web and API
+                          # → http://localhost:4200 (Docker Desktop must be running)
+npm run db:seed           # once: demo transactions (skipped if the table has rows)
 
+# or step by step
+npm run db:up             # Postgres in Docker
+npm run db:migrate        # create/apply migrations (dev)
 npx nx serve web          # http://localhost:4200, starts the API too and proxies /api to it
 npx nx serve api          # http://localhost:3000/api, Swagger at /api/docs (port: API_PORT in .env)
                           # demo login: demo@ledger.local / demo-password (override via DEMO_USER_* env)
