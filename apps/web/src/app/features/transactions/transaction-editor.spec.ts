@@ -1,0 +1,104 @@
+import { Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { Transaction } from '@ledger-ai/shared/models';
+import { TransactionEditor } from './transaction-editor';
+import type { TransactionEdit } from './transactions.store';
+
+const transaction: Transaction = {
+  id: 'a',
+  source: 'monobank',
+  bookedAt: '2026-11-15T12:00:00.000Z',
+  description: 'To my jar',
+  amount: { amountMinor: -10_000, currency: 'UAH' },
+  amountUahMinor: -10_000,
+  category: 'transfers',
+  isTransfer: false,
+  mcc: 4829,
+};
+
+@Component({
+  imports: [TransactionEditor],
+  template: `<la-transaction-editor
+    [transaction]="transaction"
+    [sameCount]="3"
+    (saved)="saved.set($event)"
+    (cancelled)="cancelled.set(true)"
+  />`,
+})
+class Host {
+  readonly transaction = transaction;
+  readonly saved = signal<TransactionEdit | null>(null);
+  readonly cancelled = signal(false);
+}
+
+describe('TransactionEditor', () => {
+  let fixture: ComponentFixture<Host>;
+  let host: Host;
+  let el: HTMLElement;
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(Host);
+    host = fixture.componentInstance;
+    el = fixture.nativeElement;
+    await fixture.whenStable();
+  });
+
+  /** Fails the test with a clear message instead of a non-null assertion. */
+  function must<T>(value: T | null | undefined, what: string): T {
+    if (value == null) throw new Error(`${what} not found`);
+    return value;
+  }
+  const checkbox = (text: string) =>
+    must(
+      [...el.querySelectorAll('label')]
+        .find((l) => l.textContent?.includes(text))
+        ?.querySelector('input'),
+      text,
+    );
+  const save = () =>
+    must(
+      [...el.querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === 'Save',
+      ),
+      'Save',
+    );
+  const click = async (control: HTMLElement) => {
+    control.click();
+    await fixture.whenStable();
+  };
+
+  it('starts from the row, focused on the category, with Save disabled until something changes', () => {
+    expect(el.querySelector('select')?.value).toBe('transfers');
+    expect(document.activeElement).toBe(el.querySelector('select'));
+    expect(save().disabled).toBe(true);
+    expect(el.textContent).toContain('Apply to all 3 with this description');
+  });
+
+  it('sends only what changed for a single row', async () => {
+    await click(checkbox('Own transfer'));
+    await click(save());
+    expect(host.saved()).toEqual({
+      transaction,
+      change: { isTransfer: true },
+      applyToAll: false,
+    });
+  });
+
+  it('records both fields in a rule', async () => {
+    await click(checkbox('Own transfer'));
+    await click(checkbox('Apply to all'));
+    await click(save());
+    expect(host.saved()).toEqual({
+      transaction,
+      change: { category: 'transfers', isTransfer: true },
+      applyToAll: true,
+    });
+  });
+
+  it('cancels on Escape', () => {
+    must(el.querySelector('form'), 'form').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape' }),
+    );
+    expect(host.cancelled()).toBe(true);
+  });
+});

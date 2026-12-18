@@ -3,10 +3,12 @@ import {
   Injectable,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import type {
-  ImportPreview,
-  ImportResult,
-  ImportSource,
+import {
+  applyRules,
+  type ImportPreview,
+  type ImportResult,
+  type ImportSource,
+  type TransactionRule,
 } from '@ledger-ai/shared/models';
 import {
   ImportedTransaction,
@@ -38,21 +40,30 @@ export class ImportsService {
     file: Buffer,
   ): Promise<ImportPreview> {
     const parsed = this.parse(source, file);
-    const existing = await this.repository.existingImportHashes(
-      userId,
-      parsed.rows.map((r) => r.importHash),
-    );
+    const [existing, rules] = await Promise.all([
+      this.repository.existingImportHashes(
+        userId,
+        parsed.rows.map((r) => r.importHash),
+      ),
+      this.rulesOf(userId),
+    ]);
     const seen = new Set<string>();
     const rows = parsed.rows.map((r) => {
       const duplicate = existing.has(r.importHash) || seen.has(r.importHash);
       seen.add(r.importHash);
+      // The preview shows what will be stored: rules included.
+      const { category, isTransfer } = applyRules(
+        { ...r, isTransfer: false },
+        rules,
+      );
       return {
         line: r.line,
         bookedAt: r.bookedAt,
         description: r.description,
         amount: r.amount,
         amountUahMinor: r.amountUahMinor,
-        category: r.category,
+        category,
+        isTransfer,
         duplicate,
       };
     });
@@ -79,22 +90,33 @@ export class ImportsService {
           : 'Nothing to import',
       );
     }
+    const rules = await this.rulesOf(userId);
     const inserted = await this.repository.createImported(
       userId,
-      rows.map<ImportedTransaction>((r) => ({
-        source,
-        bookedAt: r.bookedAt,
-        description: r.description,
-        amount: r.amount,
-        amountUahMinor: r.amountUahMinor,
-        category: r.category,
-        // Own transfers need a description rule per bank: until then the user marks them.
-        isTransfer: false,
-        mcc: r.mcc,
-        importHash: r.importHash,
-      })),
+      rows.map<ImportedTransaction>((r) =>
+        applyRules(
+          {
+            source,
+            bookedAt: r.bookedAt,
+            description: r.description,
+            amount: r.amount,
+            amountUahMinor: r.amountUahMinor,
+            category: r.category,
+            // The MCC cannot tell an own transfer from paying a person: only a rule can.
+            isTransfer: false,
+            mcc: r.mcc,
+            importHash: r.importHash,
+          },
+          rules,
+        ),
+      ),
     );
     return { inserted, duplicates: rows.length - inserted, errors };
+  }
+
+  private async rulesOf(userId: string): Promise<Map<string, TransactionRule>> {
+    const rules = await this.repository.listRules(userId);
+    return new Map(rules.map((r) => [r.description, r]));
   }
 
   private parse(source: ImportSource, file: Buffer) {

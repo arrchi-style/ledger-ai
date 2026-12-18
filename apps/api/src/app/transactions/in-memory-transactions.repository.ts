@@ -3,7 +3,10 @@ import {
   toMonthKey,
   type CategoryId,
   type MonthKey,
+  type RuleEffect,
+  type SaveRuleResult,
   type Transaction,
+  type TransactionRule,
 } from '@ledger-ai/shared/models';
 import { randomUUID } from 'node:crypto';
 import {
@@ -27,6 +30,7 @@ interface StoredRow {
  */
 export class InMemoryTransactionsRepository extends TransactionsRepository {
   private rows: StoredRow[];
+  private rules: { userId: string; rule: TransactionRule }[] = [];
 
   /** `seed` rows belong to `ownerId`. */
   constructor(seed: readonly Transaction[] = [], ownerId = 'test-user') {
@@ -150,6 +154,60 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
       inserted++;
     }
     return inserted;
+  }
+
+  async listRules(userId: string): Promise<TransactionRule[]> {
+    return (
+      this.rules
+        .filter((r) => r.userId === userId)
+        .map((r) => r.rule)
+        // Byte order; Postgres sorts by collation, so tests use names both agree on.
+        .sort((a, b) => (a.description < b.description ? -1 : 1))
+    );
+  }
+
+  async saveRule(
+    userId: string,
+    description: string,
+    effect: RuleEffect,
+  ): Promise<SaveRuleResult> {
+    const existing = this.rules.find(
+      (r) => r.userId === userId && r.rule.description === description,
+    );
+    const rule: TransactionRule = {
+      id: existing?.rule.id ?? randomUUID(),
+      description,
+      category: effect.category ?? existing?.rule.category ?? null,
+      isTransfer: effect.isTransfer ?? existing?.rule.isTransfer ?? null,
+      createdAt: existing?.rule.createdAt ?? new Date().toISOString(),
+    };
+    this.rules = [
+      ...this.rules.filter((r) => r !== existing),
+      { userId, rule },
+    ];
+    let updated = 0;
+    this.rows = this.rows.map((r) => {
+      if (r.userId !== userId || r.transaction.description !== description)
+        return r;
+      updated++;
+      return {
+        ...r,
+        transaction: {
+          ...r.transaction,
+          category: rule.category ?? r.transaction.category,
+          isTransfer: rule.isTransfer ?? r.transaction.isTransfer,
+        },
+      };
+    });
+    return { rule, updated };
+  }
+
+  async deleteRule(userId: string, id: string): Promise<boolean> {
+    const before = this.rules.length;
+    this.rules = this.rules.filter(
+      (r) => !(r.userId === userId && r.rule.id === id),
+    );
+    return this.rules.length < before;
   }
 
   private insert(

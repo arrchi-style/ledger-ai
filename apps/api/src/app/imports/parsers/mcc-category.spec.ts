@@ -17,6 +17,8 @@ describe('categoryFor', () => {
     [7941, 'sport'],
     [7298, 'beauty'],
     [7230, 'beauty'],
+    [6011, 'atm'], // ATM withdrawal: spending, not a transfer
+    [6010, 'atm'],
     [8398, 'other'], // charity: no category of its own
     [1234, 'other'],
   ] as const)('MCC %i → %s', (mcc, category) => {

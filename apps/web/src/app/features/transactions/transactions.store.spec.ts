@@ -1,15 +1,31 @@
 import { TestBed } from '@angular/core/testing';
-import { Transaction } from '@ledger-ai/shared/models';
-import { Observable, of, Subject } from 'rxjs';
+import {
+  RuleEffect,
+  SaveRuleRequest,
+  Transaction,
+} from '@ledger-ai/shared/models';
+import { Observable, of, Subject, throwError } from 'rxjs';
+import { RulesApi } from '../../core/data/rules-api';
 import { TransactionsRepository } from '../../core/data/transactions.repository';
 import { SUGGEST_DEBOUNCE_MS, TransactionsStore } from './transactions.store';
 
 /** Each suggestMerchants call gets its own Subject, so the test decides when and in what order responses arrive. */
 class FakeRepository extends TransactionsRepository {
-  readonly requests: { term: string; response: Subject<readonly string[]> }[] = [];
+  readonly requests: { term: string; response: Subject<readonly string[]> }[] =
+    [];
+
+  rows: readonly Transaction[] = [];
+  failUpdate = false;
 
   list(): Observable<readonly Transaction[]> {
-    return of([]);
+    return of(this.rows);
+  }
+
+  update(id: string, change: RuleEffect): Observable<Transaction> {
+    if (this.failUpdate) return throwError(() => new Error('500'));
+    const row = this.rows.find((t) => t.id === id);
+    if (!row) return throwError(() => new Error('404'));
+    return of({ ...row, ...change });
   }
 
   suggestMerchants(term: string): Observable<readonly string[]> {
@@ -33,7 +49,11 @@ describe('TransactionsStore suggestions', () => {
     vi.useFakeTimers();
     repository = new FakeRepository();
     TestBed.configureTestingModule({
-      providers: [TransactionsStore, { provide: TransactionsRepository, useValue: repository }],
+      providers: [
+        TransactionsStore,
+        { provide: TransactionsRepository, useValue: repository },
+        { provide: RulesApi, useValue: {} },
+      ],
     });
     store = TestBed.inject(TransactionsStore);
     TestBed.tick();
@@ -91,5 +111,119 @@ describe('TransactionsStore suggestions', () => {
     vi.advanceTimersByTime(SUGGEST_DEBOUNCE_MS);
     expect(repository.requests).toHaveLength(1);
     expect(store.suggestions()).toEqual([]);
+  });
+});
+
+const row = (id: string, description: string): Transaction => ({
+  id,
+  source: 'monobank',
+  bookedAt: '2026-11-15T12:00:00.000Z',
+  description,
+  amount: { amountMinor: -10_000, currency: 'UAH' },
+  amountUahMinor: -10_000,
+  category: 'transfers',
+  isTransfer: false,
+  mcc: 4829,
+});
+
+describe('TransactionsStore edits', () => {
+  let store: InstanceType<typeof TransactionsStore>;
+  let repository: FakeRepository;
+  let saveRule: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    repository = new FakeRepository();
+    repository.rows = [
+      row('a', 'To my jar'),
+      row('b', 'To my jar'),
+      row('c', 'Ketut'),
+    ];
+    saveRule = vi.fn((req: SaveRuleRequest) =>
+      of({
+        rule: {
+          id: 'r1',
+          description: req.description,
+          category: req.category ?? null,
+          isTransfer: req.isTransfer ?? null,
+          createdAt: '2026-12-18T00:00:00.000Z',
+        },
+        updated: 2,
+      }),
+    );
+    TestBed.configureTestingModule({
+      providers: [
+        TransactionsStore,
+        { provide: TransactionsRepository, useValue: repository },
+        { provide: RulesApi, useValue: { save: saveRule } },
+      ],
+    });
+    store = TestBed.inject(TransactionsStore);
+    TestBed.tick();
+  });
+
+  const byId = (id: string): Transaction => {
+    const found = store.transactions().find((t) => t.id === id);
+    if (!found) throw new Error(`no row ${id}`);
+    return found;
+  };
+
+  it('counts transactions per description for "apply to all N"', () => {
+    expect(store.descriptionCounts().get('To my jar')).toBe(2);
+  });
+
+  it('saves one row and replaces it with the server answer', () => {
+    store.edit({
+      transaction: byId('c'),
+      change: { category: 'transport' },
+      applyToAll: false,
+    });
+    expect(byId('c').category).toBe('transport');
+    expect(byId('a').category).toBe('transfers');
+    expect(saveRule).not.toHaveBeenCalled();
+    expect(store.editMessage()).toEqual({ text: 'Saved.', error: false });
+  });
+
+  it('saves a rule and applies it to every loaded row with that description', () => {
+    store.edit({
+      transaction: byId('a'),
+      change: { category: 'transfers', isTransfer: true },
+      applyToAll: true,
+    });
+    expect(saveRule).toHaveBeenCalledWith({
+      description: 'To my jar',
+      category: 'transfers',
+      isTransfer: true,
+    });
+    expect([
+      byId('a').isTransfer,
+      byId('b').isTransfer,
+      byId('c').isTransfer,
+    ]).toEqual([true, true, false]);
+    expect(store.editMessage()?.text).toBe(
+      'Rule saved: 2 transactions updated.',
+    );
+  });
+
+  it('keeps the rows and reports a failed save', () => {
+    repository.failUpdate = true;
+    store.edit({
+      transaction: byId('c'),
+      change: { isTransfer: true },
+      applyToAll: false,
+    });
+    expect(byId('c').isTransfer).toBe(false);
+    expect(store.editMessage()).toEqual({
+      text: 'Could not save the change.',
+      error: true,
+    });
+
+    // The stream survives the error: the next edit still goes through.
+    repository.failUpdate = false;
+    store.edit({
+      transaction: byId('c'),
+      change: { isTransfer: true },
+      applyToAll: false,
+    });
+    expect(byId('c').isTransfer).toBe(true);
   });
 });

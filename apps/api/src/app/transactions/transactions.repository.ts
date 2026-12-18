@@ -1,8 +1,11 @@
 import type {
   CategoryId,
   MonthKey,
+  RuleEffect,
+  SaveRuleResult,
   SourceId,
   Transaction,
+  TransactionRule,
 } from '@ledger-ai/shared/models';
 
 export interface TransactionSearch {
@@ -79,6 +82,23 @@ export abstract class TransactionsRepository {
     userId: string,
     rows: readonly ImportedTransaction[],
   ): Promise<number>;
+
+  // Rules live here, not in a repository of their own: saving one also rewrites the matching
+  // transactions, and both writes must commit together (one DB transaction).
+
+  /** This user's rules, by description A→Z. */
+  abstract listRules(userId: string): Promise<TransactionRule[]>;
+  /**
+   * Creates the rule for this description, or merges `effect` into the existing one (fields not
+   * given keep their value), then applies the whole rule to every matching transaction. Atomic.
+   */
+  abstract saveRule(
+    userId: string,
+    description: string,
+    effect: RuleEffect,
+  ): Promise<SaveRuleResult>;
+  /** False when this user has no such rule. Rows it already changed stay as they are. */
+  abstract deleteRule(userId: string, id: string): Promise<boolean>;
 }
 
 /** [first moment of the month, first moment of the next month) in UTC. */

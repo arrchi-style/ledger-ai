@@ -144,6 +144,53 @@ describe('API (HTTP, in-memory storage)', () => {
       .expect((res) => expect(res.body.newCount).toBe(9));
   });
 
+  it('saves a rule, applies it to existing rows, and keeps rules per user', async () => {
+    const alice = await register('alice@test.local');
+    const bob = await register('bob@test.local');
+    await upload('/imports', alice).expect(200);
+
+    const saved = await http()
+      .post('/rules')
+      .set(bearer(alice))
+      .send({ description: 'Top-up from Wise', isTransfer: true })
+      .expect(200);
+    expect(saved.body).toMatchObject({
+      updated: 1,
+      rule: {
+        description: 'Top-up from Wise',
+        isTransfer: true,
+        category: null,
+      },
+    });
+    const feed = await http()
+      .get('/transactions')
+      .query({ query: 'Top-up' })
+      .set(bearer(alice));
+    expect(feed.body.items[0].isTransfer).toBe(true);
+
+    // A rule that changes nothing is refused.
+    await http()
+      .post('/rules')
+      .set(bearer(alice))
+      .send({ description: 'Top-up from Wise' })
+      .expect(400);
+
+    // Bob sees no rules and cannot delete Alice's.
+    await http().get('/rules').set(bearer(bob)).expect(200, []);
+    const ruleId = saved.body.rule.id;
+    await http().delete(`/rules/${ruleId}`).set(bearer(bob)).expect(404);
+    await http().delete(`/rules/${ruleId}`).set(bearer(alice)).expect(204);
+    await http().get('/rules').set(bearer(alice)).expect(200, []);
+
+    // The demo stays read-only for rules too.
+    const { body } = await http().post('/auth/demo').expect(200);
+    await http()
+      .post('/rules')
+      .set(bearer(body.accessToken))
+      .send({ description: 'Coffee', isTransfer: true })
+      .expect(403);
+  });
+
   it('refuses sign-up for an email that is not invited', async () => {
     await http()
       .post('/auth/register')

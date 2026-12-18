@@ -1,6 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { Paginated, Transaction } from '@ledger-ai/shared/models';
+import type {
+  Paginated,
+  RuleEffect,
+  Transaction,
+} from '@ledger-ai/shared/models';
 import { EMPTY, expand, Observable, reduce } from 'rxjs';
 import { TransactionsRepository } from './transactions.repository';
 
@@ -35,6 +39,10 @@ export class HttpTransactionsRepository extends TransactionsRepository {
     return this.http.get<string[]>('/api/transactions/merchants', {
       params: { query: term },
     });
+  }
+
+  update(id: string, change: RuleEffect): Observable<Transaction> {
+    return this.http.patch<Transaction>(`/api/transactions/${id}`, change);
   }
 
   private page(page: number): Observable<Paginated<Transaction>> {

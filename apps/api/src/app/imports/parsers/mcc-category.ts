@@ -80,17 +80,25 @@ const BY_MCC: Readonly<Record<number, CategoryId>> = {
   5948: 'shopping',
   5977: 'shopping',
   5999: 'shopping',
+  // Cash withdrawals (6010 = at a bank counter, 6011 = ATM). Counted as spending: cash is not
+  // tracked note by note, so the withdrawal is the moment the money is spent.
+  6010: 'atm',
+  6011: 'atm',
 };
 
-/** Money transfers and card-to-card: likely a move between own accounts or to a person. */
+/**
+ * Money transfers: card-to-card, top-ups, Monobank jars. The MCC cannot tell a move between own
+ * accounts (not spending) from paying a person (spending): the user decides, once per
+ * description, with a rule.
+ */
 export const TRANSFER_MCCS: ReadonlySet<number> = new Set([
-  4829, 6010, 6011, 6012, 6538, 6540,
+  4829, 6012, 6538, 6540,
 ]);
 
 /**
  * Category for a statement row. Incoming money is `income` (refunds included, for now);
- * transfer MCCs become `transfers` but are not marked as own transfers: that needs the
- * description pattern, decided at import time.
+ * transfer MCCs become `transfers` but are not marked as own transfers: the user's rules
+ * (by description) decide that at import time.
  */
 export function categoryFor(
   mcc: number | null,

@@ -9,6 +9,7 @@ export const CATEGORY_IDS = [
   'travel',
   'sport',
   'beauty',
+  'atm',
   'income',
   'transfers',
   'other',
@@ -32,7 +33,8 @@ export const CATEGORIES: Readonly<Record<CategoryId, CategoryInfo>> = {
   travel: { id: 'travel', label: 'Travel', icon: '✈️' },
   sport: { id: 'sport', label: 'Sport & fitness', icon: '🏄' },
   beauty: { id: 'beauty', label: 'Beauty & care', icon: '💆' },
+  atm: { id: 'atm', label: 'Cash withdrawals', icon: '🏧' },
   income: { id: 'income', label: 'Income', icon: '💰' },
-  transfers: { id: 'transfers', label: 'Own transfers', icon: '🔄' },
+  transfers: { id: 'transfers', label: 'Transfers', icon: '🔄' },
   other: { id: 'other', label: 'Other', icon: '📦' },
 };

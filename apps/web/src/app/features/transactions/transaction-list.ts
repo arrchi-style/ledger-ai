@@ -1,11 +1,19 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { CATEGORIES, SOURCES } from '@ledger-ai/shared/models';
 import { MoneyPipe } from '../../shared/money.pipe';
+import { TransactionEditor } from './transaction-editor';
+import type { TransactionEdit } from './transactions.store';
 import { DayGroup } from './transactions.utils';
 
 @Component({
   selector: 'la-transaction-list',
-  imports: [MoneyPipe],
+  imports: [MoneyPipe, TransactionEditor],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @for (group of days(); track group.day) {
@@ -25,8 +33,11 @@ import { DayGroup } from './transactions.utils';
                 <span class="description">{{ t.description }}</span>
                 <span class="meta"
                   >{{ sources[t.source].label }} ·
-                  {{ categories[t.category].label }}</span
-                >
+                  {{ categories[t.category].label }}
+                  @if (t.isTransfer) {
+                    · own transfer
+                  }
+                </span>
               </span>
               <span class="amounts">
                 @if (t.amount.currency !== 'UAH') {
@@ -50,6 +61,26 @@ import { DayGroup } from './transactions.utils';
                   <span class="uah">{{ t.amountUahMinor | money }}</span>
                 }
               </span>
+              @if (editable()) {
+                <button
+                  type="button"
+                  class="edit"
+                  [attr.aria-expanded]="editingId() === t.id"
+                  [attr.aria-label]="'Edit ' + t.description"
+                  (click)="toggle(t.id)"
+                >
+                  ✎
+                </button>
+              }
+              @if (editingId() === t.id) {
+                <la-transaction-editor
+                  class="editor"
+                  [transaction]="t"
+                  [sameCount]="descriptionCounts().get(t.description) ?? 1"
+                  (saved)="editingId.set(null); edited.emit($event)"
+                  (cancelled)="editingId.set(null)"
+                />
+              }
             </li>
           }
         </ul>
@@ -81,7 +112,7 @@ import { DayGroup } from './transactions.utils';
     }
     li {
       display: grid;
-      grid-template-columns: auto 1fr auto;
+      grid-template-columns: auto 1fr auto auto;
       align-items: center;
       gap: 0.75rem;
       padding: 0.7rem 0.9rem;
@@ -91,6 +122,23 @@ import { DayGroup } from './transactions.utils';
     }
     .icon {
       font-size: 1.25rem;
+    }
+    .edit {
+      border: 0;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0.25rem 0.4rem;
+      border-radius: 0.3rem;
+    }
+    .edit:hover,
+    .edit[aria-expanded='true'] {
+      color: var(--ink);
+      background: var(--line);
+    }
+    .editor {
+      grid-column: 1 / -1;
+      margin: 0 -0.9rem -0.7rem;
     }
     .main {
       display: grid;
@@ -168,6 +216,14 @@ import { DayGroup } from './transactions.utils';
 })
 export class TransactionList {
   readonly days = input.required<readonly DayGroup[]>();
+  /** False for the read-only demo: no edit buttons. */
+  readonly editable = input(false);
+  /** Loaded transactions per description, for "apply to all N". */
+  readonly descriptionCounts = input<ReadonlyMap<string, number>>(new Map());
+  readonly edited = output<TransactionEdit>();
+
+  /** One editor open at a time. */
+  protected readonly editingId = signal<string | null>(null);
 
   protected readonly categories = CATEGORIES;
   protected readonly sources = SOURCES;
@@ -177,6 +233,10 @@ export class TransactionList {
     day: 'numeric',
     month: 'short',
   });
+
+  protected toggle(id: string): void {
+    this.editingId.update((current) => (current === id ? null : id));
+  }
 
   protected dayLabel(day: string): string {
     return this.dayFormat.format(new Date(`${day}T00:00:00Z`));

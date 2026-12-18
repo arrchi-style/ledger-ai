@@ -22,6 +22,7 @@ const preview: ImportPreview = {
       amount: { amountMinor: -16_500_000, currency: 'IDR' },
       amountUahMinor: -41_250,
       category: 'restaurants',
+      isTransfer: false,
       duplicate: false,
     },
     {
@@ -31,6 +32,7 @@ const preview: ImportPreview = {
       amount: { amountMinor: -5_500, currency: 'UAH' },
       amountUahMinor: -5_500,
       category: 'restaurants',
+      isTransfer: false,
       duplicate: true,
     },
   ],

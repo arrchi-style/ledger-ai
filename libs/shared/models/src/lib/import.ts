@@ -26,7 +26,10 @@ export interface ImportPreviewRow {
   readonly description: string;
   readonly amount: Money;
   readonly amountUahMinor: number;
+  /** After the user's rules: what will be stored. */
   readonly category: CategoryId;
+  /** An own transfer by one of the user's rules: not counted as spending. */
+  readonly isTransfer: boolean;
   /** Already in the database, or an earlier line of the same file: will be skipped. */
   readonly duplicate: boolean;
 }

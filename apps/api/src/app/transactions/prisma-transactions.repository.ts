@@ -1,8 +1,15 @@
 import { Injectable } from '@nestjs/common';
-import type { MonthKey, Transaction } from '@ledger-ai/shared/models';
+import type {
+  MonthKey,
+  RuleEffect,
+  SaveRuleResult,
+  Transaction,
+  TransactionRule,
+} from '@ledger-ai/shared/models';
 import {
   Prisma,
   type Transaction as TransactionRow,
+  type TransactionRule as RuleRow,
 } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -57,6 +64,16 @@ function toTransaction(row: TransactionRow): Transaction {
     category: row.category,
     isTransfer: row.isTransfer,
     mcc: row.mcc,
+  };
+}
+
+function toRule(row: RuleRow): TransactionRule {
+  return {
+    id: row.id,
+    description: row.description,
+    category: row.category,
+    isTransfer: row.isTransfer,
+    createdAt: row.createdAt.toISOString(),
   };
 }
 
@@ -207,5 +224,49 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
       skipDuplicates: true,
     });
     return count;
+  }
+
+  async listRules(userId: string): Promise<TransactionRule[]> {
+    const rows = await this.prisma.transactionRule.findMany({
+      where: { userId },
+      orderBy: { description: 'asc' },
+    });
+    return rows.map(toRule);
+  }
+
+  async saveRule(
+    userId: string,
+    description: string,
+    effect: RuleEffect,
+  ): Promise<SaveRuleResult> {
+    // Interactive transaction: the UPDATE needs the merged rule the UPSERT returns.
+    return this.prisma.$transaction(async (tx) => {
+      // INSERT ... ON CONFLICT (user_id, description) DO UPDATE: no read-then-write race.
+      const rule = await tx.transactionRule.upsert({
+        where: { userId_description: { userId, description } },
+        create: {
+          userId,
+          description,
+          category: effect.category ?? null,
+          isTransfer: effect.isTransfer ?? null,
+        },
+        update: effect, // undefined fields are left alone
+      });
+      const { count } = await tx.transaction.updateMany({
+        where: { userId, description },
+        data: {
+          ...(rule.category !== null && { category: rule.category }),
+          ...(rule.isTransfer !== null && { isTransfer: rule.isTransfer }),
+        },
+      });
+      return { rule: toRule(rule), updated: count };
+    });
+  }
+
+  async deleteRule(userId: string, id: string): Promise<boolean> {
+    const { count } = await this.prisma.transactionRule.deleteMany({
+      where: { id, userId },
+    });
+    return count > 0;
   }
 }

@@ -48,6 +48,7 @@ describe('ImportsService', () => {
       amount: { amountMinor: -16_500_000, currency: 'IDR' },
       amountUahMinor: -41_250,
       category: 'restaurants',
+      isTransfer: false,
       duplicate: false,
     });
     expect((await repository.search(all)).total).toBe(0);
@@ -67,6 +68,25 @@ describe('ImportsService', () => {
       isTransfer: false,
       amount: { amountMinor: -3_000_000_000, currency: 'IDR' },
     });
+  });
+
+  it("applies the user's rules in the preview and on import", async () => {
+    await repository.saveRule(USER, 'Top-up from Wise', { isTransfer: true });
+    await repository.saveRule('someone-else', 'Warung Makan Sari', {
+      category: 'other',
+    });
+
+    const preview = await service.preview(USER, 'monobank', fixture);
+    const topUp = preview.rows.find(
+      (r) => r.description === 'Top-up from Wise',
+    );
+    expect(topUp).toMatchObject({ isTransfer: true, category: 'transfers' });
+    // Another user's rule does not apply.
+    expect(preview.rows[0]).toMatchObject({ category: 'restaurants' });
+
+    await service.commit(USER, 'monobank', fixture);
+    const { items } = await repository.search({ ...all, query: 'Top-up' });
+    expect(items).toEqual([expect.objectContaining({ isTransfer: true })]);
   });
 
   it('makes a second import of the same file a no-op and the preview says so', async () => {

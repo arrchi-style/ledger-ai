@@ -5,3 +5,4 @@ export * from './lib/transaction';
 export * from './lib/demo-transactions';
 export * from './lib/paginated';
 export * from './lib/import';
+export * from './lib/rule';

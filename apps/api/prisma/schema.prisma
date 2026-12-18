@@ -33,6 +33,7 @@ enum Category {
   travel
   sport
   beauty
+  atm
   income
   transfers
   other
@@ -51,6 +52,7 @@ model User {
   isDemo       Boolean       @default(false) @map("is_demo")
   createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   transactions Transaction[]
+  rules        TransactionRule[]
 
   @@map("users")
 }
@@ -88,4 +90,22 @@ model Transaction {
   @@index([userId, bookedAt(sort: Desc)])
   @@index([userId, source, bookedAt(sort: Desc)])
   @@map("transactions")
+}
+
+/// "Every row with this exact description gets this category / is an own transfer."
+/// Created when the user edits a row with "apply to all"; applied to existing rows at once and
+/// to every later import. At least one of category / is_transfer is set (CHECK in the migration).
+model TransactionRule {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Exact, case-sensitive match on Transaction.description.
+  description String
+  category    Category?
+  isTransfer  Boolean?  @map("is_transfer")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  // One rule per description: saving again updates it. Also the lookup index for imports.
+  @@unique([userId, description])
+  @@map("transaction_rules")
 }

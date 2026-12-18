@@ -101,6 +101,28 @@ export async function mockApi(
       });
     }
 
+    if (url.pathname === '/api/rules' && request.method() === 'POST') {
+      const body = request.postDataJSON() as {
+        description: string;
+        category?: string;
+        isTransfer?: boolean;
+      };
+      return route.fulfill({
+        json: {
+          rule: {
+            id: 'rule-1',
+            description: body.description,
+            category: body.category ?? null,
+            isTransfer: body.isTransfer ?? null,
+            createdAt: '2026-12-18T00:00:00.000Z',
+          },
+          updated: transactions.filter(
+            (t) => t.description === body.description,
+          ).length,
+        },
+      });
+    }
+
     if (url.pathname === '/api/transactions/merchants') {
       const needle = (url.searchParams.get('query') ?? '').toLowerCase();
       const names = [...new Set(transactions.map((t) => t.description))]
@@ -126,6 +148,7 @@ export async function mockApi(
               amount: { amountMinor: -16_500_000, currency: 'IDR' },
               amountUahMinor: -41_250,
               category: 'restaurants',
+              isTransfer: false,
               duplicate: false,
             },
             {

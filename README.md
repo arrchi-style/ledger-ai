@@ -61,6 +61,9 @@ npx nx e2e web-e2e -- --project=chromium
    `npx tsx --tsconfig tsconfig.base.json tools/monobank-check.ts ~/ledger-private/<file>.csv`
 3. Sign in to your own account, open **Import**, choose the file, check the preview, import.
    Rows belong to your account only; importing an overlapping statement later adds only new rows.
+4. Fix what the MCC cannot know: ✎ on a row → category and **Own transfer**. Tick
+   **Apply to all** to save it as a rule: every row with that exact description changes now, and
+   later imports get it too (the preview shows it). Rules are listed, and deleted, under **Rules**.
 
 ## Design notes
 
@@ -77,7 +80,12 @@ npx nx e2e web-e2e -- --project=chromium
 - **Statement files are never stored.** Uploads stay in memory for one request, errors name only
   line numbers, and the server logs no row content.
 - **Own transfers are not spending.** A top-up from Wise to Monobank shows up in both statements;
-  it is flagged `isTransfer` and excluded from totals.
+  it is flagged `isTransfer` and excluded from totals. The bank cannot say which transfers are own:
+  MCC 4829 covers a jar top-up and paying a bike rental alike. So the flag comes from the user's
+  **rules** (exact description → category and/or own transfer), never from a guess. Saving a rule
+  upserts it and rewrites the matching rows in one DB transaction; a `CHECK` constraint keeps a
+  rule from changing nothing. Cash withdrawals (MCC 6010/6011) are spending, in their own category:
+  cash is not tracked note by note.
 - **Swappable data source.** Components depend on the abstract `TransactionsRepository`;
   `app.config.ts` picks the HTTP implementation, unit tests pass a fake.
 - **Auth on both sides.** The API guards every route with a JWT (`@Public()` opts out); the web
@@ -110,7 +118,9 @@ npx nx e2e web-e2e -- --project=chromium
      parsed in memory, the file is never stored). Stateless two-step flow: the preview writes nothing,
      the commit re-sends the file and inserts with `ON CONFLICT DO NOTHING` on the row hash, so it is
      idempotent (a retry or double click adds nothing twice).
-   - Next: own-transfer rules per bank (description patterns), Wise and Binance parsers.
+   - Own transfers ✅: per-user description rules (`GET/POST /api/rules`, `DELETE /api/rules/:id`),
+     applied to existing rows when saved and to every import; row editor and a Rules page.
+   - Next: Wise and Binance parsers.
 4. **AI categorization**: the LLM sees only the merchant name, the user confirms the suggestion.
 5. **AI spending chat**: streaming over SSE, tools `getSpendingSummary` / `findTransactions`.
 

@@ -20,7 +20,7 @@ test.describe('signed in', () => {
   test('filters by source', async ({ page }) => {
     await page.goto('/transactions');
 
-    await page.getByRole('button', { name: 'Wise' }).click();
+    await page.getByRole('button', { name: 'Wise', exact: true }).click();
 
     await expect(page.getByText('Spotify')).toBeVisible();
     await expect(page.getByText('Silpo')).toHaveCount(0);

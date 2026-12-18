@@ -147,6 +147,9 @@ const dateTime = new Intl.DateTimeFormat('en-GB', {
                       @if (row.duplicate) {
                         <span class="badge">already imported</span>
                       }
+                      @if (row.isTransfer) {
+                        <span class="badge">own transfer</span>
+                      }
                     </td>
                     <td>
                       {{ categories[row.category].icon }}

@@ -10,7 +10,7 @@ afterAll(() => prisma.$disconnect());
 
 transactionsRepositoryContract('PrismaTransactionsRepository', async () => {
   // CASCADE: transactions reference users.
-  await prisma.$executeRaw`TRUNCATE users, transactions CASCADE`;
+  await prisma.$executeRaw`TRUNCATE users, transactions, transaction_rules CASCADE`;
   // Real rows: user_id is a foreign key.
   const [alice, bob] = await Promise.all(
     ['alice@test.local', 'bob@test.local'].map((email) =>

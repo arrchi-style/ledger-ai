@@ -5,6 +5,7 @@
     <a routerLink="/transactions" routerLinkActive="active">Transactions</a>
     @if (!auth.isDemo()) {
     <a routerLink="/import" routerLinkActive="active">Import</a>
+    <a routerLink="/rules" routerLinkActive="active">Rules</a>
     }
     <button type="button" class="link" (click)="auth.logout()">Sign out</button>
   </nav>

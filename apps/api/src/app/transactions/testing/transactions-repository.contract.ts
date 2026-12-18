@@ -28,6 +28,12 @@ function asUser(repo: TransactionsRepository, userId: string) {
     createImported: (
       rows: Parameters<TransactionsRepository['createImported']>[1],
     ) => repo.createImported(userId, rows),
+    listRules: () => repo.listRules(userId),
+    saveRule: (
+      description: string,
+      effect: Parameters<TransactionsRepository['saveRule']>[2],
+    ) => repo.saveRule(userId, description, effect),
+    deleteRule: (id: string) => repo.deleteRule(userId, id),
   };
 }
 
@@ -352,6 +358,104 @@ export function transactionsRepositoryContract(
         const [row] = (await repo.search(all)).items;
         await repo.delete(row.id);
         await expect(repo.createImported([imported('a')])).resolves.toBe(1);
+      });
+    });
+
+    describe('rules', () => {
+      it('applies a new rule to every row with that exact description, and only those', async () => {
+        const jar1 = await repo.create(
+          tx({ description: 'To my jar', category: 'transfers' }),
+        );
+        const jar2 = await repo.create(
+          tx({ description: 'To my jar', category: 'transfers' }),
+        );
+        const other = await repo.create(tx({ description: 'To my jar 2' }));
+
+        const { rule, updated } = await repo.saveRule('To my jar', {
+          isTransfer: true,
+        });
+
+        expect(updated).toBe(2);
+        expect(rule).toEqual({
+          id: expect.any(String),
+          description: 'To my jar',
+          category: null,
+          isTransfer: true,
+          createdAt: expect.any(String),
+        });
+        for (const id of [jar1.id, jar2.id]) {
+          await expect(repo.findById(id)).resolves.toMatchObject({
+            isTransfer: true,
+            category: 'transfers', // the rule leaves the category alone
+          });
+        }
+        await expect(repo.findById(other.id)).resolves.toMatchObject({
+          isTransfer: false,
+        });
+      });
+
+      it('merges a second save into the same rule and re-applies all of it', async () => {
+        const row = await repo.create(
+          tx({ description: 'Ketut', category: 'transfers' }),
+        );
+        const first = await repo.saveRule('Ketut', { category: 'transport' });
+        // A row imported after the first save, before the second.
+        const later = await repo.create(
+          tx({ description: 'Ketut', category: 'transfers' }),
+        );
+
+        const second = await repo.saveRule('Ketut', { isTransfer: false });
+
+        expect(second.rule).toMatchObject({
+          id: first.rule.id,
+          category: 'transport',
+          isTransfer: false,
+        });
+        expect(second.updated).toBe(2);
+        await expect(repo.findById(later.id)).resolves.toMatchObject({
+          category: 'transport',
+        });
+        await expect(repo.findById(row.id)).resolves.toMatchObject({
+          category: 'transport',
+        });
+        await expect(repo.listRules()).resolves.toHaveLength(1);
+      });
+
+      it('lists rules by description and deletes them without touching rows', async () => {
+        const row = await repo.create(tx({ description: 'Silpo' }));
+        await repo.saveRule('Silpo', { category: 'restaurants' });
+        await repo.saveRule('ATB', { category: 'groceries' });
+
+        const rules = await repo.listRules();
+        expect(rules.map((r) => r.description)).toEqual(['ATB', 'Silpo']);
+
+        await expect(repo.deleteRule(rules[1].id)).resolves.toBe(true);
+        await expect(repo.deleteRule(rules[1].id)).resolves.toBe(false);
+        await expect(repo.listRules()).resolves.toHaveLength(1);
+        await expect(repo.findById(row.id)).resolves.toMatchObject({
+          category: 'restaurants',
+        });
+      });
+
+      it("keeps users' rules and rows apart", async () => {
+        const bobs = await other.create(tx({ description: 'To my jar' }));
+        const { rule, updated } = await repo.saveRule('To my jar', {
+          isTransfer: true,
+        });
+
+        expect(updated).toBe(0);
+        await expect(other.findById(bobs.id)).resolves.toMatchObject({
+          isTransfer: false,
+        });
+        await expect(other.listRules()).resolves.toEqual([]);
+        await expect(other.deleteRule(rule.id)).resolves.toBe(false);
+        await expect(repo.listRules()).resolves.toHaveLength(1);
+        // Bob may have a rule with the same description: unique per user, not globally.
+        await expect(
+          other.saveRule('To my jar', { isTransfer: false }),
+        ).resolves.toMatchObject({
+          updated: 1,
+        });
       });
     });
   });
