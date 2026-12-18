@@ -31,6 +31,8 @@ enum Category {
   health
   shopping
   travel
+  sport
+  beauty
   income
   transfers
   other

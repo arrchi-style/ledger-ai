@@ -12,6 +12,12 @@ describe('categoryFor', () => {
     [3058, 'travel'], // a specific airline code
     [3640, 'travel'], // a specific hotel chain code
     [5999, 'shopping'],
+    [5262, 'shopping'], // marketplace
+    [7997, 'sport'],
+    [7941, 'sport'],
+    [7298, 'beauty'],
+    [7230, 'beauty'],
+    [8398, 'other'], // charity: no category of its own
     [1234, 'other'],
   ] as const)('MCC %i → %s', (mcc, category) => {
     expect(categoryFor(mcc, -10_000)).toBe(category);

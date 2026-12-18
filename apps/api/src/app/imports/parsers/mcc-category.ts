@@ -54,8 +54,17 @@ const BY_MCC: Readonly<Record<number, CategoryId>> = {
   4722: 'travel',
   7011: 'travel',
   7512: 'travel',
-  // Shopping
+  // Sport: gyms, yoga, surf and other membership clubs; sports clubs and venues
+  7941: 'sport',
+  7992: 'sport',
+  7997: 'sport',
+  // Beauty and care: barbers and salons, spa and massage
+  7230: 'beauty',
+  7297: 'beauty',
+  7298: 'beauty',
+  // Shopping (5262 = online marketplaces)
   5045: 'shopping',
+  5262: 'shopping',
   5200: 'shopping',
   5311: 'shopping',
   5331: 'shopping',
@@ -66,7 +75,9 @@ const BY_MCC: Readonly<Record<number, CategoryId>> = {
   5699: 'shopping',
   5732: 'shopping',
   5942: 'shopping',
+  5943: 'shopping',
   5945: 'shopping',
+  5948: 'shopping',
   5977: 'shopping',
   5999: 'shopping',
 };
