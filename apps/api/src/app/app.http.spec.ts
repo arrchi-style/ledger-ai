@@ -165,5 +165,6 @@ describe('API (HTTP, in-memory storage)', () => {
         .send({ email: 'alice@test.local', password: 'guess' });
     for (let i = 0; i < 10; i++) await attempt().expect(401);
     await attempt().expect(429);
-  });
+    // Ten real scrypt checks (~0.3 s each, slower on CI runners): past the 5 s default.
+  }, 30_000);
 });
