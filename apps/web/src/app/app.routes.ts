@@ -19,5 +19,12 @@ export const appRoutes: Route[] = [
         (m) => m.TransactionsPage,
       ),
   },
+  {
+    path: 'import',
+    title: 'Import · Ledger AI',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/import/import-page').then((m) => m.ImportPage),
+  },
   { path: '**', redirectTo: 'transactions' },
 ];

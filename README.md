@@ -44,9 +44,24 @@ The demo login comes from `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` in `.env` (de
 Before importing real statements, set your own password and a long random `JWT_SECRET` there:
 the defaults are public in this repo.
 
+### Importing a real statement
+
+1. Keep statements outside the repo (for example `~/ledger-private/`); `*.csv` is gitignored anyway.
+2. `npm run db:reset` once: empties the database, so demo rows do not mix with real ones
+   (`npm run db:seed` brings the demo back).
+3. Optional dry run that prints only counts, no descriptions or amounts:
+   `npx tsx --tsconfig tsconfig.base.json tools/monobank-check.ts ~/ledger-private/<file>.csv`
+4. `npm start`, sign in, open **Import**, choose the file, check the preview, import.
+   Importing an overlapping statement later adds only the new rows.
+
 ## Design notes
 
 - **Money in minor units.** Amounts are integers in kopecks/cents, never floats.
+- **One currency on screen.** Every amount is shown in UAH, what actually left the card (Monobank
+  gives it per row). The original charge (150 000 IDR) is a tooltip on hover and keyboard focus,
+  linked by `aria-describedby`; on touch screens, with no hover, a small line under the amount.
+- **Statement files are never stored.** Uploads stay in memory for one request, errors name only
+  line numbers, and the server logs no row content.
 - **Own transfers are not spending.** A top-up from Wise to Monobank shows up in both statements;
   it is flagged `isTransfer` and excluded from totals.
 - **Swappable data source.** Components depend on the abstract `TransactionsRepository`;
@@ -77,8 +92,11 @@ the defaults are public in this repo.
    - Monobank parser ✅: columns found by header name, Kyiv wall-clock time → UTC with DST,
      exact decimal → minor units, MCC → category, sha256 row hash (the balance after the operation
      tells identical rows apart). Any currency (IDR on a Bali card payment), amounts in `BIGINT`.
-   - Next: `POST /imports` (multipart, parsed in memory, the file is never stored) → preview
-     (new / duplicates / errors by line number) → commit or cancel; an Import page in the web app.
+   - Import API and page ✅: `POST /api/imports/preview` and `POST /api/imports` (multipart, 2 MB,
+     parsed in memory, the file is never stored). Stateless two-step flow: the preview writes nothing,
+     the commit re-sends the file and inserts with `ON CONFLICT DO NOTHING` on the row hash, so it is
+     idempotent (a retry or double click adds nothing twice).
+   - Next: own-transfer rules per bank (description patterns), Wise and Binance parsers.
 4. **AI categorization**: the LLM sees only the merchant name, the user confirms the suggestion.
 5. **AI spending chat**: streaming over SSE, tools `getSpendingSummary` / `findTransactions`.
 
@@ -100,9 +118,6 @@ the defaults are public in this repo.
 - **Two views of the feed.** The current list grouped by day stays the default; a second view shows
   a chart of spending: cumulative spending through the month against the budget line, and a
   breakdown by category. A toggle switches between them, and both use the same filters.
-- **One display currency, original amount on hover.** Every amount is shown in UAH, what actually
-  left the card (Monobank gives it per row). The original charge (150 000 IDR) appears in a tooltip
-  on hover and on keyboard focus; on a phone, with no hover, as a small line under the amount.
 - **₴ / $ toggle at the rate of the booking day.** Convert on the server
   (`GET /transactions?displayCurrency=USD`) with the official NBU rate for each transaction's date,
   cached in an `exchange_rates(date, currency, rate)` table (a past day's rate never changes, so each

@@ -17,6 +17,8 @@ export interface TransactionSearch {
 }
 
 export type NewTransaction = Omit<Transaction, 'id'>;
+/** A statement row: carries the row hash that makes re-imports a no-op. */
+export type ImportedTransaction = NewTransaction & { importHash: string };
 export type TransactionPatch = Partial<
   Pick<Transaction, 'category' | 'isTransfer'>
 >;
@@ -50,6 +52,17 @@ export abstract class TransactionsRepository {
   abstract suggestMerchants(term: string, limit: number): Promise<string[]>;
   /** Real spending (money out, transfers excluded), biggest category first. */
   abstract spendingByCategory(month?: MonthKey): Promise<CategoryTotal[]>;
+  /** Which of these row hashes are already stored. */
+  abstract existingImportHashes(
+    hashes: readonly string[],
+  ): Promise<Set<string>>;
+  /**
+   * Inserts statement rows, silently skipping any whose hash is already stored (or repeats
+   * earlier in the same call). Returns how many were inserted. Safe to call twice.
+   */
+  abstract createImported(
+    rows: readonly ImportedTransaction[],
+  ): Promise<number>;
 }
 
 /** [first moment of the month, first moment of the next month) in UTC. */

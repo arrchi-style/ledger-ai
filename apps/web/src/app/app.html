@@ -3,6 +3,7 @@
   @if (auth.isAuthenticated()) {
   <nav aria-label="Main">
     <a routerLink="/transactions" routerLinkActive="active">Transactions</a>
+    <a routerLink="/import" routerLinkActive="active">Import</a>
     <button type="button" class="link" (click)="auth.logout()">Sign out</button>
   </nav>
   }

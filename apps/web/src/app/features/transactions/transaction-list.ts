@@ -14,16 +14,40 @@ import { DayGroup } from './transactions.utils';
         <ul>
           <!-- track by a stable id: re-fetched data keeps DOM nodes, sorting never mixes rows -->
           @for (t of group.transactions; track t.id) {
-            <li [class.transfer]="t.isTransfer" [class.income]="t.amountUahMinor > 0 && !t.isTransfer">
-              <span class="icon" aria-hidden="true">{{ categories[t.category].icon }}</span>
+            <li
+              [class.transfer]="t.isTransfer"
+              [class.income]="t.amountUahMinor > 0 && !t.isTransfer"
+            >
+              <span class="icon" aria-hidden="true">{{
+                categories[t.category].icon
+              }}</span>
               <span class="main">
                 <span class="description">{{ t.description }}</span>
-                <span class="meta">{{ sources[t.source].label }} · {{ categories[t.category].label }}</span>
+                <span class="meta"
+                  >{{ sources[t.source].label }} ·
+                  {{ categories[t.category].label }}</span
+                >
               </span>
               <span class="amounts">
-                <span class="uah">{{ t.amountUahMinor | money }}</span>
                 @if (t.amount.currency !== 'UAH') {
-                  <span class="original">{{ t.amount.amountMinor | money: t.amount.currency }}</span>
+                  <!-- One currency for every row; the original charge is a tooltip on hover and on
+                       keyboard focus, tied to the amount by aria-describedby for screen readers. -->
+                  <span
+                    class="uah has-original"
+                    tabindex="0"
+                    [attr.aria-describedby]="'original-' + t.id"
+                  >
+                    {{ t.amountUahMinor | money }}
+                  </span>
+                  <span
+                    class="original"
+                    role="tooltip"
+                    [id]="'original-' + t.id"
+                  >
+                    {{ t.amount.amountMinor | money: t.amount.currency }}
+                  </span>
+                } @else {
+                  <span class="uah">{{ t.amountUahMinor | money }}</span>
                 }
               </span>
             </li>
@@ -35,20 +59,111 @@ import { DayGroup } from './transactions.utils';
     }
   `,
   styles: `
-    :host { display: grid; gap: 1.25rem; }
-    h3 { margin: 0 0 0.4rem; font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--surface); }
-    li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.75rem; padding: 0.7rem 0.9rem; }
-    li + li { border-top: 1px solid var(--line); }
-    .icon { font-size: 1.25rem; }
-    .main { display: grid; min-width: 0; }
-    .description { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .meta { font-size: 0.78rem; color: var(--muted); }
-    .amounts { display: grid; justify-items: end; font-variant-numeric: tabular-nums; }
-    .original { font-size: 0.75rem; color: var(--muted); }
-    .income .uah { color: var(--positive); }
-    .transfer { opacity: 0.55; }
-    .empty { color: var(--muted); text-align: center; padding: 2rem 0; }
+    :host {
+      display: grid;
+      gap: 1.25rem;
+    }
+    h3 {
+      margin: 0 0 0.4rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: var(--surface);
+    }
+    li {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 0.9rem;
+    }
+    li + li {
+      border-top: 1px solid var(--line);
+    }
+    .icon {
+      font-size: 1.25rem;
+    }
+    .main {
+      display: grid;
+      min-width: 0;
+    }
+    .description {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .amounts {
+      position: relative;
+      display: grid;
+      justify-items: end;
+      font-variant-numeric: tabular-nums;
+    }
+    .has-original {
+      cursor: help;
+      border-bottom: 1px dotted var(--muted);
+    }
+    .has-original:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 0.2rem;
+    }
+    .original {
+      position: absolute;
+      bottom: calc(100% + 0.35rem);
+      right: 0;
+      z-index: 1;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.4rem;
+      background: var(--ink);
+      color: var(--surface);
+      font-size: 0.8rem;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms;
+    }
+    .has-original:hover + .original,
+    .has-original:focus-visible + .original {
+      opacity: 1;
+    }
+    /* Touch screens have no hover: show the original as a small line under the amount. */
+    @media (hover: none) {
+      .has-original {
+        border-bottom: 0;
+      }
+      .original {
+        position: static;
+        opacity: 1;
+        padding: 0;
+        background: none;
+        color: var(--muted);
+        font-size: 0.75rem;
+      }
+    }
+    .income .uah {
+      color: var(--positive);
+    }
+    .transfer {
+      opacity: 0.55;
+    }
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 2rem 0;
+    }
   `,
 })
 export class TransactionList {

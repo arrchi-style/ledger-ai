@@ -8,6 +8,7 @@ import {
 import { randomUUID } from 'node:crypto';
 import {
   CategoryTotal,
+  ImportedTransaction,
   NewTransaction,
   TransactionPatch,
   TransactionsRepository,
@@ -19,8 +20,26 @@ import {
  * Used by unit tests, so the service's rules are tested without a database.
  */
 export class InMemoryTransactionsRepository extends TransactionsRepository {
+  /** Row hash → transaction id: what the unique index on import_hash is in Postgres. */
+  private readonly importHashes = new Map<string, string>();
+
   constructor(private rows: Transaction[] = []) {
     super();
+  }
+
+  async existingImportHashes(hashes: readonly string[]): Promise<Set<string>> {
+    return new Set(hashes.filter((h) => this.importHashes.has(h)));
+  }
+
+  async createImported(rows: readonly ImportedTransaction[]): Promise<number> {
+    let inserted = 0;
+    for (const { importHash, ...data } of rows) {
+      if (this.importHashes.has(importHash)) continue;
+      const { id } = await this.create(data);
+      this.importHashes.set(importHash, id);
+      inserted++;
+    }
+    return inserted;
   }
 
   async create(data: NewTransaction): Promise<Transaction> {
@@ -66,6 +85,9 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
 
   async delete(id: string): Promise<void> {
     this.rows = this.rows.filter((t) => t.id !== id);
+    // Like Postgres: a deleted row's hash no longer blocks re-importing it.
+    for (const [hash, rowId] of this.importHashes)
+      if (rowId === id) this.importHashes.delete(hash);
   }
 
   async suggestMerchants(term: string, limit: number): Promise<string[]> {

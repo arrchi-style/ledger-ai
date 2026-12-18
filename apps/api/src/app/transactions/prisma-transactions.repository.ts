@@ -7,6 +7,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import {
   CategoryTotal,
+  ImportedTransaction,
   monthRange,
   NewTransaction,
   TransactionPatch,
@@ -23,6 +24,21 @@ function toSafeNumber(value: bigint): number {
   if (!Number.isSafeInteger(n))
     throw new RangeError(`Amount ${value} is past 2^53`);
   return n;
+}
+
+/** Shared model → insert data. */
+function toRow(data: NewTransaction) {
+  return {
+    source: data.source,
+    bookedAt: new Date(data.bookedAt),
+    description: data.description,
+    amountMinor: data.amount.amountMinor,
+    currency: data.amount.currency,
+    amountUahMinor: data.amountUahMinor,
+    category: data.category,
+    isTransfer: data.isTransfer,
+    mcc: data.mcc,
+  };
 }
 
 /** Row → shared model. Prisma types never leave this file. */
@@ -50,20 +66,29 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
   }
 
   async create(data: NewTransaction): Promise<Transaction> {
-    const row = await this.prisma.transaction.create({
-      data: {
-        source: data.source,
-        bookedAt: new Date(data.bookedAt),
-        description: data.description,
-        amountMinor: data.amount.amountMinor,
-        currency: data.amount.currency,
-        amountUahMinor: data.amountUahMinor,
-        category: data.category,
-        isTransfer: data.isTransfer,
-        mcc: data.mcc,
-      },
-    });
+    const row = await this.prisma.transaction.create({ data: toRow(data) });
     return toTransaction(row);
+  }
+
+  async existingImportHashes(hashes: readonly string[]): Promise<Set<string>> {
+    if (hashes.length === 0) return new Set();
+    // WHERE import_hash IN (...): served by the unique index on import_hash.
+    const rows = await this.prisma.transaction.findMany({
+      where: { importHash: { in: [...hashes] } },
+      select: { importHash: true },
+    });
+    return new Set(rows.map((r) => r.importHash).filter((h) => h !== null));
+  }
+
+  async createImported(rows: readonly ImportedTransaction[]): Promise<number> {
+    if (rows.length === 0) return 0;
+    // One INSERT ... ON CONFLICT DO NOTHING: the unique index decides what is a duplicate,
+    // so two imports of the same file racing each other still insert every row once.
+    const { count } = await this.prisma.transaction.createMany({
+      data: rows.map((r) => ({ ...toRow(r), importHash: r.importHash })),
+      skipDuplicates: true,
+    });
+    return count;
   }
 
   async search(

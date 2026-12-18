@@ -1,4 +1,8 @@
-import type { CategoryId, Money } from '@ledger-ai/shared/models';
+import type {
+  CategoryId,
+  ImportLineError,
+  Money,
+} from '@ledger-ai/shared/models';
 
 /** One statement operation, normalized; the import step turns it into a Transaction. */
 export interface ParsedRow {
@@ -17,14 +21,8 @@ export interface ParsedRow {
   readonly category: CategoryId;
 }
 
-/**
- * A problem with one line. Never carries values from the file (amounts, descriptions):
- * errors are shown in the UI and may reach logs.
- */
-export interface ParseError {
-  readonly line: number;
-  readonly reason: string;
-}
+/** Same shape the API returns: a line number and a reason, never values from the file. */
+export type ParseError = ImportLineError;
 
 export interface ParseResult {
   readonly rows: readonly ParsedRow[];

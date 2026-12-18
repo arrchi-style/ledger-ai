@@ -90,6 +90,43 @@ export async function mockApi(
       return route.fulfill({ json: names });
     }
 
+    // Statement import: a fixed answer, whatever file was uploaded.
+    if (url.pathname === '/api/imports/preview') {
+      return route.fulfill({
+        json: {
+          source: 'monobank',
+          newCount: 1,
+          duplicateCount: 1,
+          errors: [],
+          rows: [
+            {
+              line: 2,
+              bookedAt: '2026-11-14T17:42:10.000Z',
+              description: 'Warung Makan Sari',
+              amount: { amountMinor: -16_500_000, currency: 'IDR' },
+              amountUahMinor: -41_250,
+              category: 'restaurants',
+              duplicate: false,
+            },
+            {
+              line: 3,
+              bookedAt: '2026-11-13T06:00:00.000Z',
+              description: 'Kopi Kenangan',
+              amount: { amountMinor: -2_200_000, currency: 'IDR' },
+              amountUahMinor: -5_500,
+              category: 'restaurants',
+              duplicate: true,
+            },
+          ],
+        },
+      });
+    }
+    if (url.pathname === '/api/imports' && request.method() === 'POST') {
+      return route.fulfill({
+        json: { inserted: 1, duplicates: 1, errors: [] },
+      });
+    }
+
     return route.fulfill({
       status: 404,
       json: { message: 'Not found in mock', statusCode: 404 },

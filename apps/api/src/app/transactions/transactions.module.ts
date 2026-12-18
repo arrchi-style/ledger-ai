@@ -11,6 +11,7 @@ import { TransactionsService } from './transactions.service';
     // Whoever asks for the abstract TransactionsRepository gets the Postgres implementation.
     { provide: TransactionsRepository, useClass: PrismaTransactionsRepository },
   ],
-  exports: [TransactionsService], // the AI chat module will use it for tool calling
+  // TransactionsService: the AI chat will use it for tool calling; the repository: imports.
+  exports: [TransactionsService, TransactionsRepository],
 })
 export class TransactionsModule {}

@@ -228,5 +228,55 @@ export function transactionsRepositoryContract(
         ]);
       });
     });
+
+    describe('imports', () => {
+      const imported = (
+        hash: string,
+        overrides: Partial<NewTransaction> = {},
+      ) => ({
+        ...tx(overrides),
+        importHash: hash,
+      });
+
+      it('inserts new rows and reports their hashes as existing', async () => {
+        await expect(
+          repo.createImported([
+            imported('a'),
+            imported('b', { description: 'ATB' }),
+          ]),
+        ).resolves.toBe(2);
+        await expect(
+          repo.existingImportHashes(['a', 'b', 'c']),
+        ).resolves.toEqual(new Set(['a', 'b']));
+        const { total } = await repo.search(all);
+        expect(total).toBe(2);
+      });
+
+      it('skips rows already stored and repeats inside one call: re-import is a no-op', async () => {
+        await repo.createImported([imported('a')]);
+        await expect(
+          repo.createImported([imported('a'), imported('b'), imported('b')]),
+        ).resolves.toBe(1);
+        await expect(
+          repo.createImported([imported('a'), imported('b')]),
+        ).resolves.toBe(0);
+        expect((await repo.search(all)).total).toBe(2);
+      });
+
+      it('treats manual entries as having no hash', async () => {
+        await repo.create(tx({ source: 'cash' }));
+        await expect(repo.existingImportHashes(['a'])).resolves.toEqual(
+          new Set(),
+        );
+        await expect(repo.existingImportHashes([])).resolves.toEqual(new Set());
+      });
+
+      it('frees the hash when the row is deleted', async () => {
+        await repo.createImported([imported('a')]);
+        const [row] = (await repo.search(all)).items;
+        await repo.delete(row.id);
+        await expect(repo.createImported([imported('a')])).resolves.toBe(1);
+      });
+    });
   });
 }
