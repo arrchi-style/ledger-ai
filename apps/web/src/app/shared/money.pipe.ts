@@ -1,16 +1,33 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { CurrencyCode } from '@ledger-ai/shared/models';
 
-const formatters = new Map<string, Intl.NumberFormat>();
+/** A formatter plus an optional code to append (for codes Intl can't format as a currency). */
+interface Formatter {
+  readonly format: Intl.NumberFormat;
+  readonly suffix: string;
+}
 
-function formatterFor(currency: CurrencyCode): Intl.NumberFormat {
+const formatters = new Map<string, Formatter>();
+
+function formatterFor(currency: CurrencyCode): Formatter {
   let formatter = formatters.get(currency);
   if (!formatter) {
-    // USDT is not an ISO 4217 code, so Intl can't format it as a currency.
-    formatter =
-      currency === 'USDT'
-        ? new Intl.NumberFormat('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-        : new Intl.NumberFormat('uk-UA', { style: 'currency', currency });
+    try {
+      // Any ISO 4217 code works here: UAH, USD, IDR...
+      formatter = {
+        format: new Intl.NumberFormat('uk-UA', { style: 'currency', currency }),
+        suffix: '',
+      };
+    } catch {
+      // Not an ISO code (USDT and other crypto tickers): plain number + the code.
+      formatter = {
+        format: new Intl.NumberFormat('uk-UA', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }),
+        suffix: ` ${currency}`,
+      };
+    }
     formatters.set(currency, formatter);
   }
   return formatter;
@@ -20,7 +37,7 @@ function formatterFor(currency: CurrencyCode): Intl.NumberFormat {
 @Pipe({ name: 'money' })
 export class MoneyPipe implements PipeTransform {
   transform(amountMinor: number, currency: CurrencyCode = 'UAH'): string {
-    const formatted = formatterFor(currency).format(amountMinor / 100);
-    return currency === 'USDT' ? `${formatted} USDT` : formatted;
+    const { format, suffix } = formatterFor(currency);
+    return format.format(amountMinor / 100) + suffix;
   }
 }

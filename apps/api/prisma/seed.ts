@@ -26,6 +26,7 @@ async function main(): Promise<void> {
       amountUahMinor: t.amountUahMinor,
       category: t.category,
       isTransfer: t.isTransfer,
+      mcc: t.mcc,
     })),
   });
   console.log(`Seeded ${count} demo transactions.`);

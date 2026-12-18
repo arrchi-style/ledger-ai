@@ -41,6 +41,7 @@ export class TransactionsService {
       amountUahMinor: Math.round(amountMinor * DEMO_RATE_TO_UAH[currency]),
       category: dto.category,
       isTransfer: false,
+      mcc: null,
     });
   }
 

@@ -9,6 +9,7 @@ const base: Transaction = {
   amountUahMinor: -50_000,
   category: 'groceries',
   isTransfer: false,
+  mcc: 5411,
 };
 
 describe('toMonthKey', () => {

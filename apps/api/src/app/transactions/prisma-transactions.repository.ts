@@ -14,6 +14,17 @@ import {
   TransactionSearch,
 } from './transactions.repository';
 
+/**
+ * BIGINT column → JS number. The domain keeps `number`: JSON has no bigint, and every real
+ * amount is far below 2^53. Past that, fail loudly instead of silently losing precision.
+ */
+function toSafeNumber(value: bigint): number {
+  const n = Number(value);
+  if (!Number.isSafeInteger(n))
+    throw new RangeError(`Amount ${value} is past 2^53`);
+  return n;
+}
+
 /** Row → shared model. Prisma types never leave this file. */
 function toTransaction(row: TransactionRow): Transaction {
   return {
@@ -21,10 +32,14 @@ function toTransaction(row: TransactionRow): Transaction {
     source: row.source,
     bookedAt: row.bookedAt.toISOString(),
     description: row.description,
-    amount: { amountMinor: row.amountMinor, currency: row.currency },
+    amount: {
+      amountMinor: toSafeNumber(row.amountMinor),
+      currency: row.currency,
+    },
     amountUahMinor: row.amountUahMinor,
     category: row.category,
     isTransfer: row.isTransfer,
+    mcc: row.mcc,
   };
 }
 
@@ -45,6 +60,7 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
         amountUahMinor: data.amountUahMinor,
         category: data.category,
         isTransfer: data.isTransfer,
+        mcc: data.mcc,
       },
     });
     return toTransaction(row);

@@ -24,6 +24,7 @@ function tx(overrides: Partial<NewTransaction> = {}): NewTransaction {
     amountUahMinor: -10_000,
     category: 'groceries',
     isTransfer: false,
+    mcc: 5411,
     ...overrides,
   };
 }
@@ -61,6 +62,29 @@ export function transactionsRepositoryContract(
         const created = await repo.create(input);
         expect(created).toEqual({ id: expect.any(String), ...input });
         await expect(repo.findById(created.id)).resolves.toEqual(created);
+      });
+
+      it('keeps any currency and amounts past 2^31 minor units (a Bali card payment)', async () => {
+        // 30 000 000 IDR = 3·10⁹ minor units: an INT column would overflow here.
+        const input = tx({
+          description: 'Villa rent',
+          amount: { amountMinor: -3_000_000_000, currency: 'IDR' },
+          amountUahMinor: -7_830_000,
+          category: 'travel',
+          mcc: 7011,
+        });
+        const created = await repo.create(input);
+        await expect(repo.findById(created.id)).resolves.toEqual({
+          id: created.id,
+          ...input,
+        });
+      });
+
+      it('stores a null MCC for cash entries', async () => {
+        const created = await repo.create(tx({ source: 'cash', mcc: null }));
+        await expect(repo.findById(created.id)).resolves.toMatchObject({
+          mcc: null,
+        });
       });
 
       it('returns null for an unknown id', async () => {

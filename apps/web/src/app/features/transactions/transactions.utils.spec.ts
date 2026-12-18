@@ -17,11 +17,17 @@ function tx(overrides: Partial<Transaction>): Transaction {
     amountUahMinor: -10_000,
     category: 'groceries',
     isTransfer: false,
+    mcc: null,
     ...overrides,
   };
 }
 
-const allFilter: TransactionFilter = { month: null, sources: [], category: 'all', query: '' };
+const allFilter: TransactionFilter = {
+  month: null,
+  sources: [],
+  category: 'all',
+  query: '',
+};
 
 describe('transactions utils', () => {
   const silpo = tx({ id: 'silpo', bookedAt: '2026-12-02T12:00:00Z' });
@@ -41,8 +47,17 @@ describe('transactions utils', () => {
     amountUahMinor: -53_411,
     bookedAt: '2026-11-05T12:00:00Z',
   });
-  const salary = tx({ id: 'salary', category: 'income', amountUahMinor: 9_960_000 });
-  const transfer = tx({ id: 'transfer', category: 'transfers', isTransfer: true, amountUahMinor: -4_150_000 });
+  const salary = tx({
+    id: 'salary',
+    category: 'income',
+    amountUahMinor: 9_960_000,
+  });
+  const transfer = tx({
+    id: 'transfer',
+    category: 'transfers',
+    isTransfer: true,
+    amountUahMinor: -4_150_000,
+  });
   const all = [silpo, uber, spotify, salary, transfer];
 
   it('lists months with data, newest first', () => {
@@ -50,11 +65,29 @@ describe('transactions utils', () => {
   });
 
   it('filters by month, source, category and text, newest first', () => {
-    expect(filterTransactions(all, { ...allFilter, month: '2026-11' }).map((t) => t.id)).toEqual(['spotify']);
-    expect(filterTransactions(all, { ...allFilter, sources: ['wise'] }).map((t) => t.id)).toEqual(['spotify']);
-    expect(filterTransactions(all, { ...allFilter, category: 'transport' }).map((t) => t.id)).toEqual(['uber']);
-    expect(filterTransactions(all, { ...allFilter, query: '  UKL ' }).map((t) => t.id)).toEqual(['uber']);
-    expect(filterTransactions([silpo, uber], allFilter).map((t) => t.id)).toEqual(['uber', 'silpo']);
+    expect(
+      filterTransactions(all, { ...allFilter, month: '2026-11' }).map(
+        (t) => t.id,
+      ),
+    ).toEqual(['spotify']);
+    expect(
+      filterTransactions(all, { ...allFilter, sources: ['wise'] }).map(
+        (t) => t.id,
+      ),
+    ).toEqual(['spotify']);
+    expect(
+      filterTransactions(all, { ...allFilter, category: 'transport' }).map(
+        (t) => t.id,
+      ),
+    ).toEqual(['uber']);
+    expect(
+      filterTransactions(all, { ...allFilter, query: '  UKL ' }).map(
+        (t) => t.id,
+      ),
+    ).toEqual(['uber']);
+    expect(
+      filterTransactions([silpo, uber], allFilter).map((t) => t.id),
+    ).toEqual(['uber', 'silpo']);
   });
 
   it('counts only real spending: no income, no own transfers', () => {
@@ -72,9 +105,11 @@ describe('transactions utils', () => {
   it('groups sorted transactions by day', () => {
     const sameDay = tx({ id: 'atb', bookedAt: '2026-12-03T09:00:00Z' });
     const groups = groupByDay([uber, sameDay, silpo]);
-    expect(groups.map((g) => [g.day, g.transactions.map((t) => t.id)])).toEqual([
-      ['2026-12-03', ['uber', 'atb']],
-      ['2026-12-02', ['silpo']],
-    ]);
+    expect(groups.map((g) => [g.day, g.transactions.map((t) => t.id)])).toEqual(
+      [
+        ['2026-12-03', ['uber', 'atb']],
+        ['2026-12-02', ['silpo']],
+      ],
+    );
   });
 });

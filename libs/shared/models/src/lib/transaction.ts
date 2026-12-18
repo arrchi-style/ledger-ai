@@ -18,6 +18,8 @@ export interface Transaction {
   readonly category: CategoryId;
   /** A transfer between the user's own accounts: neither an expense nor income. */
   readonly isTransfer: boolean;
+  /** Merchant Category Code from the bank (5411 = grocery store); null for cash and unknown. */
+  readonly mcc: number | null;
 }
 
 export interface TransactionFilter {

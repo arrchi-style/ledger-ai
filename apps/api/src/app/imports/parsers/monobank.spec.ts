@@ -1,0 +1,155 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parseMonobankCsv } from './monobank';
+import { rowHash } from './row-hash';
+
+// Synthetic statement with the shape of a real English Monobank export. Never real data.
+const fixture = readFileSync(
+  join(__dirname, 'fixtures/monobank-en.csv'),
+  'utf8',
+);
+const HEADER = fixture.slice(0, fixture.indexOf('\n'));
+
+describe('parseMonobankCsv', () => {
+  const { rows, errors } = parseMonobankCsv(fixture);
+
+  it('reads every row of a valid statement', () => {
+    expect(errors).toEqual([]);
+    expect(rows).toHaveLength(9);
+  });
+
+  it('keeps the UAH charge as the main amount and the original currency next to it', () => {
+    expect(rows[0]).toEqual({
+      line: 2,
+      bookedAt: '2026-11-14T17:42:10.000Z', // Kyiv winter time, +2
+      description: 'Warung Makan Sari',
+      mcc: 5812,
+      amount: { amountMinor: -16_500_000, currency: 'IDR' },
+      amountUahMinor: -41_250,
+      balanceMinor: 1_824_530,
+      category: 'restaurants',
+    });
+  });
+
+  it('categorizes by MCC', () => {
+    expect(rows.map((r) => r.category)).toEqual([
+      'restaurants',
+      'groceries',
+      'restaurants',
+      'restaurants',
+      'subscriptions',
+      'transport',
+      'travel',
+      'transfers',
+      'groceries',
+    ]);
+  });
+
+  it('reads a description with a comma inside quotes', () => {
+    expect(rows[1].description).toBe('Bintang Supermarket, Seminyak');
+    expect(rows[1].category).toBe('groceries');
+  });
+
+  it('keeps amounts past 2^31 minor units exact', () => {
+    expect(rows[6].amount).toEqual({
+      amountMinor: -3_000_000_000,
+      currency: 'IDR',
+    });
+  });
+
+  it('treats a dash as an empty value and incoming card-to-card as a transfer', () => {
+    expect(rows[7]).toMatchObject({
+      bookedAt: '2026-10-31T22:30:00.000Z',
+      amountUahMinor: 9_532_028,
+      category: 'transfers',
+    });
+  });
+
+  it('converts summer time with +3', () => {
+    expect(rows[8].bookedAt).toBe('2026-10-25T00:30:00.000Z');
+  });
+
+  it('gives identical coffees in the same second different hashes thanks to the balance', () => {
+    const [a, b] = [rows[2], rows[3]];
+    expect({ ...a, line: 0, balanceMinor: 0 }).toEqual({
+      ...b,
+      line: 0,
+      balanceMinor: 0,
+    });
+    expect(rowHash('monobank', a)).not.toBe(rowHash('monobank', b));
+  });
+
+  it('gives the same row the same hash on a re-import', () => {
+    const again = parseMonobankCsv(fixture).rows;
+    expect(rows.map((r) => rowHash('monobank', r))).toEqual(
+      again.map((r) => rowHash('monobank', r)),
+    );
+  });
+
+  it('reports bad lines by number without their values and keeps the good ones', () => {
+    const text = [
+      HEADER,
+      '"31.02.2026 10:00:00","Bad date","5411","-1.00","-1.00","UAH","—","—","—","1.00"',
+      '"01.11.2026 10:00:00","Bad amount","5411","abc","-1.00","UAH","—","—","—","1.00"',
+      '"01.11.2026 10:00:00","Bad currency","5411","-1.00","-1.00","usd","—","—","—","1.00"',
+      '"01.11.2026 10:00:00","Too short","5411"',
+      '"01.11.2026 10:00:00","Fine","","-1.00","-1.00","UAH","—","—","—","1.00"',
+    ].join('\n');
+    const result = parseMonobankCsv(text);
+    expect(result.errors).toEqual([
+      { line: 2, reason: 'invalid date' },
+      { line: 3, reason: 'invalid amount' },
+      { line: 4, reason: 'invalid currency' },
+      { line: 5, reason: 'expected 10 columns, got 3' },
+    ]);
+    expect(result.rows).toHaveLength(1);
+    expect(result.rows[0]).toMatchObject({
+      line: 6,
+      mcc: null,
+      category: 'other',
+    });
+  });
+
+  it('finds columns by name, not position', () => {
+    const swapped =
+      'Balance,MCC,Description,Operation currency,Operation amount,"Card currency amount, (UAH)",Date and time\n' +
+      '100.00,5411,Silpo,UAH,-5.00,-5.00,01.11.2026 10:00:00';
+    expect(parseMonobankCsv(swapped)).toEqual({
+      errors: [],
+      rows: [
+        expect.objectContaining({
+          description: 'Silpo',
+          amountUahMinor: -500,
+          balanceMinor: 10_000,
+        }),
+      ],
+    });
+  });
+
+  it('rejects a file that is not a Monobank statement', () => {
+    expect(parseMonobankCsv('Date,Amount\n2026-11-01,5')).toEqual({
+      rows: [],
+      errors: [
+        {
+          line: 1,
+          reason:
+            'not a Monobank statement header (or an unsupported language)',
+        },
+      ],
+    });
+  });
+
+  it('rejects a USD card statement until NBU rates exist', () => {
+    const usd = HEADER.replace('(UAH)', '(USD)');
+    expect(parseMonobankCsv(usd).errors).toEqual([
+      { line: 1, reason: 'only UAH card statements are supported for now' },
+    ]);
+  });
+
+  it('handles an empty file', () => {
+    expect(parseMonobankCsv('')).toEqual({
+      rows: [],
+      errors: [{ line: 1, reason: 'empty file' }],
+    });
+  });
+});

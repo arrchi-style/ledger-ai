@@ -74,6 +74,11 @@ the defaults are public in this repo.
 2. **PostgreSQL + Prisma**: docker-compose, first migration, repository behind the service. ✅
 3. **Statement import**: CSV parsers for Monobank, Wise and Binance; detect own transfers;
    deduplicate re-imported rows by a row hash.
+   - Monobank parser ✅: columns found by header name, Kyiv wall-clock time → UTC with DST,
+     exact decimal → minor units, MCC → category, sha256 row hash (the balance after the operation
+     tells identical rows apart). Any currency (IDR on a Bali card payment), amounts in `BIGINT`.
+   - Next: `POST /imports` (multipart, parsed in memory, the file is never stored) → preview
+     (new / duplicates / errors by line number) → commit or cancel; an Import page in the web app.
 4. **AI categorization**: the LLM sees only the merchant name, the user confirms the suggestion.
 5. **AI spending chat**: streaming over SSE, tools `getSpendingSummary` / `findTransactions`.
 
@@ -95,3 +100,13 @@ the defaults are public in this repo.
 - **Two views of the feed.** The current list grouped by day stays the default; a second view shows
   a chart of spending: cumulative spending through the month against the budget line, and a
   breakdown by category. A toggle switches between them, and both use the same filters.
+- **One display currency, original amount on hover.** Every amount is shown in UAH, what actually
+  left the card (Monobank gives it per row). The original charge (150 000 IDR) appears in a tooltip
+  on hover and on keyboard focus; on a phone, with no hover, as a small line under the amount.
+- **₴ / $ toggle at the rate of the booking day.** Convert on the server
+  (`GET /transactions?displayCurrency=USD`) with the official NBU rate for each transaction's date,
+  cached in an `exchange_rates(date, currency, rate)` table (a past day's rate never changes, so each
+  day is fetched once). The day's rate, not today's: $100 spent in March stays $100 a year later.
+  The same table fills in the UAH amount for Wise and Binance, whose statements have none.
+- **Month boundaries in the user's time zone.** Months are UTC ranges today, so a purchase at
+  00:30 Kyiv time on the 1st counts in the previous month. A time zone setting would fix that.

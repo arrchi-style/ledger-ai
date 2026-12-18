@@ -11,20 +11,15 @@ datasource db {
   provider = "postgresql"
 }
 
-// Enums mirror SOURCE_IDS, CURRENCIES and CATEGORY_IDS in libs/shared/models.
+// Enums mirror SOURCE_IDS and CATEGORY_IDS in libs/shared/models.
 // Adding a value means a migration: acceptable while the lists are fixed in code.
+// Currency is plain text on purpose: statements bring whatever the card was charged in (IDR, THB...),
+// an open list that an enum would turn into a migration per trip.
 enum Source {
   monobank
   wise
   binance
   cash
-}
-
-enum Currency {
-  UAH
-  USD
-  EUR
-  USDT
 }
 
 enum Category {
@@ -46,14 +41,21 @@ model Transaction {
   source         Source
   bookedAt       DateTime @map("booked_at") @db.Timestamptz(3)
   description    String
-  /// Original amount in minor units (kopecks, cents). Negative = money out.
-  amountMinor    Int      @map("amount_minor")
-  currency       Currency
+  /// Original amount in minor units (1/100). Negative = money out.
+  /// BigInt: 30 000 000 IDR is 3·10⁹ minor units, past Int's 2³¹ limit.
+  amountMinor    BigInt   @map("amount_minor")
+  /// ISO 4217 code ('UAH', 'IDR') or a crypto ticker ('USDT').
+  currency       String
   /// Same amount in UAH kopecks at the booking-date rate.
   amountUahMinor Int      @map("amount_uah_minor")
   category       Category
   /// Transfer between own accounts: excluded from spending and income.
   isTransfer     Boolean  @default(false) @map("is_transfer")
+  /// Merchant Category Code from the bank statement; null for cash entries.
+  mcc            Int?
+  /// sha256 of the statement row: re-importing the same file adds nothing. Null for manual entries
+  /// (a unique index allows any number of NULLs in Postgres).
+  importHash     String?  @unique @map("import_hash")
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
