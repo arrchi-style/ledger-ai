@@ -1,0 +1,184 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { Transaction } from '@ledger-ai/shared/models';
+import type {
+  NewTransaction,
+  TransactionsRepository,
+} from '../transactions.repository';
+
+/**
+ * Contract tests: the same cases run against every TransactionsRepository implementation.
+ * In-memory runs with the unit tests, Prisma against a real Postgres (`nx run api:test-int`),
+ * so the fake used by service tests is proven to behave like the database.
+ *
+ * Dates use the `.000Z` form, because that is what Postgres hands back via toISOString().
+ */
+
+const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000';
+
+function tx(overrides: Partial<NewTransaction> = {}): NewTransaction {
+  return {
+    source: 'monobank',
+    bookedAt: '2026-11-15T12:00:00.000Z',
+    description: 'Silpo',
+    amount: { amountMinor: -10_000, currency: 'UAH' },
+    amountUahMinor: -10_000,
+    category: 'groceries',
+    isTransfer: false,
+    ...overrides,
+  };
+}
+
+const ids = (items: Transaction[]) => items.map((t) => t.id);
+
+export function transactionsRepositoryContract(
+  name: string,
+  /** Must return a repository over an empty store. */
+  makeRepository: () => Promise<TransactionsRepository>,
+): void {
+  describe(`${name} (TransactionsRepository contract)`, () => {
+    let repo: TransactionsRepository;
+
+    beforeEach(async () => {
+      repo = await makeRepository();
+    });
+
+    const all = {
+      sources: [],
+      category: 'all',
+      query: '',
+      skip: 0,
+      take: 100,
+    } as const;
+
+    describe('create / findById / update / delete', () => {
+      it('round-trips every field and assigns an id', async () => {
+        const input = tx({
+          source: 'wise',
+          amount: { amountMinor: -1_099, currency: 'USD' },
+          amountUahMinor: -45_609,
+          category: 'subscriptions',
+        });
+        const created = await repo.create(input);
+        expect(created).toEqual({ id: expect.any(String), ...input });
+        await expect(repo.findById(created.id)).resolves.toEqual(created);
+      });
+
+      it('returns null for an unknown id', async () => {
+        await expect(repo.findById(UNKNOWN_ID)).resolves.toBeNull();
+        await expect(
+          repo.update(UNKNOWN_ID, { category: 'other' }),
+        ).resolves.toBeNull();
+      });
+
+      it('updates category and isTransfer, nothing else', async () => {
+        const created = await repo.create(tx());
+        const updated = await repo.update(created.id, {
+          category: 'transfers',
+          isTransfer: true,
+        });
+        expect(updated).toEqual({
+          ...created,
+          category: 'transfers',
+          isTransfer: true,
+        });
+        await expect(repo.findById(created.id)).resolves.toEqual(updated);
+      });
+
+      it('deletes', async () => {
+        const created = await repo.create(tx());
+        await repo.delete(created.id);
+        await expect(repo.findById(created.id)).resolves.toBeNull();
+      });
+    });
+
+    describe('search', () => {
+      it('takes a month as [1st 00:00, next 1st 00:00) in UTC', async () => {
+        const first = await repo.create(
+          tx({ bookedAt: '2026-11-01T00:00:00.000Z' }),
+        );
+        const last = await repo.create(
+          tx({ bookedAt: '2026-11-30T23:59:59.999Z' }),
+        );
+        await repo.create(tx({ bookedAt: '2026-10-31T23:59:59.999Z' }));
+        await repo.create(tx({ bookedAt: '2026-12-01T00:00:00.000Z' }));
+
+        const { items, total } = await repo.search({
+          ...all,
+          month: '2026-11',
+        });
+        expect(total).toBe(2);
+        expect(ids(items)).toEqual([last.id, first.id]);
+      });
+
+      it('combines source, category and a case-insensitive text filter', async () => {
+        const match = await repo.create(
+          tx({ source: 'cash', description: 'СІЛЬПО Київ' }),
+        );
+        await repo.create(tx({ source: 'monobank', description: 'Сільпо' })); // other source
+        await repo.create(
+          tx({ source: 'wise', description: 'Сільпо', category: 'other' }),
+        );
+        await repo.create(tx({ source: 'cash', description: 'ATB' }));
+
+        const { items, total } = await repo.search({
+          ...all,
+          sources: ['cash', 'wise'],
+          category: 'groceries',
+          query: '  сільпо ',
+        });
+        expect(total).toBe(1);
+        expect(ids(items)).toEqual([match.id]);
+      });
+
+      it('pages newest first, with a stable order for equal dates', async () => {
+        const newest = await repo.create(
+          tx({ bookedAt: '2026-11-20T12:00:00.000Z' }),
+        );
+        for (let i = 0; i < 5; i++) await repo.create(tx()); // same bookedAt
+
+        const pages: Transaction[] = [];
+        for (let skip = 0; skip < 6; skip += 2) {
+          const page = await repo.search({ ...all, skip, take: 2 });
+          expect(page.total).toBe(6);
+          pages.push(...page.items);
+        }
+        expect(pages[0].id).toBe(newest.id);
+        expect(new Set(ids(pages)).size).toBe(6); // no row repeated or skipped across pages
+      });
+    });
+
+    describe('spendingByCategory', () => {
+      it('sums money out per category, without transfers and income, biggest first', async () => {
+        await repo.create(
+          tx({ category: 'groceries', amountUahMinor: -10_000 }),
+        );
+        await repo.create(
+          tx({ category: 'groceries', amountUahMinor: -5_000 }),
+        );
+        await repo.create(tx({ category: 'travel', amountUahMinor: -90_000 }));
+        await repo.create(
+          tx({
+            category: 'transfers',
+            amountUahMinor: -40_000,
+            isTransfer: true,
+          }),
+        );
+        await repo.create(tx({ category: 'income', amountUahMinor: 100_000 }));
+        await repo.create(
+          tx({ category: 'health', bookedAt: '2026-12-02T12:00:00.000Z' }),
+        );
+
+        await expect(repo.spendingByCategory('2026-11')).resolves.toEqual([
+          { category: 'travel', spentUahMinor: 90_000, count: 1 },
+          { category: 'groceries', spentUahMinor: 15_000, count: 2 },
+        ]);
+        const allTime = await repo.spendingByCategory();
+        expect(allTime.map((r) => r.category)).toEqual([
+          'travel',
+          'groceries',
+          'health',
+        ]);
+      });
+    });
+  });
+}

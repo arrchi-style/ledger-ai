@@ -12,6 +12,8 @@ export default defineConfig(() => ({
     globals: true,
     environment: 'node',
     include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+    // Need a database: run by the `test-int` target (vitest.int.config.mts).
+    exclude: ['**/*.int.spec.ts'],
     passWithNoTests: true,
     reporters: ['default'],
     coverage: {

@@ -17,7 +17,7 @@ All your spending from every bank, card and cash in one place: import monthly st
 | Monorepo | Nx — `apps/web`, `apps/api`, `libs/shared/models` (types shared by frontend and backend)                                    |
 | Web      | Angular 22 (zoneless, signals, standalone, `@defer`), NgRx SignalStore, installable PWA (planned)                           |
 | API      | NestJS 12, class-validator, Swagger, JWT, PostgreSQL 18 + Prisma 7 (planned: Redis, Google OAuth, LLM provider abstraction) |
-| Tests    | Vitest (unit), Playwright (e2e)                                                                                             |
+| Tests    | Vitest (unit + integration on Postgres), Playwright (e2e)                                                                   |
 
 ## Run locally
 
@@ -32,6 +32,7 @@ npx nx serve web          # http://localhost:4200
 npx nx serve api          # http://localhost:3000/api, Swagger at /api/docs
                           # demo login: demo@ledger.local / demo-password (override via DEMO_USER_* env)
 npx nx run-many -t lint test build
+npx nx run api:test-int    # repository tests on Postgres (ledger_test DB, created automatically)
 npx nx e2e web-e2e -- --project=chromium
 ```
 
@@ -45,6 +46,9 @@ npx nx e2e web-e2e -- --project=chromium
 - **Repository behind the service.** `TransactionsService` holds business rules and depends on the
   abstract `TransactionsRepository`: Prisma in the app, an in-memory array in unit tests. Prisma
   types never leave the repository; filtering, paging and per-category sums run in SQL.
+- **Contract tests.** One suite runs against both repositories: the in-memory one with the unit tests,
+  the Prisma one against a real Postgres in CI. The fake the service tests rely on is proven to behave
+  like the database.
 - **Module boundaries.** Nx tags (`scope:web`, `scope:api`, `scope:shared`) are enforced by ESLint:
   the web app can import only shared code, never API code.
 - **Privacy first.** Real statements never go to the repo; AI features will send the minimum data

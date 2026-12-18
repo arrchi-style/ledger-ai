@@ -38,9 +38,10 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
       .filter((t) => s.sources.length === 0 || s.sources.includes(t.source))
       .filter((t) => s.category === 'all' || t.category === s.category)
       .filter((t) => !term || t.description.toLowerCase().includes(term))
+      // Same order as Postgres: bookedAt desc, then id asc (byte order, not locale order).
       .sort(
         (a, b) =>
-          b.bookedAt.localeCompare(a.bookedAt) || a.id.localeCompare(b.id),
+          b.bookedAt.localeCompare(a.bookedAt) || (a.id < b.id ? -1 : 1),
       );
     return {
       items: filtered.slice(s.skip, s.skip + s.take),
