@@ -88,3 +88,10 @@ the defaults are public in this repo.
   backfill is a slow background job; a webhook can push new transactions as they happen.
   The token is a secret: `.env` only, never in the repo or logs. Check the current docs before
   building it: these details are from memory.
+- **Monthly budget.** Set a rough spending budget for a month (later maybe per category) and see
+  how the month is going: spent vs budget, what is left, and a warning when spending goes over it,
+  or is on pace to (spent so far compared with how much of the month has passed). Transfers and
+  income do not count, the same rule as the spending summary.
+- **Two views of the feed.** The current list grouped by day stays the default; a second view shows
+  a chart of spending: cumulative spending through the month against the budget line, and a
+  breakdown by category. A toggle switches between them, and both use the same filters.
