@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(~/ledger-private/**)",
+      "Edit(~/ledger-private/**)",
+      "Bash(*ledger-private*)"
+    ]
+  }
+}
