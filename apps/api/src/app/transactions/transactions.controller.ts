@@ -24,6 +24,7 @@ import {
 import { CreateCashTransactionDto } from './dto/create-cash-transaction.dto';
 import {
   ListTransactionsQuery,
+  MerchantsQuery,
   MonthQuery,
 } from './dto/list-transactions.query';
 import { UpdateTransactionDto } from './dto/update-transaction.dto';
@@ -52,7 +53,15 @@ export class TransactionsController {
     return this.transactions.findAll(query);
   }
 
-  // Declared before ':id', otherwise "summary" would be captured as an id.
+  // Static paths are declared before ':id', otherwise "summary" would be captured as an id.
+  @Get('merchants')
+  @ApiOkResponse({
+    description: 'Up to 8 merchant names containing the query, A→Z',
+  })
+  merchants(@Query() { query }: MerchantsQuery) {
+    return this.transactions.merchants(query);
+  }
+
   @Get('summary')
   @ApiOkResponse({ description: 'Spending by category, transfers excluded' })
   summary(@Query() { month }: MonthQuery) {

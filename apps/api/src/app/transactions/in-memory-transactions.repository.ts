@@ -68,6 +68,14 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
     this.rows = this.rows.filter((t) => t.id !== id);
   }
 
+  async suggestMerchants(term: string, limit: number): Promise<string[]> {
+    const needle = term.trim().toLowerCase();
+    return [...new Set(this.rows.map((t) => t.description))]
+      .filter((name) => name.toLowerCase().includes(needle))
+      .sort()
+      .slice(0, limit);
+  }
+
   async spendingByCategory(month?: MonthKey): Promise<CategoryTotal[]> {
     const totals = new Map<CategoryId, CategoryTotal>();
     for (const t of this.rows) {

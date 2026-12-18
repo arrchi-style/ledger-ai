@@ -26,8 +26,13 @@ async function bootstrap() {
     .setVersion('0.1')
     .addBearerAuth()
     .build();
-  SwaggerModule.setup(`${globalPrefix}/docs`, app, SwaggerModule.createDocument(app, swaggerConfig));
-  const port = process.env.PORT || 3000;
+  SwaggerModule.setup(
+    `${globalPrefix}/docs`,
+    app,
+    SwaggerModule.createDocument(app, swaggerConfig),
+  );
+  // API_PORT locally (shared with the web dev proxy); PORT is what hosting platforms set.
+  const port = process.env.API_PORT || process.env.PORT || 3000;
   await app.listen(port);
   // Set when Nx waits for this server to be ready
   if (process.env.NX_READY_SIGNAL_SOCKET) {

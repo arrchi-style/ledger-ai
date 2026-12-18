@@ -46,6 +46,8 @@ export abstract class TransactionsRepository {
     patch: TransactionPatch,
   ): Promise<Transaction | null>;
   abstract delete(id: string): Promise<void>;
+  /** Distinct descriptions containing the term (case-insensitive), alphabetical. */
+  abstract suggestMerchants(term: string, limit: number): Promise<string[]>;
   /** Real spending (money out, transfers excluded), biggest category first. */
   abstract spendingByCategory(month?: MonthKey): Promise<CategoryTotal[]>;
 }

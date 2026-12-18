@@ -147,6 +147,30 @@ export function transactionsRepositoryContract(
       });
     });
 
+    describe('suggestMerchants', () => {
+      it('returns distinct matching descriptions, alphabetical, up to the limit', async () => {
+        for (const description of [
+          'Silpo',
+          'Silpo',
+          'Sushi Silpo',
+          'ATB',
+          'Bolt',
+          'Silk Way',
+        ]) {
+          await repo.create(tx({ description }));
+        }
+        await expect(repo.suggestMerchants(' SIL', 10)).resolves.toEqual([
+          'Silk Way',
+          'Silpo',
+          'Sushi Silpo',
+        ]);
+        await expect(repo.suggestMerchants('sil', 2)).resolves.toEqual([
+          'Silk Way',
+          'Silpo',
+        ]);
+      });
+    });
+
     describe('spendingByCategory', () => {
       it('sums money out per category, without transfers and income, biggest first', async () => {
         await repo.create(

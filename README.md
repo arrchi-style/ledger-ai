@@ -5,8 +5,9 @@
 All your spending from every bank, card and cash in one place: import monthly statements
 (Monobank, Wise, Binance), add cash by hand, and get AI help with categories and savings.
 
-> Status: early development. The web client runs on generated demo data. The API stores transactions
-> in PostgreSQL (Prisma) behind a demo JWT login; statement import, Google sign-in and AI features are next.
+> Status: early development. The web client signs in to the API (demo login) and shows transactions
+> stored in PostgreSQL (seeded with generated demo data); statement import, Google sign-in and AI
+> features are next.
 
 ![Transactions page: monthly spending by category and a daily feed across Monobank, Wise, Binance and cash (demo data)](docs/screenshot.png)
 
@@ -28,8 +29,8 @@ npm run db:up             # Postgres in Docker
 npm run db:migrate        # apply migrations
 npm run db:seed           # demo transactions (skipped if the table has rows)
 
-npx nx serve web          # http://localhost:4200
-npx nx serve api          # http://localhost:3000/api, Swagger at /api/docs
+npx nx serve web          # http://localhost:4200, starts the API too and proxies /api to it
+npx nx serve api          # http://localhost:3000/api, Swagger at /api/docs (port: API_PORT in .env)
                           # demo login: demo@ledger.local / demo-password (override via DEMO_USER_* env)
 npx nx run-many -t lint test build
 npx nx run api:test-int    # repository tests on Postgres (ledger_test DB, created automatically)
@@ -42,7 +43,13 @@ npx nx e2e web-e2e -- --project=chromium
 - **Own transfers are not spending.** A top-up from Wise to Monobank shows up in both statements;
   it is flagged `isTransfer` and excluded from totals.
 - **Swappable data source.** Components depend on the abstract `TransactionsRepository`;
-  `app.config.ts` chooses the implementation (`useClass`) — demo data now, HTTP API later.
+  `app.config.ts` picks the HTTP implementation, unit tests pass a fake.
+- **Auth on both sides.** The API guards every route with a JWT (`@Public()` opts out); the web
+  guard only redirects to the login page, which is UX, not security. A 401 from the API ends the
+  session and returns the user to where they were after signing in. The access token lives in
+  sessionStorage for now; the plan is memory + an httpOnly refresh cookie with Google sign-in.
+- **E2E without a backend.** Playwright mocks the API in the browser (`page.route`), so the web
+  suite runs anywhere; the API is covered by its own unit and Postgres integration tests.
 - **Repository behind the service.** `TransactionsService` holds business rules and depends on the
   abstract `TransactionsRepository`: Prisma in the app, an in-memory array in unit tests. Prisma
   types never leave the repository; filtering, paging and per-category sums run in SQL.

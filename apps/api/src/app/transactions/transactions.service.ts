@@ -7,19 +7,13 @@ import {
   DEMO_RATE_TO_UAH,
   type CategoryId,
   type MonthKey,
+  type Paginated,
   type Transaction,
 } from '@ledger-ai/shared/models';
 import { CreateCashTransactionDto } from './dto/create-cash-transaction.dto';
 import { ListTransactionsQuery } from './dto/list-transactions.query';
 import { UpdateTransactionDto } from './dto/update-transaction.dto';
 import { TransactionsRepository } from './transactions.repository';
-
-export interface Paginated<T> {
-  items: T[];
-  total: number;
-  page: number;
-  limit: number;
-}
 
 export interface SpendingSummary {
   month: MonthKey | null;
@@ -60,6 +54,11 @@ export class TransactionsService {
       take: q.limit,
     });
     return { items, total, page: q.page, limit: q.limit };
+  }
+
+  /** Search-box suggestions: up to 8 merchant names containing the query. */
+  merchants(query: string): Promise<string[]> {
+    return this.repository.suggestMerchants(query, 8);
   }
 
   /** Spending per category: the data the AI chat tool `getSpendingSummary` will use. */

@@ -27,6 +27,21 @@ header {
   }
 }
 
+nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
 nav a {
   color: var(--muted);
   text-decoration: none;

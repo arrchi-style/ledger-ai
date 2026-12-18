@@ -105,6 +105,18 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
     await this.prisma.transaction.delete({ where: { id } });
   }
 
+  async suggestMerchants(term: string, limit: number): Promise<string[]> {
+    // SELECT DISTINCT description ... WHERE description ILIKE '%term%' ORDER BY description LIMIT n
+    const rows = await this.prisma.transaction.findMany({
+      where: { description: { contains: term.trim(), mode: 'insensitive' } },
+      distinct: ['description'],
+      select: { description: true },
+      orderBy: { description: 'asc' },
+      take: limit,
+    });
+    return rows.map((r) => r.description);
+  }
+
   async spendingByCategory(month?: MonthKey): Promise<CategoryTotal[]> {
     // SELECT category, SUM(amount_uah_minor), COUNT(*) ... GROUP BY category
     const groups = await this.prisma.transaction.groupBy({

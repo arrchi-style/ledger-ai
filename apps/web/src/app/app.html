@@ -1,8 +1,11 @@
 <header>
   <a class="brand" routerLink="/">Ledger <span>AI</span></a>
+  @if (auth.isAuthenticated()) {
   <nav aria-label="Main">
     <a routerLink="/transactions" routerLinkActive="active">Transactions</a>
+    <button type="button" class="link" (click)="auth.logout()">Sign out</button>
   </nav>
+  }
 </header>
 
 <main>
