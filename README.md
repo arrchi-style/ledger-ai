@@ -1,11 +1,15 @@
 # Ledger AI
 
+[![CI](https://github.com/arrchi-style/ledger-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/arrchi-style/ledger-ai/actions/workflows/ci.yml)
+
 All your spending from every bank, card and cash in one place: import monthly statements
 (Monobank, Wise, Binance), add cash by hand, and get AI help with categories and savings.
 
 > Status: early development. The web client runs on generated demo data. The API has a transactions
 > endpoint (in-memory, same demo data) behind a demo JWT login; Postgres, statement import,
 > Google sign-in and AI features are next.
+
+![Transactions page: monthly spending by category and a daily feed across Monobank, Wise, Binance and cash (demo data)](docs/screenshot.png)
 
 ## Stack
 
