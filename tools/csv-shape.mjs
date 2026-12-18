@@ -8,11 +8,17 @@
 // Masks: d = digit, a = letter. A date "03.11.2026 12:40:05" becomes "dd.dd.dddd dd:dd:dd".
 // Free text (descriptions, names, IBANs) is reported only as "text, up to N chars".
 // Even on a parse error no row content is printed.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 
 const file = process.argv[2];
 if (!file) {
   console.error('Usage: node tools/csv-shape.mjs <statement.csv>');
+  process.exit(1);
+}
+
+if (!existsSync(file) || !statSync(file).isFile()) {
+  console.error(`Not a file: ${file}`);
+  console.error('Check the name with: ls ~/ledger-private');
   process.exit(1);
 }
 
