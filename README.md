@@ -69,3 +69,15 @@ npx nx e2e web-e2e -- --project=chromium
    deduplicate re-imported rows by a row hash.
 4. **AI categorization**: the LLM sees only the merchant name, the user confirms the suggestion.
 5. **AI spending chat**: streaming over SSE, tools `getSpendingSummary` / `findTransactions`.
+
+## Ideas after the MVP
+
+- **Monobank personal API as an import source** (instead of, or next to, CSV statements).
+  A personal token from [api.monobank.ua](https://api.monobank.ua) gives read-only access to your
+  own accounts: `GET /personal/client-info` lists accounts, `GET /personal/statement/{account}/{from}/{to}`
+  returns transactions as JSON with a documented, stable shape (amounts already in minor units,
+  MCC, Unix time, ISO 4217 numeric currency codes, an `id` that makes deduplication trivial).
+  Limits to design around: one request per 60 s and at most ~31 days per request, so a history
+  backfill is a slow background job; a webhook can push new transactions as they happen.
+  The token is a secret: `.env` only, never in the repo or logs. Check the current docs before
+  building it: these details are from memory.
