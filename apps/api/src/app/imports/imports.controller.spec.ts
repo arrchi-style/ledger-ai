@@ -24,6 +24,11 @@ describe('ImportsController (HTTP)', () => {
       .useValue(new InMemoryTransactionsRepository())
       .compile();
     app = moduleRef.createNestApplication();
+    // Stands in for JwtAuthGuard (not part of this module): the signed-in user on the request.
+    app.use((req: { user?: unknown }, _res: unknown, next: () => void) => {
+      req.user = { sub: 'alice', email: 'alice@test.local', demo: false };
+      next();
+    });
     // Same pipe as main.ts.
     app.useGlobalPipes(
       new ValidationPipe({

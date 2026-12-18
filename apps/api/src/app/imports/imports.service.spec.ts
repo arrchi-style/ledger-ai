@@ -13,6 +13,8 @@ const fixture = readFileSync(
 );
 const header = fixture.toString('utf8').split('\n')[0];
 
+const USER = 'alice';
+
 describe('ImportsService', () => {
   let repository: InMemoryTransactionsRepository;
   let service: ImportsService;
@@ -23,6 +25,7 @@ describe('ImportsService', () => {
   });
 
   const all = {
+    userId: USER,
     sources: [],
     category: 'all',
     query: '',
@@ -31,7 +34,7 @@ describe('ImportsService', () => {
   } as const;
 
   it('previews without writing anything', async () => {
-    const preview = await service.preview('monobank', fixture);
+    const preview = await service.preview(USER, 'monobank', fixture);
     expect(preview).toMatchObject({
       source: 'monobank',
       newCount: 9,
@@ -51,7 +54,7 @@ describe('ImportsService', () => {
   });
 
   it('imports new rows with source, MCC and no transfer flag', async () => {
-    await expect(service.commit('monobank', fixture)).resolves.toEqual({
+    await expect(service.commit(USER, 'monobank', fixture)).resolves.toEqual({
       inserted: 9,
       duplicates: 0,
       errors: [],
@@ -67,12 +70,16 @@ describe('ImportsService', () => {
   });
 
   it('makes a second import of the same file a no-op and the preview says so', async () => {
-    await service.commit('monobank', fixture);
-    await expect(service.preview('monobank', fixture)).resolves.toMatchObject({
+    await service.commit(USER, 'monobank', fixture);
+    await expect(
+      service.preview(USER, 'monobank', fixture),
+    ).resolves.toMatchObject({
       newCount: 0,
       duplicateCount: 9,
     });
-    await expect(service.commit('monobank', fixture)).resolves.toMatchObject({
+    await expect(
+      service.commit(USER, 'monobank', fixture),
+    ).resolves.toMatchObject({
       inserted: 0,
       duplicates: 9,
     });
@@ -83,10 +90,11 @@ describe('ImportsService', () => {
     const lines = fixture.toString('utf8').trim().split('\n');
     // First import: the older half. Second: the whole month.
     await service.commit(
+      USER,
       'monobank',
       Buffer.from([header, ...lines.slice(5)].join('\n')),
     );
-    const preview = await service.preview('monobank', fixture);
+    const preview = await service.preview(USER, 'monobank', fixture);
     expect(preview).toMatchObject({ newCount: 4, duplicateCount: 5 });
     expect(preview.rows.filter((r) => !r.duplicate).map((r) => r.line)).toEqual(
       [2, 3, 4, 5],
@@ -96,6 +104,7 @@ describe('ImportsService', () => {
   it('marks a repeated line inside one file as a duplicate', async () => {
     const line = fixture.toString('utf8').split('\n')[1];
     const preview = await service.preview(
+      USER,
       'monobank',
       Buffer.from([header, line, line].join('\n')),
     );
@@ -105,7 +114,7 @@ describe('ImportsService', () => {
   it('passes line errors through and still imports the good rows', async () => {
     const text = `${header}\n"31.02.2026 10:00:00","X","5411","-1.00","-1.00","UAH","—","—","—","1.00"\n${fixture.toString('utf8').split('\n')[1]}`;
     await expect(
-      service.commit('monobank', Buffer.from(text)),
+      service.commit(USER, 'monobank', Buffer.from(text)),
     ).resolves.toEqual({
       inserted: 1,
       duplicates: 0,
@@ -115,13 +124,13 @@ describe('ImportsService', () => {
 
   it('refuses a commit with nothing to import', async () => {
     await expect(
-      service.commit('monobank', Buffer.from('a,b\n1,2')),
+      service.commit(USER, 'monobank', Buffer.from('a,b\n1,2')),
     ).rejects.toThrow(UnprocessableEntityException);
   });
 
   it('rejects a file that is not UTF-8 text', async () => {
     const latin1 = Buffer.from([0x63, 0x61, 0x66, 0xe9]); // "café" in Windows-1252
-    await expect(service.preview('monobank', latin1)).rejects.toThrow(
+    await expect(service.preview(USER, 'monobank', latin1)).rejects.toThrow(
       BadRequestException,
     );
   });

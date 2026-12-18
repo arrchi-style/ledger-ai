@@ -30,9 +30,12 @@ export interface SpendingSummary {
 export class TransactionsService {
   constructor(private readonly repository: TransactionsRepository) {}
 
-  createCash(dto: CreateCashTransactionDto): Promise<Transaction> {
+  createCash(
+    userId: string,
+    dto: CreateCashTransactionDto,
+  ): Promise<Transaction> {
     const { amountMinor, currency } = dto.amount;
-    return this.repository.create({
+    return this.repository.create(userId, {
       source: 'cash',
       bookedAt: dto.bookedAt,
       description: dto.description.trim(),
@@ -45,8 +48,12 @@ export class TransactionsService {
     });
   }
 
-  async findAll(q: ListTransactionsQuery): Promise<Paginated<Transaction>> {
+  async findAll(
+    userId: string,
+    q: ListTransactionsQuery,
+  ): Promise<Paginated<Transaction>> {
     const { items, total } = await this.repository.search({
+      userId,
       month: q.month,
       sources: q.sources,
       category: q.category,
@@ -58,13 +65,13 @@ export class TransactionsService {
   }
 
   /** Search-box suggestions: up to 8 merchant names containing the query. */
-  merchants(query: string): Promise<string[]> {
-    return this.repository.suggestMerchants(query, 8);
+  merchants(userId: string, query: string): Promise<string[]> {
+    return this.repository.suggestMerchants(userId, query, 8);
   }
 
   /** Spending per category: the data the AI chat tool `getSpendingSummary` will use. */
-  async summary(month?: MonthKey): Promise<SpendingSummary> {
-    const byCategory = await this.repository.spendingByCategory(month);
+  async summary(userId: string, month?: MonthKey): Promise<SpendingSummary> {
+    const byCategory = await this.repository.spendingByCategory(userId, month);
     return {
       month: month ?? null,
       totalSpentUahMinor: byCategory.reduce(
@@ -75,26 +82,30 @@ export class TransactionsService {
     };
   }
 
-  async findOne(id: string): Promise<Transaction> {
-    const transaction = await this.repository.findById(id);
+  async findOne(userId: string, id: string): Promise<Transaction> {
+    const transaction = await this.repository.findById(userId, id);
     if (!transaction)
       throw new NotFoundException(`Transaction ${id} not found`);
     return transaction;
   }
 
-  async update(id: string, dto: UpdateTransactionDto): Promise<Transaction> {
-    const updated = await this.repository.update(id, dto);
+  async update(
+    userId: string,
+    id: string,
+    dto: UpdateTransactionDto,
+  ): Promise<Transaction> {
+    const updated = await this.repository.update(userId, id, dto);
     if (!updated) throw new NotFoundException(`Transaction ${id} not found`);
     return updated;
   }
 
-  async remove(id: string): Promise<void> {
-    const transaction = await this.findOne(id);
+  async remove(userId: string, id: string): Promise<void> {
+    const transaction = await this.findOne(userId, id);
     // Bank rows come from statements: deleting one would silently break totals
     // and come back on the next import. Only manual cash entries can be deleted.
     if (transaction.source !== 'cash') {
       throw new BadRequestException('Only cash transactions can be deleted');
     }
-    await this.repository.delete(id);
+    await this.repository.delete(userId, id);
   }
 }

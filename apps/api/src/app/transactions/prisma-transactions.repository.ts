@@ -27,8 +27,9 @@ function toSafeNumber(value: bigint): number {
 }
 
 /** Shared model → insert data. */
-function toRow(data: NewTransaction) {
+function toRow(userId: string, data: NewTransaction) {
   return {
+    userId,
     source: data.source,
     bookedAt: new Date(data.bookedAt),
     description: data.description,
@@ -59,36 +60,20 @@ function toTransaction(row: TransactionRow): Transaction {
   };
 }
 
+const isNotFound = (e: unknown) =>
+  e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2025';
+
 @Injectable()
 export class PrismaTransactionsRepository extends TransactionsRepository {
   constructor(private readonly prisma: PrismaService) {
     super();
   }
 
-  async create(data: NewTransaction): Promise<Transaction> {
-    const row = await this.prisma.transaction.create({ data: toRow(data) });
+  async create(userId: string, data: NewTransaction): Promise<Transaction> {
+    const row = await this.prisma.transaction.create({
+      data: toRow(userId, data),
+    });
     return toTransaction(row);
-  }
-
-  async existingImportHashes(hashes: readonly string[]): Promise<Set<string>> {
-    if (hashes.length === 0) return new Set();
-    // WHERE import_hash IN (...): served by the unique index on import_hash.
-    const rows = await this.prisma.transaction.findMany({
-      where: { importHash: { in: [...hashes] } },
-      select: { importHash: true },
-    });
-    return new Set(rows.map((r) => r.importHash).filter((h) => h !== null));
-  }
-
-  async createImported(rows: readonly ImportedTransaction[]): Promise<number> {
-    if (rows.length === 0) return 0;
-    // One INSERT ... ON CONFLICT DO NOTHING: the unique index decides what is a duplicate,
-    // so two imports of the same file racing each other still insert every row once.
-    const { count } = await this.prisma.transaction.createMany({
-      data: rows.map((r) => ({ ...toRow(r), importHash: r.importHash })),
-      skipDuplicates: true,
-    });
-    return count;
   }
 
   async search(
@@ -96,6 +81,7 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
   ): Promise<{ items: Transaction[]; total: number }> {
     // Filtering, sorting and paging happen in SQL: only one page leaves the database.
     const where: Prisma.TransactionWhereInput = {
+      userId: s.userId,
       ...(s.month && { bookedAt: monthRange(s.month) }),
       ...(s.sources.length > 0 && { source: { in: [...s.sources] } }),
       ...(s.category !== 'all' && { category: s.category }),
@@ -118,38 +104,49 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
     return { items: rows.map(toTransaction), total };
   }
 
-  async findById(id: string): Promise<Transaction | null> {
-    const row = await this.prisma.transaction.findUnique({ where: { id } });
+  async findById(userId: string, id: string): Promise<Transaction | null> {
+    // findFirst, not findUnique: the id alone is unique, but the owner must match too.
+    const row = await this.prisma.transaction.findFirst({
+      where: { id, userId },
+    });
     return row && toTransaction(row);
   }
 
   async update(
+    userId: string,
     id: string,
     patch: TransactionPatch,
   ): Promise<Transaction | null> {
     try {
+      // A unique where may carry extra filters: someone else's id is simply "not found".
       return toTransaction(
-        await this.prisma.transaction.update({ where: { id }, data: patch }),
+        await this.prisma.transaction.update({
+          where: { id, userId },
+          data: patch,
+        }),
       );
     } catch (e) {
       // P2025: "record to update not found". Anything else is a real error.
-      if (
-        e instanceof Prisma.PrismaClientKnownRequestError &&
-        e.code === 'P2025'
-      )
-        return null;
+      if (isNotFound(e)) return null;
       throw e;
     }
   }
 
-  async delete(id: string): Promise<void> {
-    await this.prisma.transaction.delete({ where: { id } });
+  async delete(userId: string, id: string): Promise<void> {
+    await this.prisma.transaction.deleteMany({ where: { id, userId } });
   }
 
-  async suggestMerchants(term: string, limit: number): Promise<string[]> {
-    // SELECT DISTINCT description ... WHERE description ILIKE '%term%' ORDER BY description LIMIT n
+  async suggestMerchants(
+    userId: string,
+    term: string,
+    limit: number,
+  ): Promise<string[]> {
+    // SELECT DISTINCT description ... WHERE user_id = $1 AND description ILIKE '%term%' ...
     const rows = await this.prisma.transaction.findMany({
-      where: { description: { contains: term.trim(), mode: 'insensitive' } },
+      where: {
+        userId,
+        description: { contains: term.trim(), mode: 'insensitive' },
+      },
       distinct: ['description'],
       select: { description: true },
       orderBy: { description: 'asc' },
@@ -158,11 +155,15 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
     return rows.map((r) => r.description);
   }
 
-  async spendingByCategory(month?: MonthKey): Promise<CategoryTotal[]> {
+  async spendingByCategory(
+    userId: string,
+    month?: MonthKey,
+  ): Promise<CategoryTotal[]> {
     // SELECT category, SUM(amount_uah_minor), COUNT(*) ... GROUP BY category
     const groups = await this.prisma.transaction.groupBy({
       by: ['category'],
       where: {
+        userId,
         isTransfer: false,
         amountUahMinor: { lt: 0 },
         ...(month && { bookedAt: monthRange(month) }),
@@ -176,5 +177,35 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
       spentUahMinor: -(g._sum.amountUahMinor ?? 0),
       count: g._count._all,
     }));
+  }
+
+  async existingImportHashes(
+    userId: string,
+    hashes: readonly string[],
+  ): Promise<Set<string>> {
+    if (hashes.length === 0) return new Set();
+    // Served by the unique index on (user_id, import_hash).
+    const rows = await this.prisma.transaction.findMany({
+      where: { userId, importHash: { in: [...hashes] } },
+      select: { importHash: true },
+    });
+    return new Set(rows.map((r) => r.importHash).filter((h) => h !== null));
+  }
+
+  async createImported(
+    userId: string,
+    rows: readonly ImportedTransaction[],
+  ): Promise<number> {
+    if (rows.length === 0) return 0;
+    // One INSERT ... ON CONFLICT DO NOTHING: the unique index decides what is a duplicate,
+    // so two imports of the same file racing each other still insert every row once.
+    const { count } = await this.prisma.transaction.createMany({
+      data: rows.map((r) => ({
+        ...toRow(userId, r),
+        importHash: r.importHash,
+      })),
+      skipDuplicates: true,
+    });
+    return count;
   }
 }

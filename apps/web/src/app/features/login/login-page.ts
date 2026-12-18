@@ -5,14 +5,17 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   NonNullableFormBuilder,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { catchError, Observable, of } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
-import { ApiError } from '../../core/http/api-error.interceptor';
+import { authErrorMessage } from './auth-error';
+import { GoogleSignIn } from './google-sign-in';
 
 /** Only a path inside this app: `?returnUrl=https://evil.example` must not redirect away. */
 export function safeReturnUrl(url: string | undefined): string {
@@ -21,93 +24,66 @@ export function safeReturnUrl(url: string | undefined): string {
 
 @Component({
   selector: 'la-login-page',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink, GoogleSignIn],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'auth-page' },
   template: `
-    <form class="card" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="auth-card">
       <h1>Sign in</h1>
 
       @if (expired()) {
         <p class="note">Your session has expired. Please sign in again.</p>
       }
 
-      <label class="field">
-        <span>Email</span>
-        <input type="email" formControlName="email" autocomplete="username" />
-      </label>
+      <button
+        type="button"
+        class="secondary"
+        (click)="tryDemo()"
+        [disabled]="pending()"
+      >
+        Try the demo
+      </button>
+      <p class="hint">Sample data, read-only. No account needed.</p>
 
-      <label class="field">
-        <span>Password</span>
-        <input
-          type="password"
-          formControlName="password"
-          autocomplete="current-password"
+      @if (config()?.googleClientId; as clientId) {
+        <div class="divider">or</div>
+        <la-google-sign-in
+          [clientId]="clientId"
+          (credential)="google($event)"
+          (failed)="error.set($event)"
         />
-      </label>
-
-      @if (error(); as message) {
-        <p class="error" role="alert">{{ message }}</p>
       }
 
-      <button type="submit" [disabled]="pending()">
-        {{ pending() ? 'Signing in…' : 'Sign in' }}
-      </button>
-    </form>
-  `,
-  styles: `
-    :host {
-      display: grid;
-      place-items: start center;
-      padding-top: 10vh;
-    }
-    .card {
-      display: grid;
-      gap: 1rem;
-      width: min(100%, 22rem);
-      padding: 1.5rem;
-      border: 1px solid var(--line);
-      border-radius: 0.75rem;
-      background: var(--surface);
-    }
-    h1 {
-      margin: 0;
-      font-size: 1.4rem;
-    }
-    .field {
-      display: grid;
-      gap: 0.25rem;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    input {
-      font: inherit;
-      padding: 0.5rem 0.6rem;
-      border: 1px solid var(--line);
-      border-radius: 0.5rem;
-      background: var(--page);
-      color: var(--ink);
-    }
-    button {
-      padding: 0.6rem;
-      border: 0;
-      border-radius: 0.5rem;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:disabled {
-      opacity: 0.6;
-      cursor: default;
-    }
-    .note {
-      margin: 0;
-      color: var(--muted);
-    }
-    .error {
-      margin: 0;
-      color: var(--negative);
-    }
+      <div class="divider">or with email</div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <label class="field">
+          <span>Email</span>
+          <input type="email" formControlName="email" autocomplete="username" />
+        </label>
+
+        <label class="field">
+          <span>Password</span>
+          <input
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+          />
+        </label>
+
+        @if (error(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+
+        <button type="submit" class="primary" [disabled]="pending()">
+          {{ pending() ? 'Signing in…' : 'Sign in' }}
+        </button>
+      </form>
+
+      @if (config()?.registration !== 'closed') {
+        <p class="note">No account? <a routerLink="/register">Create one</a></p>
+      }
+    </div>
   `,
 })
 export class LoginPage {
@@ -120,6 +96,11 @@ export class LoginPage {
     transform: (v: unknown) => v === 'true' || v === true,
   });
 
+  /** Null while loading or if the API is down: the email form still works. */
+  protected readonly config = toSignal(
+    this.auth.config().pipe(catchError(() => of(null))),
+    { initialValue: null },
+  );
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -133,21 +114,30 @@ export class LoginPage {
       this.error.set('Enter your email and password.');
       return;
     }
+    const { email, password } = this.form.getRawValue();
+    this.run(this.auth.login(email, password));
+  }
+
+  protected google(credential: string): void {
+    this.run(this.auth.loginWithGoogle(credential));
+  }
+
+  protected tryDemo(): void {
+    // The demo always lands on the feed, whatever returnUrl says (it cannot use Import anyway).
+    this.run(this.auth.loginDemo(), '/transactions');
+  }
+
+  private run(signIn: Observable<void>, target?: string): void {
     this.pending.set(true);
     this.error.set(null);
-    const { email, password } = this.form.getRawValue();
-    this.auth.login(email, password).subscribe({
+    signIn.subscribe({
       next: () =>
-        void this.router.navigateByUrl(safeReturnUrl(this.returnUrl())),
+        void this.router.navigateByUrl(
+          target ?? safeReturnUrl(this.returnUrl()),
+        ),
       error: (e: unknown) => {
         this.pending.set(false);
-        this.error.set(
-          e instanceof ApiError && e.status === 401
-            ? 'Wrong email or password.'
-            : e instanceof ApiError
-              ? e.message
-              : 'Something went wrong.',
-        );
+        this.error.set(authErrorMessage(e));
       },
     });
   }

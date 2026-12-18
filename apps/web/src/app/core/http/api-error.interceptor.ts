@@ -25,20 +25,32 @@ export function backoffMs(attempt: number): number {
 
 /** No connection (status 0) or a server failure: worth trying again. A 4xx will fail the same way. */
 function isTransient(error: unknown): boolean {
-  return error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 500);
+  return (
+    error instanceof HttpErrorResponse &&
+    (error.status === 0 || error.status >= 500)
+  );
+}
+
+/** NestJS sends { message: string | string[] }; ValidationPipe sends a list. */
+function serverMessage(error: HttpErrorResponse): string | null {
+  const message: unknown = error.error?.message;
+  if (Array.isArray(message)) return message.join('. ');
+  return typeof message === 'string' ? message : null;
 }
 
 function messageFor(error: HttpErrorResponse): string {
-  if (error.status === 0) return 'No connection to the server. Check your internet and try again.';
-  if (error.status === 401) return 'Your session has expired. Please sign in again.';
-  if (error.status === 403) return 'You do not have access to this.';
+  if (error.status === 0)
+    return 'No connection to the server. Check your internet and try again.';
+  if (error.status === 401)
+    return 'Your session has expired. Please sign in again.';
+  // A 403 from this API says why ("The demo is read-only", "Sign-up is by invitation only"):
+  // keep that reason, fall back to a generic text only when there is none.
+  if (error.status === 403)
+    return serverMessage(error) ?? 'You do not have access to this.';
   if (error.status === 404) return 'Not found.';
-  if (error.status >= 500) return 'The server is having trouble. Please try again later.';
-  // NestJS sends { message: string | string[] }; ValidationPipe sends a list.
-  const message: unknown = error.error?.message;
-  if (Array.isArray(message)) return message.join('. ');
-  if (typeof message === 'string') return message;
-  return 'Something went wrong.';
+  if (error.status >= 500)
+    return 'The server is having trouble. Please try again later.';
+  return serverMessage(error) ?? 'Something went wrong.';
 }
 
 /**
@@ -51,7 +63,9 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) =>
     retry({
       count: RETRYABLE_METHODS.has(req.method) ? MAX_RETRIES : 0,
       delay: (error, attempt) =>
-        isTransient(error) ? timer(backoffMs(attempt)) : throwError(() => error),
+        isTransient(error)
+          ? timer(backoffMs(attempt))
+          : throwError(() => error),
     }),
     catchError((error: unknown) =>
       throwError(() =>

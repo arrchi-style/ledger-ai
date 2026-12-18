@@ -5,16 +5,36 @@ import { map, Observable, tap } from 'rxjs';
 
 const STORAGE_KEY = 'la.accessToken';
 
-/** `exp` from a JWT payload, in ms. Reading only: the signature is the server's job. */
-export function tokenExpiresAt(token: string): number | null {
+/** The claims the API puts in its tokens. */
+interface Claims {
+  readonly exp?: unknown;
+  readonly email?: unknown;
+  readonly demo?: unknown;
+}
+
+/** A JWT's payload. Reading only: checking the signature is the server's job. */
+function claimsOf(token: string): Claims | null {
   try {
     const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    const { exp } = JSON.parse(atob(payload)) as { exp?: unknown };
-    return typeof exp === 'number' ? exp * 1000 : null;
+    return JSON.parse(atob(payload)) as Claims;
   } catch {
     return null;
   }
 }
+
+/** `exp` from a JWT payload, in ms. */
+export function tokenExpiresAt(token: string): number | null {
+  const exp = claimsOf(token)?.exp;
+  return typeof exp === 'number' ? exp * 1000 : null;
+}
+
+/** What the sign-in page should offer (GET /api/auth/config). */
+export interface AuthConfig {
+  readonly googleClientId: string | null;
+  readonly registration: 'open' | 'invite-only' | 'closed';
+}
+
+type TokenResponse = { accessToken: string };
 
 function isUsable(token: string | null): token is string {
   const expiresAt = token && tokenExpiresAt(token);
@@ -36,14 +56,42 @@ export class AuthService {
   private readonly accessToken = signal<string | null>(this.restore());
   readonly token = this.accessToken.asReadonly();
   readonly isAuthenticated = computed(() => this.accessToken() !== null);
+  private readonly claims = computed(() => {
+    const token = this.accessToken();
+    return token ? claimsOf(token) : null;
+  });
+  /** The read-only showcase account: the UI hides what the API would refuse anyway. */
+  readonly isDemo = computed(() => this.claims()?.demo === true);
+  readonly email = computed(() => {
+    const email = this.claims()?.email;
+    return typeof email === 'string' ? email : null;
+  });
+
+  config(): Observable<AuthConfig> {
+    return this.http.get<AuthConfig>('/api/auth/config');
+  }
 
   login(email: string, password: string): Observable<void> {
-    return this.http
-      .post<{ accessToken: string }>('/api/auth/login', { email, password })
-      .pipe(
-        tap(({ accessToken }) => this.store(accessToken)),
-        map(() => undefined),
-      );
+    return this.signIn(
+      this.http.post<TokenResponse>('/api/auth/login', { email, password }),
+    );
+  }
+
+  register(email: string, password: string): Observable<void> {
+    return this.signIn(
+      this.http.post<TokenResponse>('/api/auth/register', { email, password }),
+    );
+  }
+
+  /** `credential` is the ID token Google Identity Services hands to the page. */
+  loginWithGoogle(credential: string): Observable<void> {
+    return this.signIn(
+      this.http.post<TokenResponse>('/api/auth/google', { credential }),
+    );
+  }
+
+  loginDemo(): Observable<void> {
+    return this.signIn(this.http.post<TokenResponse>('/api/auth/demo', {}));
   }
 
   logout(): void {
@@ -58,6 +106,13 @@ export class AuthService {
     void this.router.navigate(['/login'], {
       queryParams: { returnUrl: this.router.url, expired: true },
     });
+  }
+
+  private signIn(request: Observable<TokenResponse>): Observable<void> {
+    return request.pipe(
+      tap(({ accessToken }) => this.store(accessToken)),
+      map(() => undefined),
+    );
   }
 
   private restore(): string | null {

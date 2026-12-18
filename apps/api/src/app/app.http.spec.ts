@@ -1,0 +1,169 @@
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import request from 'supertest';
+import { buildDemoTransactions } from '@ledger-ai/shared/models';
+import { AUTH_OPTIONS } from './auth/auth.options';
+import { AuthModule } from './auth/auth.module';
+import { ImportsModule } from './imports/imports.module';
+import { InMemoryTransactionsRepository } from './transactions/in-memory-transactions.repository';
+import { TransactionsModule } from './transactions/transactions.module';
+import { TransactionsRepository } from './transactions/transactions.repository';
+import { InMemoryUsersRepository } from './users/in-memory-users.repository';
+import { DEMO_USER_ID } from './users/user';
+import { UsersRepository } from './users/users.repository';
+
+/**
+ * The whole request path (global guards, validation, controllers, services) with in-memory
+ * storage: proves the rules that span modules. Each user sees only their rows; the demo reads
+ * but cannot write or upload.
+ */
+describe('API (HTTP, in-memory storage)', () => {
+  let app: INestApplication;
+  const statement = readFileSync(
+    join(__dirname, 'imports/parsers/fixtures/monobank-en.csv'),
+  );
+
+  beforeEach(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [AuthModule, TransactionsModule, ImportsModule],
+    })
+      .overrideProvider(UsersRepository)
+      .useValue(
+        new InMemoryUsersRepository([
+          {
+            id: DEMO_USER_ID,
+            email: 'demo@ledger.local',
+            passwordHash: null,
+            googleSub: null,
+            isDemo: true,
+          },
+        ]),
+      )
+      .overrideProvider(TransactionsRepository)
+      .useValue(
+        new InMemoryTransactionsRepository(
+          buildDemoTransactions(),
+          DEMO_USER_ID,
+        ),
+      )
+      .overrideProvider(AUTH_OPTIONS)
+      .useValue({
+        allowedEmails: ['alice@test.local', 'bob@test.local'],
+        googleClientId: null,
+      })
+      .compile();
+    app = moduleRef.createNestApplication();
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    );
+    await app.init();
+  });
+
+  afterEach(() => app.close());
+
+  const http = () => request(app.getHttpServer());
+  const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
+
+  async function register(email: string): Promise<string> {
+    const res = await http()
+      .post('/auth/register')
+      .send({ email, password: 'long enough pw' })
+      .expect(201);
+    return res.body.accessToken;
+  }
+
+  const upload = (path: string, token: string) =>
+    http()
+      .post(path)
+      .set(bearer(token))
+      .field('source', 'monobank')
+      .attach('file', statement, 'statement.csv');
+
+  it('lets the demo read its data but not write or upload anything', async () => {
+    const { body } = await http().post('/auth/demo').expect(200);
+    const demo = body.accessToken;
+
+    const feed = await http()
+      .get('/transactions')
+      .set(bearer(demo))
+      .expect(200);
+    expect(feed.body.total).toBe(buildDemoTransactions().length);
+
+    await upload('/imports/preview', demo).expect(403);
+    await http()
+      .post('/transactions')
+      .set(bearer(demo))
+      .send({
+        bookedAt: '2026-12-01T10:00:00Z',
+        description: 'Coffee',
+        amount: { amountMinor: -5000, currency: 'UAH' },
+        category: 'restaurants',
+      })
+      .expect(403);
+    const someId = feed.body.items[0].id;
+    await http()
+      .patch(`/transactions/${someId}`)
+      .set(bearer(demo))
+      .send({ category: 'other' })
+      .expect(403);
+  });
+
+  it("keeps each user's imports to themselves", async () => {
+    const alice = await register('alice@test.local');
+    const bob = await register('bob@test.local');
+
+    await upload('/imports', alice).expect(200, {
+      inserted: 9,
+      duplicates: 0,
+      errors: [],
+    });
+
+    const mine = await http().get('/transactions').set(bearer(alice));
+    expect(mine.body.total).toBe(9);
+    const theirs = await http().get('/transactions').set(bearer(bob));
+    expect(theirs.body.total).toBe(0);
+
+    // Bob cannot read or change Alice's row even with its id: it is simply not found.
+    const aliceRow = mine.body.items[0].id;
+    await http().get(`/transactions/${aliceRow}`).set(bearer(bob)).expect(404);
+    await http()
+      .patch(`/transactions/${aliceRow}`)
+      .set(bearer(bob))
+      .send({ category: 'other' })
+      .expect(404);
+
+    // The same statement is new for Bob: hashes are per user.
+    await upload('/imports/preview', bob)
+      .expect(200)
+      .expect((res) => expect(res.body.newCount).toBe(9));
+  });
+
+  it('refuses sign-up for an email that is not invited', async () => {
+    await http()
+      .post('/auth/register')
+      .send({ email: 'stranger@test.local', password: 'long enough pw' })
+      .expect(403);
+  });
+
+  it('rejects a short password with 400', async () => {
+    await http()
+      .post('/auth/register')
+      .send({ email: 'alice@test.local', password: 'short' })
+      .expect(400);
+  });
+
+  it('slows down password guessing: the 11th attempt in a minute gets 429', async () => {
+    const attempt = () =>
+      http()
+        .post('/auth/login')
+        .send({ email: 'alice@test.local', password: 'guess' });
+    for (let i = 0; i < 10; i++) await attempt().expect(401);
+    await attempt().expect(429);
+  });
+});

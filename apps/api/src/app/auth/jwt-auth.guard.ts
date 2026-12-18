@@ -1,4 +1,10 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
@@ -7,12 +13,20 @@ import { IS_PUBLIC_KEY } from './public.decorator';
 export interface JwtPayload {
   sub: string; // user id
   email: string;
+  /** The read-only showcase account. */
+  demo: boolean;
 }
+
+/** Requests that only read. Everything else changes data or uploads a file. */
+const READ_ONLY_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 /**
  * Registered GLOBALLY (APP_GUARD in AuthModule): every route is protected by default,
  * @Public() opts out. Safer than remembering to add @UseGuards to each controller.
  * Guards run after middleware and BEFORE interceptors and pipes.
+ *
+ * It also makes the demo read-only in one place: any non-GET request with a demo token is 403,
+ * so a new endpoint is read-only for the demo by default, without anyone remembering to add it.
  */
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -29,7 +43,9 @@ export class JwtAuthGuard implements CanActivate {
     ]);
     if (isPublic) return true;
 
-    const request = context.switchToHttp().getRequest<Request & { user?: JwtPayload }>();
+    const request = context
+      .switchToHttp()
+      .getRequest<Request & { user?: JwtPayload }>();
     const [scheme, token] = request.headers.authorization?.split(' ') ?? [];
     if (scheme !== 'Bearer' || !token) throw new UnauthorizedException(); // 401
 
@@ -38,6 +54,12 @@ export class JwtAuthGuard implements CanActivate {
       request.user = await this.jwt.verifyAsync<JwtPayload>(token);
     } catch {
       throw new UnauthorizedException();
+    }
+
+    if (request.user.demo && !READ_ONLY_METHODS.has(request.method)) {
+      throw new ForbiddenException(
+        'The demo is read-only. Sign up to import your own statements.',
+      );
     }
     return true;
   }

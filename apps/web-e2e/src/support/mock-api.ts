@@ -9,16 +9,20 @@ import {
  * with no server or database, so it runs anywhere CI does. The API has its own tests.
  */
 
-export const DEMO_EMAIL = 'demo@ledger.local';
-export const DEMO_PASSWORD = 'demo-password';
+/** A registered user of the mock API. The demo signs in without a password. */
+export const USER_EMAIL = 'me@example.com';
+export const USER_PASSWORD = 'long enough pw';
 const TOKEN_KEY = 'la.accessToken';
 
 /** Unsigned JWT: the client only reads `exp`, it never checks signatures. */
-export function fakeJwt(expiresInSeconds = 900): string {
+export function fakeJwt(
+  expiresInSeconds = 900,
+  claims: Record<string, unknown> = {},
+): string {
   const b64 = (v: object) =>
     Buffer.from(JSON.stringify(v)).toString('base64url');
   const exp = Math.floor(Date.now() / 1000) + expiresInSeconds;
-  return `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: 'demo-user', exp })}.sig`;
+  return `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: 'user-1', exp, ...claims })}.sig`;
 }
 
 /** Start the page already signed in (token in sessionStorage before the app boots). */
@@ -51,12 +55,28 @@ export async function mockApi(
         email: string;
         password: string;
       };
-      return email === DEMO_EMAIL && password === DEMO_PASSWORD
+      return email === USER_EMAIL && password === USER_PASSWORD
         ? route.fulfill({ json: { accessToken: fakeJwt() } })
         : route.fulfill({
             status: 401,
             json: { message: 'Invalid credentials', statusCode: 401 },
           });
+    }
+
+    if (url.pathname === '/api/auth/config') {
+      return route.fulfill({
+        json: { googleClientId: null, registration: 'invite-only' },
+      });
+    }
+
+    if (url.pathname === '/api/auth/demo' && request.method() === 'POST') {
+      return route.fulfill({
+        json: { accessToken: fakeJwt(900, { demo: true }) },
+      });
+    }
+
+    if (url.pathname === '/api/auth/register' && request.method() === 'POST') {
+      return route.fulfill({ status: 201, json: { accessToken: fakeJwt() } });
     }
 
     if (

@@ -3,11 +3,23 @@
   @if (auth.isAuthenticated()) {
   <nav aria-label="Main">
     <a routerLink="/transactions" routerLinkActive="active">Transactions</a>
+    @if (!auth.isDemo()) {
     <a routerLink="/import" routerLinkActive="active">Import</a>
+    }
     <button type="button" class="link" (click)="auth.logout()">Sign out</button>
   </nav>
   }
 </header>
+
+@if (auth.isDemo()) {
+<p class="demo-banner" role="note">
+  Demo: sample data, read-only.
+  <button type="button" class="link" (click)="auth.logout()">
+    Sign in or create an account
+  </button>
+  to import your own statements.
+</p>
+}
 
 <main>
   <router-outlet />

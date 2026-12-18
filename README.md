@@ -25,14 +25,14 @@ All your spending from every bank, card and cash in one place: import monthly st
 ```bash
 npm install               # also generates the Prisma client
 cp .env.example .env
-npm start                 # Postgres in Docker + pending migrations + web and API
+npm start                 # Postgres in Docker + migrations + demo data + web and API
                           # → http://localhost:4200 (Docker Desktop must be running)
-                          # sign in: demo@ledger.local / demo-password
-npm run db:seed           # once: demo transactions (skipped if the table has rows)
+                          # "Try the demo": sample data, read-only, no account
 
 # or step by step
 npm run db:up             # Postgres in Docker
 npm run db:migrate        # create/apply migrations (dev)
+npm run db:seed           # the demo user and its sample data (idempotent)
 npx nx serve web          # http://localhost:4200, starts the API too and proxies /api to it
 npx nx serve api          # http://localhost:3000/api, Swagger at /api/docs (port: API_PORT in .env)
 npx nx run-many -t lint test build
@@ -40,19 +40,27 @@ npx nx run api:test-int    # repository tests on Postgres (ledger_test DB, creat
 npx nx e2e web-e2e -- --project=chromium
 ```
 
-The demo login comes from `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` in `.env` (defaults above).
-Before importing real statements, set your own password and a long random `JWT_SECRET` there:
-the defaults are public in this repo.
+### Accounts
+
+- **Demo** (`Try the demo` on the sign-in page): the seeded sample data, read-only. Every request
+  that is not a GET gets 403, so visitors can look around but not upload anything.
+- **Your own account**: sign-up is by invitation. Put the emails in `ALLOWED_EMAILS` in `.env`
+  (`*` = anyone), then **Create one** on the sign-in page, or sign in with Google.
+- **Google sign-in** (optional): in [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
+  create an OAuth client ID of type _Web application_, add `http://localhost:4200` (and later the
+  production URL) to _Authorized JavaScript origins_, and put the client id in `GOOGLE_CLIENT_ID`.
+  No client secret is needed: the browser gets an ID token from Google and the API verifies it.
+  A Google sign-in with the same email as a password account opens that same account.
+- Set a long random `JWT_SECRET` (`openssl rand -base64 32`). In production the API refuses to
+  start without one.
 
 ### Importing a real statement
 
 1. Keep statements outside the repo (for example `~/ledger-private/`); `*.csv` is gitignored anyway.
-2. `npm run db:reset` once: empties the database, so demo rows do not mix with real ones
-   (`npm run db:seed` brings the demo back).
-3. Optional dry run that prints only counts, no descriptions or amounts:
+2. Optional dry run that prints only counts, no descriptions or amounts:
    `npx tsx --tsconfig tsconfig.base.json tools/monobank-check.ts ~/ledger-private/<file>.csv`
-4. `npm start`, sign in, open **Import**, choose the file, check the preview, import.
-   Importing an overlapping statement later adds only the new rows.
+3. Sign in to your own account, open **Import**, choose the file, check the preview, import.
+   Rows belong to your account only; importing an overlapping statement later adds only new rows.
 
 ## Design notes
 
@@ -60,6 +68,12 @@ the defaults are public in this repo.
 - **One currency on screen.** Every amount is shown in UAH, what actually left the card (Monobank
   gives it per row). The original charge (150 000 IDR) is a tooltip on hover and keyboard focus,
   linked by `aria-describedby`; on touch screens, with no hover, a small line under the amount.
+- **Users are a tenant boundary in the repository.** Every repository method takes the owner's
+  id, taken from the verified JWT, never from the request body; another user's row id behaves like
+  a missing one (404). Row hashes are unique per user. A contract test runs this against Postgres.
+- **Passwords**: scrypt (N=2^17, r=8, p=1) with a per-password salt, constant-time comparison,
+  and a dummy hash for unknown emails so response time does not reveal who has an account.
+  Sign-in routes are rate-limited (10 per minute per IP).
 - **Statement files are never stored.** Uploads stay in memory for one request, errors name only
   line numbers, and the server logs no row content.
 - **Own transfers are not spending.** A top-up from Wise to Monobank shows up in both statements;

@@ -5,6 +5,32 @@ import type {
   TransactionsRepository,
 } from '../transactions.repository';
 
+/** The repository as seen by one user: every call carries their id. */
+function asUser(repo: TransactionsRepository, userId: string) {
+  return {
+    create: (data: NewTransaction) => repo.create(userId, data),
+    search: (
+      s: Omit<Parameters<TransactionsRepository['search']>[0], 'userId'>,
+    ) => repo.search({ ...s, userId }),
+    findById: (id: string) => repo.findById(userId, id),
+    update: (
+      id: string,
+      patch: Parameters<TransactionsRepository['update']>[2],
+    ) => repo.update(userId, id, patch),
+    delete: (id: string) => repo.delete(userId, id),
+    suggestMerchants: (term: string, limit: number) =>
+      repo.suggestMerchants(userId, term, limit),
+    spendingByCategory: (
+      month?: Parameters<TransactionsRepository['spendingByCategory']>[1],
+    ) => repo.spendingByCategory(userId, month),
+    existingImportHashes: (hashes: readonly string[]) =>
+      repo.existingImportHashes(userId, hashes),
+    createImported: (
+      rows: Parameters<TransactionsRepository['createImported']>[1],
+    ) => repo.createImported(userId, rows),
+  };
+}
+
 /**
  * Contract tests: the same cases run against every TransactionsRepository implementation.
  * In-memory runs with the unit tests, Prisma against a real Postgres (`nx run api:test-int`),
@@ -33,14 +59,22 @@ const ids = (items: Transaction[]) => items.map((t) => t.id);
 
 export function transactionsRepositoryContract(
   name: string,
-  /** Must return a repository over an empty store. */
-  makeRepository: () => Promise<TransactionsRepository>,
+  /** An empty store and the ids of two existing users. */
+  makeRepository: () => Promise<{
+    repository: TransactionsRepository;
+    userIds: readonly [string, string];
+  }>,
 ): void {
   describe(`${name} (TransactionsRepository contract)`, () => {
-    let repo: TransactionsRepository;
+    /** Alice: most tests act as her. */
+    let repo: ReturnType<typeof asUser>;
+    /** Bob: another user, to prove rows never cross between users. */
+    let other: ReturnType<typeof asUser>;
 
     beforeEach(async () => {
-      repo = await makeRepository();
+      const { repository, userIds } = await makeRepository();
+      repo = asUser(repository, userIds[0]);
+      other = asUser(repository, userIds[1]);
     });
 
     const all = {
@@ -226,6 +260,48 @@ export function transactionsRepositoryContract(
           'groceries',
           'health',
         ]);
+      });
+    });
+
+    describe('isolation between users', () => {
+      it("never returns, changes or deletes another user's row", async () => {
+        const mine = await repo.create(tx({ description: 'Silpo' }));
+
+        await expect(other.findById(mine.id)).resolves.toBeNull();
+        await expect(
+          other.update(mine.id, { category: 'other' }),
+        ).resolves.toBeNull();
+        await other.delete(mine.id);
+        await expect(repo.findById(mine.id)).resolves.toEqual(mine);
+      });
+
+      it("keeps search, suggestions and totals to the user's own rows", async () => {
+        await repo.create(
+          tx({ description: 'Silpo', amountUahMinor: -10_000 }),
+        );
+        await other.create(
+          tx({ description: 'Silk Way', amountUahMinor: -99_000 }),
+        );
+
+        expect((await repo.search(all)).total).toBe(1);
+        await expect(repo.suggestMerchants('sil', 10)).resolves.toEqual([
+          'Silpo',
+        ]);
+        await expect(repo.spendingByCategory()).resolves.toEqual([
+          { category: 'groceries', spentUahMinor: 10_000, count: 1 },
+        ]);
+      });
+
+      it('lets two users import the same statement row', async () => {
+        await expect(
+          repo.createImported([{ ...tx(), importHash: 'same' }]),
+        ).resolves.toBe(1);
+        await expect(other.existingImportHashes(['same'])).resolves.toEqual(
+          new Set(),
+        );
+        await expect(
+          other.createImported([{ ...tx(), importHash: 'same' }]),
+        ).resolves.toBe(1);
       });
     });
 

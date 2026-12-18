@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { authGuard, guestGuard } from './core/auth/auth.guard';
+import { authGuard, guestGuard, notDemoGuard } from './core/auth/auth.guard';
 
 export const appRoutes: Route[] = [
   { path: '', pathMatch: 'full', redirectTo: 'transactions' },
@@ -9,6 +9,13 @@ export const appRoutes: Route[] = [
     canActivate: [guestGuard],
     loadComponent: () =>
       import('./features/login/login-page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'register',
+    title: 'Create an account · Ledger AI',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/login/register-page').then((m) => m.RegisterPage),
   },
   {
     path: 'transactions',
@@ -22,7 +29,7 @@ export const appRoutes: Route[] = [
   {
     path: 'import',
     title: 'Import · Ledger AI',
-    canActivate: [authGuard],
+    canActivate: [authGuard, notDemoGuard],
     loadComponent: () =>
       import('./features/import/import-page').then((m) => m.ImportPage),
   },

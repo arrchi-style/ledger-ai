@@ -119,4 +119,18 @@ describe('AuthService', () => {
     sessionStorage.setItem('la.accessToken', 'not-a-jwt');
     expect(create().isAuthenticated()).toBe(false);
   });
+
+  it('reads the demo flag and email from the token', () => {
+    sessionStorage.setItem(
+      'la.accessToken',
+      fakeJwt(900, { demo: true, email: 'demo@ledger.local' }),
+    );
+    const auth = create();
+    expect(auth.isDemo()).toBe(true);
+    expect(auth.email()).toBe('demo@ledger.local');
+
+    TestBed.resetTestingModule();
+    sessionStorage.setItem('la.accessToken', fakeJwt(900, { demo: false }));
+    expect(create().isDemo()).toBe(false);
+  });
 });

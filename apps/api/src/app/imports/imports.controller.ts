@@ -21,6 +21,8 @@ import {
 import { MAX_IMPORT_BYTES } from '@ledger-ai/shared/models';
 import { ImportSourceDto } from './dto/import-source.dto';
 import { ImportsService } from './imports.service';
+import { CurrentUser } from '../auth/current-user.decorator';
+import type { JwtPayload } from '../auth/jwt-auth.guard';
 
 /** The parts of a multer file used here (avoids a dependency on @types/multer). */
 interface UploadedStatement {
@@ -60,10 +62,11 @@ export class ImportsController {
   @ApiBody(multipartBody)
   @ApiOkResponse({ description: 'Rows, duplicates and line errors' })
   preview(
+    @CurrentUser() user: JwtPayload,
     @UploadedFile(new ParseFilePipe()) file: UploadedStatement,
     @Body() { source }: ImportSourceDto,
   ) {
-    return this.imports.preview(source, file.buffer);
+    return this.imports.preview(user.sub, source, file.buffer);
   }
 
   /** Insert the new rows. Idempotent: sending the same file again inserts nothing. */
@@ -74,9 +77,10 @@ export class ImportsController {
   @ApiBody(multipartBody)
   @ApiOkResponse({ description: '{ inserted, duplicates, errors }' })
   commit(
+    @CurrentUser() user: JwtPayload,
     @UploadedFile(new ParseFilePipe()) file: UploadedStatement,
     @Body() { source }: ImportSourceDto,
   ) {
-    return this.imports.commit(source, file.buffer);
+    return this.imports.commit(user.sub, source, file.buffer);
   }
 }

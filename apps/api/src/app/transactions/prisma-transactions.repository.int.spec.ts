@@ -9,6 +9,16 @@ const prisma = new PrismaService();
 afterAll(() => prisma.$disconnect());
 
 transactionsRepositoryContract('PrismaTransactionsRepository', async () => {
-  await prisma.$executeRaw`TRUNCATE transactions`;
-  return new PrismaTransactionsRepository(prisma);
+  // CASCADE: transactions reference users.
+  await prisma.$executeRaw`TRUNCATE users, transactions CASCADE`;
+  // Real rows: user_id is a foreign key.
+  const [alice, bob] = await Promise.all(
+    ['alice@test.local', 'bob@test.local'].map((email) =>
+      prisma.user.create({ data: { email } }),
+    ),
+  );
+  return {
+    repository: new PrismaTransactionsRepository(prisma),
+    userIds: [alice.id, bob.id],
+  };
 });

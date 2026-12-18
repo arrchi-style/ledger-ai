@@ -32,9 +32,14 @@ const PARSERS: Readonly<Record<ImportSource, (text: string) => ParseResult>> = {
 export class ImportsService {
   constructor(private readonly repository: TransactionsRepository) {}
 
-  async preview(source: ImportSource, file: Buffer): Promise<ImportPreview> {
+  async preview(
+    userId: string,
+    source: ImportSource,
+    file: Buffer,
+  ): Promise<ImportPreview> {
     const parsed = this.parse(source, file);
     const existing = await this.repository.existingImportHashes(
+      userId,
       parsed.rows.map((r) => r.importHash),
     );
     const seen = new Set<string>();
@@ -61,7 +66,11 @@ export class ImportsService {
     };
   }
 
-  async commit(source: ImportSource, file: Buffer): Promise<ImportResult> {
+  async commit(
+    userId: string,
+    source: ImportSource,
+    file: Buffer,
+  ): Promise<ImportResult> {
     const { rows, errors } = this.parse(source, file);
     if (rows.length === 0) {
       throw new UnprocessableEntityException(
@@ -71,6 +80,7 @@ export class ImportsService {
       );
     }
     const inserted = await this.repository.createImported(
+      userId,
       rows.map<ImportedTransaction>((r) => ({
         source,
         bookedAt: r.bookedAt,

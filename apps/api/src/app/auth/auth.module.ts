@@ -1,22 +1,47 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { UsersModule } from '../users/users.module';
+import { AUTH_OPTIONS, authOptionsFromEnv } from './auth.options';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import {
+  GoogleAuthLibraryVerifier,
+  GoogleTokenVerifier,
+} from './google-token-verifier';
 import { JwtAuthGuard } from './jwt-auth.guard';
+
+const DEV_SECRET = 'dev-only-secret-change-me';
+
+function jwtSecret(): string {
+  const secret = process.env.JWT_SECRET;
+  // In production a missing secret would mean tokens anyone can forge: refuse to start.
+  if (!secret && process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET must be set in production');
+  }
+  return secret ?? DEV_SECRET;
+}
 
 @Module({
   imports: [
+    UsersModule,
     JwtModule.register({
-      // Symmetric HS256: the same secret signs and verifies. Dev-only fallback.
-      secret: process.env.JWT_SECRET ?? 'dev-only-secret-change-me',
+      // Symmetric HS256: the same secret signs and verifies.
+      secret: jwtSecret(),
       signOptions: { expiresIn: '15m' }, // short-lived access token
     }),
+    // A generous global limit (per IP): 300 requests a minute. Auth routes are stricter.
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
   ],
   controllers: [AuthController],
   providers: [
     AuthService,
-    { provide: APP_GUARD, useClass: JwtAuthGuard }, // global guard with DI (unlike app.useGlobalGuards)
+    { provide: AUTH_OPTIONS, useFactory: authOptionsFromEnv },
+    { provide: GoogleTokenVerifier, useClass: GoogleAuthLibraryVerifier },
+    // Global guards with DI (unlike app.useGlobalGuards). Rate limit first, then the JWT.
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
   ],
 })
 export class AuthModule {}

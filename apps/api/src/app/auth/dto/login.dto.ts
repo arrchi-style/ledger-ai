@@ -1,13 +1,15 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class LoginDto {
-  @ApiProperty({ example: 'demo@ledger.local' })
+  @ApiProperty({ example: 'me@example.com' })
   @IsEmail()
   email!: string;
 
-  @ApiProperty({ example: 'demo-password' })
+  // No length rule beyond "not empty": a login form must not reveal the password policy.
+  @ApiProperty()
   @IsString()
-  @MinLength(6)
+  @MinLength(1)
+  @MaxLength(200)
   password!: string;
 }

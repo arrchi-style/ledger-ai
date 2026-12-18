@@ -12,6 +12,11 @@ export const authGuard: CanActivateFn = (_route, state) =>
     queryParams: { returnUrl: state.url },
   });
 
+/** Pages that change data (Import): the demo is read-only, so it goes back to the feed. */
+export const notDemoGuard: CanActivateFn = () =>
+  !inject(AuthService).isDemo() ||
+  inject(Router).createUrlTree(['/transactions']);
+
 /** The login page itself: already signed in → go to the app. */
 export const guestGuard: CanActivateFn = () =>
   !inject(AuthService).isAuthenticated() ||

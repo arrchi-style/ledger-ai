@@ -1,23 +1,37 @@
-// Fills an empty database with the same demo data the web app shows. Run: npm run db:seed
-// Never touches a database that already has rows, so it is safe to re-run.
+// The showcase account for people trying the app (interviewers): the demo user and fake data.
+// Run: npm run db:seed. Safe to re-run: it never touches anyone else, and only fills the demo
+// user's feed when it is empty.
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { buildDemoTransactions } from '@ledger-ai/shared/models';
 import { PrismaClient } from '../src/generated/prisma/client';
+
+// Same id as the migration and DEMO_USER_ID in the API.
+const DEMO_USER_ID = '00000000-0000-4000-8000-0000000de300';
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env['DATABASE_URL'] }),
 });
 
 async function main(): Promise<void> {
-  const existing = await prisma.transaction.count();
+  // No password: the demo signs in through POST /auth/demo and is read-only.
+  await prisma.user.upsert({
+    where: { id: DEMO_USER_ID },
+    update: { isDemo: true },
+    create: { id: DEMO_USER_ID, email: 'demo@ledger.local', isDemo: true },
+  });
+
+  const existing = await prisma.transaction.count({
+    where: { userId: DEMO_USER_ID },
+  });
   if (existing > 0) {
-    console.log(`Skipped: ${existing} transactions already in the database.`);
+    console.log(`Skipped: the demo user already has ${existing} transactions.`);
     return;
   }
   // Demo ids ('demo-1') are not UUIDs: let the database generate them.
   const { count } = await prisma.transaction.createMany({
     data: buildDemoTransactions().map((t) => ({
+      userId: DEMO_USER_ID,
       source: t.source,
       bookedAt: new Date(t.bookedAt),
       description: t.description,

@@ -1,7 +1,18 @@
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpClient,
+  provideHttpClient,
+  withInterceptors,
+} from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ApiError, apiErrorInterceptor, backoffMs } from './api-error.interceptor';
+import {
+  ApiError,
+  apiErrorInterceptor,
+  backoffMs,
+} from './api-error.interceptor';
 
 describe('apiErrorInterceptor', () => {
   let http: HttpClient;
@@ -28,12 +39,16 @@ describe('apiErrorInterceptor', () => {
     let result: unknown;
     http.get('/api/transactions').subscribe((data) => (result = data));
 
-    backend.expectOne('/api/transactions').flush(null, { status: 503, statusText: 'Unavailable' });
+    backend
+      .expectOne('/api/transactions')
+      .flush(null, { status: 503, statusText: 'Unavailable' });
     vi.advanceTimersByTime(backoffMs(1) - 1);
     backend.expectNone('/api/transactions'); // still waiting
     vi.advanceTimersByTime(1);
 
-    backend.expectOne('/api/transactions').flush(null, { status: 502, statusText: 'Bad Gateway' });
+    backend
+      .expectOne('/api/transactions')
+      .flush(null, { status: 502, statusText: 'Bad Gateway' });
     vi.advanceTimersByTime(backoffMs(2));
 
     backend.expectOne('/api/transactions').flush([{ id: '1' }]);
@@ -44,21 +59,32 @@ describe('apiErrorInterceptor', () => {
     let error: unknown;
     http.get('/api/transactions').subscribe({ error: (e) => (error = e) });
 
-    backend.expectOne('/api/transactions').flush(null, { status: 500, statusText: 'Error' });
+    backend
+      .expectOne('/api/transactions')
+      .flush(null, { status: 500, statusText: 'Error' });
     vi.advanceTimersByTime(backoffMs(1));
-    backend.expectOne('/api/transactions').flush(null, { status: 500, statusText: 'Error' });
+    backend
+      .expectOne('/api/transactions')
+      .flush(null, { status: 500, statusText: 'Error' });
     vi.advanceTimersByTime(backoffMs(2));
-    backend.expectOne('/api/transactions').flush(null, { status: 500, statusText: 'Error' });
+    backend
+      .expectOne('/api/transactions')
+      .flush(null, { status: 500, statusText: 'Error' });
 
     expect(error).toBeInstanceOf(ApiError);
-    expect(error).toMatchObject({ status: 500, message: expect.stringContaining('server') });
+    expect(error).toMatchObject({
+      status: 500,
+      message: expect.stringContaining('server'),
+    });
   });
 
   it('never retries a POST, even on 5xx', () => {
     let error: unknown;
     http.post('/api/transactions', {}).subscribe({ error: (e) => (error = e) });
 
-    backend.expectOne('/api/transactions').flush(null, { status: 503, statusText: 'Unavailable' });
+    backend
+      .expectOne('/api/transactions')
+      .flush(null, { status: 503, statusText: 'Unavailable' });
     vi.advanceTimersByTime(10_000);
 
     expect(error).toMatchObject({ status: 503 });
@@ -66,13 +92,41 @@ describe('apiErrorInterceptor', () => {
 
   it('does not retry a 4xx and passes the NestJS validation messages through', () => {
     let error: unknown;
-    http.get('/api/transactions?month=bad').subscribe({ error: (e) => (error = e) });
+    http
+      .get('/api/transactions?month=bad')
+      .subscribe({ error: (e) => (error = e) });
 
     backend
       .expectOne('/api/transactions?month=bad')
-      .flush({ message: ['month must be YYYY-MM', 'page must be positive'] }, { status: 400, statusText: 'Bad Request' });
+      .flush(
+        { message: ['month must be YYYY-MM', 'page must be positive'] },
+        { status: 400, statusText: 'Bad Request' },
+      );
     vi.advanceTimersByTime(10_000);
 
-    expect(error).toMatchObject({ status: 400, message: 'month must be YYYY-MM. page must be positive' });
+    expect(error).toMatchObject({
+      status: 400,
+      message: 'month must be YYYY-MM. page must be positive',
+    });
+  });
+
+  it("keeps the API's reason for a 403, with a generic fallback", () => {
+    const errors: unknown[] = [];
+    http.post('/api/imports', {}).subscribe({ error: (e) => errors.push(e) });
+    backend
+      .expectOne('/api/imports')
+      .flush(
+        { message: 'The demo is read-only.' },
+        { status: 403, statusText: 'Forbidden' },
+      );
+    http.post('/api/imports', {}).subscribe({ error: (e) => errors.push(e) });
+    backend
+      .expectOne('/api/imports')
+      .flush(null, { status: 403, statusText: 'Forbidden' });
+
+    expect(errors.map((e) => (e as ApiError).message)).toEqual([
+      'The demo is read-only.',
+      'You do not have access to this.',
+    ]);
   });
 });

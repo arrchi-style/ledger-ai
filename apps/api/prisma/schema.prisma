@@ -38,8 +38,28 @@ enum Category {
   other
 }
 
+/// A person with their own transactions. Signs in with a password, Google, or both.
+model User {
+  id           String        @id @default(uuid()) @db.Uuid
+  /// Stored lowercased: "Me@Gmail.com" and "me@gmail.com" are one account.
+  email        String        @unique
+  /// scrypt hash (salt and parameters inside). Null for Google-only accounts.
+  passwordHash String?       @map("password_hash")
+  /// Google's stable user id (`sub`): emails can change, this cannot.
+  googleSub    String?       @unique @map("google_sub")
+  /// The public showcase account: read-only, signs in without a password.
+  isDemo       Boolean       @default(false) @map("is_demo")
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  transactions Transaction[]
+
+  @@map("users")
+}
+
 model Transaction {
   id             String   @id @default(uuid()) @db.Uuid
+  /// Owner. Every query filters by it: one user never sees another's rows.
+  userId         String   @map("user_id") @db.Uuid
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   source         Source
   bookedAt       DateTime @map("booked_at") @db.Timestamptz(3)
   description    String
@@ -56,13 +76,16 @@ model Transaction {
   /// Merchant Category Code from the bank statement; null for cash entries.
   mcc            Int?
   /// sha256 of the statement row: re-importing the same file adds nothing. Null for manual entries
-  /// (a unique index allows any number of NULLs in Postgres).
-  importHash     String?  @unique @map("import_hash")
+  /// (a unique index allows any number of NULLs in Postgres). Unique per user, not globally:
+  /// two people importing the same shared-card statement must not collide (or learn about each other).
+  importHash     String?  @map("import_hash")
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  // Feed: newest first, optionally narrowed by source.
-  @@index([bookedAt(sort: Desc)])
-  @@index([source, bookedAt(sort: Desc)])
+  // Feed: one user's rows, newest first, optionally narrowed by source.
+  // user_id leads both indexes: every query has it.
+  @@unique([userId, importHash])
+  @@index([userId, bookedAt(sort: Desc)])
+  @@index([userId, source, bookedAt(sort: Desc)])
   @@map("transactions")
 }

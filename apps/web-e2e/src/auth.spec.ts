@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { DEMO_EMAIL, DEMO_PASSWORD, mockApi, signIn } from './support/mock-api';
+import { USER_EMAIL, USER_PASSWORD, mockApi, signIn } from './support/mock-api';
 
 test('sends a guest to sign in and back to the page they asked for', async ({
   page,
@@ -8,12 +8,12 @@ test('sends a guest to sign in and back to the page they asked for', async ({
   await page.goto('/transactions');
   await expect(page).toHaveURL(/\/login\?returnUrl=%2Ftransactions$/);
 
-  await page.getByLabel('Email').fill(DEMO_EMAIL);
+  await page.getByLabel('Email').fill(USER_EMAIL);
   await page.getByLabel('Password').fill('wrong-password');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('alert')).toHaveText('Wrong email or password.');
 
-  await page.getByLabel('Password').fill(DEMO_PASSWORD);
+  await page.getByLabel('Password').fill(USER_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/transactions$/);
   await expect(page.getByText('Silpo').first()).toBeVisible();
@@ -28,4 +28,35 @@ test('an expired session returns the user to sign in with a note', async ({
 
   await expect(page).toHaveURL(/\/login\?.*expired=true/);
   await expect(page.getByText('Your session has expired')).toBeVisible();
+});
+
+test('the demo opens with one click, read-only, without Import', async ({
+  page,
+}) => {
+  await mockApi(page);
+  await page.goto('/login');
+
+  await page.getByRole('button', { name: 'Try the demo' }).click();
+
+  await expect(page).toHaveURL(/\/transactions$/);
+  await expect(page.getByRole('note')).toContainText('read-only');
+  await expect(page.getByRole('link', { name: 'Import' })).toHaveCount(0);
+
+  // Typing the address does not help either: the guard sends the demo back to the feed.
+  await page.goto('/import');
+  await expect(page).toHaveURL(/\/transactions$/);
+});
+
+test('a new user signs up and starts at Import', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/login');
+  await page.getByRole('link', { name: 'Create one' }).click();
+
+  await page.getByLabel('Email').fill(USER_EMAIL);
+  await page.getByLabel('Password (at least').fill(USER_PASSWORD);
+  await page.getByLabel('Repeat password').fill(USER_PASSWORD);
+  await page.getByRole('button', { name: 'Create account' }).click();
+
+  await expect(page).toHaveURL(/\/import$/);
+  await expect(page.getByRole('link', { name: 'Import' })).toBeVisible();
 });
