@@ -149,3 +149,30 @@ npx nx e2e web-e2e -- --project=chromium
   The same table fills in the UAH amount for Wise and Binance, whose statements have none.
 - **Month boundaries in the user's time zone.** Months are UTC ranges today, so a purchase at
   00:30 Kyiv time on the 1st counts in the previous month. A time zone setting would fix that.
+- **Click a category in "Spent" to filter by it.** The summary rows become buttons that set the
+  same category filter as the dropdown (click again or reset to clear); `aria-pressed` shows the
+  active one. The first thing a new user tries on that page.
+- **Who is signed in.** The header shows the account (name from Google, otherwise the email) with
+  a small menu: Rules, Sign out. Needed once there are several accounts on one deploy.
+- **Ukrainian and English.** A language switch in the header; the first visit picks the language
+  from the browser (`navigator.languages`), the choice is saved per user. Angular's built-in i18n
+  builds one bundle per locale (fast, but a page reload to switch), a runtime library switches
+  instantly: decide when building it. Dates and money follow the locale, category names too.
+- **Access for friends, later a monthly subscription.** Today `ALLOWED_EMAILS` invites people by
+  hand. Next: invite links created in the app, then a paid plan (Stripe Checkout + webhooks, a
+  `subscriptions` table with the period end; an expired plan turns the account read-only, data is
+  never deleted). Needs terms, a privacy policy and a support address before taking money.
+- **Family budget.** A *household* that users join by invitation (a link or an email, accepted by
+  the invitee). Rather than a separate page, one switch in the header: **Me / Family**. The same
+  feed, summary and budget then show everyone's rows together, with an avatar per row and a filter
+  by member. Each person still owns their rows and imports; the household only grants viewing.
+  - Salaries and spending of both partners; money moved between partners is an internal transfer
+    of the household (not spending in the family view, still visible in each personal view).
+  - Roles: *adult* (sees and edits the household budget) and *child*. A child account sees only
+    its own pocket money: allowances an adult records ("50 ₴ every Monday"), its own spending and
+    what is left, nothing from the adults' accounts. A stranger who borrows the child's phone sees
+    nothing about the family.
+  - Model: `households`, `household_members(household_id, user_id, role)`, `invitations` (token,
+    expiry, one use). Every query keeps the user filter; the family view widens it to the member
+    ids the role allows, checked on the server, never trusted from the client.
+  - Optional: per-account sharing ("keep my Binance private") before everything is shared.
