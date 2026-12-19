@@ -28,6 +28,12 @@ export const SOURCES_WITH_TIME_ZONE: readonly ImportSource[] = ['binance'];
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
 /**
+ * Most files picked for one import. Each is still its own request (short, at most 2 MB): a year
+ * of Wise is one file per currency, plus Monobank and Binance, well under this.
+ */
+export const MAX_IMPORT_FILES = 20;
+
+/**
  * A line that could not be read. Only the line number and a reason, never values from the
  * file: errors are shown in the UI and may end up in logs.
  */

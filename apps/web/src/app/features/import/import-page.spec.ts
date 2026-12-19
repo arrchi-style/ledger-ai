@@ -2,6 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   HttpTestingController,
   provideHttpClientTesting,
+  type TestRequest,
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -38,6 +39,12 @@ const preview: ImportPreview = {
   ],
 };
 
+const csv = (name: string, size?: number) => {
+  const file = new File(['csv'], name, { type: 'text/csv' });
+  if (size) Object.defineProperty(file, 'size', { value: size });
+  return file;
+};
+
 describe('ImportPage', () => {
   let fixture: ComponentFixture<ImportPage>;
   let backend: HttpTestingController;
@@ -62,185 +69,234 @@ describe('ImportPage', () => {
   const button = (name: RegExp) =>
     [...el.querySelectorAll('button')].find((b) =>
       name.test(b.textContent ?? ''),
-    ) as HTMLButtonElement;
+    ) as HTMLButtonElement | undefined;
+  const card = (name: string) =>
+    el.querySelector(`li[aria-label="${name}"]`) as HTMLElement | null;
+  const settle = () => fixture.whenStable();
 
-  async function chooseFile(content = 'csv', size?: number): Promise<File> {
-    const file = new File([content], 'statement.csv', { type: 'text/csv' });
-    if (size) Object.defineProperty(file, 'size', { value: size });
+  async function choose(...files: File[]): Promise<void> {
     const input = el.querySelector('input[type=file]') as HTMLInputElement;
     Object.defineProperty(input, 'files', {
-      value: { item: () => file, length: 1 },
+      configurable: true,
+      value: { length: files.length, item: (i: number) => files[i] ?? null },
     });
     input.dispatchEvent(new Event('change'));
-    await fixture.whenStable();
-    return file;
+    await settle();
   }
 
-  async function submitPreview(): Promise<void> {
-    button(/Preview/).click();
-    await fixture.whenStable();
+  /** The one preview request in flight: the page reads one file at a time. */
+  function nextPreview(): TestRequest {
     const req = backend.expectOne('/api/imports/preview');
-    const body = req.request.body as FormData;
-    // No bank picker: the server recognizes the statement.
-    expect(body.get('source')).toBeNull();
-    expect(body.get('file')).toBeInstanceOf(File);
-    req.flush(preview);
-    await fixture.whenStable();
+    return req;
   }
 
-  describe('recognized bank and time zone', () => {
-    const device = String(-new Date().getTimezoneOffset());
+  async function answer(
+    req: TestRequest,
+    body: Partial<ImportPreview> = {},
+  ): Promise<FormData> {
+    const form = req.request.body as FormData;
+    req.flush({ ...preview, ...body });
+    await settle();
+    return form;
+  }
+
+  it('reads every picked file in turn, without a bank picker', async () => {
+    await choose(csv('mono.csv'), csv('wise-usd.csv'));
+    expect(card('mono.csv')?.textContent).toContain('Reading…');
+    expect(card('wise-usd.csv')?.textContent).toContain('Reading…');
+
+    const first = await answer(nextPreview());
+    expect((first.get('file') as File).name).toBe('mono.csv');
+    // No bank picker: the server recognizes each statement.
+    expect(first.get('source')).toBeNull();
+    expect(first.get('utcOffsetMinutes')).toBe(
+      String(-new Date().getTimezoneOffset()),
+    );
+
+    const second = await answer(nextPreview(), { source: 'wise' });
+    expect((second.get('file') as File).name).toBe('wise-usd.csv');
+
+    expect(card('mono.csv')?.textContent).toContain('Monobank statement');
+    expect(card('wise-usd.csv')?.textContent).toContain('Wise statement');
+    expect(button(/Import 2 new rows from 2 files/)?.disabled).toBe(false);
+  });
+
+  it('shows counts, line errors and the rows of a file, duplicates marked', async () => {
+    await choose(csv('mono.csv'));
+    await answer(nextPreview());
+
+    const item = card('mono.csv') as HTMLElement;
+    expect(item.querySelector('.counts')?.textContent).toMatch(
+      /1 new\s*·\s*1 already imported\s*·\s*1 error/,
+    );
+    expect(item.querySelector('.errors')?.textContent).toContain(
+      'Line 4: invalid date',
+    );
+    expect(item.querySelector('summary')?.textContent).toContain('Show 2 rows');
+    const rows = item.querySelectorAll('tbody tr');
+    expect(rows).toHaveLength(2);
+    expect(rows[1].classList).toContain('duplicate');
+    expect(rows[0].textContent).toContain('IDR');
+    expect(button(/^\s*Import 1 new row\s*$/)).toBeTruthy();
+  });
+
+  it('a file the server cannot read does not stop the others', async () => {
+    await choose(csv('photo.csv'), csv('mono.csv'));
+    nextPreview().flush(
+      { message: 'Unknown statement format' },
+      { status: 422, statusText: 'Unprocessable' },
+    );
+    await settle();
+    await answer(nextPreview());
+
+    expect(
+      card('photo.csv')?.querySelector('[role=alert]')?.textContent,
+    ).toContain('Unknown statement format');
+    expect(button(/Import 1 new row/)?.disabled).toBe(false);
+  });
+
+  it('refuses a file over 2 MB without uploading it', async () => {
+    await choose(csv('huge.csv', 3 * 1024 * 1024));
+    backend.expectNone('/api/imports/preview');
+    expect(card('huge.csv')?.textContent).toContain('larger than 2 MB');
+    expect(button(/Import/)?.disabled).toBe(true);
+  });
+
+  it('does not list the same file twice', async () => {
+    const file = csv('mono.csv');
+    await choose(file);
+    await answer(nextPreview());
+    await choose(file);
+    backend.expectNone('/api/imports/preview');
+    expect(el.querySelectorAll('li[aria-label]')).toHaveLength(1);
+  });
+
+  it('takes at most 20 files and says how many were left out', async () => {
+    await choose(...Array.from({ length: 22 }, (_, i) => csv(`f${i}.csv`)));
+    expect(el.querySelectorAll('li[aria-label]')).toHaveLength(20);
+    expect(el.querySelector('[role=alert]')?.textContent).toContain(
+      '2 files were left out',
+    );
+    for (let i = 0; i < 20; i++) await answer(nextPreview());
+  });
+
+  it('imports the files one after another and sums up', async () => {
+    await choose(csv('mono.csv'), csv('wise-usd.csv'));
+    await answer(nextPreview());
+    await answer(nextPreview(), { source: 'wise' });
+
+    button(/Import 2 new rows from 2 files/)?.click();
+    await settle();
+    // Only the first commit is in flight: the second waits for it.
+    const first = backend.expectOne('/api/imports');
+    expect((first.request.body as FormData).get('source')).toBe('monobank');
+    expect(button(/Importing…/)?.disabled).toBe(true);
+    first.flush({ inserted: 1, duplicates: 1, errors: [] });
+    await settle();
+
+    const second = backend.expectOne('/api/imports');
+    expect((second.request.body as FormData).get('source')).toBe('wise');
+    second.flush({ inserted: 0, duplicates: 1, errors: [] });
+    await settle();
+
+    expect(card('mono.csv')?.textContent).toContain('Imported 1 row');
+    expect(el.querySelector('[role=status]')?.textContent).toMatch(
+      /Imported 1 row\s*from 2 files/,
+    );
+    expect(el.querySelector('[role=status]')?.textContent).toContain(
+      '2 already imported, skipped',
+    );
+    expect(el.querySelector('a[href="/transactions"]')).toBeTruthy();
+  });
+
+  it('keeps a file whose import failed, so it can be tried again', async () => {
+    await choose(csv('mono.csv'));
+    await answer(nextPreview());
+
+    button(/Import 1 new row/)?.click();
+    await settle();
+    backend
+      .expectOne('/api/imports')
+      .flush(
+        { message: 'NBU exchange rates are unavailable' },
+        { status: 503, statusText: 'Unavailable' },
+      );
+    // The error goes through the interceptor's retry logic: one more turn to land.
+    await settle();
+    await settle();
+
+    expect(
+      card('mono.csv')?.querySelector('[role=alert]')?.textContent,
+    ).toContain('The server is having trouble'); // 5xx: the interceptor's own text
+    expect(el.querySelector('[role=status]')?.textContent).toContain(
+      '1 file failed',
+    );
+    expect(button(/Import 1 new row/)?.disabled).toBe(false);
+  });
+
+  describe('time zone', () => {
     const zoneSelect = () =>
       el.querySelector(
-        'select[aria-describedby=time-zone-hint]',
+        'select[aria-describedby^=zone-hint]',
       ) as HTMLSelectElement | null;
 
-    async function previewAs(source: 'binance' | 'monobank') {
-      await chooseFile();
-      button(/Preview/).click();
-      await fixture.whenStable();
-      const req = backend.expectOne('/api/imports/preview');
-      const body = req.request.body as FormData;
-      req.flush({ ...preview, source });
-      await fixture.whenStable();
-      return body;
-    }
-
-    it('names the recognized bank in the preview', async () => {
-      await previewAs('monobank');
-      expect(el.querySelector('#preview-title')?.textContent).toContain(
-        'Monobank statement',
-      );
-    });
-
-    it("sends this device's offset with the first preview", async () => {
-      const body = await previewAs('binance');
-      expect(body.get('utcOffsetMinutes')).toBe(device);
-    });
-
-    it('asks the time zone only for Binance', async () => {
-      expect(zoneSelect()).toBeNull();
-      await previewAs('monobank');
+    it('is asked only for Binance', async () => {
+      await choose(csv('mono.csv'));
+      await answer(nextPreview());
       expect(zoneSelect()).toBeNull();
     });
 
-    it('reads a Binance file again in the zone the user picks, and imports in it', async () => {
-      await previewAs('binance');
-      expect(zoneSelect()?.value).toBe(device);
+    it('reads a Binance file again in the zone picked, and imports in it', async () => {
+      await choose(csv('binance.csv'));
+      await answer(nextPreview(), { source: 'binance' });
+      expect(zoneSelect()?.value).toBe(String(-new Date().getTimezoneOffset()));
 
       const zone = zoneSelect() as HTMLSelectElement;
       zone.value = '480';
       zone.dispatchEvent(new Event('change'));
-      await fixture.whenStable();
-      const again = backend.expectOne('/api/imports/preview');
-      expect((again.request.body as FormData).get('utcOffsetMinutes')).toBe(
-        '480',
-      );
-      again.flush({ ...preview, source: 'binance' });
-      await fixture.whenStable();
+      await settle();
+      const again = await answer(nextPreview(), { source: 'binance' });
+      expect(again.get('utcOffsetMinutes')).toBe('480');
 
-      button(/Import 1 new row/).click();
-      await fixture.whenStable();
+      button(/Import 1 new row/)?.click();
+      await settle();
       const commit = backend.expectOne('/api/imports');
       const body = commit.request.body as FormData;
       expect(body.get('source')).toBe('binance');
       expect(body.get('utcOffsetMinutes')).toBe('480');
       commit.flush({ inserted: 1, duplicates: 0, errors: [] });
+      await settle();
     });
   });
 
-  it('enables Preview only after a file is chosen', async () => {
-    expect(button(/Preview/).disabled).toBe(true);
-    await chooseFile();
-    expect(button(/Preview/).disabled).toBe(false);
+  it('removes one file, and Cancel clears them all', async () => {
+    await choose(csv('a.csv'), csv('b.csv'));
+    await answer(nextPreview());
+    await answer(nextPreview());
+
+    (
+      el.querySelector('button[aria-label="Remove a.csv"]') as HTMLElement
+    ).click();
+    await settle();
+    expect(card('a.csv')).toBeNull();
+    expect(card('b.csv')).toBeTruthy();
+
+    button(/Cancel/)?.click();
+    await settle();
+    expect(el.querySelectorAll('li[aria-label]')).toHaveLength(0);
   });
 
-  it('shows counts, line errors and marks duplicates', async () => {
-    await chooseFile();
-    await submitPreview();
-
-    expect(el.querySelector('.counts')?.textContent).toMatch(
-      /1 new\s*·\s*1 already imported\s*·\s*1 error/,
-    );
-    expect(el.querySelector('.errors')?.textContent).toContain(
-      'Line 4: invalid date',
-    );
-    const rows = el.querySelectorAll('tbody tr');
-    expect(rows).toHaveLength(2);
-    expect(rows[1].classList).toContain('duplicate');
-    expect(rows[0].textContent).toContain('IDR');
-    expect(button(/Import 1 new row/)).toBeTruthy();
-  });
-
-  it('imports the same file and shows the result', async () => {
-    await chooseFile();
-    await submitPreview();
-
-    button(/Import 1 new row/).click();
-    await fixture.whenStable();
-    backend
-      .expectOne((r) => r.url === '/api/imports' && r.method === 'POST')
-      .flush({ inserted: 1, duplicates: 1, errors: [] });
-    await fixture.whenStable();
-
-    expect(el.querySelector('[role=status]')?.textContent).toContain(
-      'Imported 1 row.',
-    );
-    expect(el.querySelector('a[href="/transactions"]')).toBeTruthy();
-  });
-
-  it('keeps the preview when the import fails, so it can be retried', async () => {
-    await chooseFile();
-    await submitPreview();
-
-    button(/Import 1 new row/).click();
-    await fixture.whenStable();
-    backend
-      .expectOne('/api/imports')
-      .flush(
-        { message: 'Nothing to import' },
-        { status: 422, statusText: 'Unprocessable' },
-      );
-    await fixture.whenStable();
-
-    expect(el.querySelector('[role=alert]')?.textContent).toContain(
-      'Nothing to import',
-    );
-    expect(button(/Import 1 new row/).disabled).toBe(false);
-  });
-
-  it('shows the server message when the preview is rejected', async () => {
-    await chooseFile();
-    button(/Preview/).click();
-    await fixture.whenStable();
-    backend
-      .expectOne('/api/imports/preview')
-      .flush(
-        { message: 'The file is not UTF-8 text' },
-        { status: 400, statusText: 'Bad Request' },
-      );
-    await fixture.whenStable();
-
-    expect(el.querySelector('[role=alert]')?.textContent).toContain(
-      'not UTF-8',
-    );
-    expect(el.querySelector('table')).toBeNull();
-  });
-
-  it('refuses a file over 2 MB without uploading it', async () => {
-    await chooseFile('x', 3 * 1024 * 1024);
-    expect(el.querySelector('[role=alert]')?.textContent).toContain(
-      'larger than 2 MB',
-    );
-    expect(button(/Preview/).disabled).toBe(true);
-  });
-
-  it('cancel returns to an empty form', async () => {
-    await chooseFile();
-    await submitPreview();
-    button(/Cancel/).click();
-    await fixture.whenStable();
-    expect(el.querySelector('table')).toBeNull();
-    expect(button(/Preview/).disabled).toBe(true);
+  it('drops the answer for a file removed while it was being read', async () => {
+    await choose(csv('a.csv'), csv('b.csv'));
+    const inFlight = nextPreview();
+    (
+      el.querySelector('button[aria-label="Remove a.csv"]') as HTMLElement
+    ).click();
+    await settle();
+    await answer(inFlight);
+    expect(card('a.csv')).toBeNull();
+    // The next file is read as soon as the first answer is in.
+    await answer(nextPreview());
+    expect(card('b.csv')?.textContent).toContain('Monobank statement');
   });
 });

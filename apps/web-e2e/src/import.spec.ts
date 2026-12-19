@@ -21,14 +21,15 @@ test.describe('statement import', () => {
   }) => {
     await page.goto('/');
     await page.getByRole('link', { name: 'Import' }).click();
-    await expect(page.locator('h1')).toHaveText('Import a statement');
+    await expect(page.locator('h1')).toHaveText('Import statements');
 
-    await page.getByLabel('Statement (CSV)').setInputFiles(statement);
-    await page.getByRole('button', { name: 'Preview' }).click();
+    // Read as soon as it is picked: no Preview button.
+    await page.getByLabel('Statements (CSV)').setInputFiles(statement);
 
     await expect(
       page.getByText(/1 new · 1 already imported · 0 errors/),
     ).toBeVisible();
+    await page.getByText('Show 2 rows').click();
     await expect(
       page.getByRole('row', { name: /Warung Makan Sari/ }),
     ).toBeVisible();
@@ -41,6 +42,29 @@ test.describe('statement import', () => {
 
     await page.getByRole('link', { name: 'View transactions' }).click();
     await expect(page).toHaveURL(/\/transactions$/);
+  });
+
+  test('imports several statements picked at once', async ({ page }) => {
+    await page.goto('/import');
+    await page.getByLabel('Statements (CSV)').setInputFiles([
+      { ...statement, name: 'monobank.csv' },
+      { ...statement, name: 'wise-usd.csv' },
+    ]);
+
+    await expect(
+      page.getByRole('listitem', { name: 'monobank.csv' }),
+    ).toContainText('Monobank statement');
+    await expect(
+      page.getByRole('listitem', { name: 'wise-usd.csv' }),
+    ).toContainText('1 new');
+
+    await page
+      .getByRole('button', { name: 'Import 2 new rows from 2 files' })
+      .click();
+    await expect(page.getByRole('status')).toContainText(
+      /Imported 2 rows\s*from 2 files/,
+    );
+    await expect(page.getByText('✓ Imported 1 row')).toHaveCount(2);
   });
 });
 

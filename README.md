@@ -62,7 +62,8 @@ npx nx e2e web-e2e -- --project=chromium
    (Binance: `tools/binance-check.ts <file> 480`, the last argument being the export's time zone
    in minutes from UTC; Wise: `tools/wise-check.ts`; give it two exports of the same balance and period, one with
    fees included and one with fees shown separately, to check that both become the same rows).
-3. Sign in to your own account, open **Import**, choose the file, check the preview, import.
+3. Sign in to your own account, open **Import**, pick one or several files (the bank is recognized
+   from each), check the previews, import.
    Rows belong to your account only; importing an overlapping statement later adds only new rows.
 4. Fix what the MCC cannot know: ✎ on a row → category and **Own transfer**. Tick
    **Apply to all** to save it as a rule: every row with that exact description changes now, and
@@ -124,9 +125,10 @@ npx nx e2e web-e2e -- --project=chromium
    - Own transfers ✅: per-user description rules (`GET/POST /api/rules`, `DELETE /api/rules/:id`),
      applied to existing rows when saved and to every import; row editor and a Rules page.
    - NBU exchange rates ✅: Wise and Binance statements have no UAH amount, so it is computed at
-     the official rate of the booking day (Kyiv date). Cached in the `exchange_rates` table: a day
-     is fetched once from bank.gov.ua (all currencies in one request) and kept, since a past rate
-     never changes; a day not published yet is not cached. Exact decimal math in BigInt,
+     the official rate of the booking day (Kyiv date). Cached in the `exchange_rates` table, shared
+     by all users: a day is fetched once from bank.gov.ua and kept, since a past rate never changes;
+     a day not published yet is not cached. Many missing days come in one range request (a year of
+     every currency in ~3 s instead of ~365 daily requests), a few day by day. Exact decimal math in BigInt,
      USDT/USDC priced as USD, NBU down → 503 instead of a half-converted import.
    - Wise parser ✅ (checked with `tools/wise-check.ts` on real USD and IDR statements): one CSV
      per currency balance; dedup by Wise's own id + currency (a conversion has the same id in both
@@ -144,8 +146,12 @@ npx nx e2e web-e2e -- --project=chromium
    - The bank is recognized from the header row (the three formats share no column names), so
      Import has no bank picker; an unknown or changed format is refused with a clear message,
      never parsed as the wrong bank.
+   - Several files at once ✅: the page reads each picked file in turn (one short request per file,
+     so no job queue is needed) and imports them one after another; repeats across files are skipped
+     by the row hash.
    - Next: match P2P trades with their fiat side (a Monobank payment to the seller, a Wise credit
-     from the buyer) so that side stops counting as spending or income; needs the P2P order export.
+     from the buyer) so that side stops counting as spending or income. The P2P order export parser
+     and `tools/p2p-check.ts` are in; the matcher waits for that check on real files.
 4. **AI categorization**: the LLM sees only the merchant name, the user confirms the suggestion.
 5. **AI spending chat**: streaming over SSE, tools `getSpendingSummary` / `findTransactions`.
 
