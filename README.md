@@ -141,6 +141,9 @@ npx nx e2e web-e2e -- --project=chromium
      Funding wallets are left out. Binance writes times in the zone picked at export without saying
      which, so the Import page asks for it (default: this device's, as Binance does) and the server
      stores UTC: the same deposit exported from Bali or from Kyiv stays one row.
+   - The bank is recognized from the header row (the three formats share no column names), so
+     Import has no bank picker; an unknown or changed format is refused with a clear message,
+     never parsed as the wrong bank.
    - Next: match P2P trades with their fiat side (a Monobank payment to the seller, a Wise credit
      from the buyer) so that side stops counting as spending or income; needs the P2P order export.
 4. **AI categorization**: the LLM sees only the merchant name, the user confirms the suggestion.

@@ -16,19 +16,21 @@ import { Observable } from 'rxjs';
 export class ImportsApi {
   private readonly http = inject(HttpClient);
 
-  /** What the import would do; the server writes nothing. */
-  preview(
-    source: ImportSource,
-    file: File,
-    options: ImportOptions = {},
-  ): Observable<ImportPreview> {
+  /**
+   * What the import would do; the server writes nothing. No source: the server recognizes the
+   * bank from the file and says which in `preview.source`.
+   */
+  preview(file: File, options: ImportOptions = {}): Observable<ImportPreview> {
     return this.http.post<ImportPreview>(
       '/api/imports/preview',
-      form(source, file, options),
+      form(undefined, file, options),
     );
   }
 
-  /** Insert the new rows. Idempotent on the server, so a retry cannot duplicate them. */
+  /**
+   * Insert the new rows, as the source the preview recognized. Idempotent on the server, so a
+   * retry cannot duplicate them.
+   */
   commit(
     source: ImportSource,
     file: File,
@@ -42,12 +44,12 @@ export class ImportsApi {
 }
 
 function form(
-  source: ImportSource,
+  source: ImportSource | undefined,
   file: File,
   { utcOffsetMinutes }: ImportOptions,
 ): FormData {
   const body = new FormData();
-  body.append('source', source);
+  if (source) body.append('source', source);
   if (utcOffsetMinutes !== undefined)
     body.append('utcOffsetMinutes', String(utcOffsetMinutes));
   body.append('file', file, file.name);

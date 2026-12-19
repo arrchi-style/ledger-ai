@@ -10,7 +10,6 @@ import {
 import { RouterLink } from '@angular/router';
 import {
   CATEGORIES,
-  IMPORT_SOURCES,
   MAX_IMPORT_BYTES,
   SOURCES,
   SOURCES_WITH_TIME_ZONE,
@@ -18,7 +17,6 @@ import {
   type ImportOptions,
   type ImportPreview,
   type ImportResult,
-  type ImportSource,
 } from '@ledger-ai/shared/models';
 import { ImportsApi } from '../../core/data/imports-api';
 import { ApiError } from '../../core/http/api-error.interceptor';
@@ -98,23 +96,11 @@ const dateTime = new Intl.DateTimeFormat('en-GB', {
           class="card picker"
           (submit)="$event.preventDefault(); showPreview()"
         >
-          <label class="field">
-            <span>Bank</span>
-            <select
-              [value]="source()"
-              (change)="source.set($any($event.target).value)"
-              [disabled]="busy()"
-            >
-              @for (id of sources; track id) {
-                <option [value]="id">{{ sourceInfo[id].label }}</option>
-              }
-            </select>
-          </label>
           @if (needsTimeZone()) {
             <label class="field">
               <span>Statement time zone</span>
               <select
-                (change)="utcOffset.set(+$any($event.target).value)"
+                (change)="changeTimeZone(+$any($event.target).value)"
                 [disabled]="busy()"
                 aria-describedby="time-zone-hint"
               >
@@ -126,8 +112,8 @@ const dateTime = new Intl.DateTimeFormat('en-GB', {
                 }
               </select>
               <small id="time-zone-hint"
-                >As chosen when exporting. Binance suggests this device's
-                zone.</small
+                >As chosen when exporting. Binance suggests this device's zone;
+                changing it reads the file again.</small
               >
             </label>
           }
@@ -154,7 +140,9 @@ const dateTime = new Intl.DateTimeFormat('en-GB', {
 
     @if (preview(); as p) {
       <section class="card" aria-labelledby="preview-title">
-        <h2 id="preview-title">Preview</h2>
+        <h2 id="preview-title">
+          Preview · {{ sourceInfo[p.source].label }} statement
+        </h2>
         <p class="counts">
           <strong>{{ p.newCount }} new</strong> · {{ p.duplicateCount }} already
           imported · {{ p.errors.length }}
@@ -365,23 +353,23 @@ export class ImportPage {
   private readonly fileInput =
     viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
-  protected readonly sources = IMPORT_SOURCES;
   protected readonly sourceInfo = SOURCES;
   protected readonly categories = CATEGORIES;
 
-  protected readonly source = signal<ImportSource>('monobank');
   /** Binance's default at export is the device's zone: the same one the browser reports. */
   private readonly deviceOffset = -new Date().getTimezoneOffset();
   protected readonly utcOffset = signal(this.deviceOffset);
   protected readonly offsetChoices = offsetChoices(this.deviceOffset);
   protected readonly offsetLabel = offsetLabel;
-  protected readonly needsTimeZone = computed(() =>
-    SOURCES_WITH_TIME_ZONE.includes(this.source()),
-  );
-  /** Sent only where the statement needs it, so other banks are unaffected. */
-  private readonly options = computed<ImportOptions>(() =>
-    this.needsTimeZone() ? { utcOffsetMinutes: this.utcOffset() } : {},
-  );
+  /** Asked once the server has recognized a statement whose times need it (Binance). */
+  protected readonly needsTimeZone = computed(() => {
+    const source = this.preview()?.source;
+    return source !== undefined && SOURCES_WITH_TIME_ZONE.includes(source);
+  });
+  /** Always sent: the bank is not known before the server reads the file, which uses it only where needed. */
+  private readonly options = computed<ImportOptions>(() => ({
+    utcOffsetMinutes: this.utcOffset(),
+  }));
   protected readonly file = signal<File | null>(null);
   protected readonly step = signal<Step>({ kind: 'select' });
   protected readonly error = signal<string | null>(null);
@@ -422,7 +410,7 @@ export class ImportPage {
     if (!file) return;
     this.step.set({ kind: 'previewing' });
     this.error.set(null);
-    this.api.preview(this.source(), file, this.options()).subscribe({
+    this.api.preview(file, this.options()).subscribe({
       next: (preview) => this.step.set({ kind: 'preview', preview }),
       error: (e: unknown) => this.fail(e),
     });
@@ -434,7 +422,7 @@ export class ImportPage {
     if (!file || !preview) return;
     this.step.set({ kind: 'importing', preview });
     this.error.set(null);
-    this.api.commit(this.source(), file, this.options()).subscribe({
+    this.api.commit(preview.source, file, this.options()).subscribe({
       next: (result) => this.step.set({ kind: 'done', result }),
       // Back to the preview: the commit is idempotent, so trying again is safe.
       error: (e: unknown) => {
@@ -442,6 +430,11 @@ export class ImportPage {
         this.error.set(messageOf(e));
       },
     });
+  }
+
+  protected changeTimeZone(minutes: number): void {
+    this.utcOffset.set(minutes);
+    this.showPreview(); // the rows' dates and duplicate checks depend on it
   }
 
   protected reset(): void {

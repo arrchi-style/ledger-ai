@@ -54,13 +54,14 @@ describe('ImportsController (HTTP)', () => {
   const upload = (
     path: string,
     file: Buffer,
-    source = 'monobank',
+    /** null: no source field, the server recognizes the bank. */
+    source: string | null = 'monobank',
     fields: Record<string, string> = {},
   ) =>
-    Object.entries(fields)
+    Object.entries(source ? { source, ...fields } : fields)
       .reduce(
         (req, [name, value]) => req.field(name, value),
-        request(app.getHttpServer()).post(path).field('source', source),
+        request(app.getHttpServer()).post(path),
       )
       .attach('file', file, {
         filename: 'statement.csv',
@@ -92,6 +93,19 @@ describe('ImportsController (HTTP)', () => {
 
   it('rejects a source without a parser', async () => {
     await upload('/imports/preview', fixture, 'cash').expect(400);
+  });
+
+  it('recognizes the bank when no source is sent', async () => {
+    // Not Monobank: the helper's default source must not be what makes this pass.
+    const wise = readFileSync(
+      join(__dirname, 'parsers/fixtures/wise-usd-fees-included.csv'),
+    );
+    const { body } = await upload('/imports/preview', wise, null).expect(200);
+    expect(body.source).toBe('wise');
+  });
+
+  it('answers 422 for a file it does not recognize', async () => {
+    await upload('/imports/preview', Buffer.from('a,b\n1,2'), null).expect(422);
   });
 
   describe('statement time zone (Binance)', () => {

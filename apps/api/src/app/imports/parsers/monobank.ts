@@ -34,6 +34,23 @@ type Columns = Record<
   number
 >;
 
+/** True for a Monobank header in any known language, whatever the card's currency. */
+export function isMonobankHeader(header: readonly string[]): boolean {
+  const names = header.map((h) => h.trim());
+  return Object.values(HEADERS).some(
+    (spec) =>
+      names.some((n) => spec.cardAmount.test(n)) &&
+      [
+        spec.date,
+        spec.description,
+        spec.mcc,
+        spec.amount,
+        spec.currency,
+        spec.balance,
+      ].every((name) => names.includes(name)),
+  );
+}
+
 function findColumns(
   header: readonly string[],
 ): { columns: Columns; cardCurrency: string } | string {

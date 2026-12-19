@@ -38,7 +38,7 @@ const statementUpload = FileInterceptor('file', {
 const multipartBody = {
   schema: {
     type: 'object',
-    required: ['source', 'file'],
+    required: ['file'],
     properties: {
       source: { type: 'string', enum: [...IMPORT_SOURCES] },
       utcOffsetMinutes: { type: 'integer', example: 480 },

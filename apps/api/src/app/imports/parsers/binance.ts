@@ -110,6 +110,11 @@ function findColumns(header: readonly string[]): Columns | undefined {
   return undefined;
 }
 
+/** True for a Binance transaction history header, Ukrainian or English. */
+export function isBinanceHeader(header: readonly string[]): boolean {
+  return findColumns(header) !== undefined;
+}
+
 export function parseBinanceCsv(
   text: string,
   { utcOffsetMinutes = 0 }: ImportOptions = {},

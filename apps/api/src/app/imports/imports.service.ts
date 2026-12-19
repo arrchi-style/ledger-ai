@@ -18,6 +18,7 @@ import {
 } from '../transactions/transactions.repository';
 import { parseMonobankCsv } from './parsers/monobank';
 import type { ParseError, ParsedRow, ParseResult } from './parsers/parsed-row';
+import { detectSource } from './parsers/detect-source';
 import { rowHash } from './parsers/row-hash';
 import { parseBinanceCsv } from './parsers/binance';
 import { parseWiseCsv } from './parsers/wise';
@@ -48,13 +49,14 @@ export class ImportsService {
     private readonly rates: ExchangeRatesService,
   ) {}
 
+  /** `source` undefined: recognized from the file; the preview says which it was. */
   async preview(
     userId: string,
-    source: ImportSource,
+    sourceGiven: ImportSource | undefined,
     file: Buffer,
     options: ImportOptions = {},
   ): Promise<ImportPreview> {
-    const parsed = await this.parse(source, file, options);
+    const { source, ...parsed } = await this.parse(sourceGiven, file, options);
     const [existing, rules] = await Promise.all([
       this.repository.existingImportHashes(
         userId,
@@ -94,11 +96,15 @@ export class ImportsService {
 
   async commit(
     userId: string,
-    source: ImportSource,
+    sourceGiven: ImportSource | undefined,
     file: Buffer,
     options: ImportOptions = {},
   ): Promise<ImportResult> {
-    const { rows, errors } = await this.parse(source, file, options);
+    const { source, rows, errors } = await this.parse(
+      sourceGiven,
+      file,
+      options,
+    );
     if (rows.length === 0) {
       throw new UnprocessableEntityException(
         errors[0]
@@ -137,10 +143,10 @@ export class ImportsService {
   }
 
   private async parse(
-    source: ImportSource,
+    sourceGiven: ImportSource | undefined,
     file: Buffer,
     options: ImportOptions,
-  ): Promise<{ rows: ReadyRow[]; errors: ParseError[] }> {
+  ): Promise<{ source: ImportSource; rows: ReadyRow[]; errors: ParseError[] }> {
     let text: string;
     try {
       // fatal: a binary file or a legacy encoding fails here instead of becoming mojibake.
@@ -148,6 +154,11 @@ export class ImportsService {
     } catch {
       throw new BadRequestException('The file is not UTF-8 text');
     }
+    const source = sourceGiven ?? detectSource(text);
+    if (!source)
+      throw new UnprocessableEntityException(
+        'Unknown statement format: CSV exports from Monobank, Wise and Binance are supported',
+      );
     const parsed = PARSERS[source](text, options);
     const errors = [...parsed.errors];
 
@@ -169,6 +180,6 @@ export class ImportsService {
       rows.push({ ...r, amountUahMinor, importHash: rowHash(source, r) });
     }
     errors.sort((a, b) => a.line - b.line);
-    return { rows, errors };
+    return { source, rows, errors };
   }
 }

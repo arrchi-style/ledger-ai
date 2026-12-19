@@ -111,6 +111,11 @@ const FEE_NOTE = / \(fee: [\d,]+(?:\.\d+)? [A-Z]{3,4}\)$/;
 const withoutFeeNote = (description: string) =>
   description.replace(FEE_NOTE, '');
 
+/** True when every column the parser needs is there. */
+export function isWiseHeader(header: readonly string[]): boolean {
+  return findColumns(header) !== undefined;
+}
+
 interface RawRow {
   readonly line: number;
   readonly id: string;

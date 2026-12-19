@@ -164,6 +164,26 @@ describe('ImportsService', () => {
     );
   });
 
+  describe('recognizing the bank', () => {
+    it.each([
+      ['monobank-en.csv', 'monobank'],
+      ['wise-idr-fees-included.csv', 'wise'],
+      ['binance-uk.csv', 'binance'],
+    ])('reads %s as %s when no source is given', async (name, source) => {
+      const file = readFileSync(join(__dirname, 'parsers/fixtures', name));
+      const preview = await service.preview(USER, undefined, file);
+      expect(preview.source).toBe(source);
+      expect(preview.errors).toEqual([]);
+      expect(preview.newCount).toBeGreaterThan(0);
+    });
+
+    it('refuses a file it does not recognize, saying what is supported', async () => {
+      await expect(
+        service.preview(USER, undefined, Buffer.from('a,b\n1,2')),
+      ).rejects.toThrow(/Monobank, Wise and Binance/);
+    });
+  });
+
   describe('Binance', () => {
     const binance = readFileSync(
       join(__dirname, 'parsers/fixtures/binance-uk.csv'),
