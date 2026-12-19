@@ -4,6 +4,10 @@ import { MAX_IMPORT_BYTES } from '@ledger-ai/shared/models';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import request from 'supertest';
+import { ExchangeRatesRepository } from '../exchange-rates/exchange-rates.repository';
+import { InMemoryExchangeRatesRepository } from '../exchange-rates/in-memory-exchange-rates.repository';
+import { RateSource } from '../exchange-rates/rate-source';
+import { FakeRateSource } from '../exchange-rates/testing/fake-rate-source';
 import { InMemoryTransactionsRepository } from '../transactions/in-memory-transactions.repository';
 import { TransactionsRepository } from '../transactions/transactions.repository';
 import { ImportsModule } from './imports.module';
@@ -22,6 +26,11 @@ describe('ImportsController (HTTP)', () => {
     })
       .overrideProvider(TransactionsRepository)
       .useValue(new InMemoryTransactionsRepository())
+      // No database and no network in a unit test.
+      .overrideProvider(ExchangeRatesRepository)
+      .useValue(new InMemoryExchangeRatesRepository())
+      .overrideProvider(RateSource)
+      .useValue(new FakeRateSource())
       .compile();
     app = moduleRef.createNestApplication();
     // Stands in for JwtAuthGuard (not part of this module): the signed-in user on the request.
@@ -75,7 +84,7 @@ describe('ImportsController (HTTP)', () => {
   });
 
   it('rejects a source without a parser', async () => {
-    await upload('/imports/preview', fixture, 'wise').expect(400);
+    await upload('/imports/preview', fixture, 'binance').expect(400);
   });
 
   it('stops a file over the limit with 413', async () => {

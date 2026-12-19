@@ -109,3 +109,18 @@ model TransactionRule {
   @@unique([userId, description])
   @@map("transaction_rules")
 }
+
+/// Official NBU rate: how many UAH one unit of `currency` was worth on `date` (Kyiv calendar day).
+/// A cache of bank.gov.ua, not user data: no user_id. A past day's rate never changes, so a day
+/// is fetched once (all ~45 currencies in one request) and kept forever.
+model ExchangeRate {
+  date      DateTime @db.Date
+  /// ISO 4217 code as NBU publishes it ('USD', 'IDR'). Crypto is mapped before lookup (USDT → USD).
+  currency  String
+  /// UAH per 1 unit. NBU gives up to 7 decimals (IDR 0.0024885); 10 leaves room, never a float.
+  rate      Decimal  @db.Decimal(20, 10)
+  fetchedAt DateTime @default(now()) @map("fetched_at") @db.Timestamptz(3)
+
+  @@id([date, currency])
+  @@map("exchange_rates")
+}

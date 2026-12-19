@@ -6,6 +6,10 @@ import request from 'supertest';
 import { buildDemoTransactions } from '@ledger-ai/shared/models';
 import { AUTH_OPTIONS } from './auth/auth.options';
 import { AuthModule } from './auth/auth.module';
+import { ExchangeRatesRepository } from './exchange-rates/exchange-rates.repository';
+import { InMemoryExchangeRatesRepository } from './exchange-rates/in-memory-exchange-rates.repository';
+import { RateSource } from './exchange-rates/rate-source';
+import { FakeRateSource } from './exchange-rates/testing/fake-rate-source';
 import { ImportsModule } from './imports/imports.module';
 import { InMemoryTransactionsRepository } from './transactions/in-memory-transactions.repository';
 import { TransactionsModule } from './transactions/transactions.module';
@@ -48,6 +52,10 @@ describe('API (HTTP, in-memory storage)', () => {
           DEMO_USER_ID,
         ),
       )
+      .overrideProvider(ExchangeRatesRepository)
+      .useValue(new InMemoryExchangeRatesRepository())
+      .overrideProvider(RateSource)
+      .useValue(new FakeRateSource())
       .overrideProvider(AUTH_OPTIONS)
       .useValue({
         allowedEmails: ['alice@test.local', 'bob@test.local'],

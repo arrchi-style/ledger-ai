@@ -1,0 +1,4 @@
+TransferWise ID,Date,Date Time,Amount,Currency,Description,Payment Reference,Running Balance,Exchange From,Exchange To,Exchange Rate,Payer Name,Payee Name,Payee Account Number,Merchant,Card Last Four Digits,Card Holder Full Name,Attachment,Note,Total fees,Exchange To Amount,Transaction Type,Transaction Details Type
+BALANCE-1000000003,05-12-2026,05-12-2026 23:59:59.999,-50.40,USD,"Converted 50.00 USD to 825,500.00 IDR",,647.93,USD,IDR,16510.00000,,,,,,,,,0.40,825500.00,DEBIT,CONVERSION
+BALANCE-1000000002,20-11-2026,20-11-2026 11:40:02.007,-201.05,USD,"Converted 200.00 USD to 3,296,100.00 IDR",,698.33,USD,IDR,16480.50000,,,,,,,,,1.05,3296100.00,DEBIT,CONVERSION
+BALANCE-1000000001,10-11-2026,10-11-2026 03:12:45.120,-100.62,USD,"Converted 100.00 USD to 1,650,000.00 IDR",,899.38,USD,IDR,16500.00000,,,,,,,,,0.62,1650000.00,DEBIT,CONVERSION

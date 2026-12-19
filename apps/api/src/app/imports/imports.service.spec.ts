@@ -4,6 +4,9 @@ import {
 } from '@nestjs/common';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
+import { InMemoryExchangeRatesRepository } from '../exchange-rates/in-memory-exchange-rates.repository';
+import { FakeRateSource } from '../exchange-rates/testing/fake-rate-source';
 import { InMemoryTransactionsRepository } from '../transactions/in-memory-transactions.repository';
 import { ImportsService } from './imports.service';
 
@@ -18,10 +21,16 @@ const USER = 'alice';
 describe('ImportsService', () => {
   let repository: InMemoryTransactionsRepository;
   let service: ImportsService;
+  let rates: FakeRateSource;
 
   beforeEach(() => {
     repository = new InMemoryTransactionsRepository();
-    service = new ImportsService(repository);
+    // Made-up round rates for any day: 1 USD = 40 UAH, 1 IDR = 0.0025 UAH.
+    rates = new FakeRateSource({}, { USD: '40', IDR: '0.0025' });
+    service = new ImportsService(
+      repository,
+      new ExchangeRatesService(new InMemoryExchangeRatesRepository(), rates),
+    );
   });
 
   const all = {
@@ -153,5 +162,63 @@ describe('ImportsService', () => {
     await expect(service.preview(USER, 'monobank', latin1)).rejects.toThrow(
       BadRequestException,
     );
+  });
+
+  describe('Wise', () => {
+    const wise = (name: string) =>
+      readFileSync(join(__dirname, 'parsers/fixtures', name));
+
+    it('prices rows at the NBU rate and keeps conversions out of spending', async () => {
+      const preview = await service.preview(
+        USER,
+        'wise',
+        wise('wise-usd-fees-included.csv'),
+      );
+      expect(preview.errors).toEqual([]);
+      expect(preview.rows.slice(0, 2)).toEqual([
+        expect.objectContaining({
+          description: 'Converted 50.00 USD to 825,500.00 IDR',
+          amount: { amountMinor: -5_000, currency: 'USD' },
+          amountUahMinor: -200_000, // $50 × 40
+          category: 'transfers',
+          isTransfer: true,
+        }),
+        expect.objectContaining({
+          description: 'Wise fee',
+          amountUahMinor: -1_600, // $0.40 × 40
+          category: 'other',
+          isTransfer: false,
+        }),
+      ]);
+      // Monobank rows have a UAH amount: no rate is ever fetched for them.
+      await service.preview(USER, 'monobank', fixture);
+      expect(rates.asked).toEqual(['2026-12-06', '2026-11-20', '2026-11-10']);
+    });
+
+    it('treats the two fee export styles as the same statement: no duplicates', async () => {
+      await expect(
+        service.commit(USER, 'wise', wise('wise-idr-fees-included.csv')),
+      ).resolves.toMatchObject({ inserted: 13, duplicates: 0 });
+      await expect(
+        service.preview(USER, 'wise', wise('wise-idr-fees-separate.csv')),
+      ).resolves.toMatchObject({ newCount: 0, duplicateCount: 13 });
+    });
+
+    it('turns a currency without an NBU rate into a line error, not a failed import', async () => {
+      const lines = wise('wise-usd-fees-included.csv')
+        .toString('utf8')
+        .split('\n');
+      const text = [
+        lines[0],
+        lines[1].replaceAll(',USD,', ',XAU,'),
+        lines[2],
+      ].join('\n');
+      const result = await service.commit(USER, 'wise', Buffer.from(text));
+      expect(result.errors).toEqual([
+        { line: 2, reason: 'NBU has no rate for XAU' },
+        { line: 2, reason: 'NBU has no rate for XAU' },
+      ]);
+      expect(result.inserted).toBe(2); // line 3: the conversion and its fee
+    });
   });
 });

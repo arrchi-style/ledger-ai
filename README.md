@@ -59,6 +59,8 @@ npx nx e2e web-e2e -- --project=chromium
 1. Keep statements outside the repo (for example `~/ledger-private/`); `*.csv` is gitignored anyway.
 2. Optional dry run that prints only counts, no descriptions or amounts:
    `npx tsx --tsconfig tsconfig.base.json tools/monobank-check.ts ~/ledger-private/<file>.csv`
+   (Wise: `tools/wise-check.ts`; give it two exports of the same balance and period, one with
+   fees included and one with fees shown separately, to check that both become the same rows).
 3. Sign in to your own account, open **Import**, choose the file, check the preview, import.
    Rows belong to your account only; importing an overlapping statement later adds only new rows.
 4. Fix what the MCC cannot know: ✎ on a row → category and **Own transfer**. Tick
@@ -120,7 +122,19 @@ npx nx e2e web-e2e -- --project=chromium
      idempotent (a retry or double click adds nothing twice).
    - Own transfers ✅: per-user description rules (`GET/POST /api/rules`, `DELETE /api/rules/:id`),
      applied to existing rows when saved and to every import; row editor and a Rules page.
-   - Next: Wise and Binance parsers.
+   - NBU exchange rates ✅: Wise and Binance statements have no UAH amount, so it is computed at
+     the official rate of the booking day (Kyiv date). Cached in the `exchange_rates` table: a day
+     is fetched once from bank.gov.ua (all currencies in one request) and kept, since a past rate
+     never changes; a day not published yet is not cached. Exact decimal math in BigInt,
+     USDT/USDC priced as USD, NBU down → 503 instead of a half-converted import.
+   - Wise parser ✅ (checked with `tools/wise-check.ts` on real USD and IDR statements): one CSV
+     per currency balance; dedup by Wise's own id + currency (a conversion has the same id in both
+     balances). Fees always end up as a row of their own ("Wise fee", spending), whichever way the
+     statement was exported (fees included or shown separately), so the two styles never
+     duplicate each other; a conversion between own balances is an own transfer. A transfer the
+     receiving bank rejected comes back under the same id: the pair is neutral (neither spending
+     nor income), the fee stays spending unless it was refunded too.
+   - Next: Binance parser.
 4. **AI categorization**: the LLM sees only the merchant name, the user confirms the suggestion.
 5. **AI spending chat**: streaming over SSE, tools `getSpendingSummary` / `findTransactions`.
 
@@ -163,7 +177,7 @@ npx nx e2e web-e2e -- --project=chromium
   hand. Next: invite links created in the app, then a paid plan (Stripe Checkout + webhooks, a
   `subscriptions` table with the period end; an expired plan turns the account read-only, data is
   never deleted). Needs terms, a privacy policy and a support address before taking money.
-- **Family budget.** A *household* that users join by invitation (a link or an email, accepted by
+- **Family budget.** A _household_ that users join by invitation (a link or an email, accepted by
   the invitee). Rather than a separate page, one switch in the header: **Me / Family**. The same
   feed, summary and budget then show everyone's rows together, with a filter by member.
   - Each member has a color (for example me blue, my wife pink, a child green), picked from a
@@ -174,7 +188,7 @@ npx nx e2e web-e2e -- --project=chromium
     in the same colors. Each person still owns their rows and imports; the household only grants viewing.
   - Salaries and spending of both partners; money moved between partners is an internal transfer
     of the household (not spending in the family view, still visible in each personal view).
-  - Roles: *adult* (sees and edits the household budget) and *child*. A child account sees only
+  - Roles: _adult_ (sees and edits the household budget) and _child_. A child account sees only
     its own pocket money: allowances an adult records ("50 ₴ every Monday"), its own spending and
     what is left, nothing from the adults' accounts. A stranger who borrows the child's phone sees
     nothing about the family.

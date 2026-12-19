@@ -10,17 +10,23 @@ import {
   type ImportSource,
   type TransactionRule,
 } from '@ledger-ai/shared/models';
+import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
 import {
   ImportedTransaction,
   TransactionsRepository,
 } from '../transactions/transactions.repository';
 import { parseMonobankCsv } from './parsers/monobank';
-import type { ParseResult } from './parsers/parsed-row';
+import type { ParseError, ParsedRow, ParseResult } from './parsers/parsed-row';
 import { rowHash } from './parsers/row-hash';
+import { parseWiseCsv } from './parsers/wise';
 
 const PARSERS: Readonly<Record<ImportSource, (text: string) => ParseResult>> = {
   monobank: parseMonobankCsv,
+  wise: parseWiseCsv,
 };
+
+/** A parsed row ready to store: its UAH amount is known and its hash computed. */
+type ReadyRow = ParsedRow & { amountUahMinor: number; importHash: string };
 
 /**
  * Statement import in two stateless steps:
@@ -32,14 +38,17 @@ const PARSERS: Readonly<Record<ImportSource, (text: string) => ParseResult>> = {
  */
 @Injectable()
 export class ImportsService {
-  constructor(private readonly repository: TransactionsRepository) {}
+  constructor(
+    private readonly repository: TransactionsRepository,
+    private readonly rates: ExchangeRatesService,
+  ) {}
 
   async preview(
     userId: string,
     source: ImportSource,
     file: Buffer,
   ): Promise<ImportPreview> {
-    const parsed = this.parse(source, file);
+    const parsed = await this.parse(source, file);
     const [existing, rules] = await Promise.all([
       this.repository.existingImportHashes(
         userId,
@@ -53,7 +62,7 @@ export class ImportsService {
       seen.add(r.importHash);
       // The preview shows what will be stored: rules included.
       const { category, isTransfer } = applyRules(
-        { ...r, isTransfer: false },
+        { ...r, isTransfer: r.isTransfer ?? false },
         rules,
       );
       return {
@@ -82,7 +91,7 @@ export class ImportsService {
     source: ImportSource,
     file: Buffer,
   ): Promise<ImportResult> {
-    const { rows, errors } = this.parse(source, file);
+    const { rows, errors } = await this.parse(source, file);
     if (rows.length === 0) {
       throw new UnprocessableEntityException(
         errors[0]
@@ -102,8 +111,9 @@ export class ImportsService {
             amount: r.amount,
             amountUahMinor: r.amountUahMinor,
             category: r.category,
-            // The MCC cannot tell an own transfer from paying a person: only a rule can.
-            isTransfer: false,
+            // The MCC cannot tell an own transfer from paying a person: only the statement
+            // itself (a Wise conversion) or a rule can.
+            isTransfer: r.isTransfer ?? false,
             mcc: r.mcc,
             importHash: r.importHash,
           },
@@ -119,7 +129,10 @@ export class ImportsService {
     return new Map(rules.map((r) => [r.description, r]));
   }
 
-  private parse(source: ImportSource, file: Buffer) {
+  private async parse(
+    source: ImportSource,
+    file: Buffer,
+  ): Promise<{ rows: ReadyRow[]; errors: ParseError[] }> {
     let text: string;
     try {
       // fatal: a binary file or a legacy encoding fails here instead of becoming mojibake.
@@ -127,10 +140,27 @@ export class ImportsService {
     } catch {
       throw new BadRequestException('The file is not UTF-8 text');
     }
-    const { rows, errors } = PARSERS[source](text);
-    return {
-      errors,
-      rows: rows.map((r) => ({ ...r, importHash: rowHash(source, r) })),
-    };
+    const parsed = PARSERS[source](text);
+    const errors = [...parsed.errors];
+
+    // Wise and Binance give no UAH amount: price those rows at the booking day's NBU rate.
+    const unpriced = parsed.rows.filter((r) => r.amountUahMinor === null);
+    const converted = await this.rates.toUah(unpriced);
+    const uah = new Map(unpriced.map((r, i) => [r, converted[i]]));
+
+    const rows: ReadyRow[] = [];
+    for (const r of parsed.rows) {
+      const conversion = uah.get(r);
+      let amountUahMinor = r.amountUahMinor;
+      if (conversion?.ok === false) {
+        errors.push({ line: r.line, reason: conversion.reason });
+        continue;
+      }
+      if (conversion?.ok) amountUahMinor = conversion.amountUahMinor;
+      if (amountUahMinor === null) continue; // unreachable: every null row was converted
+      rows.push({ ...r, amountUahMinor, importHash: rowHash(source, r) });
+    }
+    errors.sort((a, b) => a.line - b.line);
+    return { rows, errors };
   }
 }

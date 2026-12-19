@@ -2,9 +2,10 @@ import type { CategoryId } from './category';
 import type { Money } from './money';
 import type { SourceId } from './source';
 
-/** Sources with a statement parser. Wise and Binance join when their parsers exist. */
+/** Sources with a statement parser. Binance joins when its parser exists. */
 export const IMPORT_SOURCES = [
   'monobank',
+  'wise',
 ] as const satisfies readonly SourceId[];
 export type ImportSource = (typeof IMPORT_SOURCES)[number];
 
@@ -28,7 +29,7 @@ export interface ImportPreviewRow {
   readonly amountUahMinor: number;
   /** After the user's rules: what will be stored. */
   readonly category: CategoryId;
-  /** An own transfer by one of the user's rules: not counted as spending. */
+  /** An own transfer (from the statement itself or a rule): not counted as spending. */
   readonly isTransfer: boolean;
   /** Already in the database, or an earlier line of the same file: will be skipped. */
   readonly duplicate: boolean;

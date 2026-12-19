@@ -14,11 +14,24 @@ export interface ParsedRow {
   readonly mcc: number | null;
   /** What the merchant charged, in its currency (IDR in Bali). */
   readonly amount: Money;
-  /** What left the card, in UAH: the main amount everywhere in the app. */
-  readonly amountUahMinor: number;
+  /**
+   * What left the card, in UAH: the main amount everywhere in the app. Null when the statement
+   * has no UAH amount (Wise, Binance): the import fills it in at the booking day's NBU rate.
+   */
+  readonly amountUahMinor: number | null;
   /** Card balance after the operation; null if the bank does not give it. */
   readonly balanceMinor: number | null;
   readonly category: CategoryId;
+  /**
+   * Known from the statement itself to be a move between the user's own accounts (a Wise
+   * conversion between two of its balances). Absent = false; the user's rules may still set it.
+   */
+  readonly isTransfer?: boolean;
+  /**
+   * The bank's own id for the operation, when the statement has one (Wise: "TRANSFER-123…").
+   * Deduplication then keys on it instead of on the row's contents.
+   */
+  readonly externalId?: string;
 }
 
 /** Same shape the API returns: a line number and a reason, never values from the file. */

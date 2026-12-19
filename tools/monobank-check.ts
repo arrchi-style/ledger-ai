@@ -44,6 +44,6 @@ console.log(`categories:  ${count(rows.map((r) => r.category))}`);
 console.log(`no MCC:      ${rows.filter((r) => r.mcc === null).length}`);
 console.log(`MCC → other: ${count(otherMccs)}`);
 console.log(
-  `money in:    ${rows.filter((r) => r.amountUahMinor > 0).length} rows`,
+  `money in:    ${rows.filter((r) => (r.amountUahMinor ?? 0) > 0).length} rows`,
 );
 console.log(`dup hashes:  ${hashes.length - new Set(hashes).size}`);
