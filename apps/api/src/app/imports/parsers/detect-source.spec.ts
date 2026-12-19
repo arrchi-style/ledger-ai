@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { detectSource } from './detect-source';
+import { detect, detectSource } from './detect-source';
 
 const fixture = (name: string) =>
   readFileSync(join(__dirname, 'fixtures', name), 'utf8');
@@ -37,5 +37,47 @@ describe('detectSource', () => {
     ['plain text', 'hello'],
   ])('returns undefined for %s', (_, text) => {
     expect(detectSource(text)).toBeUndefined();
+  });
+});
+
+describe('detect: the reason when nothing matches', () => {
+  const wiseHeader = fixture('wise-usd-fees-included.csv').split('\n')[0];
+
+  it('names the bank a changed export resembles and the missing column', () => {
+    const renamed = wiseHeader.replace('Running Balance', 'Balance After');
+    expect(detect(renamed)).toEqual({
+      reason:
+        'This looks like a Wise statement, but a column is missing: "Running Balance". ' +
+        'Wise may have changed its export format.',
+    });
+  });
+
+  it('lists several missing columns', () => {
+    const header = fixture('monobank-en.csv')
+      .split('\n')[0]
+      .replace('"MCC"', '"Category code"')
+      .replace('"Balance"', '"Rest"');
+    expect(detect(header).reason).toMatch(
+      /looks like a Monobank statement, but columns are missing: "MCC", "Balance"/,
+    );
+  });
+
+  it('works for the English Binance export too', () => {
+    expect(
+      detect(
+        '"User_ID","UTC_Time","Account","Operation","Coin","Amount","Remark"',
+      ).reason,
+    ).toMatch(/Binance statement, but a column is missing: "Change"/);
+  });
+
+  it('says only "unknown" for a file like none of them', () => {
+    expect(detect('Date,Payee,Amount\n2026-11-01,X,1').reason).toBe(
+      'Unknown statement format: CSV exports from Monobank, Wise and Binance are supported',
+    );
+  });
+
+  it('never repeats anything from the file', () => {
+    const header = wiseHeader.replace('Running Balance', 'SECRET-COLUMN-NAME');
+    expect(detect(header).reason).not.toContain('SECRET');
   });
 });

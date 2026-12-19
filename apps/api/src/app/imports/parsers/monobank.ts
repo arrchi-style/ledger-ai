@@ -3,6 +3,7 @@ import { parseCsv } from './csv';
 import { toMinor } from './decimal';
 import { kyivLocalToUtcIso } from './kyiv-time';
 import { categoryFor } from './mcc-category';
+import { bestCheck, type HeaderCheck } from './header-check';
 import type { ParseError, ParsedRow, ParseResult } from './parsed-row';
 
 /**
@@ -34,20 +35,26 @@ type Columns = Record<
   number
 >;
 
-/** True for a Monobank header in any known language, whatever the card's currency. */
-export function isMonobankHeader(header: readonly string[]): boolean {
+/** Which Monobank columns the header lacks, for its best-fitting language. */
+export function checkMonobankHeader(header: readonly string[]): HeaderCheck {
   const names = header.map((h) => h.trim());
-  return Object.values(HEADERS).some(
-    (spec) =>
-      names.some((n) => spec.cardAmount.test(n)) &&
-      [
-        spec.date,
-        spec.description,
-        spec.mcc,
-        spec.amount,
-        spec.currency,
-        spec.balance,
-      ].every((name) => names.includes(name)),
+  // The card amount column carries the card's currency in its name: matched by pattern.
+  const withCardAmount = names.some((n) =>
+    Object.values(HEADERS).some((spec) => spec.cardAmount.test(n)),
+  )
+    ? [...names, 'Card currency amount, (UAH)']
+    : names;
+  return bestCheck(
+    withCardAmount,
+    Object.values(HEADERS).map((spec) => [
+      spec.date,
+      spec.description,
+      spec.mcc,
+      'Card currency amount, (UAH)',
+      spec.amount,
+      spec.currency,
+      spec.balance,
+    ]),
   );
 }
 

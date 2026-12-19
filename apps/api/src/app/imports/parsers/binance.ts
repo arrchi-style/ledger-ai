@@ -1,6 +1,7 @@
 import type { CategoryId, ImportOptions } from '@ledger-ai/shared/models';
 import { parseCsv } from './csv';
 import { toMinorRounded } from './decimal';
+import { bestCheck, type HeaderCheck } from './header-check';
 import type { ParseError, ParsedRow, ParseResult } from './parsed-row';
 
 /**
@@ -110,9 +111,12 @@ function findColumns(header: readonly string[]): Columns | undefined {
   return undefined;
 }
 
-/** True for a Binance transaction history header, Ukrainian or English. */
-export function isBinanceHeader(header: readonly string[]): boolean {
-  return findColumns(header) !== undefined;
+/** Which Binance columns the header lacks, for its best-fitting language. */
+export function checkBinanceHeader(header: readonly string[]): HeaderCheck {
+  return bestCheck(
+    header,
+    Object.values(HEADERS).map((spec) => Object.values(spec)),
+  );
 }
 
 export function parseBinanceCsv(

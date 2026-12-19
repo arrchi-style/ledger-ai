@@ -2,6 +2,7 @@ import type { CategoryId } from '@ledger-ai/shared/models';
 import { isCurrencyCode } from '@ledger-ai/shared/models';
 import { parseCsv } from './csv';
 import { toMinor } from './decimal';
+import { bestCheck, type HeaderCheck } from './header-check';
 import type { ParseError, ParsedRow, ParseResult } from './parsed-row';
 
 /**
@@ -111,9 +112,9 @@ const FEE_NOTE = / \(fee: [\d,]+(?:\.\d+)? [A-Z]{3,4}\)$/;
 const withoutFeeNote = (description: string) =>
   description.replace(FEE_NOTE, '');
 
-/** True when every column the parser needs is there. */
-export function isWiseHeader(header: readonly string[]): boolean {
-  return findColumns(header) !== undefined;
+/** Which Wise columns the header lacks. */
+export function checkWiseHeader(header: readonly string[]): HeaderCheck {
+  return bestCheck(header, [Object.values(COLUMNS)]);
 }
 
 interface RawRow {

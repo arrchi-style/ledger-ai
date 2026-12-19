@@ -18,7 +18,7 @@ import {
 } from '../transactions/transactions.repository';
 import { parseMonobankCsv } from './parsers/monobank';
 import type { ParseError, ParsedRow, ParseResult } from './parsers/parsed-row';
-import { detectSource } from './parsers/detect-source';
+import { detect } from './parsers/detect-source';
 import { rowHash } from './parsers/row-hash';
 import { parseBinanceCsv } from './parsers/binance';
 import { parseWiseCsv } from './parsers/wise';
@@ -154,11 +154,13 @@ export class ImportsService {
     } catch {
       throw new BadRequestException('The file is not UTF-8 text');
     }
-    const source = sourceGiven ?? detectSource(text);
-    if (!source)
-      throw new UnprocessableEntityException(
-        'Unknown statement format: CSV exports from Monobank, Wise and Binance are supported',
-      );
+    let source = sourceGiven;
+    if (!source) {
+      const detection = detect(text);
+      if (!detection.source)
+        throw new UnprocessableEntityException(detection.reason);
+      source = detection.source;
+    }
     const parsed = PARSERS[source](text, options);
     const errors = [...parsed.errors];
 

@@ -1,26 +1,65 @@
-import type { ImportSource } from '@ledger-ai/shared/models';
-import { isBinanceHeader } from './binance';
+import { SOURCES, type ImportSource } from '@ledger-ai/shared/models';
+import { checkBinanceHeader } from './binance';
 import { parseCsv } from './csv';
-import { isMonobankHeader } from './monobank';
-import { isWiseHeader } from './wise';
+import type { HeaderCheck } from './header-check';
+import { checkMonobankHeader } from './monobank';
+import { checkWiseHeader } from './wise';
 
-const RECOGNIZERS: readonly [
+const CHECKS: readonly [
   ImportSource,
-  (header: readonly string[]) => boolean,
+  (header: readonly string[]) => HeaderCheck,
 ][] = [
-  ['monobank', isMonobankHeader],
-  ['wise', isWiseHeader],
-  ['binance', isBinanceHeader],
+  ['monobank', checkMonobankHeader],
+  ['wise', checkWiseHeader],
+  ['binance', checkBinanceHeader],
 ];
+
+export const SUPPORTED_FORMATS =
+  'CSV exports from Monobank, Wise and Binance are supported';
+
+/** At least this share of a format's columns present: "looks like" that bank. */
+const LOOKS_LIKE = 0.5;
+
+export type Detection =
+  | { readonly source: ImportSource }
+  | { readonly source?: undefined; readonly reason: string };
 
 /**
  * Which bank's export this is, from its header row alone: the three formats share no column
- * names, so at most one matches. Undefined for anything else. Only the start of the file is
- * read: a header is a few hundred bytes, and a cut-off record after it does not matter here.
+ * names, so at most one matches. Only the start of the file is read: a header is a few hundred
+ * bytes, and a cut-off record after it does not matter here.
+ *
+ * When none matches, the reason says which bank the file resembles and which of that bank's
+ * columns are missing: what to look at when a bank changes its export. It names only the
+ * columns we expect, never anything from the file.
  */
-export function detectSource(text: string): ImportSource | undefined {
+export function detect(text: string): Detection {
   const header = parseCsv(text.slice(0, 8192))[0]?.fields;
-  if (!header) return undefined;
-  const matches = RECOGNIZERS.filter(([, recognizes]) => recognizes(header));
-  return matches.length === 1 ? matches[0][0] : undefined;
+  if (!header) return { reason: `Empty file: ${SUPPORTED_FORMATS}` };
+  const checks = CHECKS.map(([source, check]) => ({
+    source,
+    ...check(header),
+  }));
+  const complete = checks.filter((c) => c.missing.length === 0);
+  if (complete.length === 1) return { source: complete[0].source };
+  if (complete.length > 1)
+    return { reason: `Ambiguous statement format: ${SUPPORTED_FORMATS}` };
+
+  const closest = checks
+    .map((c) => ({ ...c, share: (c.required - c.missing.length) / c.required }))
+    .sort((a, b) => b.share - a.share)[0];
+  if (closest.share < LOOKS_LIKE)
+    return { reason: `Unknown statement format: ${SUPPORTED_FORMATS}` };
+  const label = SOURCES[closest.source].label;
+  const missing = closest.missing.map((m) => `"${m}"`).join(', ');
+  return {
+    reason:
+      `This looks like a ${label} statement, but ${closest.missing.length === 1 ? 'a column is' : 'columns are'} missing: ${missing}. ` +
+      `${label} may have changed its export format.`,
+  };
+}
+
+/** The bank, or undefined when the header matches none (or more than one). */
+export function detectSource(text: string): ImportSource | undefined {
+  return detect(text).source;
 }
