@@ -220,8 +220,9 @@ const plural = (n: number, one: string, many = `${one}s`) =>
                     }
                   </select>
                   <small [id]="'zone-hint-' + item.id"
-                    >As chosen when exporting. Binance suggests this device's
-                    zone; changing it reads the file again.</small
+                    >The file says only the local time. Usually the zone of the
+                    device it was exported on; changing it reads the file
+                    again.</small
                   >
                 </label>
               }
@@ -630,7 +631,7 @@ export class ImportPage {
     return item.state.kind === 'ready' ? (item.state.error ?? null) : null;
   }
 
-  /** Asked once the server has recognized a statement whose times need it (Binance). */
+  /** Asked once the server has recognized a statement whose times need it (Binance, Wise). */
   protected needsTimeZone(item: FileItem): boolean {
     const source = this.previewOf(item)?.source;
     return source !== undefined && SOURCES_WITH_TIME_ZONE.includes(source);

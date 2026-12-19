@@ -136,7 +136,9 @@ npx nx e2e web-e2e -- --project=chromium
      statement was exported (fees included or shown separately), so the two styles never
      duplicate each other; a conversion between own balances is an own transfer. A transfer the
      receiving bank rejected comes back under the same id: the pair is neutral (neither spending
-     nor income), the fee stays spending unless it was refunded too.
+     nor income), the fee stays spending unless it was refunded too. Times are local, in the zone
+     the file was exported in (found by matching Wise credits with Binance P2P orders), so the
+     Import page asks for it, as for Binance.
    - Binance parser 🧪 (synthetic fixture; waiting for `tools/binance-check.ts` on the real file):
      the transaction history export (Ukrainian or English headers). Deposits are income, P2P buys
      and sells are own transfers keyed by the order number, moves between the user's own Spot and

@@ -56,6 +56,20 @@ const canonical = (rows: readonly ParsedRow[]) =>
     .sort((a, b) => String(a.externalId).localeCompare(String(b.externalId)));
 
 describe('parseWiseCsv', () => {
+  it('reads times in the zone the user gives; the dedup keys do not change', () => {
+    const text = fixture('wise-usd-fees-included.csv');
+    const utc = parseWiseCsv(text).rows;
+    const bali = parseWiseCsv(text, { utcOffsetMinutes: 480 }).rows;
+    expect(bali).toHaveLength(utc.length);
+    bali.forEach((row, i) => {
+      // 10:00 in Bali is 02:00 UTC: eight hours earlier than the same digits read as UTC.
+      expect(Date.parse(utc[i].bookedAt) - Date.parse(row.bookedAt)).toBe(
+        8 * 3600_000,
+      );
+      expect(row.externalId).toBe(utc[i].externalId);
+    });
+  });
+
   it('splits a conversion into an own transfer and a fee that counts as spending', () => {
     const { rows, errors } = parseWiseCsv(
       fixture('wise-usd-fees-included.csv'),

@@ -240,10 +240,12 @@ describe('ImportPage', () => {
         'select[aria-describedby^=zone-hint]',
       ) as HTMLSelectElement | null;
 
-    it('is asked only for Binance', async () => {
-      await choose(csv('mono.csv'));
+    it('is asked for Binance and Wise, not for Monobank (Kyiv time)', async () => {
+      await choose(csv('mono.csv'), csv('wise.csv'));
       await answer(nextPreview());
-      expect(zoneSelect()).toBeNull();
+      await answer(nextPreview(), { source: 'wise' });
+      expect(card('mono.csv')?.querySelector('select')).toBeNull();
+      expect(card('wise.csv')?.querySelector('select')).toBeTruthy();
     });
 
     it('reads a Binance file again in the zone picked, and imports in it', async () => {

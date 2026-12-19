@@ -7,7 +7,8 @@
 //   npx tsx --tsconfig tsconfig.base.json tools/p2p-check.ts <p2p.csv> <statements...> [--offset 480]
 //
 // Statements: the Binance transaction history and any Wise / Monobank exports, recognized by
-// their header. --offset is the time zone both Binance files were exported in (default 480).
+// their header. --offset is the time zone the Binance and Wise files were exported in
+// (default 480, UTC+8); Monobank gives Kyiv time and needs none.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename } from 'node:path';
 import { parseBinanceCsv } from '../apps/api/src/app/imports/parsers/binance';
@@ -58,7 +59,9 @@ for (const file of statementFiles) {
     );
   } else if (source === 'wise' || source === 'monobank') {
     const { rows, errors } =
-      source === 'wise' ? parseWiseCsv(text) : parseMonobankCsv(text);
+      source === 'wise'
+        ? parseWiseCsv(text, { utcOffsetMinutes })
+        : parseMonobankCsv(text);
     for (const r of rows) fiatRows.set(rowHash(source, r), { ...r, source });
     fileLines.push(
       `  ${basename(file)}: ${source}, ${rows.length} rows, ${errors.length} errors`,
@@ -76,7 +79,7 @@ const DAY = 24 * 60;
 
 console.log(`P2P file:   ${basename(p2pFile)}`);
 console.log(
-  `time zone:  UTC${utcOffsetMinutes >= 0 ? '+' : ''}${utcOffsetMinutes / 60} (both Binance files)`,
+  `time zone:  UTC${utcOffsetMinutes >= 0 ? '+' : ''}${utcOffsetMinutes / 60} (Binance and Wise files)`,
 );
 console.log(
   `orders:     ${p2p.orders.length} completed, ${p2p.skipped} skipped (not completed), ${p2p.errors.length} errors`,

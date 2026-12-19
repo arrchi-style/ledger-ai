@@ -1,5 +1,5 @@
 import type { CategoryId } from '@ledger-ai/shared/models';
-import { isCurrencyCode } from '@ledger-ai/shared/models';
+import { isCurrencyCode, type ImportOptions } from '@ledger-ai/shared/models';
 import { parseCsv } from './csv';
 import { toMinor } from './decimal';
 import { bestCheck, type HeaderCheck } from './header-check';
@@ -45,11 +45,17 @@ const DATE_TIME =
   /^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?$/;
 
 /**
- * Read as UTC. To be confirmed against a time the Wise app shows for the same payment (see
- * tools/wise-check.ts): the file carries no offset. Dedup keys on the id, not the time, so a
- * wrong guess here only shifts the displayed time; fix it before importing real data anyway.
+ * Wise writes local wall-clock time and does not say which zone. Not UTC: checked 2026-12-19 on
+ * a real USD statement exported in Bali against six Binance P2P orders paid into it, whose
+ * times are known. Every Wise credit sat exactly 8 h after the order read as UTC, and 1–80 min
+ * after it read as UTC+8, always just before Binance released the coins, as it must be. So the
+ * user says the zone (`utcOffsetMinutes`, the device's by default), as for Binance.
+ * Dedup keys on the Wise id, not the time, so a re-import in another zone adds no duplicates.
  */
-function wiseTimeToUtcIso(raw: string): string | undefined {
+function wiseTimeToUtcIso(
+  raw: string,
+  utcOffsetMinutes: number,
+): string | undefined {
   const m = DATE_TIME.exec(raw.trim());
   if (!m) return undefined;
   const [day, month, year, hour, minute, second] = m.slice(1, 7).map(Number);
@@ -65,7 +71,7 @@ function wiseTimeToUtcIso(raw: string): string | undefined {
     second > 59
   )
     return undefined;
-  return date.toISOString();
+  return new Date(date.getTime() - utcOffsetMinutes * 60_000).toISOString();
 }
 
 /** What the statement itself says about a row; the user's rules can override both. */
@@ -130,7 +136,10 @@ interface RawRow {
 }
 
 /** Reads every record into a typed row, or an error with its line number. */
-function readRows(text: string): {
+function readRows(
+  text: string,
+  { utcOffsetMinutes = 0 }: ImportOptions = {},
+): {
   raw: RawRow[];
   errors: ParseError[];
 } {
@@ -160,7 +169,10 @@ function readRows(text: string): {
       fail('invalid TransferWise ID');
       continue;
     }
-    const bookedAt = wiseTimeToUtcIso(field(fields, 'dateTime'));
+    const bookedAt = wiseTimeToUtcIso(
+      field(fields, 'dateTime'),
+      utcOffsetMinutes,
+    );
     if (!bookedAt) {
       fail('invalid date');
       continue;
@@ -210,8 +222,11 @@ function readRows(text: string): {
 const externalId = (id: string, currency: string, amountMinor: number) =>
   `${id}:${currency}:${amountMinor < 0 ? 'out' : 'in'}`;
 
-export function parseWiseCsv(text: string): ParseResult {
-  const { raw, errors } = readRows(text);
+export function parseWiseCsv(
+  text: string,
+  options: ImportOptions = {},
+): ParseResult {
+  const { raw, errors } = readRows(text, options);
   const ids = new Set(raw.map((r) => r.id));
   // When each operation (money out) happened: its fee row takes the same moment. The two
   // export styles stamp a separate fee row a little differently; the operation's time is stable.
