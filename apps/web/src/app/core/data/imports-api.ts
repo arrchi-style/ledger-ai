@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
+  ImportOptions,
   ImportPreview,
   ImportResult,
   ImportSource,
@@ -16,22 +17,39 @@ export class ImportsApi {
   private readonly http = inject(HttpClient);
 
   /** What the import would do; the server writes nothing. */
-  preview(source: ImportSource, file: File): Observable<ImportPreview> {
+  preview(
+    source: ImportSource,
+    file: File,
+    options: ImportOptions = {},
+  ): Observable<ImportPreview> {
     return this.http.post<ImportPreview>(
       '/api/imports/preview',
-      form(source, file),
+      form(source, file, options),
     );
   }
 
   /** Insert the new rows. Idempotent on the server, so a retry cannot duplicate them. */
-  commit(source: ImportSource, file: File): Observable<ImportResult> {
-    return this.http.post<ImportResult>('/api/imports', form(source, file));
+  commit(
+    source: ImportSource,
+    file: File,
+    options: ImportOptions = {},
+  ): Observable<ImportResult> {
+    return this.http.post<ImportResult>(
+      '/api/imports',
+      form(source, file, options),
+    );
   }
 }
 
-function form(source: ImportSource, file: File): FormData {
+function form(
+  source: ImportSource,
+  file: File,
+  { utcOffsetMinutes }: ImportOptions,
+): FormData {
   const body = new FormData();
   body.append('source', source);
+  if (utcOffsetMinutes !== undefined)
+    body.append('utcOffsetMinutes', String(utcOffsetMinutes));
   body.append('file', file, file.name);
   return body;
 }

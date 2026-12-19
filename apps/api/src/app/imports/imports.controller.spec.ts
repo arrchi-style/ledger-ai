@@ -30,7 +30,7 @@ describe('ImportsController (HTTP)', () => {
       .overrideProvider(ExchangeRatesRepository)
       .useValue(new InMemoryExchangeRatesRepository())
       .overrideProvider(RateSource)
-      .useValue(new FakeRateSource())
+      .useValue(new FakeRateSource({}, { USD: '40' }))
       .compile();
     app = moduleRef.createNestApplication();
     // Stands in for JwtAuthGuard (not part of this module): the signed-in user on the request.
@@ -51,10 +51,17 @@ describe('ImportsController (HTTP)', () => {
 
   afterEach(() => app.close());
 
-  const upload = (path: string, file: Buffer, source = 'monobank') =>
-    request(app.getHttpServer())
-      .post(path)
-      .field('source', source)
+  const upload = (
+    path: string,
+    file: Buffer,
+    source = 'monobank',
+    fields: Record<string, string> = {},
+  ) =>
+    Object.entries(fields)
+      .reduce(
+        (req, [name, value]) => req.field(name, value),
+        request(app.getHttpServer()).post(path).field('source', source),
+      )
       .attach('file', file, {
         filename: 'statement.csv',
         contentType: 'text/csv',
@@ -84,7 +91,30 @@ describe('ImportsController (HTTP)', () => {
   });
 
   it('rejects a source without a parser', async () => {
-    await upload('/imports/preview', fixture, 'binance').expect(400);
+    await upload('/imports/preview', fixture, 'cash').expect(400);
+  });
+
+  describe('statement time zone (Binance)', () => {
+    const binance = readFileSync(
+      join(__dirname, 'parsers/fixtures/binance-uk.csv'),
+    );
+
+    it('reads the form field as minutes from UTC', async () => {
+      const { body } = await upload('/imports/preview', binance, 'binance', {
+        utcOffsetMinutes: '480',
+      }).expect(200);
+      // 12:00 in the file, exported in UTC+8.
+      expect(body.rows[0].bookedAt).toBe('2026-12-16T04:00:00.000Z');
+    });
+
+    it.each(['abc', '1.5', '900', '-800'])(
+      'rejects %j with 400',
+      async (value) => {
+        await upload('/imports/preview', binance, 'binance', {
+          utcOffsetMinutes: value,
+        }).expect(400);
+      },
+    );
   });
 
   it('stops a file over the limit with 413', async () => {

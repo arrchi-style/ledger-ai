@@ -87,6 +87,51 @@ describe('ImportPage', () => {
     await fixture.whenStable();
   }
 
+  describe('statement time zone', () => {
+    const selectBank = async (id: string) => {
+      const select = el.querySelector('select') as HTMLSelectElement;
+      select.value = id;
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    };
+    const zoneSelect = () =>
+      el.querySelector(
+        'select[aria-describedby=time-zone-hint]',
+      ) as HTMLSelectElement | null;
+
+    it('is asked only for Binance, defaulting to this device', async () => {
+      expect(zoneSelect()).toBeNull();
+      await selectBank('binance');
+      expect(zoneSelect()?.value).toBe(String(-new Date().getTimezoneOffset()));
+    });
+
+    it('is sent with a Binance statement, and only then', async () => {
+      await selectBank('binance');
+      const zone = zoneSelect() as HTMLSelectElement;
+      zone.value = '480';
+      zone.dispatchEvent(new Event('change'));
+      await chooseFile();
+      button(/Preview/).click();
+      await fixture.whenStable();
+      const req = backend.expectOne('/api/imports/preview');
+      const body = req.request.body as FormData;
+      expect(body.get('source')).toBe('binance');
+      expect(body.get('utcOffsetMinutes')).toBe('480');
+      req.flush({ ...preview, source: 'binance' });
+    });
+
+    it('is not sent for Monobank', async () => {
+      await chooseFile();
+      button(/Preview/).click();
+      await fixture.whenStable();
+      const req = backend.expectOne('/api/imports/preview');
+      expect((req.request.body as FormData).has('utcOffsetMinutes')).toBe(
+        false,
+      );
+      req.flush(preview);
+    });
+  });
+
   it('enables Preview only after a file is chosen', async () => {
     expect(button(/Preview/).disabled).toBe(true);
     await chooseFile();

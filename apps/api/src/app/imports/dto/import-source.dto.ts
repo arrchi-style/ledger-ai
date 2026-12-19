@@ -1,10 +1,28 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IMPORT_SOURCES, type ImportSource } from '@ledger-ai/shared/models';
-import { IsIn } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IMPORT_SOURCES,
+  type ImportSource,
+  UTC_OFFSET_MINUTES,
+} from '@ledger-ai/shared/models';
+import { Type } from 'class-transformer';
+import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
 
 /** The non-file part of the multipart form. */
 export class ImportSourceDto {
   @ApiProperty({ enum: IMPORT_SOURCES, example: 'monobank' })
   @IsIn(IMPORT_SOURCES)
   source!: ImportSource;
+
+  /** Multipart fields arrive as strings: @Type turns "480" into 480 before validation. */
+  @ApiPropertyOptional({
+    description:
+      "Offset of the statement's times from UTC, in minutes (Binance)",
+    example: 480,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(UTC_OFFSET_MINUTES.min)
+  @Max(UTC_OFFSET_MINUTES.max)
+  utcOffsetMinutes?: number;
 }

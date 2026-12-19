@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import {
   applyRules,
+  type ImportOptions,
   type ImportPreview,
   type ImportResult,
   type ImportSource,
@@ -18,11 +19,15 @@ import {
 import { parseMonobankCsv } from './parsers/monobank';
 import type { ParseError, ParsedRow, ParseResult } from './parsers/parsed-row';
 import { rowHash } from './parsers/row-hash';
+import { parseBinanceCsv } from './parsers/binance';
 import { parseWiseCsv } from './parsers/wise';
 
-const PARSERS: Readonly<Record<ImportSource, (text: string) => ParseResult>> = {
+const PARSERS: Readonly<
+  Record<ImportSource, (text: string, options: ImportOptions) => ParseResult>
+> = {
   monobank: parseMonobankCsv,
   wise: parseWiseCsv,
+  binance: parseBinanceCsv,
 };
 
 /** A parsed row ready to store: its UAH amount is known and its hash computed. */
@@ -47,8 +52,9 @@ export class ImportsService {
     userId: string,
     source: ImportSource,
     file: Buffer,
+    options: ImportOptions = {},
   ): Promise<ImportPreview> {
-    const parsed = await this.parse(source, file);
+    const parsed = await this.parse(source, file, options);
     const [existing, rules] = await Promise.all([
       this.repository.existingImportHashes(
         userId,
@@ -90,8 +96,9 @@ export class ImportsService {
     userId: string,
     source: ImportSource,
     file: Buffer,
+    options: ImportOptions = {},
   ): Promise<ImportResult> {
-    const { rows, errors } = await this.parse(source, file);
+    const { rows, errors } = await this.parse(source, file, options);
     if (rows.length === 0) {
       throw new UnprocessableEntityException(
         errors[0]
@@ -132,6 +139,7 @@ export class ImportsService {
   private async parse(
     source: ImportSource,
     file: Buffer,
+    options: ImportOptions,
   ): Promise<{ rows: ReadyRow[]; errors: ParseError[] }> {
     let text: string;
     try {
@@ -140,7 +148,7 @@ export class ImportsService {
     } catch {
       throw new BadRequestException('The file is not UTF-8 text');
     }
-    const parsed = PARSERS[source](text);
+    const parsed = PARSERS[source](text, options);
     const errors = [...parsed.errors];
 
     // Wise and Binance give no UAH amount: price those rows at the booking day's NBU rate.

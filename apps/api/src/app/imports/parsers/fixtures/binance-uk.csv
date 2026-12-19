@@ -1,0 +1,28 @@
+﻿"Ідентифікатор користувача","Час","Акаунт","Операція","Монета","Змінити","Примітка"
+"100000001","2026-12-16 12:00:00","Funding","P2P Trading","USDT","-410","22811000000000000006"
+"100000001","2026-12-15 06:30:00","Funding","Transfer Between Spot and Funding","USDT","410",
+"100000001","2026-12-15 06:30:00","Spot","Transfer Between Spot and Funding","USDT","-410",
+"100000001","2026-12-15 06:06:06","Spot","Deposit","USDT","410",
+"100000001","2026-12-08 13:33:33","Funding","P2P Trading","USDT","-1000","22811000000000000005"
+"100000001","2026-12-04 08:00:00","Spot","Transfer Funds to Spot","USDT","20",
+"100000001","2026-12-04 08:00:00","Funding","Transfer Funds to Spot","USDT","-20",
+"100000001","2026-12-03 21:05:00","Spot","Deposit","USDT","75.5",
+"100000001","2026-12-01 09:00:00","Spot","Deposit","USDT","300",
+"100000001","2026-11-26 10:00:00","Spot","Transfer Funds to Spot","USDT","99.99",
+"100000001","2026-11-26 10:00:00","Funding","Transfer Funds to Spot","USDT","-99.99",
+"100000001","2026-11-25 16:45:30","Funding","P2P Trading","USDT","99.99","22811000000000000004"
+"100000001","2026-11-20 11:30:00","Funding","Transfer Between Spot and Funding","USDT","640.25",
+"100000001","2026-11-20 11:30:00","Spot","Transfer Between Spot and Funding","USDT","-640.25",
+"100000001","2026-11-20 11:11:11","Spot","Deposit","USDT","640.25",
+"100000001","2026-11-12 19:20:00","Funding","P2P Trading","USDT","-500","22811000000000000003"
+"100000001","2026-11-10 08:10:00","Funding","Transfer Funds to Funding Wallet","USDT","1600",
+"100000001","2026-11-10 08:10:00","Spot","Transfer Funds to Funding Wallet","USDT","-1600",
+"100000001","2026-11-10 07:59:59","Spot","Deposit","USDT","800",
+"100000001","2026-11-10 07:59:59","Spot","Deposit","USDT","800",
+"100000001","2026-11-06 09:00:00","Spot","Transfer Between Spot and Funding","USDT","150.5",
+"100000001","2026-11-06 09:00:00","Funding","Transfer Between Spot and Funding","USDT","-150.5",
+"100000001","2026-11-05 14:00:05","Funding","P2P Trading","USDT","150.5","22811000000000000002"
+"100000001","2026-11-03 10:12:40","Funding","P2P Trading","USDT","-300","22811000000000000001"
+"100000001","2026-11-02 08:45:00","Funding","Transfer Funds to Funding Wallet","USDT","1200",
+"100000001","2026-11-02 08:45:00","Spot","Transfer Funds to Funding Wallet","USDT","-1200",
+"100000001","2026-11-02 08:30:11","Spot","Deposit","USDT","1200",

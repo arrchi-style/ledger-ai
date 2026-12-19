@@ -1,4 +1,4 @@
-import { toMinor } from './decimal';
+import { toMinor, toMinorRounded } from './decimal';
 
 describe('toMinor', () => {
   it.each([
@@ -25,5 +25,24 @@ describe('toMinor', () => {
 
   it.each(['1,5', '1.234', 'abc', '1e3', '.5', '1.'])('rejects %j', (raw) => {
     expect(toMinor(raw)).toBeUndefined();
+  });
+});
+
+describe('toMinorRounded', () => {
+  it.each([
+    ['12.34', 1234],
+    ['-50', -5000],
+    ['12.345', 1235], // half rounds away from zero
+    ['-12.345', -1235],
+    ['12.34499999', 1234],
+    ['0.00000001', 0],
+    ['-0.004', 0], // no "-0"
+    ['99.995', 10000],
+  ])('%s → %i', (raw, expected) => {
+    expect(toMinorRounded(raw)).toBe(expected);
+  });
+
+  it.each(['', '—', '1,5', 'abc', '1e3', '.5', '1.'])('rejects %j', (raw) => {
+    expect(toMinorRounded(raw)).toBeUndefined();
   });
 });

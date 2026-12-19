@@ -164,6 +164,38 @@ describe('ImportsService', () => {
     );
   });
 
+  describe('Binance', () => {
+    const binance = readFileSync(
+      join(__dirname, 'parsers/fixtures/binance-uk.csv'),
+    );
+
+    it('prices USDT as USD, in the time zone the user gave', async () => {
+      const preview = await service.preview(USER, 'binance', binance, {
+        utcOffsetMinutes: 480,
+      });
+      expect(preview.errors).toEqual([]);
+      expect(preview.rows[0]).toMatchObject({
+        bookedAt: '2026-12-16T04:00:00.000Z',
+        description: 'Binance P2P sell',
+        amount: { amountMinor: -41_000, currency: 'USDT' },
+        amountUahMinor: -1_640_000, // 410 USDT × 40
+        isTransfer: true,
+      });
+      // The rate is looked up by the Kyiv date of the UTC moment.
+      expect(rates.asked).toContain('2026-12-16');
+    });
+
+    it('imports once: a second import of the same file adds nothing', async () => {
+      const options = { utcOffsetMinutes: 480 };
+      await expect(
+        service.commit(USER, 'binance', binance, options),
+      ).resolves.toMatchObject({ inserted: 13, duplicates: 0 });
+      await expect(
+        service.commit(USER, 'binance', binance, options),
+      ).resolves.toMatchObject({ inserted: 0, duplicates: 13 });
+    });
+  });
+
   describe('Wise', () => {
     const wise = (name: string) =>
       readFileSync(join(__dirname, 'parsers/fixtures', name));

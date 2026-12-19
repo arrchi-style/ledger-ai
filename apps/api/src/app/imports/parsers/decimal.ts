@@ -18,3 +18,21 @@ export function toMinor(raw: string): number | null | undefined {
   if (!Number.isSafeInteger(minor)) return undefined;
   return sign === '-' ? -minor : minor;
 }
+
+const LONG_DECIMAL = /^([+-]?)(\d+)(?:\.(\d+))?$/;
+
+/**
+ * Like toMinor, but for crypto amounts with up to 18 decimals ("12.34567891" USDT): rounded to
+ * minor units (1/100), halves away from zero, again by string surgery, never floats.
+ * Undefined for anything that is not a plain decimal number (no empty markers here).
+ */
+export function toMinorRounded(raw: string): number | undefined {
+  const match = LONG_DECIMAL.exec(raw.trim().replace(/−/g, '-'));
+  if (!match || (match[3]?.length ?? 0) > 18) return undefined;
+  const [, sign, whole, fraction = ''] = match;
+  const cents = Number(fraction.padEnd(2, '0').slice(0, 2));
+  const roundUp = Number(fraction[2] ?? '0') >= 5 ? 1 : 0;
+  const minor = Number(whole) * 100 + cents + roundUp;
+  if (!Number.isSafeInteger(minor)) return undefined;
+  return sign === '-' && minor !== 0 ? -minor : minor;
+}

@@ -13,6 +13,9 @@ import {
   IMPORT_SOURCES,
   MAX_IMPORT_BYTES,
   SOURCES,
+  SOURCES_WITH_TIME_ZONE,
+  UTC_OFFSET_MINUTES,
+  type ImportOptions,
   type ImportPreview,
   type ImportResult,
   type ImportSource,
@@ -20,6 +23,24 @@ import {
 import { ImportsApi } from '../../core/data/imports-api';
 import { ApiError } from '../../core/http/api-error.interceptor';
 import { MoneyPipe } from '../../shared/money.pipe';
+
+/** 480 → "UTC+8", -210 → "UTC−3:30". */
+function offsetLabel(minutes: number): string {
+  const sign = minutes < 0 ? '−' : '+';
+  const abs = Math.abs(minutes);
+  const rest = abs % 60;
+  return `UTC${sign}${Math.floor(abs / 60)}${rest ? `:${String(rest).padStart(2, '0')}` : ''}`;
+}
+
+/** Whole hours across the real range, plus this device's offset if it is not a whole hour. */
+function offsetChoices(device: number): readonly number[] {
+  const hours = [];
+  for (let m = UTC_OFFSET_MINUTES.min; m <= UTC_OFFSET_MINUTES.max; m += 60)
+    hours.push(m);
+  return hours.includes(device)
+    ? hours
+    : [...hours, device].sort((a, b) => a - b);
+}
 
 /**
  * The page is a small state machine. A discriminated union keeps impossible states out:
@@ -89,6 +110,27 @@ const dateTime = new Intl.DateTimeFormat('en-GB', {
               }
             </select>
           </label>
+          @if (needsTimeZone()) {
+            <label class="field">
+              <span>Statement time zone</span>
+              <select
+                (change)="utcOffset.set(+$any($event.target).value)"
+                [disabled]="busy()"
+                aria-describedby="time-zone-hint"
+              >
+                @for (m of offsetChoices; track m) {
+                  <!-- [selected] per option: a [value] on the select runs before @for adds the options. -->
+                  <option [value]="m" [selected]="m === utcOffset()">
+                    {{ offsetLabel(m) }}
+                  </option>
+                }
+              </select>
+              <small id="time-zone-hint"
+                >As chosen when exporting. Binance suggests this device's
+                zone.</small
+              >
+            </label>
+          }
           <label class="field">
             <span>Statement (CSV)</span>
             <input
@@ -328,6 +370,18 @@ export class ImportPage {
   protected readonly categories = CATEGORIES;
 
   protected readonly source = signal<ImportSource>('monobank');
+  /** Binance's default at export is the device's zone: the same one the browser reports. */
+  private readonly deviceOffset = -new Date().getTimezoneOffset();
+  protected readonly utcOffset = signal(this.deviceOffset);
+  protected readonly offsetChoices = offsetChoices(this.deviceOffset);
+  protected readonly offsetLabel = offsetLabel;
+  protected readonly needsTimeZone = computed(() =>
+    SOURCES_WITH_TIME_ZONE.includes(this.source()),
+  );
+  /** Sent only where the statement needs it, so other banks are unaffected. */
+  private readonly options = computed<ImportOptions>(() =>
+    this.needsTimeZone() ? { utcOffsetMinutes: this.utcOffset() } : {},
+  );
   protected readonly file = signal<File | null>(null);
   protected readonly step = signal<Step>({ kind: 'select' });
   protected readonly error = signal<string | null>(null);
@@ -368,7 +422,7 @@ export class ImportPage {
     if (!file) return;
     this.step.set({ kind: 'previewing' });
     this.error.set(null);
-    this.api.preview(this.source(), file).subscribe({
+    this.api.preview(this.source(), file, this.options()).subscribe({
       next: (preview) => this.step.set({ kind: 'preview', preview }),
       error: (e: unknown) => this.fail(e),
     });
@@ -380,7 +434,7 @@ export class ImportPage {
     if (!file || !preview) return;
     this.step.set({ kind: 'importing', preview });
     this.error.set(null);
-    this.api.commit(this.source(), file).subscribe({
+    this.api.commit(this.source(), file, this.options()).subscribe({
       next: (result) => this.step.set({ kind: 'done', result }),
       // Back to the preview: the commit is idempotent, so trying again is safe.
       error: (e: unknown) => {

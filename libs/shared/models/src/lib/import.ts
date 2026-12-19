@@ -2,12 +2,27 @@ import type { CategoryId } from './category';
 import type { Money } from './money';
 import type { SourceId } from './source';
 
-/** Sources with a statement parser. Binance joins when its parser exists. */
+/** Sources with a statement parser. */
 export const IMPORT_SOURCES = [
   'monobank',
   'wise',
+  'binance',
 ] as const satisfies readonly SourceId[];
 export type ImportSource = (typeof IMPORT_SOURCES)[number];
+
+/**
+ * What a file cannot say about itself, sent next to it. Binance writes times in whatever zone
+ * was picked at export (the device's by default: UTC+8 in Bali) without saying which.
+ */
+export interface ImportOptions {
+  /** Offset of the statement's times from UTC, in minutes: 480 for UTC+8. Default 0. */
+  readonly utcOffsetMinutes?: number;
+}
+/** UTC−12:00 … UTC+14:00, the range of real time zones. */
+export const UTC_OFFSET_MINUTES = { min: -720, max: 840 } as const;
+
+/** Sources whose statement times need the user to say the time zone. */
+export const SOURCES_WITH_TIME_ZONE: readonly ImportSource[] = ['binance'];
 
 /** Largest statement accepted, in bytes. A year of Monobank rows is far below 1 MB. */
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;

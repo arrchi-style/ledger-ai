@@ -59,7 +59,8 @@ npx nx e2e web-e2e -- --project=chromium
 1. Keep statements outside the repo (for example `~/ledger-private/`); `*.csv` is gitignored anyway.
 2. Optional dry run that prints only counts, no descriptions or amounts:
    `npx tsx --tsconfig tsconfig.base.json tools/monobank-check.ts ~/ledger-private/<file>.csv`
-   (Wise: `tools/wise-check.ts`; give it two exports of the same balance and period, one with
+   (Binance: `tools/binance-check.ts <file> 480`, the last argument being the export's time zone
+   in minutes from UTC; Wise: `tools/wise-check.ts`; give it two exports of the same balance and period, one with
    fees included and one with fees shown separately, to check that both become the same rows).
 3. Sign in to your own account, open **Import**, choose the file, check the preview, import.
    Rows belong to your account only; importing an overlapping statement later adds only new rows.
@@ -134,7 +135,14 @@ npx nx e2e web-e2e -- --project=chromium
      duplicate each other; a conversion between own balances is an own transfer. A transfer the
      receiving bank rejected comes back under the same id: the pair is neutral (neither spending
      nor income), the fee stays spending unless it was refunded too.
-   - Next: Binance parser.
+   - Binance parser 🧪 (synthetic fixture; waiting for `tools/binance-check.ts` on the real file):
+     the transaction history export (Ukrainian or English headers). Deposits are income, P2P buys
+     and sells are own transfers keyed by the order number, moves between the user's own Spot and
+     Funding wallets are left out. Binance writes times in the zone picked at export without saying
+     which, so the Import page asks for it (default: this device's, as Binance does) and the server
+     stores UTC: the same deposit exported from Bali or from Kyiv stays one row.
+   - Next: match P2P trades with their fiat side (a Monobank payment to the seller, a Wise credit
+     from the buyer) so that side stops counting as spending or income; needs the P2P order export.
 4. **AI categorization**: the LLM sees only the merchant name, the user confirms the suggestion.
 5. **AI spending chat**: streaming over SSE, tools `getSpendingSummary` / `findTransactions`.
 

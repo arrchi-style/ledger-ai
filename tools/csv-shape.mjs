@@ -8,11 +8,29 @@
 // Masks: d = digit, a = letter. A date "03.11.2026 12:40:05" becomes "dd.dd.dddd dd:dd:dd".
 // Free text (descriptions, names, IBANs) is reported only as "text, up to N chars".
 // Even on a parse error no row content is printed.
+//
+// Opt-in: --values "Operation,Account" lists the distinct values of the columns YOU name, for
+// columns that hold a bank's own codes (operation types, account names). It refuses a column
+// that looks like free text: more than 15 distinct values, a value over 40 chars, or a number (3+ digits) in it.
+//   node tools/csv-shape.mjs ~/ledger-private/binance.csv --values "Операція,Акаунт,Монета"
 import { existsSync, readFileSync, statSync } from 'node:fs';
 
-const file = process.argv[2];
+const args = process.argv.slice(2);
+const valuesAt = args.indexOf('--values');
+const valueColumns =
+  valuesAt === -1
+    ? []
+    : (args[valuesAt + 1] ?? '')
+        .split(',')
+        .map((c) => c.trim())
+        .filter(Boolean);
+const file = args.find(
+  (a, i) => !a.startsWith('--') && (valuesAt === -1 || i !== valuesAt + 1),
+);
 if (!file) {
-  console.error('Usage: node tools/csv-shape.mjs <statement.csv>');
+  console.error(
+    'Usage: node tools/csv-shape.mjs <statement.csv> [--values "Col A,Col B"]',
+  );
   process.exit(1);
 }
 
@@ -135,3 +153,34 @@ header.forEach((name, i) => {
     `  ${String(i + 1).padStart(2)}. ${JSON.stringify(name.trim())}: ${describe(rows.map((r) => r[i] ?? ''))}`,
   );
 });
+
+for (const name of valueColumns) {
+  const i = header.findIndex((h) => h.trim() === name);
+  if (i === -1) {
+    console.log(`values of ${JSON.stringify(name)}: no such column`);
+    continue;
+  }
+  const counts = new Map();
+  for (const r of rows) {
+    const v = (r[i] ?? '').trim();
+    if (v !== '') counts.set(v, (counts.get(v) ?? 0) + 1);
+  }
+  const values = [...counts.keys()];
+  const refuse =
+    values.length > 15
+      ? `${values.length} distinct values`
+      : values.some((v) => v.length > 40)
+        ? 'a value over 40 chars'
+        : values.some((v) => /\d{3,}/.test(v))
+          ? 'numbers in values'
+          : '';
+  if (refuse) {
+    console.log(
+      `values of ${JSON.stringify(name)}: not listed (${refuse}: looks like free text)`,
+    );
+    continue;
+  }
+  console.log(`values of ${JSON.stringify(name)}:`);
+  for (const [v, n] of [...counts].sort((a, b) => b[1] - a[1]))
+    console.log(`  ${JSON.stringify(v)} ×${n}`);
+}

@@ -18,7 +18,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { MAX_IMPORT_BYTES } from '@ledger-ai/shared/models';
+import { IMPORT_SOURCES, MAX_IMPORT_BYTES } from '@ledger-ai/shared/models';
 import { ImportSourceDto } from './dto/import-source.dto';
 import { ImportsService } from './imports.service';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -40,7 +40,8 @@ const multipartBody = {
     type: 'object',
     required: ['source', 'file'],
     properties: {
-      source: { type: 'string', enum: ['monobank'] },
+      source: { type: 'string', enum: [...IMPORT_SOURCES] },
+      utcOffsetMinutes: { type: 'integer', example: 480 },
       file: { type: 'string', format: 'binary' },
     },
   },
@@ -64,9 +65,11 @@ export class ImportsController {
   preview(
     @CurrentUser() user: JwtPayload,
     @UploadedFile(new ParseFilePipe()) file: UploadedStatement,
-    @Body() { source }: ImportSourceDto,
+    @Body() { source, utcOffsetMinutes }: ImportSourceDto,
   ) {
-    return this.imports.preview(user.sub, source, file.buffer);
+    return this.imports.preview(user.sub, source, file.buffer, {
+      utcOffsetMinutes,
+    });
   }
 
   /** Insert the new rows. Idempotent: sending the same file again inserts nothing. */
@@ -79,8 +82,10 @@ export class ImportsController {
   commit(
     @CurrentUser() user: JwtPayload,
     @UploadedFile(new ParseFilePipe()) file: UploadedStatement,
-    @Body() { source }: ImportSourceDto,
+    @Body() { source, utcOffsetMinutes }: ImportSourceDto,
   ) {
-    return this.imports.commit(user.sub, source, file.buffer);
+    return this.imports.commit(user.sub, source, file.buffer, {
+      utcOffsetMinutes,
+    });
   }
 }
