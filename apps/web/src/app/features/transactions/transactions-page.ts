@@ -38,6 +38,7 @@ import { TransactionsStore } from './transactions.store';
               class="card"
               [totalUahMinor]="store.totalSpentUahMinor()"
               [byCategory]="store.byCategory()"
+              [byMonth]="store.byMonth()"
             />
           } @placeholder {
             <div class="card skeleton"></div>
@@ -51,11 +52,25 @@ import { TransactionsStore } from './transactions.store';
               {{ store.editMessage()?.text }}
             </p>
             <la-transaction-list
+              [class.refreshing]="store.refreshing()"
+              [attr.aria-busy]="store.refreshing()"
               [days]="store.days()"
               [editable]="!auth.isDemo()"
-              [descriptionCounts]="store.descriptionCounts()"
+              [sameCount]="store.sameCount()"
+              (editing)="store.loadSameCount($event)"
               (edited)="store.edit($event)"
             />
+            @if (store.hasMore()) {
+              <button
+                type="button"
+                class="more"
+                [disabled]="store.loadingMore()"
+                (click)="store.loadMore()"
+              >
+                {{ store.loadingMore() ? 'Loading…' : 'Show more' }}
+                ({{ store.transactions().length }} of {{ store.total() }})
+              </button>
+            }
           </div>
         </div>
       }
@@ -118,6 +133,20 @@ import { TransactionsStore } from './transactions.store';
     .list {
       display: grid;
       gap: 0.5rem;
+    }
+    .refreshing {
+      opacity: 0.6;
+      transition: opacity 0.15s;
+    }
+    .more {
+      font: inherit;
+      justify-self: center;
+      cursor: pointer;
+      padding: 0.5rem 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
     }
     .status {
       margin: 0;

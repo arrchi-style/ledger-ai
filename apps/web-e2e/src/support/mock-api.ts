@@ -1,8 +1,66 @@
 import type { Page, Route } from '@playwright/test';
 import {
   buildDemoTransactions,
+  monthsOf,
+  toMonthKey,
+  type CategoryId,
+  type MonthKey,
   type Transaction,
 } from '@ledger-ai/shared/models';
+
+/** The API's filter, applied to the demo rows: period, sources, category, text. */
+function filterOf(params: URLSearchParams): (t: Transaction) => boolean {
+  const from = params.get('from');
+  const to = params.get('to');
+  const sources = params.get('sources')?.split(',') ?? [];
+  const category = params.get('category');
+  const query = (params.get('query') ?? '').toLowerCase();
+  return (t) => {
+    const month = toMonthKey(t.bookedAt);
+    return (
+      (!from || !to || (month >= from && month <= to)) &&
+      (sources.length === 0 || sources.includes(t.source)) &&
+      (!category || t.category === category) &&
+      t.description.toLowerCase().includes(query)
+    );
+  };
+}
+
+/** What GET /transactions/summary answers: real spending only, every month of the period. */
+function summaryOf(rows: readonly Transaction[], params: URLSearchParams) {
+  const spending = rows.filter((t) => t.amountUahMinor < 0 && !t.isTransfer);
+  const byCategory = new Map<CategoryId, { spent: number; count: number }>();
+  const byMonth = new Map<MonthKey, number>();
+  for (const t of spending) {
+    const c = byCategory.get(t.category) ?? { spent: 0, count: 0 };
+    byCategory.set(t.category, {
+      spent: c.spent - t.amountUahMinor,
+      count: c.count + 1,
+    });
+    const month = toMonthKey(t.bookedAt);
+    byMonth.set(month, (byMonth.get(month) ?? 0) - t.amountUahMinor);
+  }
+  const from = params.get('from') as MonthKey | null;
+  const to = params.get('to') as MonthKey | null;
+  const period = from && to ? { from, to } : null;
+  const months = period ? monthsOf(period) : [...byMonth.keys()].sort();
+  const categories = [...byCategory]
+    .map(([category, c]) => ({
+      category,
+      spentUahMinor: c.spent,
+      count: c.count,
+    }))
+    .sort((a, b) => b.spentUahMinor - a.spentUahMinor);
+  return {
+    period,
+    totalSpentUahMinor: categories.reduce((s, c) => s + c.spentUahMinor, 0),
+    byCategory: categories,
+    byMonth: months.map((month) => ({
+      month,
+      spentUahMinor: byMonth.get(month) ?? 0,
+    })),
+  };
+}
 
 /**
  * A fake NestJS API inside the browser (page.route): the e2e suite tests the web app alone,
@@ -92,12 +150,35 @@ export async function mockApi(
     if (url.pathname === '/api/transactions') {
       const page = Number(url.searchParams.get('page') ?? 1);
       const limit = Number(url.searchParams.get('limit') ?? 50);
-      const items: Transaction[] = transactions.slice(
+      const matching = transactions.filter(filterOf(url.searchParams));
+      const items: Transaction[] = matching.slice(
         (page - 1) * limit,
         page * limit,
       );
       return route.fulfill({
-        json: { items, total: transactions.length, page, limit },
+        json: { items, total: matching.length, page, limit },
+      });
+    }
+
+    if (url.pathname === '/api/transactions/summary') {
+      const rows = transactions.filter(filterOf(url.searchParams));
+      return route.fulfill({ json: summaryOf(rows, url.searchParams) });
+    }
+
+    if (url.pathname === '/api/transactions/months') {
+      const months = [
+        ...new Set(transactions.map((t) => toMonthKey(t.bookedAt))),
+      ];
+      return route.fulfill({ json: months.sort().reverse() });
+    }
+
+    if (url.pathname === '/api/transactions/description-count') {
+      const description = url.searchParams.get('description');
+      return route.fulfill({
+        json: {
+          count: transactions.filter((t) => t.description === description)
+            .length,
+        },
       });
     }
 

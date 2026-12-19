@@ -126,6 +126,52 @@ describe('API (HTTP, in-memory storage)', () => {
       .expect(403);
   });
 
+  it('serves the period picker, a period summary and the description count', async () => {
+    const { body } = await http().post('/auth/demo').expect(200);
+    const demo = bearer(body.accessToken);
+
+    const months = await http()
+      .get('/transactions/months')
+      .set(demo)
+      .expect(200);
+    expect(months.body.length).toBeGreaterThan(0);
+    const [newest] = months.body as string[];
+    const oldest = (months.body as string[]).at(-1) as string;
+
+    const summary = await http()
+      .get('/transactions/summary')
+      .query({ from: oldest, to: newest })
+      .set(demo)
+      .expect(200);
+    expect(summary.body.period).toEqual({ from: oldest, to: newest });
+    expect(summary.body.byMonth[0].month).toBe(oldest);
+    expect(summary.body.byMonth.at(-1).month).toBe(newest);
+
+    const feed = await http()
+      .get('/transactions')
+      .query({ from: oldest, to: newest })
+      .set(demo)
+      .expect(200);
+    const { description } = feed.body.items[0];
+    const count = await http()
+      .get('/transactions/description-count')
+      .query({ description })
+      .set(demo)
+      .expect(200);
+    expect(count.body.count).toBeGreaterThanOrEqual(1);
+
+    await http()
+      .get('/transactions/summary')
+      .query({ from: newest, to: '2000-01' })
+      .set(demo)
+      .expect(400);
+    await http()
+      .get('/transactions')
+      .query({ from: newest })
+      .set(demo)
+      .expect(400);
+  });
+
   it("keeps each user's imports to themselves", async () => {
     const alice = await register('alice@test.local');
     const bob = await register('bob@test.local');

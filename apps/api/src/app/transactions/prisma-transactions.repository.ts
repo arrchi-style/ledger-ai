@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type {
   MonthKey,
+  MonthSpent,
   RuleEffect,
   SaveRuleResult,
   Transaction,
@@ -16,12 +17,61 @@ import {
   AmountSearch,
   CategoryTotal,
   ImportedTransaction,
-  monthRange,
   NewTransaction,
+  periodRange,
   TransactionPatch,
+  TransactionQuery,
   TransactionsRepository,
   TransactionSearch,
 } from './transactions.repository';
+
+/** `%`, `_` and backslash in a search term are letters, not LIKE wildcards. */
+const likeLiteral = (term: string) => term.replace(/[\\%_]/g, (c) => `\\${c}`);
+
+/** The feed's and the summary's filter as a Prisma `where`. */
+function whereOf(q: TransactionQuery): Prisma.TransactionWhereInput {
+  return {
+    userId: q.userId,
+    ...(q.period && { bookedAt: periodRange(q.period) }),
+    ...(q.sources.length > 0 && { source: { in: [...q.sources] } }),
+    ...(q.category !== 'all' && { category: q.category }),
+    // ILIKE '%term%': fine for one user's data; at scale a pg_trgm index would back it.
+    // Prisma passes `contains` into LIKE as is, so % and _ are escaped here (checked by the
+    // contract tests: '%' used to match every row).
+    ...(q.query.trim() && {
+      description: {
+        contains: likeLiteral(q.query.trim()),
+        mode: 'insensitive',
+      },
+    }),
+  };
+}
+
+/**
+ * The same filter as `whereOf`, as SQL, for the one query Prisma cannot express (grouping by a
+ * computed month). Every value is a bound parameter.
+ */
+function sqlWhereOf(q: TransactionQuery): Prisma.Sql {
+  const conditions: Prisma.Sql[] = [Prisma.sql`user_id = ${q.userId}::uuid`];
+  if (q.period) {
+    const { gte, lt } = periodRange(q.period);
+    conditions.push(Prisma.sql`booked_at >= ${gte} AND booked_at < ${lt}`);
+  }
+  if (q.sources.length > 0)
+    conditions.push(
+      Prisma.sql`source::text IN (${Prisma.join([...q.sources])})`,
+    );
+  if (q.category !== 'all')
+    conditions.push(Prisma.sql`category::text = ${q.category}`);
+  if (q.query.trim())
+    conditions.push(
+      Prisma.sql`description ILIKE ${`%${likeLiteral(q.query.trim())}%`}`,
+    );
+  return Prisma.join(conditions, ' AND ');
+}
+
+/** A month as text, in UTC like every other month boundary in the app. */
+const MONTH_OF_ROW = Prisma.sql`to_char(booked_at AT TIME ZONE 'UTC', 'YYYY-MM')`;
 
 /**
  * BIGINT column → JS number. The domain keeps `number`: JSON has no bigint, and every real
@@ -98,16 +148,7 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
     s: TransactionSearch,
   ): Promise<{ items: Transaction[]; total: number }> {
     // Filtering, sorting and paging happen in SQL: only one page leaves the database.
-    const where: Prisma.TransactionWhereInput = {
-      userId: s.userId,
-      ...(s.month && { bookedAt: monthRange(s.month) }),
-      ...(s.sources.length > 0 && { source: { in: [...s.sources] } }),
-      ...(s.category !== 'all' && { category: s.category }),
-      // ILIKE '%term%': fine for one user's data; at scale a pg_trgm index would back it.
-      ...(s.query.trim() && {
-        description: { contains: s.query.trim(), mode: 'insensitive' },
-      }),
-    };
+    const where = whereOf(s);
     // Two queries in one DB transaction, so `total` matches the page it was counted for.
     const [rows, total] = await this.prisma.$transaction([
       this.prisma.transaction.findMany({
@@ -173,19 +214,11 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
     return rows.map((r) => r.description);
   }
 
-  async spendingByCategory(
-    userId: string,
-    month?: MonthKey,
-  ): Promise<CategoryTotal[]> {
+  async spendingByCategory(q: TransactionQuery): Promise<CategoryTotal[]> {
     // SELECT category, SUM(amount_uah_minor), COUNT(*) ... GROUP BY category
     const groups = await this.prisma.transaction.groupBy({
       by: ['category'],
-      where: {
-        userId,
-        isTransfer: false,
-        amountUahMinor: { lt: 0 },
-        ...(month && { bookedAt: monthRange(month) }),
-      },
+      where: { ...whereOf(q), isTransfer: false, amountUahMinor: { lt: 0 } },
       _sum: { amountUahMinor: true },
       _count: { _all: true },
       orderBy: { _sum: { amountUahMinor: 'asc' } }, // most negative = biggest spending first
@@ -195,6 +228,35 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
       spentUahMinor: -(g._sum.amountUahMinor ?? 0),
       count: g._count._all,
     }));
+  }
+
+  async spendingByMonth(q: TransactionQuery): Promise<MonthSpent[]> {
+    // SUM over INT is BIGINT in Postgres: years of kopecks can pass 2^31.
+    const rows = await this.prisma.$queryRaw<
+      { month: string; total: bigint }[]
+    >`
+      SELECT ${MONTH_OF_ROW} AS month, SUM(amount_uah_minor)::bigint AS total
+      FROM transactions
+      WHERE ${sqlWhereOf(q)} AND is_transfer = false AND amount_uah_minor < 0
+      GROUP BY 1
+      ORDER BY 1`;
+    return rows.map((r) => ({
+      month: r.month as MonthKey,
+      spentUahMinor: -toSafeNumber(r.total),
+    }));
+  }
+
+  async months(userId: string): Promise<MonthKey[]> {
+    const rows = await this.prisma.$queryRaw<{ month: string }[]>`
+      SELECT DISTINCT ${MONTH_OF_ROW} AS month
+      FROM transactions
+      WHERE user_id = ${userId}::uuid
+      ORDER BY 1 DESC`;
+    return rows.map((r) => r.month as MonthKey);
+  }
+
+  countByDescription(userId: string, description: string): Promise<number> {
+    return this.prisma.transaction.count({ where: { userId, description } });
   }
 
   async findByAmount(userId: string, s: AmountSearch): Promise<Transaction[]> {

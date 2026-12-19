@@ -1,4 +1,13 @@
-import { isExpense, toMonthKey, Transaction } from './transaction';
+import {
+  addMonths,
+  isExpense,
+  isValidPeriod,
+  last12Months,
+  monthsOf,
+  toMonthKey,
+  Transaction,
+  yearPeriod,
+} from './transaction';
 
 const base: Transaction = {
   id: '1',
@@ -29,5 +38,35 @@ describe('isExpense', () => {
 
   it('does not count transfers between own accounts', () => {
     expect(isExpense({ ...base, isTransfer: true })).toBe(false);
+  });
+});
+
+describe('periods', () => {
+  it('steps months across years in both directions', () => {
+    expect(addMonths('2026-12', 1)).toBe('2027-01');
+    expect(addMonths('2026-01', -1)).toBe('2025-12');
+    expect(addMonths('2026-03', -27)).toBe('2023-12');
+  });
+
+  it('lists every month of a period, oldest first', () => {
+    expect(monthsOf({ from: '2025-11', to: '2026-02' })).toEqual([
+      '2025-11',
+      '2025-12',
+      '2026-01',
+      '2026-02',
+    ]);
+    expect(monthsOf(yearPeriod(2025))).toHaveLength(12);
+    expect(monthsOf({ from: '2026-02', to: '2026-01' })).toEqual([]);
+  });
+
+  it('accepts only real months with from not after to', () => {
+    expect(isValidPeriod({ from: '2026-01', to: '2026-01' })).toBe(true);
+    expect(isValidPeriod({ from: '2026-02', to: '2026-01' })).toBe(false);
+    expect(isValidPeriod({ from: '2026-13', to: '2027-01' })).toBe(false);
+  });
+
+  it('builds the last twelve months up to a month', () => {
+    expect(last12Months('2026-12')).toEqual({ from: '2026-01', to: '2026-12' });
+    expect(last12Months('2026-03')).toEqual({ from: '2025-04', to: '2026-03' });
   });
 });

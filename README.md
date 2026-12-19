@@ -112,6 +112,10 @@ npx nx e2e web-e2e -- --project=chromium
 ## Roadmap (MVP)
 
 1. **Transactions API**: cash entries and a filterable feed, spending summary. ✅
+   - Periods ✅: a month, a year, the last 12 months, a custom range or all time, for years of
+     history. The server filters, pages (100 rows, "Show more") and sums: `GET /api/transactions`
+     and `/summary` take `from`/`to` (or `month`), the summary adds spending per month (empty
+     months as 0) for the per-month bars and the monthly average; `/months` feeds the picker.
 2. **PostgreSQL + Prisma**: docker-compose, first migration, repository behind the service. ✅
 3. **Statement import**: CSV parsers for Monobank, Wise and Binance; detect own transfers;
    deduplicate re-imported rows by a row hash.

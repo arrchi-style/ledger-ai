@@ -2,8 +2,11 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { Transaction } from '@ledger-ai/shared/models';
 import type {
   NewTransaction,
+  TransactionQuery,
   TransactionsRepository,
 } from '../transactions.repository';
+
+const noFilter = { sources: [], category: 'all', query: '' } as const;
 
 /** The repository as seen by one user: every call carries their id. */
 function asUser(repo: TransactionsRepository, userId: string) {
@@ -20,9 +23,13 @@ function asUser(repo: TransactionsRepository, userId: string) {
     delete: (id: string) => repo.delete(userId, id),
     suggestMerchants: (term: string, limit: number) =>
       repo.suggestMerchants(userId, term, limit),
-    spendingByCategory: (
-      month?: Parameters<TransactionsRepository['spendingByCategory']>[1],
-    ) => repo.spendingByCategory(userId, month),
+    spendingByCategory: (q: Partial<Omit<TransactionQuery, 'userId'>> = {}) =>
+      repo.spendingByCategory({ ...noFilter, ...q, userId }),
+    spendingByMonth: (q: Partial<Omit<TransactionQuery, 'userId'>> = {}) =>
+      repo.spendingByMonth({ ...noFilter, ...q, userId }),
+    months: () => repo.months(userId),
+    countByDescription: (description: string) =>
+      repo.countByDescription(userId, description),
     existingImportHashes: (hashes: readonly string[]) =>
       repo.existingImportHashes(userId, hashes),
     findByAmount: (
@@ -171,7 +178,7 @@ export function transactionsRepositoryContract(
 
         const { items, total } = await repo.search({
           ...all,
-          month: '2026-11',
+          period: { from: '2026-11', to: '2026-11' },
         });
         expect(total).toBe(2);
         expect(ids(items)).toEqual([last.id, first.id]);
@@ -259,7 +266,11 @@ export function transactionsRepositoryContract(
           tx({ category: 'health', bookedAt: '2026-12-02T12:00:00.000Z' }),
         );
 
-        await expect(repo.spendingByCategory('2026-11')).resolves.toEqual([
+        await expect(
+          repo.spendingByCategory({
+            period: { from: '2026-11', to: '2026-11' },
+          }),
+        ).resolves.toEqual([
           { category: 'travel', spentUahMinor: 90_000, count: 1 },
           { category: 'groceries', spentUahMinor: 15_000, count: 2 },
         ]);
@@ -269,6 +280,100 @@ export function transactionsRepositoryContract(
           'groceries',
           'health',
         ]);
+      });
+    });
+
+    describe('periods and the summary filter', () => {
+      const spend = (bookedAt: string, amountUahMinor: number, more = {}) =>
+        repo.create(tx({ bookedAt, amountUahMinor, ...more }));
+
+      it('takes a period across a new year, both months included', async () => {
+        const dec = await spend('2025-12-01T00:00:00.000Z', -100);
+        const feb = await spend('2026-02-28T23:59:59.999Z', -100);
+        await spend('2025-11-30T23:59:59.999Z', -100);
+        await spend('2026-03-01T00:00:00.000Z', -100);
+        const { items } = await repo.search({
+          ...all,
+          period: { from: '2025-12', to: '2026-02' },
+        });
+        expect(ids(items)).toEqual([feb.id, dec.id]);
+      });
+
+      it('sums spending per month, oldest first, without transfers and income', async () => {
+        await spend('2025-12-10T10:00:00.000Z', -10_000);
+        await spend('2025-12-20T10:00:00.000Z', -5_000);
+        await spend('2026-02-10T10:00:00.000Z', -7_000);
+        await spend('2026-02-11T10:00:00.000Z', -99_000, {
+          isTransfer: true,
+          category: 'transfers',
+        });
+        await spend('2026-02-12T10:00:00.000Z', 50_000, { category: 'income' });
+        await spend('2026-04-01T10:00:00.000Z', -1_000); // outside the period
+
+        await expect(
+          repo.spendingByMonth({ period: { from: '2025-12', to: '2026-03' } }),
+        ).resolves.toEqual([
+          { month: '2025-12', spentUahMinor: 15_000 },
+          { month: '2026-02', spentUahMinor: 7_000 },
+        ]);
+        expect((await repo.spendingByMonth()).map((m) => m.month)).toEqual([
+          '2025-12',
+          '2026-02',
+          '2026-04',
+        ]);
+      });
+
+      it('narrows both summaries by source, category and text, like the feed', async () => {
+        await spend('2026-11-10T10:00:00.000Z', -10_000, {
+          source: 'wise',
+          description: 'Warung Sari',
+          category: 'restaurants',
+        });
+        await spend('2026-11-11T10:00:00.000Z', -20_000, {
+          source: 'monobank',
+          description: 'Warung Sari',
+          category: 'restaurants',
+        });
+        await spend('2026-11-12T10:00:00.000Z', -40_000, {
+          source: 'wise',
+          description: 'Bintang Market',
+          category: 'groceries',
+        });
+        const narrow = {
+          sources: ['wise'] as const,
+          category: 'restaurants' as const,
+          query: 'warung',
+        };
+        await expect(repo.spendingByCategory(narrow)).resolves.toEqual([
+          { category: 'restaurants', spentUahMinor: 10_000, count: 1 },
+        ]);
+        await expect(repo.spendingByMonth(narrow)).resolves.toEqual([
+          { month: '2026-11', spentUahMinor: 10_000 },
+        ]);
+      });
+
+      it('reads % and _ in the search text as letters, in the feed and the summary', async () => {
+        await spend('2026-11-10T10:00:00.000Z', -10_000, {
+          description: '100% Arabica',
+        });
+        await spend('2026-11-11T10:00:00.000Z', -20_000, {
+          description: 'Silpo',
+        });
+        expect((await repo.search({ ...all, query: '%' })).total).toBe(1);
+        await expect(repo.spendingByMonth({ query: '%' })).resolves.toEqual([
+          { month: '2026-11', spentUahMinor: 10_000 },
+        ]);
+        await expect(repo.spendingByMonth({ query: '_' })).resolves.toEqual([]);
+      });
+
+      it('lists the months that have rows, newest first, and counts rows by exact description', async () => {
+        await spend('2026-02-10T10:00:00.000Z', -1, { description: 'Silpo' });
+        await spend('2025-12-10T10:00:00.000Z', 5, { description: 'Silpo' });
+        await spend('2026-02-11T10:00:00.000Z', -1, { description: 'silpo' });
+        await other.create(tx({ bookedAt: '2024-01-10T10:00:00.000Z' }));
+        await expect(repo.months()).resolves.toEqual(['2026-02', '2025-12']);
+        await expect(repo.countByDescription('Silpo')).resolves.toBe(2);
+        await expect(repo.countByDescription('Sil')).resolves.toBe(0);
       });
     });
 

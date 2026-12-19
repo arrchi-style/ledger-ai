@@ -3,6 +3,7 @@ import {
   toMonthKey,
   type CategoryId,
   type MonthKey,
+  type MonthSpent,
   type RuleEffect,
   type SaveRuleResult,
   type Transaction,
@@ -14,10 +15,27 @@ import {
   CategoryTotal,
   ImportedTransaction,
   NewTransaction,
+  periodRange,
   TransactionPatch,
+  TransactionQuery,
   TransactionsRepository,
   TransactionSearch,
 } from './transactions.repository';
+
+/** The same filter as the Prisma `where`, on one row. */
+function matches(t: Transaction, q: TransactionQuery): boolean {
+  const term = q.query.trim().toLowerCase();
+  if (q.period) {
+    const { gte, lt } = periodRange(q.period);
+    const at = Date.parse(t.bookedAt);
+    if (at < gte.getTime() || at >= lt.getTime()) return false;
+  }
+  return (
+    (q.sources.length === 0 || q.sources.includes(t.source)) &&
+    (q.category === 'all' || t.category === q.category) &&
+    (!term || t.description.toLowerCase().includes(term))
+  );
+}
 
 interface StoredRow {
   readonly userId: string;
@@ -56,12 +74,8 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
   async search(
     s: TransactionSearch,
   ): Promise<{ items: Transaction[]; total: number }> {
-    const term = s.query.trim().toLowerCase();
     const filtered = this.own(s.userId)
-      .filter((t) => !s.month || toMonthKey(t.bookedAt) === s.month)
-      .filter((t) => s.sources.length === 0 || s.sources.includes(t.source))
-      .filter((t) => s.category === 'all' || t.category === s.category)
-      .filter((t) => !term || t.description.toLowerCase().includes(term))
+      .filter((t) => matches(t, s))
       // Same order as Postgres: bookedAt desc, then id asc (byte order, not locale order).
       .sort(
         (a, b) =>
@@ -110,26 +124,57 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
       .slice(0, limit);
   }
 
-  async spendingByCategory(
-    userId: string,
-    month?: MonthKey,
-  ): Promise<CategoryTotal[]> {
+  async spendingByCategory(q: TransactionQuery): Promise<CategoryTotal[]> {
     const totals = new Map<CategoryId, CategoryTotal>();
-    for (const t of this.own(userId)) {
-      if (!isExpense(t) || (month && toMonthKey(t.bookedAt) !== month))
-        continue;
+    for (const t of this.expenses(q)) {
       const row = totals.get(t.category) ?? {
         category: t.category,
         spentUahMinor: 0,
         count: 0,
       };
-      row.spentUahMinor += -t.amountUahMinor;
-      row.count += 1;
-      totals.set(t.category, row);
+      totals.set(t.category, {
+        ...row,
+        spentUahMinor: row.spentUahMinor - t.amountUahMinor,
+        count: row.count + 1,
+      });
     }
     return [...totals.values()].sort(
       (a, b) => b.spentUahMinor - a.spentUahMinor,
     );
+  }
+
+  async spendingByMonth(q: TransactionQuery): Promise<MonthSpent[]> {
+    const totals = new Map<MonthKey, number>();
+    for (const t of this.expenses(q)) {
+      const month = toMonthKey(new Date(t.bookedAt).toISOString());
+      totals.set(month, (totals.get(month) ?? 0) - t.amountUahMinor);
+    }
+    return [...totals]
+      .map(([month, spentUahMinor]) => ({ month, spentUahMinor }))
+      .sort((a, b) => (a.month < b.month ? -1 : 1));
+  }
+
+  async months(userId: string): Promise<MonthKey[]> {
+    return [
+      ...new Set(
+        this.own(userId).map((t) =>
+          toMonthKey(new Date(t.bookedAt).toISOString()),
+        ),
+      ),
+    ]
+      .sort()
+      .reverse();
+  }
+
+  async countByDescription(
+    userId: string,
+    description: string,
+  ): Promise<number> {
+    return this.own(userId).filter((t) => t.description === description).length;
+  }
+
+  private expenses(q: TransactionQuery): Transaction[] {
+    return this.own(q.userId).filter((t) => isExpense(t) && matches(t, q));
   }
 
   async findByAmount(userId: string, s: AmountSearch): Promise<Transaction[]> {

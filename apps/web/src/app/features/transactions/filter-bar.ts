@@ -1,14 +1,50 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import {
   CATEGORIES,
   CATEGORY_IDS,
   CategoryId,
+  last12Months,
   MonthKey,
+  Period,
+  singleMonth,
   SOURCE_IDS,
   SOURCES,
   SourceId,
+  toMonthKey,
   TransactionFilter,
+  yearPeriod,
 } from '@ledger-ai/shared/models';
+
+export type PeriodMode = 'month' | 'year' | 'last12' | 'custom' | 'all';
+
+const PERIOD_MODES: readonly { id: PeriodMode; label: string }[] = [
+  { id: 'month', label: 'Month' },
+  { id: 'year', label: 'Year' },
+  { id: 'last12', label: 'Last 12 months' },
+  { id: 'custom', label: 'Custom range' },
+  { id: 'all', label: 'All time' },
+];
+
+const thisMonth = (): MonthKey => toMonthKey(new Date().toISOString());
+
+/** Which preset a period is, to show the right controls for it. */
+export function modeOf(period: Period | null): PeriodMode {
+  if (!period) return 'all';
+  if (period.from === period.to) return 'month';
+  const year = period.from.slice(0, 4);
+  // Checked before last12: in December the last 12 months are exactly this year.
+  if (period.from === `${year}-01` && period.to === `${year}-12`) return 'year';
+  const recent = last12Months(thisMonth());
+  if (period.from === recent.from && period.to === recent.to) return 'last12';
+  return 'custom';
+}
 
 @Component({
   selector: 'la-filter-bar',
@@ -16,16 +52,77 @@ import {
   template: `
     <div class="row">
       <label class="field">
-        <span>Month</span>
-        <select
-          [value]="filter().month ?? ''"
-          (change)="filterChange.emit({ month: asMonth($event) })"
-        >
-          @for (month of months(); track month) {
-            <option [value]="month">{{ monthLabel(month) }}</option>
+        <span>Period</span>
+        <select (change)="choose(asMode($event))">
+          @for (m of periodModes; track m.id) {
+            <option [value]="m.id" [selected]="m.id === mode()">
+              {{ m.label }}
+            </option>
           }
         </select>
       </label>
+
+      @switch (mode()) {
+        @case ('month') {
+          <label class="field">
+            <span>Month</span>
+            <select (change)="emitPeriod(singleMonth(asMonth($event)))">
+              @for (month of months(); track month) {
+                <option
+                  [value]="month"
+                  [selected]="month === filter().period?.to"
+                >
+                  {{ monthLabel(month) }}
+                </option>
+              }
+            </select>
+          </label>
+        }
+        @case ('year') {
+          <label class="field">
+            <span>Year</span>
+            <select (change)="emitPeriod(yearPeriod(+asText($event)))">
+              @for (year of years(); track year) {
+                <option
+                  [value]="year"
+                  [selected]="year === filter().period?.to?.slice(0, 4)"
+                >
+                  {{ year }}
+                </option>
+              }
+            </select>
+          </label>
+        }
+        @case ('custom') {
+          <label class="field">
+            <span>From</span>
+            <select (change)="setFrom(asMonth($event))">
+              @for (month of oldestFirst(); track month) {
+                <option
+                  [value]="month"
+                  [selected]="month === filter().period?.from"
+                >
+                  {{ monthLabel(month) }}
+                </option>
+              }
+            </select>
+          </label>
+          <label class="field">
+            <span>To</span>
+            <select (change)="setTo(asMonth($event))">
+              @for (month of oldestFirst(); track month) {
+                <option
+                  [value]="month"
+                  [selected]="month === filter().period?.to"
+                  [disabled]="month < (filter().period?.from ?? '')"
+                >
+                  {{ monthLabel(month) }}
+                </option>
+              }
+            </select>
+          </label>
+        }
+      }
 
       <label class="field">
         <span>Category</span>
@@ -35,7 +132,9 @@ import {
         >
           <option value="all">All categories</option>
           @for (id of categoryIds; track id) {
-            <option [value]="id">{{ categories[id].icon }} {{ categories[id].label }}</option>
+            <option [value]="id">
+              {{ categories[id].icon }} {{ categories[id].label }}
+            </option>
           }
         </select>
       </label>
@@ -70,29 +169,79 @@ import {
           {{ sources[id].label }}
         </button>
       }
-      @if (filter().sources.length || filter().category !== 'all' || filter().query) {
-        <button type="button" class="chip reset" (click)="resetFilters.emit()">Reset</button>
+      @if (
+        filter().sources.length || filter().category !== 'all' || filter().query
+      ) {
+        <button type="button" class="chip reset" (click)="resetFilters.emit()">
+          Reset
+        </button>
       }
     </div>
   `,
   styles: `
-    :host { display: grid; gap: 0.75rem; }
-    .row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-    .field { display: grid; gap: 0.25rem; font-size: 0.8rem; color: var(--muted); flex: 1 1 9rem; min-width: 0; }
-    .field > select, .field > input { width: 100%; }
-    .field.grow { flex: 1 1 100%; }
-    @media (min-width: 640px) { .field.grow { flex-basis: 14rem; } }
-    select, input {
-      font: inherit; font-size: 0.95rem; color: var(--ink);
-      padding: 0.5rem 0.6rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--surface);
+    :host {
+      display: grid;
+      gap: 0.75rem;
     }
-    .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .field {
+      display: grid;
+      gap: 0.25rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      flex: 1 1 9rem;
+      min-width: 0;
+    }
+    .field > select,
+    .field > input {
+      width: 100%;
+    }
+    .field.grow {
+      flex: 1 1 100%;
+    }
+    @media (min-width: 640px) {
+      .field.grow {
+        flex-basis: 14rem;
+      }
+    }
+    select,
+    input {
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--ink);
+      padding: 0.5rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 0.5rem;
+      background: var(--surface);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
     .chip {
-      font: inherit; font-size: 0.85rem; cursor: pointer;
-      padding: 0.35rem 0.8rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      font: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
     }
-    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .chip.reset { border-style: dashed; color: var(--muted); }
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .chip.reset {
+      border-style: dashed;
+      color: var(--muted);
+    }
   `,
 })
 export class FilterBar {
@@ -103,12 +252,29 @@ export class FilterBar {
   readonly filterChange = output<Partial<TransactionFilter>>();
   readonly resetFilters = output<void>();
 
+  protected readonly periodModes = PERIOD_MODES;
+  protected readonly singleMonth = singleMonth;
+  protected readonly yearPeriod = yearPeriod;
+  /** The preset picked here; until then, the one the current period is. */
+  private readonly chosenMode = signal<PeriodMode | null>(null);
+  protected readonly mode = computed(
+    () => this.chosenMode() ?? modeOf(this.filter().period),
+  );
+  /** Years that have data, newest first. */
+  protected readonly years = computed(() => [
+    ...new Set(this.months().map((m) => m.slice(0, 4))),
+  ]);
+  protected readonly oldestFirst = computed(() => [...this.months()].reverse());
+
   protected readonly sourceIds = SOURCE_IDS;
   protected readonly sources = SOURCES;
   protected readonly categoryIds = CATEGORY_IDS;
   protected readonly categories = CATEGORIES;
 
-  private readonly monthFormat = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' });
+  private readonly monthFormat = new Intl.DateTimeFormat('en-GB', {
+    month: 'long',
+    year: 'numeric',
+  });
 
   protected isSelected(source: SourceId): boolean {
     return this.filter().sources.includes(source);
@@ -120,6 +286,44 @@ export class FilterBar {
       ? current.filter((s) => s !== source)
       : [...current, source];
     this.filterChange.emit({ sources });
+  }
+
+  /** A preset picked: a period that fits it, starting from the one on screen. */
+  protected choose(mode: PeriodMode): void {
+    this.chosenMode.set(mode);
+    const current = this.filter().period;
+    const latest = current?.to ?? this.months()[0] ?? thisMonth();
+    const periods: Record<PeriodMode, Period | null> = {
+      month: singleMonth(latest),
+      year: yearPeriod(Number(latest.slice(0, 4))),
+      last12: last12Months(thisMonth()),
+      // Custom starts from what is shown, or from all the months there are.
+      custom: current ?? {
+        from: this.months().at(-1) ?? latest,
+        to: this.months()[0] ?? latest,
+      },
+      all: null,
+    };
+    this.emitPeriod(periods[mode]);
+  }
+
+  protected emitPeriod(period: Period | null): void {
+    this.filterChange.emit({ period });
+  }
+
+  /** The other end follows when the range would turn inside out. */
+  protected setFrom(from: MonthKey): void {
+    const to = this.filter().period?.to ?? from;
+    this.emitPeriod({ from, to: to < from ? from : to });
+  }
+
+  protected setTo(to: MonthKey): void {
+    const from = this.filter().period?.from ?? to;
+    this.emitPeriod({ from: from > to ? to : from, to });
+  }
+
+  protected asMode(event: Event): PeriodMode {
+    return (event.target as HTMLSelectElement).value as PeriodMode;
   }
 
   protected monthLabel(month: MonthKey): string {

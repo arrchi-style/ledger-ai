@@ -1,6 +1,9 @@
 import { computed, inject } from '@angular/core';
 import {
+  MonthKey,
   RuleEffect,
+  singleMonth,
+  SpendingSummary,
   Transaction,
   TransactionFilter,
 } from '@ledger-ai/shared/models';
@@ -15,25 +18,23 @@ import {
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import {
   catchError,
+  concatMap,
+  debounce,
   debounceTime,
   distinctUntilChanged,
-  concatMap,
   EMPTY,
+  exhaustMap,
+  forkJoin,
   map,
   of,
   pipe,
   switchMap,
   tap,
+  timer,
 } from 'rxjs';
 import { RulesApi } from '../../core/data/rules-api';
 import { TransactionsRepository } from '../../core/data/transactions.repository';
-import {
-  availableMonths,
-  filterTransactions,
-  groupByDay,
-  spendingByCategory,
-  totalSpent,
-} from './transactions.utils';
+import { groupByDay, withShares } from './transactions.utils';
 
 type LoadStatus = 'idle' | 'loading' | 'loaded' | 'error';
 
@@ -46,12 +47,25 @@ export interface TransactionEdit {
 }
 
 interface TransactionsState {
+  /** The pages loaded so far for the current filter, newest first. */
   readonly transactions: readonly Transaction[];
+  /** How many rows match the filter in all. */
+  readonly total: number;
+  /** The last page loaded (pages count from 1). */
+  readonly page: number;
+  readonly summary: SpendingSummary | null;
+  /** Months that have data, newest first. */
+  readonly months: readonly MonthKey[];
   readonly status: LoadStatus;
   readonly error: string | null;
+  /** A new filter's first page is on its way; the old rows stay on screen meanwhile. */
+  readonly refreshing: boolean;
+  readonly loadingMore: boolean;
   readonly filter: TransactionFilter;
   /** Merchant names for the search box, loaded as the user types. */
   readonly suggestions: readonly string[];
+  /** Rows sharing the description of the row being edited: "apply to all N". */
+  readonly sameCount: number | null;
   /** Outcome of the last edit, announced to screen readers. */
   readonly editMessage: {
     readonly text: string;
@@ -61,80 +75,81 @@ interface TransactionsState {
 
 const initialState: TransactionsState = {
   transactions: [],
+  total: 0,
+  page: 0,
+  summary: null,
+  months: [],
   status: 'idle',
   error: null,
-  filter: { month: null, sources: [], category: 'all', query: '' },
+  refreshing: false,
+  loadingMore: false,
+  filter: { period: null, sources: [], category: 'all', query: '' },
   suggestions: [],
+  sameCount: null,
   editMessage: null,
 };
 
 export const SUGGEST_DEBOUNCE_MS = 300;
+/** Typing in the search box reloads the feed after a pause, not on every key. */
+export const SEARCH_DEBOUNCE_MS = 300;
 const MIN_SUGGEST_LENGTH = 2;
 
 /**
  * State of the transactions page. Not providedIn: 'root' — the page provides it,
  * so the state lives and dies with the page component.
+ *
+ * The server filters, pages and sums: the store holds one filter's pages and its summary,
+ * and asks again whenever the filter changes.
  */
 export const TransactionsStore = signalStore(
   withState(initialState),
-  withComputed(({ transactions, filter, status }) => {
-    const filtered = computed(() =>
-      filterTransactions(transactions(), filter()),
-    );
-    return {
-      months: computed(() => availableMonths(transactions())),
-      filtered,
-      days: computed(() => groupByDay(filtered())),
-      totalSpentUahMinor: computed(() => totalSpent(filtered())),
-      byCategory: computed(() => spendingByCategory(filtered())),
-      isLoading: computed(() => status() === 'loading'),
-      descriptionCounts: computed(() => {
-        const counts = new Map<string, number>();
-        for (const t of transactions())
-          counts.set(t.description, (counts.get(t.description) ?? 0) + 1);
-        return counts as ReadonlyMap<string, number>;
-      }),
-    };
-  }),
+  withComputed(({ transactions, total, summary, status }) => ({
+    days: computed(() => groupByDay(transactions())),
+    hasMore: computed(() => transactions().length < total()),
+    totalSpentUahMinor: computed(() => summary()?.totalSpentUahMinor ?? 0),
+    byCategory: computed(() => withShares(summary()?.byCategory ?? [])),
+    byMonth: computed(() => summary()?.byMonth ?? []),
+    isLoading: computed(() => status() === 'loading'),
+  })),
   withMethods(
     (
       store,
       repository = inject(TransactionsRepository),
       rules = inject(RulesApi),
-    ) => ({
-      updateFilter(patch: Partial<TransactionFilter>): void {
-        patchState(store, (state) => ({
-          filter: { ...state.filter, ...patch },
-        }));
-      },
-      resetFilter(): void {
-        patchState(store, (state) => ({
-          filter: { ...initialState.filter, month: state.filter.month },
-        }));
-      },
-      load: rxMethod<void>(
+    ) => {
+      /**
+       * The first page and the summary of a filter, together. switchMap: a newer filter cancels
+       * the older one's requests, so a slow answer can never replace a fresh one. Text changes
+       * wait for a pause in typing; a click on a period or a chip goes at once.
+       */
+      let lastQuery = store.filter().query;
+      const fetch = rxMethod<TransactionFilter>(
         pipe(
-          tap(() => patchState(store, { status: 'loading', error: null })),
-          // switchMap: a new load cancels the previous request instead of racing it.
-          switchMap(() =>
-            repository.list().pipe(
-              tap((transactions) =>
-                patchState(store, (state) => ({
-                  transactions,
-                  status: 'loaded' as const,
-                  // Default to the newest month that has data.
-                  filter: {
-                    ...state.filter,
-                    month:
-                      state.filter.month ??
-                      availableMonths(transactions)[0] ??
-                      null,
-                  },
-                })),
+          debounce((filter) => {
+            const typing = filter.query !== lastQuery;
+            lastQuery = filter.query;
+            return typing ? timer(SEARCH_DEBOUNCE_MS) : of(0);
+          }),
+          tap(() => patchState(store, { refreshing: true })),
+          switchMap((filter) =>
+            forkJoin({
+              page: repository.list(filter, 1),
+              summary: repository.summary(filter),
+            }).pipe(
+              tap(({ page, summary }) =>
+                patchState(store, {
+                  transactions: page.items,
+                  total: page.total,
+                  page: 1,
+                  summary,
+                  status: 'loaded',
+                  refreshing: false,
+                }),
               ),
               catchError(() => {
                 patchState(store, {
                   status: 'error',
+                  refreshing: false,
                   error: 'Could not load transactions.',
                 });
                 return EMPTY;
@@ -142,84 +157,184 @@ export const TransactionsStore = signalStore(
             ),
           ),
         ),
-      ),
-      /**
-       * Saves an edit. concatMap: two quick edits are sent in order, never in parallel, so the
-       * later one is the one that sticks. The server's answer replaces the local rows: no
-       * optimistic update to roll back, and a rule's effect is exactly what the server did.
-       */
-      edit: rxMethod<TransactionEdit>(
+      );
+
+      const refreshSummary = rxMethod<void>(
         pipe(
-          concatMap(({ transaction, change, applyToAll }) =>
-            (applyToAll
-              ? rules
-                  .save({ description: transaction.description, ...change })
-                  .pipe(
-                    map(({ rule, updated }) => ({
-                      matches: (t: Transaction) =>
-                        t.description === rule.description,
-                      apply: (t: Transaction): Transaction => ({
-                        ...t,
-                        category: rule.category ?? t.category,
-                        isTransfer: rule.isTransfer ?? t.isTransfer,
-                      }),
-                      text: `Rule saved: ${updated} ${updated === 1 ? 'transaction' : 'transactions'} updated.`,
-                    })),
-                  )
-              : repository.update(transaction.id, change).pipe(
-                  map((saved) => ({
-                    matches: (t: Transaction) => t.id === saved.id,
-                    apply: (): Transaction => saved,
-                    text: 'Saved.',
-                  })),
-                )
-            ).pipe(
-              tap(({ matches, apply, text }) =>
-                patchState(store, (state) => ({
-                  transactions: state.transactions.map((t) =>
-                    matches(t) ? apply(t) : t,
-                  ),
-                  editMessage: { text, error: false },
-                })),
-              ),
-              catchError(() => {
-                patchState(store, {
-                  editMessage: {
-                    text: 'Could not save the change.',
-                    error: true,
-                  },
-                });
-                return EMPTY;
-              }),
+          switchMap(() =>
+            repository.summary(store.filter()).pipe(
+              tap((summary) => patchState(store, { summary })),
+              catchError(() => EMPTY),
             ),
           ),
         ),
-      ),
-      /**
-       * Typeahead. Order matters:
-       * - debounce and distinct BEFORE switchMap: they act on keystrokes, not on requests;
-       * - switchMap: a new term cancels the request for the old one, so a slow stale
-       *   response can never overwrite fresh suggestions;
-       * - catchError INSIDE switchMap: only that request fails, the stream stays alive.
-       *   On the outer pipe it would complete the stream and suggestions would stop for good.
-       * Retries of GETs live in apiErrorInterceptor, so they are not repeated here.
-       */
-      searchSuggestions: rxMethod<string>(
-        pipe(
-          map((query) => query.trim()),
-          debounceTime(SUGGEST_DEBOUNCE_MS),
-          distinctUntilChanged(),
-          switchMap((term) =>
-            term.length < MIN_SUGGEST_LENGTH
-              ? of([])
-              : repository
-                  .suggestMerchants(term)
-                  .pipe(catchError(() => of([]))),
+      );
+
+      return {
+        updateFilter(patch: Partial<TransactionFilter>): void {
+          patchState(store, (state) => ({
+            filter: { ...state.filter, ...patch },
+          }));
+          fetch(store.filter());
+        },
+        resetFilter(): void {
+          patchState(store, (state) => ({
+            filter: { ...initialState.filter, period: state.filter.period },
+          }));
+          fetch(store.filter());
+        },
+        /** The months with data first; the newest one is the default period. */
+        load: rxMethod<void>(
+          pipe(
+            tap(() => patchState(store, { status: 'loading', error: null })),
+            switchMap(() =>
+              repository.months().pipe(
+                tap((months) => {
+                  patchState(store, (state) => ({
+                    months,
+                    filter: {
+                      ...state.filter,
+                      period:
+                        state.filter.period ??
+                        (months[0] ? singleMonth(months[0]) : null),
+                    },
+                  }));
+                  fetch(store.filter());
+                }),
+                catchError(() => {
+                  patchState(store, {
+                    status: 'error',
+                    error: 'Could not load transactions.',
+                  });
+                  return EMPTY;
+                }),
+              ),
+            ),
           ),
-          tap((suggestions) => patchState(store, { suggestions })),
         ),
-      ),
-    }),
+        /** The next page, appended. exhaustMap: a double click loads it once. */
+        loadMore: rxMethod<void>(
+          pipe(
+            exhaustMap(() => {
+              if (!store.hasMore()) return EMPTY;
+              patchState(store, { loadingMore: true });
+              const filter = store.filter();
+              return repository.list(filter, store.page() + 1).pipe(
+                tap((page) =>
+                  patchState(store, (state) =>
+                    // The filter changed meanwhile: these rows belong to the old one.
+                    state.filter !== filter
+                      ? { loadingMore: false }
+                      : {
+                          transactions: [...state.transactions, ...page.items],
+                          total: page.total,
+                          page: page.page,
+                          loadingMore: false,
+                        },
+                  ),
+                ),
+                catchError(() => {
+                  patchState(store, { loadingMore: false });
+                  return EMPTY;
+                }),
+              );
+            }),
+          ),
+        ),
+        /** How many rows "apply to all" would change, asked when the editor opens. */
+        loadSameCount: rxMethod<string | null>(
+          pipe(
+            tap(() => patchState(store, { sameCount: null })),
+            switchMap((description) =>
+              description === null
+                ? EMPTY
+                : repository.countByDescription(description).pipe(
+                    tap((sameCount) => patchState(store, { sameCount })),
+                    catchError(() => EMPTY),
+                  ),
+            ),
+          ),
+        ),
+        /**
+         * Saves an edit. concatMap: two quick edits are sent in order, never in parallel, so the
+         * later one is the one that sticks. The server's answer replaces the local rows: no
+         * optimistic update to roll back, and a rule's effect is exactly what the server did.
+         */
+        edit: rxMethod<TransactionEdit>(
+          pipe(
+            concatMap(({ transaction, change, applyToAll }) =>
+              (applyToAll
+                ? rules
+                    .save({ description: transaction.description, ...change })
+                    .pipe(
+                      map(({ rule, updated }) => ({
+                        matches: (t: Transaction) =>
+                          t.description === rule.description,
+                        apply: (t: Transaction): Transaction => ({
+                          ...t,
+                          category: rule.category ?? t.category,
+                          isTransfer: rule.isTransfer ?? t.isTransfer,
+                        }),
+                        text: `Rule saved: ${updated} ${updated === 1 ? 'transaction' : 'transactions'} updated.`,
+                      })),
+                    )
+                : repository.update(transaction.id, change).pipe(
+                    map((saved) => ({
+                      matches: (t: Transaction) => t.id === saved.id,
+                      apply: (): Transaction => saved,
+                      text: 'Saved.',
+                    })),
+                  )
+              ).pipe(
+                tap(({ matches, apply, text }) =>
+                  patchState(store, (state) => ({
+                    transactions: state.transactions.map((t) =>
+                      matches(t) ? apply(t) : t,
+                    ),
+                    editMessage: { text, error: false },
+                  })),
+                ),
+                // A new category or transfer flag changes the sums.
+                tap(() => refreshSummary()),
+                catchError(() => {
+                  patchState(store, {
+                    editMessage: {
+                      text: 'Could not save the change.',
+                      error: true,
+                    },
+                  });
+                  return EMPTY;
+                }),
+              ),
+            ),
+          ),
+        ),
+        /**
+         * Typeahead. Order matters:
+         * - debounce and distinct BEFORE switchMap: they act on keystrokes, not on requests;
+         * - switchMap: a new term cancels the request for the old one, so a slow stale
+         *   response can never overwrite fresh suggestions;
+         * - catchError INSIDE switchMap: only that request fails, the stream stays alive.
+         *   On the outer pipe it would complete the stream and suggestions would stop for good.
+         * Retries of GETs live in apiErrorInterceptor, so they are not repeated here.
+         */
+        searchSuggestions: rxMethod<string>(
+          pipe(
+            map((query) => query.trim()),
+            debounceTime(SUGGEST_DEBOUNCE_MS),
+            distinctUntilChanged(),
+            switchMap((term) =>
+              term.length < MIN_SUGGEST_LENGTH
+                ? of([])
+                : repository
+                    .suggestMerchants(term)
+                    .pipe(catchError(() => of([]))),
+            ),
+            tap((suggestions) => patchState(store, { suggestions })),
+          ),
+        ),
+      };
+    },
   ),
   withHooks({
     onInit(store) {

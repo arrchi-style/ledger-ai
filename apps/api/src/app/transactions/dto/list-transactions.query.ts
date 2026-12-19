@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   CATEGORY_IDS,
+  MONTH_KEY_PATTERN,
   SOURCE_IDS,
   type CategoryId,
   type MonthKey,
@@ -19,14 +20,28 @@ import {
   MinLength,
 } from 'class-validator';
 
-const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
-
-/** Month only, for the summary endpoint. */
-export class MonthQuery {
-  @ApiPropertyOptional({ example: '2026-12', description: 'YYYY-MM' })
+/**
+ * The period: one month (`month`), or `from` … `to`, both included (a year is 2025-01 … 2025-12).
+ * Neither: all time. Combinations that make no sense are refused by the service with 400.
+ */
+export class PeriodQuery {
+  @ApiPropertyOptional({
+    example: '2026-12',
+    description: 'YYYY-MM: one month, short for from = to',
+  })
   @IsOptional()
-  @Matches(MONTH_PATTERN, { message: 'month must be YYYY-MM' })
+  @Matches(MONTH_KEY_PATTERN, { message: 'month must be YYYY-MM' })
   month?: MonthKey;
+
+  @ApiPropertyOptional({ example: '2025-01', description: 'YYYY-MM, included' })
+  @IsOptional()
+  @Matches(MONTH_KEY_PATTERN, { message: 'from must be YYYY-MM' })
+  from?: MonthKey;
+
+  @ApiPropertyOptional({ example: '2025-12', description: 'YYYY-MM, included' })
+  @IsOptional()
+  @Matches(MONTH_KEY_PATTERN, { message: 'to must be YYYY-MM' })
+  to?: MonthKey;
 }
 
 /** Typeahead for the search box. */
@@ -38,8 +53,17 @@ export class MerchantsQuery {
   query!: string;
 }
 
-/** Mirrors TransactionFilter from shared models, plus pagination. Query params arrive as strings. */
-export class ListTransactionsQuery extends MonthQuery {
+/** Exact description, for "apply to all N rows" in the row editor. */
+export class DescriptionCountQuery {
+  @ApiProperty({ example: 'Silpo' })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(500)
+  description!: string;
+}
+
+/** Mirrors TransactionFilter from shared models. Query params arrive as strings. */
+export class FilterQuery extends PeriodQuery {
   // ?sources=monobank,wise  →  ['monobank', 'wise']
   @ApiPropertyOptional({
     example: 'monobank,wise',
@@ -65,7 +89,10 @@ export class ListTransactionsQuery extends MonthQuery {
   @IsString()
   @MaxLength(100)
   query = '';
+}
 
+/** The feed: the filter plus pagination. */
+export class ListTransactionsQuery extends FilterQuery {
   @ApiPropertyOptional({ default: 1, minimum: 1 })
   @IsOptional()
   @Type(() => Number)

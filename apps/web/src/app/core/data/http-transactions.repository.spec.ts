@@ -4,14 +4,42 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import type { TransactionFilter } from '@ledger-ai/shared/models';
 import {
-  buildDemoTransactions,
-  type Transaction,
-} from '@ledger-ai/shared/models';
-import {
+  filterParams,
   HttpTransactionsRepository,
   PAGE_SIZE,
 } from './http-transactions.repository';
+
+const noFilter: TransactionFilter = {
+  period: null,
+  sources: [],
+  category: 'all',
+  query: '',
+};
+
+describe('filterParams', () => {
+  it('sends nothing for no filter', () => {
+    expect(filterParams(noFilter)).toEqual({});
+  });
+
+  it('sends the period, sources, category and trimmed text', () => {
+    expect(
+      filterParams({
+        period: { from: '2025-01', to: '2025-12' },
+        sources: ['monobank', 'wise'],
+        category: 'restaurants',
+        query: '  warung ',
+      }),
+    ).toEqual({
+      from: '2025-01',
+      to: '2025-12',
+      sources: 'monobank,wise',
+      category: 'restaurants',
+      query: 'warung',
+    });
+  });
+});
 
 describe('HttpTransactionsRepository', () => {
   let repository: HttpTransactionsRepository;
@@ -31,51 +59,36 @@ describe('HttpTransactionsRepository', () => {
 
   afterEach(() => backend.verify());
 
-  /** Answers the next page request with a slice of `all`. */
-  function respond(all: Transaction[], page: number): void {
-    const req = backend.expectOne(
-      (r) =>
-        r.url === '/api/transactions' && r.params.get('page') === String(page),
-    );
+  it('asks for one page of the filtered feed', () => {
+    const filter = {
+      ...noFilter,
+      period: { from: '2026-11', to: '2026-11' },
+    } as const;
+    repository.list(filter, 3).subscribe();
+    const req = backend.expectOne((r) => r.url === '/api/transactions');
+    expect(req.request.params.get('from')).toBe('2026-11');
+    expect(req.request.params.get('page')).toBe('3');
     expect(req.request.params.get('limit')).toBe(String(PAGE_SIZE));
-    const start = (page - 1) * PAGE_SIZE;
-    req.flush({
-      items: all.slice(start, start + PAGE_SIZE),
-      total: all.length,
-      page,
-      limit: PAGE_SIZE,
-    });
-  }
-
-  it('follows the pages one by one and emits everything once', () => {
-    const demo = buildDemoTransactions()[0];
-    const all = Array.from({ length: 450 }, (_, i) => ({
-      ...demo,
-      id: `t${i}`,
-    }));
-    const emitted: (readonly Transaction[])[] = [];
-    repository.list().subscribe((items) => emitted.push(items));
-
-    respond(all, 1);
-    respond(all, 2);
-    expect(emitted).toEqual([]); // not done yet: 400 of 450
-    respond(all, 3);
-
-    expect(emitted).toHaveLength(1);
-    expect(emitted[0].map((t) => t.id)).toEqual(all.map((t) => t.id));
+    req.flush({ items: [], total: 0, page: 3, limit: PAGE_SIZE });
   });
 
-  it('stops after one request when everything fits on the first page', () => {
-    let count = -1;
-    repository.list().subscribe((items) => (count = items.length));
-    respond([], 1);
-    expect(count).toBe(0);
-  });
+  it('asks the summary for the same filter, and unwraps the description count', () => {
+    repository.summary({ ...noFilter, query: 'silpo' }).subscribe();
+    const summary = backend.expectOne(
+      (r) => r.url === '/api/transactions/summary',
+    );
+    expect(summary.request.params.get('query')).toBe('silpo');
+    summary.flush({});
 
-  it('asks the API for merchant suggestions', () => {
-    let names: readonly string[] = [];
-    repository.suggestMerchants('sil').subscribe((n) => (names = n));
-    backend.expectOne('/api/transactions/merchants?query=sil').flush(['Silpo']);
-    expect(names).toEqual(['Silpo']);
+    let count = 0;
+    repository.countByDescription('Silpo').subscribe((n) => (count = n));
+    backend
+      .expectOne(
+        (r) =>
+          r.url === '/api/transactions/description-count' &&
+          r.params.get('description') === 'Silpo',
+      )
+      .flush({ count: 4 });
+    expect(count).toBe(4);
   });
 });

@@ -1,22 +1,31 @@
-import type {
-  CategoryId,
-  MonthKey,
-  RuleEffect,
-  SaveRuleResult,
-  SourceId,
-  Transaction,
-  TransactionRule,
+import {
+  addMonths,
+  type CategoryId,
+  type CategorySpent,
+  type MonthKey,
+  type MonthSpent,
+  type Period,
+  type RuleEffect,
+  type SaveRuleResult,
+  type SourceId,
+  type Transaction,
+  type TransactionRule,
 } from '@ledger-ai/shared/models';
 
-export interface TransactionSearch {
+/** What the feed and the spending summary are narrowed to: one definition for both. */
+export interface TransactionQuery {
   /** Owner: always required, so no query can forget it. */
   userId: string;
-  month?: MonthKey;
+  /** Absent = all time. */
+  period?: Period;
   /** Empty array = all sources. */
   sources: readonly SourceId[];
   category: CategoryId | 'all';
   /** Case-insensitive substring of the description; empty = no filter. */
   query: string;
+}
+
+export interface TransactionSearch extends TransactionQuery {
   skip: number;
   take: number;
 }
@@ -38,12 +47,7 @@ export type TransactionPatch = Partial<
   Pick<Transaction, 'category' | 'isTransfer'>
 >;
 
-export interface CategoryTotal {
-  category: CategoryId;
-  /** Positive kopecks. */
-  spentUahMinor: number;
-  count: number;
-}
+export type CategoryTotal = CategorySpent;
 
 /**
  * Storage contract for transactions. The service holds business rules, the repository only
@@ -74,11 +78,19 @@ export abstract class TransactionsRepository {
     term: string,
     limit: number,
   ): Promise<string[]>;
-  /** Real spending (money out, transfers excluded), biggest category first. */
+  /** Real spending (money out, transfers excluded) per category, biggest first. */
   abstract spendingByCategory(
-    userId: string,
-    month?: MonthKey,
+    query: TransactionQuery,
   ): Promise<CategoryTotal[]>;
+  /** Real spending per calendar month (UTC), oldest first: only months that have some. */
+  abstract spendingByMonth(query: TransactionQuery): Promise<MonthSpent[]>;
+  /** Months with at least one row, newest first: what the period picker offers. */
+  abstract months(userId: string): Promise<MonthKey[]>;
+  /** Rows with exactly this description: what "apply to all" would change. */
+  abstract countByDescription(
+    userId: string,
+    description: string,
+  ): Promise<number>;
   /** This user's rows of exactly this amount and currency in the window, oldest first. */
   abstract findByAmount(
     userId: string,
@@ -116,11 +128,8 @@ export abstract class TransactionsRepository {
   abstract deleteRule(userId: string, id: string): Promise<boolean>;
 }
 
-/** [first moment of the month, first moment of the next month) in UTC. */
-export function monthRange(month: MonthKey): { gte: Date; lt: Date } {
-  const [year, m] = month.split('-').map(Number);
-  return {
-    gte: new Date(Date.UTC(year, m - 1, 1)),
-    lt: new Date(Date.UTC(year, m, 1)),
-  };
+/** [first moment of `from`, first moment of the month after `to`) in UTC. */
+export function periodRange(period: Period): { gte: Date; lt: Date } {
+  const start = (month: MonthKey) => new Date(`${month}-01T00:00:00.000Z`);
+  return { gte: start(period.from), lt: start(addMonths(period.to, 1)) };
 }

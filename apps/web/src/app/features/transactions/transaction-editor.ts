@@ -103,7 +103,7 @@ import type { TransactionEdit } from './transactions.store';
 })
 export class TransactionEditor {
   readonly transaction = input.required<Transaction>();
-  /** How many loaded transactions share this description, this one included. */
+  /** How many transactions share this description, this one included (asked from the server). */
   readonly sameCount = input(1);
   readonly saved = output<TransactionEdit>();
   readonly cancelled = output<void>();

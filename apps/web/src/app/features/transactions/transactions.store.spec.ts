@@ -1,24 +1,76 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  MonthKey,
+  Paginated,
   RuleEffect,
   SaveRuleRequest,
+  SpendingSummary,
   Transaction,
+  TransactionFilter,
 } from '@ledger-ai/shared/models';
 import { Observable, of, Subject, throwError } from 'rxjs';
 import { RulesApi } from '../../core/data/rules-api';
 import { TransactionsRepository } from '../../core/data/transactions.repository';
-import { SUGGEST_DEBOUNCE_MS, TransactionsStore } from './transactions.store';
+import {
+  SEARCH_DEBOUNCE_MS,
+  SUGGEST_DEBOUNCE_MS,
+  TransactionsStore,
+} from './transactions.store';
 
-/** Each suggestMerchants call gets its own Subject, so the test decides when and in what order responses arrive. */
+const PAGE = 2;
+
+/**
+ * A server in memory: pages of `rows` (PAGE per page), a summary per filter, logs of what was
+ * asked. Each suggestMerchants call gets its own Subject, so a test decides when and in what
+ * order responses arrive; with `holdPages` the feed works the same way.
+ */
 class FakeRepository extends TransactionsRepository {
   readonly requests: { term: string; response: Subject<readonly string[]> }[] =
     [];
+  readonly pagesAsked: { filter: TransactionFilter; page: number }[] = [];
+  readonly summariesAsked: TransactionFilter[] = [];
+  readonly heldPages: Subject<Paginated<Transaction>>[] = [];
 
   rows: readonly Transaction[] = [];
+  months_: readonly MonthKey[] = ['2026-11', '2026-10'];
   failUpdate = false;
+  holdPages = false;
 
-  list(): Observable<readonly Transaction[]> {
-    return of(this.rows);
+  list(
+    filter: TransactionFilter,
+    page: number,
+  ): Observable<Paginated<Transaction>> {
+    this.pagesAsked.push({ filter, page });
+    if (this.holdPages) {
+      const held = new Subject<Paginated<Transaction>>();
+      this.heldPages.push(held);
+      return held;
+    }
+    const start = (page - 1) * PAGE;
+    return of({
+      items: this.rows.slice(start, start + PAGE),
+      total: this.rows.length,
+      page,
+      limit: PAGE,
+    });
+  }
+
+  summary(filter: TransactionFilter): Observable<SpendingSummary> {
+    this.summariesAsked.push(filter);
+    return of({
+      period: filter.period,
+      totalSpentUahMinor: 100,
+      byCategory: [{ category: 'groceries', spentUahMinor: 100, count: 1 }],
+      byMonth: [],
+    });
+  }
+
+  months(): Observable<readonly MonthKey[]> {
+    return of(this.months_);
+  }
+
+  countByDescription(description: string): Observable<number> {
+    return of(this.rows.filter((t) => t.description === description).length);
   }
 
   update(id: string, change: RuleEffect): Observable<Transaction> {
@@ -138,6 +190,7 @@ describe('TransactionsStore edits', () => {
       row('b', 'To my jar'),
       row('c', 'Ketut'),
     ];
+    repository.months_ = []; // no default period: all three rows on two pages
     saveRule = vi.fn((req: SaveRuleRequest) =>
       of({
         rule: {
@@ -159,6 +212,7 @@ describe('TransactionsStore edits', () => {
     });
     store = TestBed.inject(TransactionsStore);
     TestBed.tick();
+    store.loadMore(); // the third row is on page 2
   });
 
   const byId = (id: string): Transaction => {
@@ -167,8 +221,21 @@ describe('TransactionsStore edits', () => {
     return found;
   };
 
-  it('counts transactions per description for "apply to all N"', () => {
-    expect(store.descriptionCounts().get('To my jar')).toBe(2);
+  it('asks the server how many rows share the description when an editor opens', () => {
+    store.loadSameCount('To my jar');
+    expect(store.sameCount()).toBe(2);
+    store.loadSameCount(null);
+    expect(store.sameCount()).toBeNull();
+  });
+
+  it('reloads the summary after a saved edit', () => {
+    const before = repository.summariesAsked.length;
+    store.edit({
+      transaction: byId('c'),
+      change: { category: 'transport' },
+      applyToAll: false,
+    });
+    expect(repository.summariesAsked).toHaveLength(before + 1);
   });
 
   it('saves one row and replaces it with the server answer', () => {
@@ -225,5 +292,114 @@ describe('TransactionsStore edits', () => {
       applyToAll: false,
     });
     expect(byId('c').isTransfer).toBe(true);
+  });
+});
+
+describe('TransactionsStore loading', () => {
+  let store: InstanceType<typeof TransactionsStore>;
+  let repository: FakeRepository;
+
+  const rows = Array.from({ length: 5 }, (_, i) => row(`r${i}`, `Shop ${i}`));
+
+  function create(setup: (r: FakeRepository) => void = () => undefined) {
+    repository = new FakeRepository();
+    repository.rows = rows;
+    setup(repository);
+    TestBed.configureTestingModule({
+      providers: [
+        TransactionsStore,
+        { provide: TransactionsRepository, useValue: repository },
+        { provide: RulesApi, useValue: {} },
+      ],
+    });
+    store = TestBed.inject(TransactionsStore);
+    TestBed.tick();
+  }
+
+  afterEach(() => vi.useRealTimers());
+
+  it('opens on the newest month with data: one page and one summary', () => {
+    create();
+    expect(store.filter().period).toEqual({ from: '2026-11', to: '2026-11' });
+    expect(repository.pagesAsked).toEqual([
+      { filter: store.filter(), page: 1 },
+    ]);
+    expect(repository.summariesAsked).toHaveLength(1);
+    expect(store.status()).toBe('loaded');
+    expect(store.transactions().map((t) => t.id)).toEqual(['r0', 'r1']);
+    expect(store.totalSpentUahMinor()).toBe(100);
+  });
+
+  it('opens on all time when there is no data yet', () => {
+    create((r) => (r.months_ = []));
+    expect(store.filter().period).toBeNull();
+    expect(store.status()).toBe('loaded');
+  });
+
+  it('appends the next pages until all are loaded', () => {
+    create();
+    expect(store.hasMore()).toBe(true);
+    store.loadMore();
+    store.loadMore();
+    expect(store.transactions().map((t) => t.id)).toEqual([
+      'r0',
+      'r1',
+      'r2',
+      'r3',
+      'r4',
+    ]);
+    expect(store.hasMore()).toBe(false);
+    store.loadMore();
+    expect(repository.pagesAsked.map((p) => p.page)).toEqual([1, 2, 3]);
+  });
+
+  it('starts from page 1 with a new summary when the period changes', () => {
+    create();
+    store.loadMore();
+    store.updateFilter({ period: { from: '2026-01', to: '2026-12' } });
+    expect(repository.pagesAsked.at(-1)).toEqual({
+      filter: expect.objectContaining({
+        period: { from: '2026-01', to: '2026-12' },
+      }),
+      page: 1,
+    });
+    expect(repository.summariesAsked).toHaveLength(2);
+    expect(store.transactions()).toHaveLength(2);
+  });
+
+  it('cancels the older filter, so its late answer never shows', () => {
+    create((r) => (r.holdPages = true));
+    const [first] = repository.heldPages;
+    store.updateFilter({ category: 'groceries' });
+    const second = repository.heldPages[1];
+    expect(first.observed).toBe(false);
+
+    second.next({ items: [rows[4]], total: 1, page: 1, limit: PAGE });
+    second.complete();
+    expect(store.transactions().map((t) => t.id)).toEqual(['r4']);
+  });
+
+  it('waits for a pause in typing before searching', () => {
+    vi.useFakeTimers();
+    create();
+    store.updateFilter({ query: 's' });
+    store.updateFilter({ query: 'sh' });
+    store.updateFilter({ query: 'sho' });
+    expect(repository.pagesAsked).toHaveLength(1);
+    vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
+    expect(repository.pagesAsked).toHaveLength(2);
+    expect(repository.pagesAsked[1].filter.query).toBe('sho');
+  });
+
+  it('keeps the period on reset and clears the rest', () => {
+    create();
+    store.updateFilter({ category: 'groceries', sources: ['wise'] });
+    store.resetFilter();
+    expect(store.filter()).toEqual({
+      period: { from: '2026-11', to: '2026-11' },
+      sources: [],
+      category: 'all',
+      query: '',
+    });
   });
 });

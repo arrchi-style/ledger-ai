@@ -26,6 +26,45 @@ test.describe('signed in', () => {
     await expect(page.getByText('Silpo')).toHaveCount(0);
   });
 
+  test('switches the period from a month to the whole year, with spending per month', async ({
+    page,
+  }) => {
+    await page.goto('/transactions');
+    const perMonth = page.getByRole('region', { name: 'Spending per month' });
+    await expect(page.getByText('Silpo').first()).toBeVisible();
+    await expect(perMonth).toHaveCount(0); // one month: no breakdown
+
+    await page
+      .getByRole('combobox', { name: 'Period', exact: true })
+      .selectOption('year');
+
+    await expect(
+      page.getByRole('combobox', { name: 'Year', exact: true }),
+    ).toBeVisible();
+    await expect(perMonth.getByRole('listitem')).toHaveCount(12);
+    await expect(perMonth.getByText(/^average/)).toBeVisible();
+  });
+
+  test('takes a custom range of months', async ({ page }) => {
+    await page.goto('/transactions');
+    await page
+      .getByRole('combobox', { name: 'Period', exact: true })
+      .selectOption('custom');
+
+    const from = page.getByRole('combobox', { name: 'From', exact: true });
+    const to = page.getByRole('combobox', { name: 'To', exact: true });
+    const months = await from
+      .locator('option')
+      .evaluateAll((options) =>
+        options.map((o) => (o as HTMLOptionElement).value),
+      );
+    await from.selectOption(months[0]);
+    await to.selectOption(months[1]);
+
+    const perMonth = page.getByRole('region', { name: 'Spending per month' });
+    await expect(perMonth.getByRole('listitem')).toHaveCount(2);
+  });
+
   test('suggests merchants while typing in search', async ({ page }) => {
     await page.goto('/transactions');
 

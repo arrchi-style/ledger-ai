@@ -5,7 +5,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { CATEGORIES, SOURCES } from '@ledger-ai/shared/models';
+import { CATEGORIES, SOURCES, Transaction } from '@ledger-ai/shared/models';
 import { MoneyPipe } from '../../shared/money.pipe';
 import { TransactionEditor } from './transaction-editor';
 import type { TransactionEdit } from './transactions.store';
@@ -67,7 +67,7 @@ import { DayGroup } from './transactions.utils';
                   class="edit"
                   [attr.aria-expanded]="editingId() === t.id"
                   [attr.aria-label]="'Edit ' + t.description"
-                  (click)="toggle(t.id)"
+                  (click)="toggle(t)"
                 >
                   ✎
                 </button>
@@ -76,9 +76,9 @@ import { DayGroup } from './transactions.utils';
                 <la-transaction-editor
                   class="editor"
                   [transaction]="t"
-                  [sameCount]="descriptionCounts().get(t.description) ?? 1"
-                  (saved)="editingId.set(null); edited.emit($event)"
-                  (cancelled)="editingId.set(null)"
+                  [sameCount]="sameCount() ?? 1"
+                  (saved)="close(); edited.emit($event)"
+                  (cancelled)="close()"
                 />
               }
             </li>
@@ -218,8 +218,10 @@ export class TransactionList {
   readonly days = input.required<readonly DayGroup[]>();
   /** False for the read-only demo: no edit buttons. */
   readonly editable = input(false);
-  /** Loaded transactions per description, for "apply to all N". */
-  readonly descriptionCounts = input<ReadonlyMap<string, number>>(new Map());
+  /** Rows with the open editor's description, for "apply to all N"; null while counting. */
+  readonly sameCount = input<number | null>(null);
+  /** The description of the row whose editor opened, or null when it closed. */
+  readonly editing = output<string | null>();
   readonly edited = output<TransactionEdit>();
 
   /** One editor open at a time. */
@@ -234,8 +236,15 @@ export class TransactionList {
     month: 'short',
   });
 
-  protected toggle(id: string): void {
-    this.editingId.update((current) => (current === id ? null : id));
+  protected toggle(t: Transaction): void {
+    const opening = this.editingId() !== t.id;
+    this.editingId.set(opening ? t.id : null);
+    this.editing.emit(opening ? t.description : null);
+  }
+
+  protected close(): void {
+    this.editingId.set(null);
+    this.editing.emit(null);
   }
 
   protected dayLabel(day: string): string {

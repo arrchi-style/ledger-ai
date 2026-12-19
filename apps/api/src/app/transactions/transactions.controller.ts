@@ -23,9 +23,10 @@ import {
 } from '@nestjs/swagger';
 import { CreateCashTransactionDto } from './dto/create-cash-transaction.dto';
 import {
+  DescriptionCountQuery,
+  FilterQuery,
   ListTransactionsQuery,
   MerchantsQuery,
-  MonthQuery,
 } from './dto/list-transactions.query';
 import { UpdateTransactionDto } from './dto/update-transaction.dto';
 import { TransactionsService } from './transactions.service';
@@ -74,9 +75,32 @@ export class TransactionsController {
   }
 
   @Get('summary')
-  @ApiOkResponse({ description: 'Spending by category, transfers excluded' })
-  summary(@CurrentUser() user: JwtPayload, @Query() { month }: MonthQuery) {
-    return this.transactions.summary(user.sub, month);
+  @ApiOkResponse({
+    description:
+      'Spending for the filter, by category and by month; own transfers and income excluded',
+  })
+  @ApiBadRequestResponse({ description: 'A period that makes no sense' })
+  summary(@CurrentUser() user: JwtPayload, @Query() query: FilterQuery) {
+    return this.transactions.summary(user.sub, query);
+  }
+
+  @Get('months')
+  @ApiOkResponse({
+    description: 'Months that have data, newest first (YYYY-MM)',
+  })
+  months(@CurrentUser() user: JwtPayload) {
+    return this.transactions.months(user.sub);
+  }
+
+  @Get('description-count')
+  @ApiOkResponse({
+    description: '{ count }: rows with exactly this description',
+  })
+  descriptionCount(
+    @CurrentUser() user: JwtPayload,
+    @Query() { description }: DescriptionCountQuery,
+  ) {
+    return this.transactions.countByDescription(user.sub, description);
   }
 
   @Get(':id')

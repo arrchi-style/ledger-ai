@@ -1,38 +1,62 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
+  MonthKey,
   Paginated,
   RuleEffect,
+  SpendingSummary,
   Transaction,
+  TransactionFilter,
 } from '@ledger-ai/shared/models';
-import { EMPTY, expand, Observable, reduce } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { TransactionsRepository } from './transactions.repository';
 
-/** The API's maximum page size. */
-export const PAGE_SIZE = 200;
+/** Rows per "Show more". */
+export const PAGE_SIZE = 100;
 
-/**
- * Transactions from the NestJS API.
- *
- * `list()` follows the pages until it has everything: the page filters and sums on the client,
- * which is fine for one person's history (a few thousand rows). When that grows, the filters
- * move to the query string and the summary to GET /api/transactions/summary.
- */
+/** The filter as query parameters; empty parts are left out. */
+export function filterParams(
+  filter: TransactionFilter,
+): Record<string, string> {
+  const query = filter.query.trim();
+  return {
+    ...(filter.period && { from: filter.period.from, to: filter.period.to }),
+    ...(filter.sources.length > 0 && { sources: filter.sources.join(',') }),
+    ...(filter.category !== 'all' && { category: filter.category }),
+    ...(query && { query }),
+  };
+}
+
+/** Transactions from the NestJS API. */
 @Injectable()
 export class HttpTransactionsRepository extends TransactionsRepository {
   private readonly http = inject(HttpClient);
 
-  list(): Observable<readonly Transaction[]> {
-    return this.page(1).pipe(
-      // expand: each response decides whether to fetch the next page (sequential, not parallel).
-      expand((res) =>
-        res.page * res.limit < res.total ? this.page(res.page + 1) : EMPTY,
-      ),
-      reduce<Paginated<Transaction>, Transaction[]>(
-        (all, res) => all.concat(res.items),
-        [],
-      ),
-    );
+  list(
+    filter: TransactionFilter,
+    page: number,
+  ): Observable<Paginated<Transaction>> {
+    return this.http.get<Paginated<Transaction>>('/api/transactions', {
+      params: { ...filterParams(filter), page, limit: PAGE_SIZE },
+    });
+  }
+
+  summary(filter: TransactionFilter): Observable<SpendingSummary> {
+    return this.http.get<SpendingSummary>('/api/transactions/summary', {
+      params: filterParams(filter),
+    });
+  }
+
+  months(): Observable<readonly MonthKey[]> {
+    return this.http.get<MonthKey[]>('/api/transactions/months');
+  }
+
+  countByDescription(description: string): Observable<number> {
+    return this.http
+      .get<{ count: number }>('/api/transactions/description-count', {
+        params: { description },
+      })
+      .pipe(map((r) => r.count));
   }
 
   suggestMerchants(term: string): Observable<readonly string[]> {
@@ -43,11 +67,5 @@ export class HttpTransactionsRepository extends TransactionsRepository {
 
   update(id: string, change: RuleEffect): Observable<Transaction> {
     return this.http.patch<Transaction>(`/api/transactions/${id}`, change);
-  }
-
-  private page(page: number): Observable<Paginated<Transaction>> {
-    return this.http.get<Paginated<Transaction>>('/api/transactions', {
-      params: { page, limit: PAGE_SIZE },
-    });
   }
 }

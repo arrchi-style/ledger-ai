@@ -5,21 +5,35 @@ import {
 } from '@nestjs/common';
 import {
   DEMO_RATE_TO_UAH,
-  type CategoryId,
+  monthsOf,
+  singleMonth,
   type MonthKey,
   type Paginated,
+  type Period,
+  type SpendingSummary,
   type Transaction,
 } from '@ledger-ai/shared/models';
 import { CreateCashTransactionDto } from './dto/create-cash-transaction.dto';
-import { ListTransactionsQuery } from './dto/list-transactions.query';
+import {
+  FilterQuery,
+  ListTransactionsQuery,
+  PeriodQuery,
+} from './dto/list-transactions.query';
 import { UpdateTransactionDto } from './dto/update-transaction.dto';
-import { TransactionsRepository } from './transactions.repository';
+import {
+  TransactionQuery,
+  TransactionsRepository,
+} from './transactions.repository';
 
-export interface SpendingSummary {
-  month: MonthKey | null;
-  /** Money out, excluding transfers between own accounts. Positive kopecks. */
-  totalSpentUahMinor: number;
-  byCategory: { category: CategoryId; spentUahMinor: number; count: number }[];
+/** `month`, or `from` with `to`, or nothing (all time). Anything else is a 400 with the reason. */
+export function periodOf({ month, from, to }: PeriodQuery): Period | undefined {
+  if (month && (from || to))
+    throw new BadRequestException('Give either month or from/to, not both');
+  if (month) return singleMonth(month);
+  if (!from && !to) return undefined;
+  if (!from || !to) throw new BadRequestException('from and to go together');
+  if (from > to) throw new BadRequestException('from must not be after to');
+  return { from, to };
 }
 
 /**
@@ -53,11 +67,7 @@ export class TransactionsService {
     q: ListTransactionsQuery,
   ): Promise<Paginated<Transaction>> {
     const { items, total } = await this.repository.search({
-      userId,
-      month: q.month,
-      sources: q.sources,
-      category: q.category,
-      query: q.query,
+      ...this.queryOf(userId, q),
       skip: (q.page - 1) * q.limit,
       take: q.limit,
     });
@@ -69,16 +79,56 @@ export class TransactionsService {
     return this.repository.suggestMerchants(userId, query, 8);
   }
 
-  /** Spending per category: the data the AI chat tool `getSpendingSummary` will use. */
-  async summary(userId: string, month?: MonthKey): Promise<SpendingSummary> {
-    const byCategory = await this.repository.spendingByCategory(userId, month);
+  /**
+   * Real spending for the filter, per category and per month: the page's summary, and the data
+   * the AI chat tool `getSpendingSummary` will use. Every month of the period is listed, a month
+   * with no spending as 0, so a chart of a year has twelve bars.
+   */
+  async summary(userId: string, q: FilterQuery): Promise<SpendingSummary> {
+    const query = this.queryOf(userId, q);
+    const [byCategory, spentByMonth] = await Promise.all([
+      this.repository.spendingByCategory(query),
+      this.repository.spendingByMonth(query),
+    ]);
+    const spent = new Map(spentByMonth.map((m) => [m.month, m.spentUahMinor]));
+    const byMonth = query.period
+      ? monthsOf(query.period).map((month) => ({
+          month,
+          spentUahMinor: spent.get(month) ?? 0,
+        }))
+      : spentByMonth;
     return {
-      month: month ?? null,
+      period: query.period ?? null,
       totalSpentUahMinor: byCategory.reduce(
         (sum, r) => sum + r.spentUahMinor,
         0,
       ),
       byCategory,
+      byMonth,
+    };
+  }
+
+  /** Months that have data, newest first: the choices of the period picker. */
+  months(userId: string): Promise<MonthKey[]> {
+    return this.repository.months(userId);
+  }
+
+  async countByDescription(
+    userId: string,
+    description: string,
+  ): Promise<{ count: number }> {
+    return {
+      count: await this.repository.countByDescription(userId, description),
+    };
+  }
+
+  private queryOf(userId: string, q: FilterQuery): TransactionQuery {
+    return {
+      userId,
+      period: periodOf(q),
+      sources: q.sources,
+      category: q.category,
+      query: q.query,
     };
   }
 
