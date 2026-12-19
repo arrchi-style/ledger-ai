@@ -5,6 +5,14 @@ import { detect, detectSource } from './detect-source';
 const fixture = (name: string) =>
   readFileSync(join(__dirname, 'fixtures', name), 'utf8');
 
+/** The reason a file was not recognized; fails the test if it was. */
+function reasonOf(text: string): string {
+  const detection = detect(text);
+  if (detection.source !== undefined)
+    throw new Error(`recognized as ${detection.source}`);
+  return detection.reason;
+}
+
 describe('detectSource', () => {
   it.each([
     ['monobank-en.csv', 'monobank'],
@@ -57,27 +65,27 @@ describe('detect: the reason when nothing matches', () => {
       .split('\n')[0]
       .replace('"MCC"', '"Category code"')
       .replace('"Balance"', '"Rest"');
-    expect(detect(header).reason).toMatch(
+    expect(reasonOf(header)).toMatch(
       /looks like a Monobank statement, but columns are missing: "MCC", "Balance"/,
     );
   });
 
   it('works for the English Binance export too', () => {
     expect(
-      detect(
+      reasonOf(
         '"User_ID","UTC_Time","Account","Operation","Coin","Amount","Remark"',
-      ).reason,
+      ),
     ).toMatch(/Binance statement, but a column is missing: "Change"/);
   });
 
   it('says only "unknown" for a file like none of them', () => {
-    expect(detect('Date,Payee,Amount\n2026-11-01,X,1').reason).toBe(
+    expect(reasonOf('Date,Payee,Amount\n2026-11-01,X,1')).toBe(
       'Unknown statement format: CSV exports from Monobank, Wise and Binance are supported',
     );
   });
 
   it('never repeats anything from the file', () => {
     const header = wiseHeader.replace('Running Balance', 'SECRET-COLUMN-NAME');
-    expect(detect(header).reason).not.toContain('SECRET');
+    expect(reasonOf(header)).not.toContain('SECRET');
   });
 });

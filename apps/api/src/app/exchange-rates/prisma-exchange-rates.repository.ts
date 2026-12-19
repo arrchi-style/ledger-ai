@@ -6,6 +6,7 @@ import type { IsoDate } from './uah';
 /** "2026-11-14" ↔ a DATE column. Prisma maps DATE to a Date at UTC midnight. */
 const toDate = (day: IsoDate) => new Date(`${day}T00:00:00.000Z`);
 const toDay = (date: Date): IsoDate => date.toISOString().slice(0, 10);
+const ROWS_PER_STATEMENT = 5_000;
 
 @Injectable()
 export class PrismaExchangeRatesRepository extends ExchangeRatesRepository {
@@ -28,15 +29,24 @@ export class PrismaExchangeRatesRepository extends ExchangeRatesRepository {
     return found;
   }
 
-  async saveDay(day: IsoDate, rates: DayRates) {
-    // One statement, so the day lands whole; skipDuplicates makes a concurrent save a no-op.
-    await this.prisma.exchangeRate.createMany({
-      data: [...rates].map(([currency, rate]) => ({
-        date: toDate(day),
-        currency,
-        rate,
-      })),
-      skipDuplicates: true,
-    });
+  async saveDays(days: ReadonlyMap<IsoDate, DayRates>) {
+    // Whole days per statement, so a day is stored whole or not at all; skipDuplicates makes a
+    // concurrent save a no-op. Batches keep a statement far below Postgres's 65 535 parameters:
+    // a year of all currencies is ~16 000 rows × 3 values.
+    let batch: { date: Date; currency: string; rate: string }[] = [];
+    const flush = async () => {
+      if (batch.length > 0)
+        await this.prisma.exchangeRate.createMany({
+          data: batch,
+          skipDuplicates: true,
+        });
+      batch = [];
+    };
+    for (const [day, rates] of days) {
+      for (const [currency, rate] of rates)
+        batch.push({ date: toDate(day), currency, rate });
+      if (batch.length >= ROWS_PER_STATEMENT) await flush();
+    }
+    await flush();
   }
 }

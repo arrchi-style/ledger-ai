@@ -14,7 +14,8 @@ export class InMemoryExchangeRatesRepository extends ExchangeRatesRepository {
     return found;
   }
 
-  async saveDay(day: IsoDate, rates: DayRates) {
-    if (!this.days.has(day)) this.days.set(day, new Map(rates));
+  async saveDays(days: ReadonlyMap<IsoDate, DayRates>) {
+    for (const [day, rates] of days)
+      if (!this.days.has(day)) this.days.set(day, new Map(rates));
   }
 }

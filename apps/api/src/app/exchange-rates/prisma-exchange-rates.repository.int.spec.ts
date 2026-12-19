@@ -11,12 +11,16 @@ describe('PrismaExchangeRatesRepository', () => {
   beforeEach(() => prisma.$executeRaw`TRUNCATE exchange_rates`);
 
   it('round-trips a day without losing digits or shifting the date', async () => {
-    await repository.saveDay(
-      '2026-11-14',
+    await repository.saveDays(
       new Map([
-        ['USD', '45.3849'],
-        ['IDR', '0.0024885'],
-        ['XYZ', '0.0000000025'],
+        [
+          '2026-11-14',
+          new Map([
+            ['USD', '45.3849'],
+            ['IDR', '0.0024885'],
+            ['XYZ', '0.0000000025'],
+          ]),
+        ],
       ]),
     );
     const found = await repository.findDays(['2026-11-14', '2026-11-15']);
@@ -30,10 +34,32 @@ describe('PrismaExchangeRatesRepository', () => {
 
   it('saving the same day twice is a no-op', async () => {
     const day = new Map([['USD', '45.3849']]);
-    await repository.saveDay('2026-11-14', day);
-    await repository.saveDay('2026-11-14', new Map([['USD', '99']]));
+    await repository.saveDays(new Map([['2026-11-14', day]]));
+    await repository.saveDays(
+      new Map([['2026-11-14', new Map([['USD', '99']])]]),
+    );
     const found = await repository.findDays(['2026-11-14']);
     expect(found.get('2026-11-14')?.get('USD')).toBe('45.3849');
+  });
+
+  it('saves a year of days in one call', async () => {
+    const days = new Map<string, Map<string, string>>();
+    for (let i = 0; i < 365; i++) {
+      const day = new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10);
+      days.set(
+        day,
+        new Map(
+          Array.from({ length: 45 }, (_, c) => [
+            `C${String(c).padStart(2, '0')}`,
+            '1.5',
+          ]),
+        ),
+      );
+    }
+    await repository.saveDays(days);
+    const found = await repository.findDays(['2025-01-01', '2025-12-31']);
+    expect(found.get('2025-12-31')?.size).toBe(45);
+    expect(found.size).toBe(2);
   });
 
   it('finds nothing for an empty list', async () => {
@@ -42,7 +68,7 @@ describe('PrismaExchangeRatesRepository', () => {
 
   it('refuses a non-positive rate (CHECK constraint)', async () => {
     await expect(
-      repository.saveDay('2026-11-14', new Map([['USD', '0']])),
+      repository.saveDays(new Map([['2026-11-14', new Map([['USD', '0']])]])),
     ).rejects.toThrow();
   });
 });

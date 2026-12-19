@@ -201,8 +201,10 @@ describe('ImportsService', () => {
         amountUahMinor: -1_640_000, // 410 USDT × 40
         isTransfer: true,
       });
-      // The rate is looked up by the Kyiv date of the UTC moment.
-      expect(rates.asked).toContain('2026-12-16');
+      // The rates are looked up by the Kyiv dates of the UTC moments: 13 rows over six weeks
+      // come in one range request.
+      expect(rates.rangesAsked).toEqual([['2026-11-02', '2026-12-16']]);
+      expect(rates.asked).toEqual([]);
     });
 
     it('imports once: a second import of the same file adds nothing', async () => {
@@ -244,7 +246,8 @@ describe('ImportsService', () => {
       ]);
       // Monobank rows have a UAH amount: no rate is ever fetched for them.
       await service.preview(USER, 'monobank', fixture);
-      expect(rates.asked).toEqual(['2026-12-06', '2026-11-20', '2026-11-10']);
+      // Three days: fetched one by one, no range request.
+      expect(rates.asked).toEqual(['2026-11-10', '2026-11-20', '2026-12-06']);
     });
 
     it('treats the two fee export styles as the same statement: no duplicates', async () => {

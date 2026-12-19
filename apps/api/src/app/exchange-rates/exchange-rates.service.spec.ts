@@ -2,7 +2,7 @@ import { ServiceUnavailableException } from '@nestjs/common';
 import { DayRates } from './exchange-rates.repository';
 import { ExchangeRatesService } from './exchange-rates.service';
 import { InMemoryExchangeRatesRepository } from './in-memory-exchange-rates.repository';
-import { RateSource } from './rate-source';
+import { RateSource, RateSourceError } from './rate-source';
 import { FakeRateSource } from './testing/fake-rate-source';
 
 const NOV_14 = { USD: '45.3849', IDR: '0.0024885' };
@@ -103,7 +103,85 @@ describe('ExchangeRatesService', () => {
     ).rejects.toThrow(ServiceUnavailableException);
   });
 
-  it('fetches many days with a bounded pool', async () => {
+  const yearOfDays = (year: number) =>
+    Array.from({ length: 365 }, (_, i) =>
+      usd(new Date(Date.UTC(year, 0, 1 + i, 10)).toISOString(), -100),
+    );
+
+  it('prices a year on an empty cache with one range request', async () => {
+    source = new FakeRateSource({}, { USD: '45' });
+    service = new ExchangeRatesService(repository, source);
+    const result = await service.toUah(yearOfDays(2026));
+    expect(result.every((r) => r.ok)).toBe(true);
+    expect(source.rangesAsked).toEqual([['2026-01-01', '2026-12-31']]);
+    expect(source.asked).toEqual([]);
+    expect(repository.days.size).toBe(365);
+  });
+
+  it('asks only for the days the cache lacks', async () => {
+    source = new FakeRateSource({}, { USD: '45' });
+    service = new ExchangeRatesService(repository, source);
+    await service.toUah(yearOfDays(2026).slice(0, 100)); // 1 Jan … 10 Apr
+    await service.toUah(yearOfDays(2026).slice(0, 200)); // … 19 Jul
+    expect(source.rangesAsked).toEqual([
+      ['2026-01-01', '2026-04-10'],
+      ['2026-04-11', '2026-07-19'],
+    ]);
+  });
+
+  it('splits days far apart into requests of at most a year', async () => {
+    source = new FakeRateSource({}, { USD: '45' });
+    service = new ExchangeRatesService(repository, source);
+    await service.toUah([
+      ...yearOfDays(2024).slice(0, 4),
+      ...yearOfDays(2026).slice(0, 4),
+    ]);
+    expect(source.rangesAsked).toEqual([
+      ['2024-01-01', '2024-01-04'],
+      ['2026-01-01', '2026-01-04'],
+    ]);
+  });
+
+  it('fetches a few days one by one, without a range request', async () => {
+    source = new FakeRateSource({}, { USD: '45' });
+    service = new ExchangeRatesService(repository, source);
+    await service.toUah(yearOfDays(2026).slice(0, 3));
+    expect(source.rangesAsked).toEqual([]);
+    expect(source.asked).toEqual(['2026-01-01', '2026-01-02', '2026-01-03']);
+  });
+
+  it('asks day by day for what the range did not have, and caches none of it unpublished', async () => {
+    // The range knows 14 and 16 November only; the 15th and a future day are not published.
+    const days = ['2026-11-14', '2026-11-15', '2026-11-16', '2026-12-20'];
+    const result = await service.toUah(
+      days.map((d) => usd(`${d}T10:00:00.000Z`, -100)),
+    );
+    expect(source.rangesAsked).toEqual([['2026-11-14', '2026-12-20']]);
+    expect(source.asked).toEqual(['2026-11-15', '2026-12-20']);
+    expect(result.map((r) => r.ok)).toEqual([true, false, true, false]);
+    expect([...repository.days.keys()].sort()).toEqual([
+      '2026-11-14',
+      '2026-11-16',
+    ]);
+  });
+
+  it('falls back to day by day when the range endpoint fails', async () => {
+    source = new FakeRateSource({}, { USD: '45' });
+    source.failingRange = true;
+    service = new ExchangeRatesService(repository, source);
+    const result = await service.toUah(yearOfDays(2026).slice(0, 5));
+    expect(result.every((r) => r.ok)).toBe(true);
+    expect(source.asked).toHaveLength(5);
+  });
+
+  it('answers 503 when both endpoints are down', async () => {
+    source.failing = true;
+    await expect(service.toUah(yearOfDays(2026).slice(0, 5))).rejects.toThrow(
+      ServiceUnavailableException,
+    );
+  });
+
+  it('fetches many days with a bounded pool when the range is unavailable', async () => {
     let active = 0;
     let peak = 0;
     const slow = new (class extends RateSource {
@@ -112,6 +190,9 @@ describe('ExchangeRatesService', () => {
         await new Promise((r) => setTimeout(r, 1));
         active--;
         return new Map([['USD', '45']]);
+      }
+      async fetchRange(): Promise<Map<string, DayRates>> {
+        throw new RateSourceError('down');
       }
     })();
     service = new ExchangeRatesService(repository, slow);

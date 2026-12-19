@@ -10,6 +10,9 @@ export type DayRates = ReadonlyMap<string, string>;
 export abstract class ExchangeRatesRepository {
   /** The stored days among these; days never fetched are simply absent. */
   abstract findDays(days: readonly IsoDate[]): Promise<Map<IsoDate, DayRates>>;
-  /** Saves a fetched day. Safe to call twice (two imports fetching the same day at once). */
-  abstract saveDay(day: IsoDate, rates: DayRates): Promise<void>;
+  /**
+   * Saves fetched days in one statement. Safe to call twice (two imports fetching the same days
+   * at once): a day already stored keeps its rates.
+   */
+  abstract saveDays(days: ReadonlyMap<IsoDate, DayRates>): Promise<void>;
 }

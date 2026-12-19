@@ -13,8 +13,30 @@ const PRICED_AS: Readonly<Record<string, string>> = {
   USDC: 'USD',
 };
 
-/** At most this many days are requested from NBU at once: polite to a public API. */
+/** At most this many single days are requested from NBU at once: polite to a public API. */
 const CONCURRENT_FETCHES = 4;
+/** From this many missing days on, one range request replaces the day-by-day ones. */
+const RANGE_FROM_DAYS = 4;
+/** Longest span one range request covers: a year of every currency is ~16 000 entries, ~3 s. */
+const RANGE_MAX_DAYS = 366;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const daysBetween = (from: IsoDate, to: IsoDate) =>
+  Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
+
+/**
+ * Sorted missing days → [from, to] spans of at most RANGE_MAX_DAYS. A gap of a year between
+ * two statements' days does not become one huge request: a new span starts past the limit.
+ */
+function spans(sortedDays: readonly IsoDate[]): [IsoDate, IsoDate][] {
+  const result: [IsoDate, IsoDate][] = [];
+  for (const day of sortedDays) {
+    const last = result.at(-1);
+    if (last && daysBetween(last[0], day) < RANGE_MAX_DAYS) last[1] = day;
+    else result.push([day, day]);
+  }
+  return result;
+}
 
 export interface ToConvert {
   readonly bookedAt: string;
@@ -29,9 +51,10 @@ export type UahConversion =
  * UAH amounts at the official NBU rate of each transaction's booking day (Kyiv date).
  * The day's rate, not today's: $100 spent in March stays the same number of hryvnias forever.
  *
- * Rates come from the cache table first; only days never seen are fetched, all currencies of a
- * day in one request. A day NBU has not published yet (today before the rate is set) is not
- * cached, so the next import asks again.
+ * Rates come from the cache table first; only days never seen are fetched. Many missing days (a
+ * year-long statement on an empty cache) come in one range request, ~3 s instead of ~365 daily
+ * requests; a few come day by day, all currencies of a day per request. A day NBU has not
+ * published yet (today before the rate is set) is not cached, so the next import asks again.
  */
 @Injectable()
 export class ExchangeRatesService {
@@ -74,15 +97,33 @@ export class ExchangeRatesService {
     days: readonly IsoDate[],
   ): Promise<Map<IsoDate, DayRates>> {
     const rates = await this.repository.findDays(days);
-    const missing = days.filter((d) => !rates.has(d));
+    let missing = days.filter((d) => !rates.has(d)).sort();
 
-    // A small worker pool: a year-long statement is ~365 days to fetch on the first import.
+    if (missing.length >= RANGE_FROM_DAYS) {
+      try {
+        for (const [from, to] of spans(missing)) {
+          const fetched = await this.source.fetchRange(from, to);
+          const published = new Map(
+            [...fetched].filter(([, dayRates]) => dayRates.size > 0),
+          );
+          await this.repository.saveDays(published);
+          for (const [day, dayRates] of published) rates.set(day, dayRates);
+        }
+      } catch (error) {
+        // The range endpoint failing is no reason to fail the import: the daily one is next.
+        if (!(error instanceof RateSourceError)) throw error;
+      }
+      missing = missing.filter((d) => !rates.has(d));
+    }
+
+    // Day by day, with a small worker pool: a few days, the ones the range did not have
+    // (today, not published yet), or all of them if the range request failed.
     const queue = [...missing];
     const worker = async () => {
       for (let day = queue.shift(); day; day = queue.shift()) {
         const fetched = await this.fetchDay(day);
         if (fetched.size === 0) continue; // not published: do not cache
-        await this.repository.saveDay(day, fetched);
+        await this.repository.saveDays(new Map([[day, fetched]]));
         rates.set(day, fetched);
       }
     };

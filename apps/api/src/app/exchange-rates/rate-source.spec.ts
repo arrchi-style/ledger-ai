@@ -87,4 +87,74 @@ describe('NbuRateSource', () => {
       RateSourceError,
     );
   });
+
+  describe('fetchRange', () => {
+    // Range endpoint shape (checked 2026-12-19): `rate` is per `units`, `rate_per_unit` per 1.
+    const entry = (
+      cc: string,
+      exchangedate: string,
+      rate: number,
+      units: number,
+    ) => ({
+      r030: 0,
+      cc,
+      txt: '',
+      enname: '',
+      exchangedate,
+      calcdate: '',
+      rate,
+      units,
+      rate_per_unit: rate / units,
+      group: '1',
+      special: null,
+    });
+
+    it('asks for the span and reads per-unit rates for every day', async () => {
+      const fetch = stubFetch(
+        Response.json([
+          entry('USD', '05.12.2026', 45.3078, 1),
+          entry('IDR', '05.12.2026', 2.4547, 1000),
+          entry('USD', '06.12.2026', 45.3078, 1),
+        ]),
+      );
+      const days = await source.fetchRange('2026-12-05', '2026-12-06');
+      expect(fetch.mock.calls[0][0]).toBe(
+        'https://bank.gov.ua/NBU_Exchange/exchange_site?start=20261205&end=20261206&sort=exchangedate&order=asc&json',
+      );
+      expect(Object.fromEntries(days.get('2026-12-05') ?? [])).toEqual({
+        USD: '45.3078',
+        IDR: '0.0024547', // not 2.4547: that is per 1000 rupiah
+      });
+      expect(Object.fromEntries(days.get('2026-12-06') ?? [])).toEqual({
+        USD: '45.3078',
+      });
+    });
+
+    it('skips entries outside the span, with broken numbers, or whose two rates disagree', async () => {
+      stubFetch(
+        Response.json([
+          entry('USD', '04.12.2026', 45, 1),
+          { ...entry('EUR', '05.12.2026', 50, 1), rate_per_unit: '50' },
+          {
+            ...entry('IDR', '05.12.2026', 2.4547, 1000),
+            rate_per_unit: 2.4547,
+          },
+          { ...entry('VND', '05.12.2026', 1.7376, 1000), units: undefined },
+          entry('HUF', '05.12.2026', 13.3233, 100),
+        ]),
+      );
+      const days = await source.fetchRange('2026-12-05', '2026-12-05');
+      expect([...days.keys()]).toEqual(['2026-12-05']);
+      expect(Object.fromEntries(days.get('2026-12-05') ?? [])).toEqual({
+        HUF: '0.133233',
+      });
+    });
+
+    it('fails with RateSourceError when NBU fails', async () => {
+      stubFetch(new Response('oops', { status: 500 }));
+      await expect(
+        source.fetchRange('2026-12-01', '2026-12-31'),
+      ).rejects.toThrow(RateSourceError);
+    });
+  });
 });
