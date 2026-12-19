@@ -155,17 +155,23 @@ npx nx e2e web-e2e -- --project=chromium
 - **Who is signed in.** The header shows the account (name from Google, otherwise the email) with
   a small menu: Rules, Sign out. Needed once there are several accounts on one deploy.
 - **Ukrainian and English.** A language switch in the header; the first visit picks the language
-  from the browser (`navigator.languages`), the choice is saved per user. Angular's built-in i18n
-  builds one bundle per locale (fast, but a page reload to switch), a runtime library switches
-  instantly: decide when building it. Dates and money follow the locale, category names too.
+  from the browser (`navigator.languages`), the choice is saved per user. Decided: Angular's
+  built-in i18n (`@angular/localize`, `$localize`, XLIFF files): one prebuilt bundle per locale,
+  no translation lookups at runtime; switching the language reloads the page into the other
+  bundle. Dates and money follow the locale, category names too.
 - **Access for friends, later a monthly subscription.** Today `ALLOWED_EMAILS` invites people by
   hand. Next: invite links created in the app, then a paid plan (Stripe Checkout + webhooks, a
   `subscriptions` table with the period end; an expired plan turns the account read-only, data is
   never deleted). Needs terms, a privacy policy and a support address before taking money.
 - **Family budget.** A *household* that users join by invitation (a link or an email, accepted by
   the invitee). Rather than a separate page, one switch in the header: **Me / Family**. The same
-  feed, summary and budget then show everyone's rows together, with an avatar per row and a filter
-  by member. Each person still owns their rows and imports; the household only grants viewing.
+  feed, summary and budget then show everyone's rows together, with a filter by member.
+  - Each member has a color (for example me blue, my wife pink, a child green), picked from a
+    palette checked for contrast in light and dark themes and changeable in the household
+    settings. A row shows it as a colored stripe on the left plus the member's initial: color is
+    never the only cue (color-blind users, grayscale screens), and the initial is also read out
+    by screen readers ("Olena: Silpo, −250 ₴"). The summary can split each category bar by member
+    in the same colors. Each person still owns their rows and imports; the household only grants viewing.
   - Salaries and spending of both partners; money moved between partners is an internal transfer
     of the household (not spending in the family view, still visible in each personal view).
   - Roles: *adult* (sees and edits the household budget) and *child*. A child account sees only
