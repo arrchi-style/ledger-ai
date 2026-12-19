@@ -81,7 +81,7 @@ const TIME = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/;
  * beyond display: a deposit's dedup key includes its time, and the same deposit exported once in
  * UTC+8 and once in UTC+2 must still be one row. Stored in UTC, it is.
  */
-function binanceTimeToUtcIso(
+export function binanceTimeToUtcIso(
   raw: string,
   utcOffsetMinutes: number,
 ): string | undefined {
