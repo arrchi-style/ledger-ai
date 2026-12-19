@@ -5,13 +5,17 @@ import {
 } from '@nestjs/common';
 import {
   applyRules,
+  type ImportFormat,
   type ImportOptions,
   type ImportPreview,
+  type ImportPreviewRow,
   type ImportResult,
   type ImportSource,
   type TransactionRule,
 } from '@ledger-ai/shared/models';
 import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
+import { P2pMatcher } from '../p2p/p2p-matcher';
+import { P2pOrdersRepository } from '../p2p/p2p-orders.repository';
 import {
   ImportedTransaction,
   TransactionsRepository,
@@ -21,6 +25,7 @@ import type { ParseError, ParsedRow, ParseResult } from './parsers/parsed-row';
 import { detect } from './parsers/detect-source';
 import { rowHash } from './parsers/row-hash';
 import { parseBinanceCsv } from './parsers/binance';
+import { parseBinanceP2pCsv, type P2pOrder } from './parsers/binance-p2p';
 import { parseWiseCsv } from './parsers/wise';
 
 const PARSERS: Readonly<
@@ -47,16 +52,20 @@ export class ImportsService {
   constructor(
     private readonly repository: TransactionsRepository,
     private readonly rates: ExchangeRatesService,
+    private readonly p2pOrders: P2pOrdersRepository,
+    private readonly matcher: P2pMatcher,
   ) {}
 
-  /** `source` undefined: recognized from the file; the preview says which it was. */
+  /** `format` undefined: recognized from the file; the preview says which it was. */
   async preview(
     userId: string,
-    sourceGiven: ImportSource | undefined,
+    formatGiven: ImportFormat | undefined,
     file: Buffer,
     options: ImportOptions = {},
   ): Promise<ImportPreview> {
-    const { source, ...parsed } = await this.parse(sourceGiven, file, options);
+    const { format, text } = this.read(formatGiven, file);
+    if (format === 'binance-p2p') return this.previewP2p(userId, text, options);
+    const { source, ...parsed } = await this.parse(format, text, options);
     const [existing, rules] = await Promise.all([
       this.repository.existingImportHashes(
         userId,
@@ -96,15 +105,13 @@ export class ImportsService {
 
   async commit(
     userId: string,
-    sourceGiven: ImportSource | undefined,
+    formatGiven: ImportFormat | undefined,
     file: Buffer,
     options: ImportOptions = {},
   ): Promise<ImportResult> {
-    const { source, rows, errors } = await this.parse(
-      sourceGiven,
-      file,
-      options,
-    );
+    const { format, text } = this.read(formatGiven, file);
+    if (format === 'binance-p2p') return this.commitP2p(userId, text, options);
+    const { source, rows, errors } = await this.parse(format, text, options);
     if (rows.length === 0) {
       throw new UnprocessableEntityException(
         errors[0]
@@ -134,7 +141,106 @@ export class ImportsService {
         ),
       ),
     );
-    return { inserted, duplicates: rows.length - inserted, errors };
+    // The new rows may hold the payments of P2P trades imported earlier.
+    const linked = await this.matcher.linkAll(userId);
+    return {
+      inserted,
+      duplicates: rows.length - inserted,
+      errors,
+      ...(linked > 0 && { linked }),
+    };
+  }
+
+  /**
+   * The P2P order history: no transactions of its own. Each completed order is shown with the
+   * payment it would be matched with (already stored, or found now among imported rows).
+   */
+  private async previewP2p(
+    userId: string,
+    text: string,
+    options: ImportOptions,
+  ): Promise<ImportPreview> {
+    const { orders, errors } = this.parseP2p(text, options);
+    const stored = await this.p2pOrders.find(
+      userId,
+      orders.map((o) => o.orderNo),
+    );
+    const waiting = orders.filter((o) => !stored.get(o.orderNo)?.transactionId);
+    const found = await this.matcher.findPayments(
+      userId,
+      waiting,
+      await this.p2pOrders.linkedTransactionIds(userId),
+    );
+    const linked = await Promise.all(
+      orders.map(async (o) => {
+        const id = stored.get(o.orderNo)?.transactionId;
+        return id ? this.repository.findById(userId, id) : null;
+      }),
+    );
+    const uah = await this.rates.toUah(
+      orders.map((o) => ({ bookedAt: o.orderedAt, amount: signedFiat(o) })),
+    );
+
+    const rows: ImportPreviewRow[] = [];
+    const lineErrors = [...errors];
+    orders.forEach((o, i) => {
+      const conversion = uah[i];
+      if (!conversion.ok) {
+        lineErrors.push({ line: o.line, reason: conversion.reason });
+        return;
+      }
+      const payment = linked[i] ?? found.get(o.orderNo) ?? null;
+      rows.push({
+        line: o.line,
+        bookedAt: o.orderedAt,
+        description: `Binance P2P ${o.side} · ${(o.coin.amountMinor / 100).toFixed(2)} ${o.coin.currency}`,
+        amount: signedFiat(o),
+        amountUahMinor: conversion.amountUahMinor,
+        category: 'transfers',
+        isTransfer: true,
+        duplicate: stored.has(o.orderNo),
+        match: payment && {
+          source: payment.source,
+          bookedAt: payment.bookedAt,
+          description: payment.description,
+        },
+      });
+    });
+    lineErrors.sort((a, b) => a.line - b.line);
+    const duplicateCount = rows.filter((r) => r.duplicate).length;
+    return {
+      source: 'binance-p2p',
+      rows,
+      errors: lineErrors,
+      newCount: rows.length - duplicateCount,
+      duplicateCount,
+    };
+  }
+
+  private async commitP2p(
+    userId: string,
+    text: string,
+    options: ImportOptions,
+  ): Promise<ImportResult> {
+    const { orders, errors } = this.parseP2p(text, options);
+    if (orders.length === 0)
+      throw new UnprocessableEntityException(
+        errors[0]
+          ? `Nothing to import: ${errors[0].reason}`
+          : 'Nothing to import: no completed orders',
+      );
+    const inserted = await this.p2pOrders.save(userId, orders);
+    const linked = await this.matcher.linkAll(userId);
+    return {
+      inserted,
+      duplicates: orders.length - inserted,
+      errors,
+      ...(linked > 0 && { linked }),
+    };
+  }
+
+  private parseP2p(text: string, options: ImportOptions) {
+    return parseBinanceP2pCsv(text, options);
   }
 
   private async rulesOf(userId: string): Promise<Map<string, TransactionRule>> {
@@ -142,11 +248,11 @@ export class ImportsService {
     return new Map(rules.map((r) => [r.description, r]));
   }
 
-  private async parse(
-    sourceGiven: ImportSource | undefined,
+  /** The file as text, and what it is: given, or recognized from its header row. */
+  private read(
+    formatGiven: ImportFormat | undefined,
     file: Buffer,
-    options: ImportOptions,
-  ): Promise<{ source: ImportSource; rows: ReadyRow[]; errors: ParseError[] }> {
+  ): { format: ImportFormat; text: string } {
     let text: string;
     try {
       // fatal: a binary file or a legacy encoding fails here instead of becoming mojibake.
@@ -154,13 +260,18 @@ export class ImportsService {
     } catch {
       throw new BadRequestException('The file is not UTF-8 text');
     }
-    let source = sourceGiven;
-    if (!source) {
-      const detection = detect(text);
-      if (!detection.source)
-        throw new UnprocessableEntityException(detection.reason);
-      source = detection.source;
-    }
+    if (formatGiven) return { format: formatGiven, text };
+    const detection = detect(text);
+    if (!detection.source)
+      throw new UnprocessableEntityException(detection.reason);
+    return { format: detection.source, text };
+  }
+
+  private async parse(
+    source: ImportSource,
+    text: string,
+    options: ImportOptions,
+  ): Promise<{ source: ImportSource; rows: ReadyRow[]; errors: ParseError[] }> {
     const parsed = PARSERS[source](text, options);
     const errors = [...parsed.errors];
 
@@ -184,4 +295,13 @@ export class ImportsService {
     errors.sort((a, b) => a.line - b.line);
     return { source, rows, errors };
   }
+}
+
+/** The fiat side as the user's balance saw it: in for a sale, out for a purchase. */
+function signedFiat(order: P2pOrder) {
+  return {
+    amountMinor:
+      order.side === 'sell' ? order.fiat.amountMinor : -order.fiat.amountMinor,
+    currency: order.fiat.currency,
+  };
 }

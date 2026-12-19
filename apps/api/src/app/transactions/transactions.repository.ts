@@ -22,6 +22,16 @@ export interface TransactionSearch {
 }
 
 export type NewTransaction = Omit<Transaction, 'id'>;
+
+/** Rows of one exact amount in a time window: the payment side of a P2P trade. */
+export interface AmountSearch {
+  currency: string;
+  /** Signed: +40 600 finds money in of exactly 406.00, −40 600 money out. */
+  amountMinor: number;
+  /** Inclusive UTC ISO bounds. */
+  from: string;
+  to: string;
+}
 /** A statement row: carries the row hash that makes re-imports a no-op. */
 export type ImportedTransaction = NewTransaction & { importHash: string };
 export type TransactionPatch = Partial<
@@ -69,6 +79,11 @@ export abstract class TransactionsRepository {
     userId: string,
     month?: MonthKey,
   ): Promise<CategoryTotal[]>;
+  /** This user's rows of exactly this amount and currency in the window, oldest first. */
+  abstract findByAmount(
+    userId: string,
+    search: AmountSearch,
+  ): Promise<Transaction[]>;
   /** Which of these row hashes this user already has. */
   abstract existingImportHashes(
     userId: string,

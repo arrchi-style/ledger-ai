@@ -95,7 +95,7 @@ console.log(
 
 const used = new Set<ParsedRow>();
 const orders = [...p2p.orders].sort((a, b) =>
-  a.createdAt.localeCompare(b.createdAt),
+  a.orderedAt.localeCompare(b.orderedAt),
 );
 let inHistory = 0;
 let exact = 0;
@@ -108,7 +108,7 @@ orders.forEach((o, i) => {
     inHistory++;
     const coinDiff = Math.abs(h.amount.amountMinor) - o.coin.amountMinor;
     parts.push(
-      `history Δ ${signed(minutes(o.createdAt, h.bookedAt))}, coins ${coinDiff === 0 ? '= quantity' : `quantity ${cents(coinDiff)}`}`,
+      `history Δ ${signed(minutes(o.orderedAt, h.bookedAt))}, coins ${coinDiff === 0 ? '= quantity' : `quantity ${cents(coinDiff)}`}`,
     );
   } else {
     parts.push('history: not found');
@@ -117,7 +117,7 @@ orders.forEach((o, i) => {
   // The fiat side: money in for a sale, money out for a purchase, within −1 … +3 days.
   const sign = o.side === 'sell' ? 1 : -1;
   const near = [...fiatRows.values()].filter((r) => {
-    const d = minutes(o.createdAt, r.bookedAt);
+    const d = minutes(o.orderedAt, r.bookedAt);
     return (
       !used.has(r) &&
       r.amount.currency === o.fiat.currency &&
@@ -127,8 +127,8 @@ orders.forEach((o, i) => {
     );
   });
   const byTime = (a: ParsedRow, b: ParsedRow) =>
-    Math.abs(minutes(o.createdAt, a.bookedAt)) -
-    Math.abs(minutes(o.createdAt, b.bookedAt));
+    Math.abs(minutes(o.orderedAt, a.bookedAt)) -
+    Math.abs(minutes(o.orderedAt, b.bookedAt));
   const same = near
     .filter((r) => Math.abs(r.amount.amountMinor) === o.fiat.amountMinor)
     .sort(byTime);
@@ -136,7 +136,7 @@ orders.forEach((o, i) => {
     exact++;
     used.add(same[0]);
     parts.push(
-      `fiat: ${same.length} with the exact total, nearest Δ ${signed(minutes(o.createdAt, same[0].bookedAt))} (${same[0].source}, now ${same[0].isTransfer ? 'transfer' : same[0].category})`,
+      `fiat: ${same.length} with the exact total, nearest Δ ${signed(minutes(o.orderedAt, same[0].bookedAt))} (${same[0].source}, now ${same[0].isTransfer ? 'transfer' : same[0].category})`,
     );
   } else if (near.length > 0) {
     const closest = [...near].sort(
@@ -145,7 +145,7 @@ orders.forEach((o, i) => {
         Math.abs(Math.abs(b.amount.amountMinor) - o.fiat.amountMinor),
     )[0];
     parts.push(
-      `fiat: no exact total among ${near.length}; closest differs by ${cents(Math.abs(closest.amount.amountMinor) - o.fiat.amountMinor)} at Δ ${signed(minutes(o.createdAt, closest.bookedAt))} (${closest.source})`,
+      `fiat: no exact total among ${near.length}; closest differs by ${cents(Math.abs(closest.amount.amountMinor) - o.fiat.amountMinor)} at Δ ${signed(minutes(o.orderedAt, closest.bookedAt))} (${closest.source})`,
     );
   } else {
     parts.push(`fiat: nothing in ${o.fiat.currency} within −1…+3 days`);

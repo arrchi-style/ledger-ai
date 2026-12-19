@@ -25,6 +25,9 @@ function asUser(repo: TransactionsRepository, userId: string) {
     ) => repo.spendingByCategory(userId, month),
     existingImportHashes: (hashes: readonly string[]) =>
       repo.existingImportHashes(userId, hashes),
+    findByAmount: (
+      search: Parameters<TransactionsRepository['findByAmount']>[1],
+    ) => repo.findByAmount(userId, search),
     createImported: (
       rows: Parameters<TransactionsRepository['createImported']>[1],
     ) => repo.createImported(userId, rows),
@@ -358,6 +361,47 @@ export function transactionsRepositoryContract(
         const [row] = (await repo.search(all)).items;
         await repo.delete(row.id);
         await expect(repo.createImported([imported('a')])).resolves.toBe(1);
+      });
+    });
+
+    describe('findByAmount', () => {
+      const usdIn = (bookedAt: string, amountMinor = 40_600) =>
+        tx({
+          source: 'wise',
+          bookedAt,
+          amount: { amountMinor, currency: 'USD' },
+          amountUahMinor: amountMinor * 40,
+          category: 'income',
+          mcc: null,
+        });
+      const window = {
+        currency: 'USD',
+        amountMinor: 40_600,
+        from: '2026-12-16T03:00:00.000Z',
+        to: '2026-12-16T06:00:00.000Z',
+      };
+
+      it('finds exactly that amount and currency inside the window, oldest first', async () => {
+        const later = await repo.create(usdIn('2026-12-16T05:00:00.000Z'));
+        const edge = await repo.create(usdIn('2026-12-16T03:00:00.000Z'));
+        await repo.create(usdIn('2026-12-16T04:00:00.000Z', -40_600)); // money out
+        await repo.create(usdIn('2026-12-16T04:00:00.000Z', 40_601));
+        await repo.create(usdIn('2026-12-16T06:00:00.001Z')); // just past the window
+        await repo.create(
+          tx({
+            bookedAt: '2026-12-16T04:00:00.000Z',
+            amount: { amountMinor: 40_600, currency: 'UAH' },
+          }),
+        );
+        expect(ids(await repo.findByAmount(window))).toEqual([
+          edge.id,
+          later.id,
+        ]);
+      });
+
+      it("never finds another user's rows", async () => {
+        await other.create(usdIn('2026-12-16T04:00:00.000Z'));
+        await expect(repo.findByAmount(window)).resolves.toEqual([]);
       });
     });
 

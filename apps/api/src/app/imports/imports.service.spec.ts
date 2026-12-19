@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
 import { InMemoryExchangeRatesRepository } from '../exchange-rates/in-memory-exchange-rates.repository';
 import { FakeRateSource } from '../exchange-rates/testing/fake-rate-source';
+import { InMemoryP2pOrdersRepository } from '../p2p/in-memory-p2p-orders.repository';
+import { P2pMatcher } from '../p2p/p2p-matcher';
 import { InMemoryTransactionsRepository } from '../transactions/in-memory-transactions.repository';
 import { ImportsService } from './imports.service';
 
@@ -22,14 +24,18 @@ describe('ImportsService', () => {
   let repository: InMemoryTransactionsRepository;
   let service: ImportsService;
   let rates: FakeRateSource;
+  let p2pOrders: InMemoryP2pOrdersRepository;
 
   beforeEach(() => {
     repository = new InMemoryTransactionsRepository();
+    p2pOrders = new InMemoryP2pOrdersRepository();
     // Made-up round rates for any day: 1 USD = 40 UAH, 1 IDR = 0.0025 UAH.
     rates = new FakeRateSource({}, { USD: '40', IDR: '0.0025' });
     service = new ImportsService(
       repository,
       new ExchangeRatesService(new InMemoryExchangeRatesRepository(), rates),
+      p2pOrders,
+      new P2pMatcher(repository, p2pOrders),
     );
   });
 
@@ -274,6 +280,98 @@ describe('ImportsService', () => {
         { line: 2, reason: 'NBU has no rate for XAU' },
       ]);
       expect(result.inserted).toBe(2); // line 3: the conversion and its fee
+    });
+  });
+
+  describe('Binance P2P order history', () => {
+    const fixtures = (name: string) =>
+      readFileSync(join(__dirname, 'parsers/fixtures', name));
+    const p2p = fixtures('binance-p2p-uk.csv');
+    const UTC8 = { utcOffsetMinutes: 480 };
+
+    /**
+     * A Wise USD statement with the buyer's payment for the order opened 2026-12-16 11:48:30 at
+     * UTC+8 ($406), credited 25 minutes later (Wise also writes local time).
+     */
+    const wiseWithPayment = Buffer.from(
+      [
+        fixtures('wise-usd-fees-included.csv').toString('utf8').split('\n')[0],
+        'TRANSFER-2000000001,16-12-2026,16-12-2026 12:13:30.000,406.00,USD,Received money from a buyer,,1053.93,,,,A Buyer,,,,,,,,0.00,,CREDIT,DEPOSIT',
+      ].join('\n'),
+    );
+
+    it('is recognized from its header and previews its completed orders as own transfers', async () => {
+      const preview = await service.preview(USER, undefined, p2p, UTC8);
+      expect(preview).toMatchObject({
+        source: 'binance-p2p',
+        newCount: 6,
+        duplicateCount: 0,
+        errors: [],
+      });
+      expect(preview.rows[0]).toEqual({
+        line: 2,
+        bookedAt: '2026-12-16T03:48:30.000Z',
+        description: 'Binance P2P sell · 410.00 USDT',
+        amount: { amountMinor: 40_600, currency: 'USD' },
+        amountUahMinor: 1_624_000, // $406 × 40
+        category: 'transfers',
+        isTransfer: true,
+        duplicate: false,
+        match: null, // no statement with the payment yet
+      });
+      // A purchase: fiat went out.
+      expect(
+        preview.rows.find((r) => r.description.includes('buy'))?.amount,
+      ).toEqual({ amountMinor: -420_000, currency: 'UAH' });
+    });
+
+    it('matches orders imported first when the statement with the payment comes', async () => {
+      await expect(service.commit(USER, undefined, p2p, UTC8)).resolves.toEqual(
+        { inserted: 6, duplicates: 0, errors: [] },
+      );
+      await expect(
+        service.commit(USER, undefined, wiseWithPayment, UTC8),
+      ).resolves.toMatchObject({ inserted: 1, linked: 1 });
+
+      const { items } = await repository.search({ ...all, query: 'buyer' });
+      expect(items[0]).toMatchObject({
+        isTransfer: true,
+        category: 'transfers',
+      });
+    });
+
+    it('matches at once when the statement came first, and shows the match in the preview', async () => {
+      await service.commit(USER, undefined, wiseWithPayment, UTC8);
+      const preview = await service.preview(USER, undefined, p2p, UTC8);
+      expect(preview.rows[0].match).toEqual({
+        source: 'wise',
+        bookedAt: '2026-12-16T04:13:30.000Z',
+        description: 'Received money from a buyer',
+      });
+
+      await expect(
+        service.commit(USER, undefined, p2p, UTC8),
+      ).resolves.toMatchObject({ inserted: 6, linked: 1 });
+      const again = await service.preview(USER, undefined, p2p, UTC8);
+      expect(again).toMatchObject({ newCount: 0, duplicateCount: 6 });
+      expect(again.rows[0].match?.description).toBe(
+        'Received money from a buyer',
+      );
+    });
+
+    it('imports once: the same history again adds and links nothing', async () => {
+      await service.commit(USER, undefined, wiseWithPayment, UTC8);
+      await service.commit(USER, undefined, p2p, UTC8);
+      await expect(service.commit(USER, undefined, p2p, UTC8)).resolves.toEqual(
+        { inserted: 0, duplicates: 6, errors: [] },
+      );
+    });
+
+    it('refuses a history with no completed order', async () => {
+      const header = p2p.toString('utf8').split('\r\n')[0];
+      await expect(
+        service.commit(USER, 'binance-p2p', Buffer.from(header)),
+      ).rejects.toThrow(UnprocessableEntityException);
     });
   });
 });

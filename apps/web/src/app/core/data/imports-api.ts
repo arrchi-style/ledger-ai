@@ -4,7 +4,7 @@ import type {
   ImportOptions,
   ImportPreview,
   ImportResult,
-  ImportSource,
+  ImportFormat,
 } from '@ledger-ai/shared/models';
 import { Observable } from 'rxjs';
 
@@ -28,11 +28,11 @@ export class ImportsApi {
   }
 
   /**
-   * Insert the new rows, as the source the preview recognized. Idempotent on the server, so a
+   * Insert the new rows, as the format the preview recognized. Idempotent on the server, so a
    * retry cannot duplicate them.
    */
   commit(
-    source: ImportSource,
+    source: ImportFormat,
     file: File,
     options: ImportOptions = {},
   ): Observable<ImportResult> {
@@ -44,7 +44,7 @@ export class ImportsApi {
 }
 
 function form(
-  source: ImportSource | undefined,
+  source: ImportFormat | undefined,
   file: File,
   { utcOffsetMinutes }: ImportOptions,
 ): FormData {

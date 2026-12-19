@@ -13,6 +13,7 @@ import {
 } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
+  AmountSearch,
   CategoryTotal,
   ImportedTransaction,
   monthRange,
@@ -194,6 +195,20 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
       spentUahMinor: -(g._sum.amountUahMinor ?? 0),
       count: g._count._all,
     }));
+  }
+
+  async findByAmount(userId: string, s: AmountSearch): Promise<Transaction[]> {
+    // user_id leads the (user_id, booked_at) index: a narrow time range of one user's rows.
+    const rows = await this.prisma.transaction.findMany({
+      where: {
+        userId,
+        currency: s.currency,
+        amountMinor: s.amountMinor,
+        bookedAt: { gte: new Date(s.from), lte: new Date(s.to) },
+      },
+      orderBy: [{ bookedAt: 'asc' }, { id: 'asc' }],
+    });
+    return rows.map(toTransaction);
   }
 
   async existingImportHashes(

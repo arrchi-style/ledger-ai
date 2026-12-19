@@ -11,6 +11,24 @@ export const IMPORT_SOURCES = [
 export type ImportSource = (typeof IMPORT_SOURCES)[number];
 
 /**
+ * Every file the import reads: the statements above, plus the Binance P2P order history. That
+ * one holds no transactions of its own (its coin side is already in the transaction history):
+ * it gives the fiat side of each trade, so the matching Wise credit or Monobank payment becomes
+ * an own transfer instead of income or spending.
+ */
+export const IMPORT_FORMATS = [...IMPORT_SOURCES, 'binance-p2p'] as const;
+export type ImportFormat = (typeof IMPORT_FORMATS)[number];
+
+export const IMPORT_FORMAT_INFO: Readonly<
+  Record<ImportFormat, { readonly label: string; readonly bank: string }>
+> = {
+  monobank: { label: 'Monobank statement', bank: 'Monobank' },
+  wise: { label: 'Wise statement', bank: 'Wise' },
+  binance: { label: 'Binance transaction history', bank: 'Binance' },
+  'binance-p2p': { label: 'Binance P2P order history', bank: 'Binance' },
+};
+
+/**
  * What a file cannot say about itself, sent next to it. Binance and Wise write local times
  * without saying the zone: Binance the one picked at export, Wise the one it was exported in
  * (both the device's by default: UTC+8 in Bali).
@@ -22,9 +40,10 @@ export interface ImportOptions {
 /** UTC−12:00 … UTC+14:00, the range of real time zones. */
 export const UTC_OFFSET_MINUTES = { min: -720, max: 840 } as const;
 
-/** Sources whose statement times need the user to say the time zone. */
-export const SOURCES_WITH_TIME_ZONE: readonly ImportSource[] = [
+/** Formats whose times need the user to say the time zone (Monobank gives Kyiv time). */
+export const FORMATS_WITH_TIME_ZONE: readonly ImportFormat[] = [
   'binance',
+  'binance-p2p',
   'wise',
 ];
 
@@ -58,11 +77,24 @@ export interface ImportPreviewRow {
   readonly isTransfer: boolean;
   /** Already in the database, or an earlier line of the same file: will be skipped. */
   readonly duplicate: boolean;
+  /**
+   * P2P order history only: the payment this trade was matched with (a Wise credit, a Monobank
+   * debit), or null when none is imported yet. Absent for statements.
+   */
+  readonly match?: P2pMatch | null;
+}
+
+/** The fiat side of a P2P trade, as stored. */
+export interface P2pMatch {
+  readonly source: SourceId;
+  readonly bookedAt: string;
+  readonly description: string;
 }
 
 /** What an import would do. Nothing is written yet. */
 export interface ImportPreview {
-  readonly source: ImportSource;
+  /** What the file was recognized as. Named `source` on the wire, as when there were only banks. */
+  readonly source: ImportFormat;
   readonly rows: readonly ImportPreviewRow[];
   readonly errors: readonly ImportLineError[];
   readonly newCount: number;
@@ -74,4 +106,9 @@ export interface ImportResult {
   /** Rows skipped because they were already imported. */
   readonly duplicates: number;
   readonly errors: readonly ImportLineError[];
+  /**
+   * P2P trades matched with their payment during this import, whichever file came in: the P2P
+   * order history, or the statement that holds the payments. Absent = 0.
+   */
+  readonly linked?: number;
 }

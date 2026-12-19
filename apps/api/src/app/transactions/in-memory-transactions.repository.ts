@@ -10,6 +10,7 @@ import {
 } from '@ledger-ai/shared/models';
 import { randomUUID } from 'node:crypto';
 import {
+  AmountSearch,
   CategoryTotal,
   ImportedTransaction,
   NewTransaction,
@@ -129,6 +130,24 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
     return [...totals.values()].sort(
       (a, b) => b.spentUahMinor - a.spentUahMinor,
     );
+  }
+
+  async findByAmount(userId: string, s: AmountSearch): Promise<Transaction[]> {
+    const [from, to] = [Date.parse(s.from), Date.parse(s.to)];
+    return this.own(userId)
+      .filter((t) => {
+        const at = Date.parse(t.bookedAt);
+        return (
+          t.amount.currency === s.currency &&
+          t.amount.amountMinor === s.amountMinor &&
+          at >= from &&
+          at <= to
+        );
+      })
+      .sort(
+        (a, b) =>
+          a.bookedAt.localeCompare(b.bookedAt) || (a.id < b.id ? -1 : 1),
+      );
   }
 
   async existingImportHashes(

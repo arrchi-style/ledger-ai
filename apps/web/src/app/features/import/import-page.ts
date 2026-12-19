@@ -13,8 +13,9 @@ import {
   CATEGORIES,
   MAX_IMPORT_BYTES,
   MAX_IMPORT_FILES,
+  FORMATS_WITH_TIME_ZONE,
+  IMPORT_FORMAT_INFO,
   SOURCES,
-  SOURCES_WITH_TIME_ZONE,
   UTC_OFFSET_MINUTES,
   type ImportPreview,
   type ImportResult,
@@ -72,8 +73,13 @@ interface FileItem {
 
 interface Summary {
   readonly files: number;
+  /** Transactions added, from statements. */
   readonly inserted: number;
+  /** P2P orders added, from order histories: not transactions. */
+  readonly orders: number;
   readonly duplicates: number;
+  /** P2P trades matched with their payment. */
+  readonly linked: number;
   readonly failed: number;
 }
 
@@ -137,6 +143,13 @@ const plural = (n: number, one: string, many = `${one}s`) =>
         @if (s.duplicates > 0) {
           <p>{{ s.duplicates }} already imported, skipped.</p>
         }
+        @if (s.linked > 0) {
+          <p>
+            Matched {{ plural(s.linked, 'P2P trade') }} with
+            {{ s.linked === 1 ? 'its payment' : 'their payments' }}: no longer
+            counted as income or spending.
+          </p>
+        }
         @if (s.failed > 0) {
           <p class="error">
             {{ plural(s.failed, 'file') }} failed: see below, then try again.
@@ -159,9 +172,7 @@ const plural = (n: number, one: string, many = `${one}s`) =>
               <div>
                 <strong class="name">{{ item.file.name }}</strong>
                 @if (previewOf(item); as p) {
-                  <span class="source"
-                    >{{ sourceInfo[p.source].label }} statement</span
-                  >
+                  <span class="source">{{ formatInfo[p.source].label }}</span>
                 }
               </div>
               @if (item.state.kind !== 'imported') {
@@ -192,9 +203,16 @@ const plural = (n: number, one: string, many = `${one}s`) =>
               </p>
               @if (resultOf(item); as r) {
                 <p class="done">
-                  ✓ Imported {{ plural(r.inserted, 'row') }}
+                  @if (p.source === 'binance-p2p') {
+                    ✓ Saved {{ plural(r.inserted, 'order') }}
+                  } @else {
+                    ✓ Imported {{ plural(r.inserted, 'row') }}
+                  }
                   @if (r.duplicates > 0) {
                     · {{ r.duplicates }} already there, skipped
+                  }
+                  @if (r.linked) {
+                    · {{ plural(r.linked, 'P2P trade') }} matched
                   }
                 </p>
               }
@@ -259,6 +277,18 @@ const plural = (n: number, one: string, many = `${one}s`) =>
                               }
                               @if (row.isTransfer) {
                                 <span class="badge">own transfer</span>
+                              }
+                              @if (row.match) {
+                                <span class="match"
+                                  >↔ {{ sourceInfo[row.match.source].label }} ·
+                                  {{ formatDate(row.match.bookedAt) }} ·
+                                  {{ row.match.description }}</span
+                                >
+                              } @else if (row.match === null) {
+                                <span class="match missing"
+                                  >No payment found yet: import the statement it
+                                  was paid from or into.</span
+                                >
                               }
                             </td>
                             <td>
@@ -470,6 +500,14 @@ const plural = (n: number, one: string, many = `${one}s`) =>
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
+    .match {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .match.missing {
+      font-style: italic;
+    }
     .original {
       display: block;
       font-size: 0.75rem;
@@ -493,6 +531,7 @@ export class ImportPage {
     viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
   protected readonly sourceInfo = SOURCES;
+  protected readonly formatInfo = IMPORT_FORMAT_INFO;
   protected readonly categories = CATEGORIES;
   protected readonly maxFiles = MAX_IMPORT_FILES;
   protected readonly plural = plural;
@@ -581,7 +620,9 @@ export class ImportPage {
     this.importing.set(true);
     this.error.set(null);
     let inserted = 0;
+    let orders = 0;
     let duplicates = 0;
+    let linked = 0;
     let failed = 0;
     for (const item of queue) {
       const preview = this.previewOf(item);
@@ -593,8 +634,10 @@ export class ImportPage {
             utcOffsetMinutes: item.utcOffset,
           }),
         );
-        inserted += result.inserted;
+        if (preview.source === 'binance-p2p') orders += result.inserted;
+        else inserted += result.inserted;
         duplicates += result.duplicates;
+        linked += result.linked ?? 0;
         this.patch(item.id, { state: { kind: 'imported', preview, result } });
       } catch (e) {
         failed++;
@@ -607,7 +650,9 @@ export class ImportPage {
     this.summary.set({
       files: queue.length - failed,
       inserted,
+      orders,
       duplicates,
+      linked,
       failed,
     });
   }
@@ -634,13 +679,17 @@ export class ImportPage {
   /** Asked once the server has recognized a statement whose times need it (Binance, Wise). */
   protected needsTimeZone(item: FileItem): boolean {
     const source = this.previewOf(item)?.source;
-    return source !== undefined && SOURCES_WITH_TIME_ZONE.includes(source);
+    return source !== undefined && FORMATS_WITH_TIME_ZONE.includes(source);
   }
 
   /** "Imported 3 rows." / "Imported 3 rows from 2 files.": one string, no stray spaces. */
   protected headline(s: Summary): string {
     const from = s.files > 1 ? ` from ${s.files} files` : '';
-    return `Imported ${plural(s.inserted, 'row')}${from}.`;
+    const what = [
+      ...(s.inserted > 0 || s.orders === 0 ? [plural(s.inserted, 'row')] : []),
+      ...(s.orders > 0 ? [plural(s.orders, 'P2P order')] : []),
+    ].join(' and ');
+    return `Imported ${what}${from}.`;
   }
 
   protected formatDate(iso: string): string {

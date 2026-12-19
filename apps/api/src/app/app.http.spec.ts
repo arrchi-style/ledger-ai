@@ -11,6 +11,8 @@ import { InMemoryExchangeRatesRepository } from './exchange-rates/in-memory-exch
 import { RateSource } from './exchange-rates/rate-source';
 import { FakeRateSource } from './exchange-rates/testing/fake-rate-source';
 import { ImportsModule } from './imports/imports.module';
+import { InMemoryP2pOrdersRepository } from './p2p/in-memory-p2p-orders.repository';
+import { P2pOrdersRepository } from './p2p/p2p-orders.repository';
 import { InMemoryTransactionsRepository } from './transactions/in-memory-transactions.repository';
 import { TransactionsModule } from './transactions/transactions.module';
 import { TransactionsRepository } from './transactions/transactions.repository';
@@ -54,6 +56,8 @@ describe('API (HTTP, in-memory storage)', () => {
       )
       .overrideProvider(ExchangeRatesRepository)
       .useValue(new InMemoryExchangeRatesRepository())
+      .overrideProvider(P2pOrdersRepository)
+      .useValue(new InMemoryP2pOrdersRepository())
       .overrideProvider(RateSource)
       .useValue(new FakeRateSource())
       .overrideProvider(AUTH_OPTIONS)

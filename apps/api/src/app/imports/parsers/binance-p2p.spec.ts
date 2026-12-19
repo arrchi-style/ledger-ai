@@ -37,7 +37,7 @@ describe('parseBinanceP2pCsv', () => {
       side: 'sell',
       coin: { amountMinor: 41000, currency: 'USDT' },
       fiat: { amountMinor: 40600, currency: 'USD' },
-      createdAt: '2026-12-16T03:48:30.000Z', // 11:48:30 at UTC+8
+      orderedAt: '2026-12-16T03:48:30.000Z', // 11:48:30 at UTC+8
     });
     expect(orders.find((o) => o.side === 'buy')?.fiat).toEqual({
       amountMinor: 420000,

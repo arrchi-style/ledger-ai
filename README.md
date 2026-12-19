@@ -151,9 +151,13 @@ npx nx e2e web-e2e -- --project=chromium
    - Several files at once ✅: the page reads each picked file in turn (one short request per file,
      so no job queue is needed) and imports them one after another; repeats across files are skipped
      by the row hash.
-   - Next: match P2P trades with their fiat side (a Monobank payment to the seller, a Wise credit
-     from the buyer) so that side stops counting as spending or income. The P2P order export parser
-     and `tools/p2p-check.ts` are in; the matcher waits for that check on real files.
+   - P2P trades ✅ (checked with `tools/p2p-check.ts` on real files: 6 of 6 sells found their
+     Wise credit): the Binance P2P order history gives each trade's fiat side. Orders are kept in
+     `p2p_orders`, and after every import the matcher looks for the payment of each unmatched
+     one: same currency, exactly the order's total (in for a sale, out for a purchase), from 15 min
+     before to 3 h after the order, closest first, one payment per trade. The payment becomes an
+     own transfer, so selling one's USDT is not income. Import order does not matter, and the P2P
+     preview shows which payment each trade was matched with.
 4. **AI categorization**: the LLM sees only the merchant name, the user confirms the suggestion.
 5. **AI spending chat**: streaming over SSE, tools `getSpendingSummary` / `findTransactions`.
 

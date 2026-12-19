@@ -18,7 +18,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { IMPORT_SOURCES, MAX_IMPORT_BYTES } from '@ledger-ai/shared/models';
+import { IMPORT_FORMATS, MAX_IMPORT_BYTES } from '@ledger-ai/shared/models';
 import { ImportSourceDto } from './dto/import-source.dto';
 import { ImportsService } from './imports.service';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -40,7 +40,7 @@ const multipartBody = {
     type: 'object',
     required: ['file'],
     properties: {
-      source: { type: 'string', enum: [...IMPORT_SOURCES] },
+      source: { type: 'string', enum: [...IMPORT_FORMATS] },
       utcOffsetMinutes: { type: 'integer', example: 480 },
       file: { type: 'string', format: 'binary' },
     },
@@ -78,7 +78,7 @@ export class ImportsController {
   @UseInterceptors(statementUpload)
   @ApiConsumes('multipart/form-data')
   @ApiBody(multipartBody)
-  @ApiOkResponse({ description: '{ inserted, duplicates, errors }' })
+  @ApiOkResponse({ description: '{ inserted, duplicates, errors, linked? }' })
   commit(
     @CurrentUser() user: JwtPayload,
     @UploadedFile(new ParseFilePipe()) file: UploadedStatement,

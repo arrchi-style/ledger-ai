@@ -19,6 +19,7 @@ describe('detectSource', () => {
     ['wise-usd-fees-included.csv', 'wise'],
     ['wise-idr-fees-separate.csv', 'wise'],
     ['binance-uk.csv', 'binance'],
+    ['binance-p2p-uk.csv', 'binance-p2p'],
   ])('recognizes %s as %s', (name, source) => {
     expect(detectSource(fixture(name))).toBe(source);
   });
@@ -75,12 +76,12 @@ describe('detect: the reason when nothing matches', () => {
       reasonOf(
         '"User_ID","UTC_Time","Account","Operation","Coin","Amount","Remark"',
       ),
-    ).toMatch(/Binance statement, but a column is missing: "Change"/);
+    ).toMatch(/Binance transaction history, but a column is missing: "Change"/);
   });
 
   it('says only "unknown" for a file like none of them', () => {
     expect(reasonOf('Date,Payee,Amount\n2026-11-01,X,1')).toBe(
-      'Unknown statement format: CSV exports from Monobank, Wise and Binance are supported',
+      'Unknown statement format: CSV exports from Monobank, Wise and Binance (transaction history, P2P orders) are supported',
     );
   });
 

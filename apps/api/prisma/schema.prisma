@@ -41,48 +41,51 @@ enum Category {
 
 /// A person with their own transactions. Signs in with a password, Google, or both.
 model User {
-  id           String        @id @default(uuid()) @db.Uuid
+  id           String            @id @default(uuid()) @db.Uuid
   /// Stored lowercased: "Me@Gmail.com" and "me@gmail.com" are one account.
-  email        String        @unique
+  email        String            @unique
   /// scrypt hash (salt and parameters inside). Null for Google-only accounts.
-  passwordHash String?       @map("password_hash")
+  passwordHash String?           @map("password_hash")
   /// Google's stable user id (`sub`): emails can change, this cannot.
-  googleSub    String?       @unique @map("google_sub")
+  googleSub    String?           @unique @map("google_sub")
   /// The public showcase account: read-only, signs in without a password.
-  isDemo       Boolean       @default(false) @map("is_demo")
-  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  isDemo       Boolean           @default(false) @map("is_demo")
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   transactions Transaction[]
   rules        TransactionRule[]
+  p2pOrders    P2pOrder[]
 
   @@map("users")
 }
 
 model Transaction {
-  id             String   @id @default(uuid()) @db.Uuid
+  id             String    @id @default(uuid()) @db.Uuid
   /// Owner. Every query filters by it: one user never sees another's rows.
-  userId         String   @map("user_id") @db.Uuid
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         String    @map("user_id") @db.Uuid
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   source         Source
-  bookedAt       DateTime @map("booked_at") @db.Timestamptz(3)
+  bookedAt       DateTime  @map("booked_at") @db.Timestamptz(3)
   description    String
   /// Original amount in minor units (1/100). Negative = money out.
   /// BigInt: 30 000 000 IDR is 3·10⁹ minor units, past Int's 2³¹ limit.
-  amountMinor    BigInt   @map("amount_minor")
+  amountMinor    BigInt    @map("amount_minor")
   /// ISO 4217 code ('UAH', 'IDR') or a crypto ticker ('USDT').
   currency       String
   /// Same amount in UAH kopecks at the booking-date rate.
-  amountUahMinor Int      @map("amount_uah_minor")
+  amountUahMinor Int       @map("amount_uah_minor")
   category       Category
   /// Transfer between own accounts: excluded from spending and income.
-  isTransfer     Boolean  @default(false) @map("is_transfer")
+  isTransfer     Boolean   @default(false) @map("is_transfer")
   /// Merchant Category Code from the bank statement; null for cash entries.
   mcc            Int?
   /// sha256 of the statement row: re-importing the same file adds nothing. Null for manual entries
   /// (a unique index allows any number of NULLs in Postgres). Unique per user, not globally:
   /// two people importing the same shared-card statement must not collide (or learn about each other).
-  importHash     String?  @map("import_hash")
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  importHash     String?   @map("import_hash")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  /// The Binance P2P trade whose fiat side this is (a Wise credit, a Monobank payment), if any.
+  p2pOrder       P2pOrder?
 
   // Feed: one user's rows, newest first, optionally narrowed by source.
   // user_id leads both indexes: every query has it.
@@ -123,4 +126,32 @@ model ExchangeRate {
 
   @@id([date, currency])
   @@map("exchange_rates")
+}
+
+/// A completed Binance P2P trade, from the P2P order history export. Not a transaction: its coin
+/// side is already a "P2P Trading" row of the transaction history. Kept for its fiat side, to
+/// find the payment it came with (in a statement imported before or after) and mark that
+/// payment as an own transfer. The counterparty is never stored.
+model P2pOrder {
+  userId          String       @map("user_id") @db.Uuid
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Binance's order number: the same one the transaction history's P2P rows carry.
+  orderNo         String       @map("order_no")
+  /// 'buy' (the user paid fiat) or 'sell' (the user received fiat). CHECK in the migration.
+  side            String
+  coinAmountMinor BigInt       @map("coin_amount_minor")
+  coinCurrency    String       @map("coin_currency")
+  /// What changed hands in fiat, positive, in minor units.
+  fiatAmountMinor BigInt       @map("fiat_amount_minor")
+  fiatCurrency    String       @map("fiat_currency")
+  /// When the order was opened (UTC). The payment follows within minutes.
+  orderedAt       DateTime     @map("ordered_at") @db.Timestamptz(3)
+  /// The payment matched with it. Unique: one payment settles one trade. Deleting the payment
+  /// unlinks the order, which may then match again.
+  transactionId   String?      @unique @map("transaction_id") @db.Uuid
+  transaction     Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  importedAt      DateTime     @default(now()) @map("imported_at") @db.Timestamptz(3)
+
+  @@id([userId, orderNo])
+  @@map("p2p_orders")
 }

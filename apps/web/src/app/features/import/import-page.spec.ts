@@ -234,6 +234,62 @@ describe('ImportPage', () => {
     expect(button(/Import 1 new row/)?.disabled).toBe(false);
   });
 
+  it('shows each P2P trade with its payment, and counts orders and matches apart from rows', async () => {
+    const p2pRow = {
+      line: 2,
+      bookedAt: '2026-12-16T03:48:30.000Z',
+      description: 'Binance P2P sell · 410.00 USDT',
+      amount: { amountMinor: 40_600, currency: 'USD' },
+      amountUahMinor: 1_624_000,
+      category: 'transfers' as const,
+      isTransfer: true,
+      duplicate: false,
+    };
+    await choose(csv('p2p.csv'), csv('wise.csv'));
+    await answer(nextPreview(), {
+      source: 'binance-p2p',
+      newCount: 2,
+      duplicateCount: 0,
+      errors: [],
+      rows: [
+        {
+          ...p2pRow,
+          match: {
+            source: 'wise',
+            bookedAt: '2026-12-16T04:13:30.000Z',
+            description: 'Received money from a buyer',
+          },
+        },
+        { ...p2pRow, line: 3, match: null },
+      ],
+    });
+    await answer(nextPreview(), { source: 'wise' });
+
+    const item = card('p2p.csv') as HTMLElement;
+    expect(item.textContent).toContain('Binance P2P order history');
+    const rows = item.querySelectorAll('tbody tr');
+    expect(rows[0].textContent).toMatch(
+      /↔ Wise ·.*· Received money from a buyer/s,
+    );
+    expect(rows[1].textContent).toContain('No payment found yet');
+
+    button(/Import 3 new rows from 2 files/)?.click();
+    await settle();
+    backend
+      .expectOne('/api/imports')
+      .flush({ inserted: 2, duplicates: 0, errors: [] });
+    await settle();
+    backend
+      .expectOne('/api/imports')
+      .flush({ inserted: 1, duplicates: 0, errors: [], linked: 1 });
+    await settle();
+
+    expect(item.textContent).toContain('Saved 2 orders');
+    const status = el.querySelector('[role=status]')?.textContent ?? '';
+    expect(status).toContain('Imported 1 row and 2 P2P orders from 2 files.');
+    expect(status).toContain('Matched 1 P2P trade with its payment');
+  });
+
   describe('time zone', () => {
     const zoneSelect = () =>
       el.querySelector(

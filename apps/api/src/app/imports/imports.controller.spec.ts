@@ -8,6 +8,8 @@ import { ExchangeRatesRepository } from '../exchange-rates/exchange-rates.reposi
 import { InMemoryExchangeRatesRepository } from '../exchange-rates/in-memory-exchange-rates.repository';
 import { RateSource } from '../exchange-rates/rate-source';
 import { FakeRateSource } from '../exchange-rates/testing/fake-rate-source';
+import { InMemoryP2pOrdersRepository } from '../p2p/in-memory-p2p-orders.repository';
+import { P2pOrdersRepository } from '../p2p/p2p-orders.repository';
 import { InMemoryTransactionsRepository } from '../transactions/in-memory-transactions.repository';
 import { TransactionsRepository } from '../transactions/transactions.repository';
 import { ImportsModule } from './imports.module';
@@ -29,6 +31,8 @@ describe('ImportsController (HTTP)', () => {
       // No database and no network in a unit test.
       .overrideProvider(ExchangeRatesRepository)
       .useValue(new InMemoryExchangeRatesRepository())
+      .overrideProvider(P2pOrdersRepository)
+      .useValue(new InMemoryP2pOrdersRepository())
       .overrideProvider(RateSource)
       .useValue(new FakeRateSource({}, { USD: '40' }))
       .compile();
@@ -102,6 +106,15 @@ describe('ImportsController (HTTP)', () => {
     );
     const { body } = await upload('/imports/preview', wise, null).expect(200);
     expect(body.source).toBe('wise');
+  });
+
+  it('recognizes a Binance P2P order history and accepts its format by name', async () => {
+    const p2p = readFileSync(
+      join(__dirname, 'parsers/fixtures/binance-p2p-uk.csv'),
+    );
+    const { body } = await upload('/imports/preview', p2p, null).expect(200);
+    expect(body.source).toBe('binance-p2p');
+    await upload('/imports/preview', p2p, 'binance-p2p').expect(200);
   });
 
   it('answers 422 for a file it does not recognize', async () => {

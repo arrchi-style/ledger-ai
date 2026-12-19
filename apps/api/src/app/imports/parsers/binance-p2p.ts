@@ -42,7 +42,7 @@ export interface P2pOrder {
   /** Fiat that changed hands, positive: "Загальна ціна". */
   readonly fiat: Money;
   /** UTC ISO: when the order was opened. The fiat payment follows within minutes to hours. */
-  readonly createdAt: string;
+  readonly orderedAt: string;
 }
 
 export interface P2pParseResult {
@@ -141,11 +141,11 @@ export function parseBinanceP2pCsv(
       fail('invalid amount');
       continue;
     }
-    const createdAt = binanceTimeToUtcIso(
+    const orderedAt = binanceTimeToUtcIso(
       fields[c.createdAt],
       utcOffsetMinutes,
     );
-    if (!createdAt) {
+    if (!orderedAt) {
       fail('invalid date');
       continue;
     }
@@ -156,7 +156,7 @@ export function parseBinanceP2pCsv(
       side: type,
       coin: { amountMinor: quantity, currency: asset },
       fiat: { amountMinor: total, currency: fiat },
-      createdAt,
+      orderedAt,
     });
   }
   return { orders, skipped, errors };
