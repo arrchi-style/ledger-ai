@@ -1,4 +1,4 @@
-import { toMinor, toMinorRounded } from './decimal';
+import { scientificToMinor, toMinor, toMinorRounded } from './decimal';
 
 describe('toMinor', () => {
   it.each([
@@ -45,4 +45,27 @@ describe('toMinorRounded', () => {
   it.each(['', '—', '1,5', 'abc', '1e3', '.5', '1.'])('rejects %j', (raw) => {
     expect(toMinorRounded(raw)).toBeUndefined();
   });
+});
+
+describe('scientificToMinor', () => {
+  it.each([
+    ['-6.543e6', -654_300_000],
+    ['6.543E+6', 654_300_000],
+    ['1e3', 100_000],
+    ['-1.5e0', -150],
+    ['1.234e-1', 12],
+    ['1.2345e1', 1235],
+    ['0.0012e3', 120],
+    ['0.5e1', 500],
+    ['−2.25e2', -22_500],
+  ])('reads %s as %d minor units', (raw, minor) => {
+    expect(scientificToMinor(raw)).toBe(minor);
+  });
+
+  it.each(['-1234.50', '', '—', 'e5', '1.2e', '1.2e999', 'abc'])(
+    'leaves %j to others',
+    (raw) => {
+      expect(scientificToMinor(raw)).toBeUndefined();
+    },
+  );
 });

@@ -202,6 +202,20 @@ describe('parseMonobankCsv', () => {
     expect(parseMonobankCsv(bad).errors[0].reason).toMatch(/not a Monobank/);
   });
 
+  it('reads an operation amount in exponent notation, but never the card amount', () => {
+    const line = (card: string, operation: string) =>
+      `${HEADER}\n"14.11.2026 09:15:00","Villa","7011","${card}","${operation}","IDR","0.0025","—","—","100.00"`;
+    const big = parseMonobankCsv(line('-16357.50', '-6.543e6'));
+    expect(big.errors).toEqual([]);
+    expect(big.rows[0]).toMatchObject({
+      amount: { amountMinor: -654_300_000, currency: 'IDR' },
+      amountUahMinor: -1_635_750,
+    });
+    expect(parseMonobankCsv(line('-1.6e4', '-6543000.00')).errors).toEqual([
+      { line: 2, reason: 'invalid amount' },
+    ]);
+  });
+
   it('handles an empty file', () => {
     expect(parseMonobankCsv('')).toEqual({
       rows: [],

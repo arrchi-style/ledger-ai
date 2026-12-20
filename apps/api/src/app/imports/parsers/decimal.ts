@@ -36,3 +36,28 @@ export function toMinorRounded(raw: string): number | undefined {
   if (!Number.isSafeInteger(minor)) return undefined;
   return sign === '-' && minor !== 0 ? -minor : minor;
 }
+
+const SCIENTIFIC = /^([+-]?)(\d+)(?:\.(\d+))?[eE]([+-]?\d{1,2})$/;
+
+/**
+ * "-6.543e6" → -654300000 minor units: Monobank writes some big operation amounts (millions of
+ * rupiah) in exponent notation. The value is taken as written, by moving the decimal point in
+ * the string (never floats), then rounded to minor units like toMinorRounded. Undefined for
+ * anything else, plain decimals included: those go through toMinor.
+ */
+export function scientificToMinor(raw: string): number | undefined {
+  const match = SCIENTIFIC.exec(raw.trim().replace(/−/g, '-'));
+  if (!match) return undefined;
+  const [, sign, whole, fraction = '', exponentText] = match;
+  const exponent = Number(exponentText);
+  // Leading zeros stay: they keep the point where it was, and a plain number allows them.
+  const digits = whole + fraction;
+  const point = whole.length + exponent;
+  const plain =
+    point <= 0
+      ? `0.${'0'.repeat(-point)}${digits}`
+      : point >= digits.length
+        ? digits + '0'.repeat(point - digits.length)
+        : `${digits.slice(0, point)}.${digits.slice(point)}`;
+  return toMinorRounded(`${sign}${plain}`);
+}

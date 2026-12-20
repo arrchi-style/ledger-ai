@@ -1,6 +1,6 @@
 import { isCurrencyCode } from '@ledger-ai/shared/models';
 import { parseCsv } from './csv';
-import { toMinor } from './decimal';
+import { scientificToMinor, toMinor } from './decimal';
 import { kyivLocalToUtcIso } from './kyiv-time';
 import { categoryFor } from './mcc-category';
 import { bestCheck, type HeaderCheck } from './header-check';
@@ -138,7 +138,10 @@ export function parseMonobankCsv(text: string): ParseResult {
     }
     // What left or reached the card, in the card's currency.
     const cardMinor = toMinor(fields[c.cardAmount]);
-    const amountMinor = toMinor(fields[c.amount]);
+    // The operation amount may come in exponent notation ("-6.543e6" rupiah): shown as the
+    // original only, so its rounding by the bank costs nothing. The card amount must be exact.
+    const amountMinor =
+      toMinor(fields[c.amount]) ?? scientificToMinor(fields[c.amount]);
     if (cardMinor == null || amountMinor == null) {
       fail('invalid amount');
       continue;
