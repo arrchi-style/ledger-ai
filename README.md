@@ -221,7 +221,8 @@ npx nx e2e web-e2e -- --project=chromium
      nor income), the fee stays spending unless it was refunded too. Times are local, in the zone
      the file was exported in (found by matching Wise credits with Binance P2P orders), so the
      Import page asks for it, as for Binance.
-   - Binance parser 🧪 (synthetic fixture; waiting for `tools/binance-check.ts` on the real file):
+   - Binance parser ✅ (checked with `tools/binance-check.ts` on a real export: every line
+     parsed, the Spot ↔ Funding moves all cancel out in pairs):
      the transaction history export (Ukrainian or English headers). Deposits are income, P2P buys
      and sells are own transfers keyed by the order number, moves between the user's own Spot and
      Funding wallets are left out. Binance writes times in the zone picked at export without saying
