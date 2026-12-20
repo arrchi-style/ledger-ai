@@ -117,3 +117,53 @@ for (let i = 0; i < sorted.length; i++)
 console.log(
   `close in time, not exact: ${[...loose].map(([k, n]) => `${k}: ${n}`).join('; ') || '—'}`,
 );
+
+// Diagnosis, for transfers the pairing misses. Months only, no days or amounts.
+console.log('periods:');
+files.forEach((_, f) => {
+  const months = rows
+    .filter((r) => r.file === f)
+    .map((r) => r.bookedAt.slice(0, 7))
+    .sort();
+  console.log(
+    `  [${f + 1}] ${months[0] ?? '—'} … ${months.at(-1) ?? '—'}, ${new Set(months).size} months with rows`,
+  );
+});
+
+// Between two cards: rows of exactly the same money with opposite signs (out on one card, in
+// on the other), each out row taken with the nearest such in row. Counted by the time gap: if
+// own transfers show up only past 2 minutes, the window is too narrow; if not at all, the
+// amounts differ (a fee) or the money is written another way.
+const BUCKETS: [string, number][] = [
+  ['≤2m', 2 * 60_000],
+  ['≤10m', 10 * 60_000],
+  ['≤1h', 3_600_000],
+  ['≤1d', 86_400_000],
+  ['≤7d', 7 * 86_400_000],
+];
+const same = new Map<string, number[]>();
+for (const out of rows.filter((r) => r.amountUahMinor < 0)) {
+  let best: { file: number; gap: number } | null = null;
+  for (const into of rows) {
+    if (into.file === out.file || into.amountUahMinor <= 0) continue;
+    if (
+      into.amount.currency !== out.amount.currency ||
+      into.amount.amountMinor !== -out.amount.amountMinor
+    )
+      continue;
+    const gap = Math.abs(Date.parse(into.bookedAt) - Date.parse(out.bookedAt));
+    if (gap <= BUCKETS.at(-1)![1] && (!best || gap < best.gap))
+      best = { file: into.file, gap };
+  }
+  if (!best) continue;
+  const key = `[${out.file + 1}]→[${best.file + 1}]`;
+  const counts = same.get(key) ?? BUCKETS.map(() => 0);
+  counts[BUCKETS.findIndex(([, limit]) => best.gap <= limit)]++;
+  same.set(key, counts);
+}
+console.log('same money out/in between cards, by time gap:');
+for (const [key, counts] of [...same].sort())
+  console.log(
+    `  ${key} ${BUCKETS.map(([label], i) => `${label} ${counts[i]}`).join(', ')}`,
+  );
+if (same.size === 0) console.log('  —');
