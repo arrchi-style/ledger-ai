@@ -72,3 +72,6 @@ apps/api/src/generated
 *.xlsx
 *.pdf
 !**/fixtures/**
+
+# Vercel CLI (project link, local build output)
+.vercel

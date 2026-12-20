@@ -15,7 +15,11 @@ export class PrismaService
     const connectionString = process.env['DATABASE_URL'];
     if (!connectionString)
       throw new Error('DATABASE_URL is not set (see .env.example)');
-    super({ adapter: new PrismaPg({ connectionString }) });
+    // A Vercel function instance serves one request at a time and many instances can run at
+    // once: a few connections each keep the total under the database's limit (Neon's URL goes
+    // through its pooler anyway).
+    const max = process.env['VERCEL'] ? 3 : undefined;
+    super({ adapter: new PrismaPg({ connectionString, max }) });
   }
 
   /** Connect eagerly so a wrong DATABASE_URL fails at startup, not on the first request. */

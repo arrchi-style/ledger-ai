@@ -77,6 +77,11 @@ SQL for the chosen filter, so years of history never travel to the browser.
   tests is proven to behave like the database. Every query is scoped to its owner.
 - **Reactive client.** Angular signals and NgRx SignalStore; a filter change cancels the previous
   request (`switchMap`), typing is debounced, pages are appended with "Show more".
+- **NestJS as a serverless function.** The same app as the local server (`configureApp` is
+  shared), started without a port inside a Vercel function. It is bundled by webpack with the
+  `tsc` compiler, not esbuild, because Nest's dependency injection needs the decorator metadata
+  esbuild does not emit; Prisma 7 with the `pg` adapter has no native engine, so it runs there
+  as plain JavaScript.
 - **Translations at build time.** Angular's built-in i18n (`i18n` attributes, `$localize`, XLIFF):
   the build makes one bundle per language (English at `/`, Ukrainian at `/uk/`) with the text
   already inlined, so nothing is looked up at runtime and a missing translation fails the build.
@@ -157,6 +162,28 @@ npx nx e2e web-e2e -- --project=chromium
   `<target>` to `messages.uk.xlf`. The production build stops on a text without a translation.
 - Hosting: the server must answer `/uk/*` with `/uk/index.html` (and everything else with
   `/index.html`), so a reload deep inside the Ukrainian app gets the Ukrainian bundle.
+
+## Deploy
+
+One Vercel project serves everything from one domain, so there is no CORS to configure:
+
+- the Angular bundles as static files (English at `/`, Ukrainian at `/uk/`);
+- the NestJS API as one serverless function behind `/api/*` (`api/index.js` →
+  `apps/api/src/serverless.ts`): the app is built once per function instance and reused;
+- Postgres on Neon, in the same region as the function.
+
+Each deploy runs `tools/vercel-build.sh`: `prisma migrate deploy` over the direct (unpooled)
+connection, the idempotent demo seed, then `nx build` of the web app and the API. Only `main`
+deploys (`vercel.json`); the rewrites send `/uk/*` to the Ukrainian `index.html` and the rest to
+the English one. Settings come from environment variables set in the Vercel project, never from
+the repository:
+
+| Variable                                | What it is                                                           |
+| --------------------------------------- | -------------------------------------------------------------------- |
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Added by the Neon integration                                        |
+| `JWT_SECRET`                            | Long random value; the API refuses to start in production without it |
+| `ALLOWED_EMAILS`                        | Who may create an account                                            |
+| `GOOGLE_CLIENT_ID`                      | Optional, for Google sign-in                                         |
 
 ## Design notes
 
@@ -288,6 +315,9 @@ npx nx e2e web-e2e -- --project=chromium
   00:30 Kyiv time on the 1st counts in the previous month. A time zone setting would fix that.
 - **Who is signed in.** The header shows the account (name from Google, otherwise the email) with
   a small menu: Rules, Sign out. Needed once there are several accounts on one deploy.
+- **A shared rate limit.** The limits live in the memory of each function instance, so on
+  Vercel they are approximate. Enough for an invite-only app (scrypt makes each password guess
+  expensive anyway); a shared store (Redis) would make them exact.
 - **Error messages from the API in Ukrainian.** The client's own messages are translated, but the
   text the API writes (an unknown statement format, a validation error) is still English. Next:
   the API returns an error code, the client turns it into text in its language.

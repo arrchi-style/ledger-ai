@@ -1,25 +1,15 @@
-/**
- * This is not a production server yet!
- * This is only a minimal backend to get started.
- */
-
-import { Logger, ValidationPipe } from '@nestjs/common';
+// The local server (nx serve api). In production the same app runs as a Vercel function:
+// see serverless.ts.
+import { Logger } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
+import { configureApp, GLOBAL_PREFIX } from './configure-app';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  const globalPrefix = 'api';
-  app.setGlobalPrefix(globalPrefix);
-
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true, // strip properties without decorators
-      forbidNonWhitelisted: true, // ...or rather reject them with 400
-      transform: true, // plain JSON -> DTO class instance, '2' -> 2 via @Type
-    }),
-  );
+  configureApp(app);
+  const globalPrefix = GLOBAL_PREFIX;
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Ledger AI API')
