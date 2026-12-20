@@ -2,6 +2,9 @@
   "name": "@ledger-ai/source",
   "version": "0.0.0",
   "license": "MIT",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "postinstall": "prisma generate",
     "start": "npm run db:up && prisma migrate deploy && prisma db seed && nx serve web",
