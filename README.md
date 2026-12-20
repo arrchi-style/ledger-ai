@@ -5,11 +5,80 @@
 All your spending from every bank, card and cash in one place: import monthly statements
 (Monobank, Wise, Binance), add cash by hand, and get AI help with categories and savings.
 
-> Status: early development. The web client signs in to the API (demo login) and shows transactions
-> stored in PostgreSQL (seeded with generated demo data); statement import, Google sign-in and AI
-> features are next.
+> Status: in development, used daily on real statements. Import from three banks, own-transfer
+> detection, multi-year history with period views, read-only demo. AI features are next.
 
 ![Transactions page: monthly spending by category and a daily feed across Monobank, Wise, Binance and cash (demo data)](docs/screenshot.png)
+
+## What it does
+
+- **One feed for every account.** Monobank cards in UAH, USD and EUR (English or Ukrainian
+  export), Wise balances in any currency, Binance (transaction history and P2P orders), and cash
+  entered by hand.
+- **Everything in hryvnias.** A foreign amount is converted at the official NBU rate of its
+  booking day; the original charge (150 000 IDR) stays visible next to it.
+- **Real spending only.** Moving money between one's own accounts is neither spending nor
+  income. The app finds such moves itself (between Monobank cards, Wise conversions, Binance P2P
+  trades and the bank payment behind each) and lets the user add rules for the rest.
+- **Any period.** A month, a year, the last 12 months, a custom range or all time, across years
+  of history: totals per category, per month and the monthly average.
+- **Safe import.** Drop several statements at once; the bank is recognized from the file, a
+  preview shows what will be added, and importing the same or an overlapping statement again
+  never creates duplicates.
+- **Corrections that stick.** Re-categorize a row or mark it as an own transfer; "apply to all"
+  saves a rule used for every matching row now and in future imports.
+- **Accounts and a demo.** Sign-up by invitation; anyone can try a read-only demo with generated
+  data.
+
+## How it works
+
+The import is a pipeline of small steps, each tested on its own:
+
+1. **Read.** The file is decoded as strict UTF-8 in memory and never stored.
+2. **Recognize.** The bank and statement type come from the header row; columns are found by
+   name, never by position, so a new column or another export language cannot shift values.
+3. **Parse.** One pure function per format turns rows into a common shape: amounts in integer
+   minor units (string arithmetic, no floats), times in UTC (Kyiv time with daylight saving for
+   Monobank, the export's time zone for Wise and Binance).
+4. **Price.** Rows without a UAH amount get one from the NBU rate of the day. Rates are cached in
+   the database and shared by all users; a missing year is fetched in a few range requests.
+5. **Apply rules, fingerprint, store.** User rules set categories and transfer flags; each row
+   gets a fingerprint (the bank's id when it has one, otherwise a hash of the row), and the
+   insert skips fingerprints already stored, so an import can be retried safely.
+6. **Match.** Two matchers mark own transfers among the stored rows:
+   - **Between own cards**: money out on one card and the same money in on another within two
+     minutes, including currency exchanges, where one card shows the bought currency and the
+     other shows hryvnias.
+   - **P2P trades**: each Binance order is paired with the bank payment of exactly its total,
+     in a time window after the order.
+
+   Both match exact amounts first and the closest time next, use each row once, and leave alone
+   anything the user has already corrected.
+
+Viewing is done on the server: the feed comes a page at a time and the totals are computed in
+SQL for the chosen filter, so years of history never travel to the browser.
+
+### Engineering choices worth talking about
+
+- **Verified on real data without seeing it.** Parsers are written against synthetic files of the
+  same shape; small check tools run on the real statements locally and print only counts and
+  shapes (how many rows, pairs, errors), never amounts or descriptions. That is how the time zone
+  of Wise exports and the way Monobank records currency exchanges were found.
+- **Exact money.** Integer minor units everywhere, decimal parsing and rate math by string and
+  BigInt arithmetic.
+- **Idempotent, stateless import.** Preview and commit are two independent requests; no pending
+  import is kept on the server.
+- **Repository pattern with contract tests.** The service depends on an abstract repository; one
+  test suite runs against the in-memory version and against Postgres, so the fake used in unit
+  tests is proven to behave like the database. Every query is scoped to its owner.
+- **Reactive client.** Angular signals and NgRx SignalStore; a filter change cancels the previous
+  request (`switchMap`), typing is debounced, pages are appended with "Show more".
+
+### What is deliberately not in this repository
+
+The code is public; what protects a deployment is kept out of it: secrets and keys, deployment
+hosts and settings, the list of invited accounts, and any real financial data. Statements used
+for development live outside the repository and never reach it, its tests or its history.
 
 ## Stack
 
