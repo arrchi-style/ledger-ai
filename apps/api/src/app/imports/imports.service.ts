@@ -79,8 +79,9 @@ export class ImportsService {
       const duplicate = existing.has(r.importHash) || seen.has(r.importHash);
       seen.add(r.importHash);
       // The preview shows what will be stored: rules included.
+      const returned = r.returned ?? false;
       const { category, isTransfer } = applyRules(
-        { ...r, isTransfer: r.isTransfer ?? false },
+        { ...r, isTransfer: r.isTransfer ?? false, returned },
         rules,
       );
       return {
@@ -91,6 +92,7 @@ export class ImportsService {
         amountUahMinor: r.amountUahMinor,
         category,
         isTransfer,
+        returned,
         duplicate,
       };
     });
@@ -141,6 +143,7 @@ export class ImportsService {
             // The MCC cannot tell an own transfer from paying a person: only the statement
             // itself (a Wise conversion) or a rule can.
             isTransfer: r.isTransfer ?? false,
+            returned: r.returned ?? false,
             mcc: r.mcc,
             importHash: r.importHash,
           },
@@ -256,6 +259,7 @@ export class ImportsService {
         amountUahMinor: conversion.amountUahMinor,
         category: 'transfers',
         isTransfer: true,
+        returned: false,
         duplicate: stored.has(o.orderNo),
         match: payment && {
           source: payment.source,

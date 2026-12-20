@@ -75,6 +75,8 @@ export interface ImportPreviewRow {
   readonly category: CategoryId;
   /** An own transfer (from the statement itself or a rule): not counted as spending. */
   readonly isTransfer: boolean;
+  /** A payment that came back, or the money returned (see `Transaction.returned`). */
+  readonly returned: boolean;
   /** Already in the database, or an earlier line of the same file: will be skipped. */
   readonly duplicate: boolean;
   /**

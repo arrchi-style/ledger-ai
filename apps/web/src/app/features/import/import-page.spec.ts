@@ -24,6 +24,7 @@ const preview: ImportPreview = {
       amountUahMinor: -41_250,
       category: 'restaurants',
       isTransfer: false,
+      returned: false,
       duplicate: false,
     },
     {
@@ -34,6 +35,7 @@ const preview: ImportPreview = {
       amountUahMinor: -5_500,
       category: 'restaurants',
       isTransfer: false,
+      returned: false,
       duplicate: true,
     },
   ],
@@ -243,6 +245,7 @@ describe('ImportPage', () => {
       amountUahMinor: 1_624_000,
       category: 'transfers' as const,
       isTransfer: true,
+      returned: false,
       duplicate: false,
     };
     await choose(csv('p2p.csv'), csv('wise.csv'));

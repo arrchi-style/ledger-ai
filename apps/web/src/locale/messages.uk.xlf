@@ -1454,5 +1454,17 @@
         <target>Історія P2P-ордерів Binance</target>
       </segment>
     </unit>
+    <unit id="7004284841081398628">
+      <segment>
+        <source>↩ returned</source>
+        <target>↩ повернено</target>
+      </segment>
+    </unit>
+    <unit id="8059044199339388826">
+      <segment>
+        <source>The payment came back: counted neither as spending nor as income</source>
+        <target>Платіж повернувся: не рахується ні у витратах, ні в доходах</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

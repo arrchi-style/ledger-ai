@@ -1,5 +1,6 @@
 import { computed, inject } from '@angular/core';
 import {
+  applyRules,
   MonthKey,
   RuleEffect,
   singleMonth,
@@ -270,11 +271,9 @@ export const TransactionsStore = signalStore(
                       map(({ rule, updated }) => ({
                         matches: (t: Transaction) =>
                           t.description === rule.description,
-                        apply: (t: Transaction): Transaction => ({
-                          ...t,
-                          category: rule.category ?? t.category,
-                          isTransfer: rule.isTransfer ?? t.isTransfer,
-                        }),
+                        // The server's own logic: a returned payment keeps its flag.
+                        apply: (t: Transaction): Transaction =>
+                          applyRules(t, new Map([[rule.description, rule]])),
                         text: $localize`Rule saved. Transactions updated: ${updated}:count:.`,
                       })),
                     )

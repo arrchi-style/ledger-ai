@@ -136,7 +136,7 @@
     <unit id="460799937634193265">
       <notes>
         <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:53</note>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:828</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:830</note>
         <note category="location">apps/web/src/app/features/login/auth-error.ts:9</note>
       </notes>
       <segment>
@@ -201,7 +201,7 @@
         <note category="location">apps/web/src/app/features/import/import-page.ts:142,143</note>
         <note category="location">apps/web/src/app/features/import/import-page.ts:152,153</note>
         <note category="location">apps/web/src/app/features/import/import-page.ts:164,165</note>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:411,413</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:413,415</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, =1 {} other {from <ph id="0" equiv="INTERPOLATION"/> files}}</source>
@@ -475,11 +475,20 @@
         <source>already imported</source>
       </segment>
     </unit>
-    <unit id="6933639870087123676">
+    <unit id="7004284841081398628">
       <notes>
         <note category="location">apps/web/src/app/features/import/import-page.ts:348,349</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list.ts:47,48</note>
+      </notes>
+      <segment>
+        <source>↩ returned</source>
+      </segment>
+    </unit>
+    <unit id="6933639870087123676">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:350,351</note>
         <note category="location">apps/web/src/app/features/rules/rules-page.ts:166</note>
-        <note category="location">apps/web/src/app/features/transactions/transaction-list.ts:40</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list.ts:50</note>
       </notes>
       <segment>
         <source>own transfer</source>
@@ -487,7 +496,7 @@
     </unit>
     <unit id="3522005555380266524">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:358,359</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:360,361</note>
       </notes>
       <segment>
         <source>No payment found yet: import the statement it was paid from or into.</source>
@@ -495,7 +504,7 @@
     </unit>
     <unit id="5018127444508394939">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:390,391</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:392,393</note>
       </notes>
       <segment>
         <source> The same operation in two files (one Wise statement exported twice, a conversion seen from both currencies) is imported once. </source>
@@ -503,7 +512,7 @@
     </unit>
     <unit id="4046367523862390009">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:402</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:404</note>
       </notes>
       <segment>
         <source>Importing…</source>
@@ -511,7 +520,7 @@
     </unit>
     <unit id="4645101101340830743">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:407,416</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:409,418</note>
       </notes>
       <segment>
         <source>Import <ph id="0" equiv="ICU" disp="{counts.rows, plural,
@@ -526,7 +535,7 @@
     </unit>
     <unit id="7933543328860770750">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:407,409</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:409,411</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, one {1 new row} other {<ph id="0" equiv="INTERPOLATION"/> new rows}}</source>
@@ -534,7 +543,7 @@
     </unit>
     <unit id="8700121026680200191">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:425</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:427</note>
       </notes>
       <segment>
         <source>Clear</source>
@@ -542,7 +551,7 @@
     </unit>
     <unit id="2159130950882492111">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:427</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:429</note>
         <note category="location">apps/web/src/app/features/transactions/transaction-editor.ts:75,76</note>
       </notes>
       <segment>
@@ -551,7 +560,7 @@
     </unit>
     <unit id="3887890920756715817">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:679</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:681</note>
       </notes>
       <segment>
         <source>Up to <ph id="0" equiv="max" disp="MAX_IMPORT_FILES"/> files at once. Files left out: <ph id="1" equiv="count" disp="fresh.length - Math.max(room, 0)"/>.</source>
@@ -559,7 +568,7 @@
     </unit>
     <unit id="2657198585600435325">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:690</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:692</note>
       </notes>
       <segment>
         <source>The file is larger than 2 MB. Is it really a statement?</source>
@@ -567,7 +576,7 @@
     </unit>
     <unit id="4263022775042874305">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:782</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:784</note>
       </notes>
       <segment>
         <source>Remove <ph id="0" equiv="fileName" disp="name"/></source>
@@ -1039,9 +1048,17 @@
         <source>Save</source>
       </segment>
     </unit>
+    <unit id="8059044199339388826">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list.ts:45,46</note>
+      </notes>
+      <segment>
+        <source>The payment came back: counted neither as spending nor as income</source>
+      </segment>
+    </unit>
     <unit id="8723981669626234594">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-list.ts:91,93</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list.ts:101,103</note>
       </notes>
       <segment>
         <source>No transactions match the filter.</source>
@@ -1049,7 +1066,7 @@
     </unit>
     <unit id="5328147606762813871">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-list.ts:243</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list.ts:257</note>
       </notes>
       <segment>
         <source>Edit <ph id="0" equiv="description" disp="t.description"/></source>
@@ -1073,8 +1090,8 @@
     </unit>
     <unit id="2286446458214122738">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:153</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:207</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:154</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:208</note>
       </notes>
       <segment>
         <source>Could not load transactions.</source>
@@ -1082,7 +1099,7 @@
     </unit>
     <unit id="2088494297117718182">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:278</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:277</note>
       </notes>
       <segment>
         <source>Rule saved. Transactions updated: <ph id="0" equiv="count" disp="updated"/>.</source>
@@ -1090,7 +1107,7 @@
     </unit>
     <unit id="3319622416410005872">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:285</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:284</note>
       </notes>
       <segment>
         <source>Saved.</source>
@@ -1098,7 +1115,7 @@
     </unit>
     <unit id="2481369935758498391">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:302</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:301</note>
       </notes>
       <segment>
         <source>Could not save the change.</source>

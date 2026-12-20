@@ -55,7 +55,7 @@ export type StoredTransaction = Transaction & { importHash: string | null };
 /** A statement row: carries the row hash that makes re-imports a no-op. */
 export type ImportedTransaction = NewTransaction & { importHash: string };
 export type TransactionPatch = Partial<
-  Pick<Transaction, 'category' | 'isTransfer'>
+  Pick<Transaction, 'category' | 'isTransfer' | 'returned'>
 >;
 
 export type CategoryTotal = CategorySpent;

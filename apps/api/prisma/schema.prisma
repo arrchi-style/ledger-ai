@@ -78,6 +78,9 @@ model Transaction {
   category       Category
   /// Transfer between own accounts: excluded from spending and income.
   isTransfer     Boolean   @default(false) @map("is_transfer")
+  /// A payment that came back (and the money returned): always with isTransfer, so it counts
+  /// nowhere. Rules leave its isTransfer alone.
+  returned       Boolean   @default(false) @map("is_returned")
   /// Merchant Category Code from the bank statement; null for cash entries.
   mcc            Int?
   /// sha256 of the statement row: re-importing the same file adds nothing. Null for manual entries

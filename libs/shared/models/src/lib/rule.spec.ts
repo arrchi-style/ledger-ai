@@ -25,6 +25,17 @@ describe('applyRules', () => {
     expect(applyRules(row, rules)).toEqual({ ...row, category: 'restaurants' });
   });
 
+  it('keeps a returned payment neutral, while its category still follows the rule', () => {
+    const returned = { ...row, isTransfer: true, returned: true };
+    const rules = new Map([
+      ['To my jar', rule({ category: 'groceries', isTransfer: false })],
+    ]);
+    expect(applyRules(returned, rules)).toEqual({
+      ...returned,
+      category: 'groceries',
+    });
+  });
+
   it('matches the exact description only', () => {
     const rules = new Map([
       ['to my jar', rule({ description: 'to my jar', isTransfer: true })],

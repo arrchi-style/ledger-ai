@@ -344,7 +344,9 @@ interface Summary {
                               @if (row.duplicate) {
                                 <span class="badge" i18n>already imported</span>
                               }
-                              @if (row.isTransfer) {
+                              @if (row.returned) {
+                                <span class="badge" i18n>↩ returned</span>
+                              } @else if (row.isTransfer) {
                                 <span class="badge" i18n>own transfer</span>
                               }
                               @if (row.match) {

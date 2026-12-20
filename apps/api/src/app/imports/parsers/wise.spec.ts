@@ -152,21 +152,25 @@ describe('parseWiseCsv', () => {
     });
     // A returned transfer: same Wise id as the payment, money in, its own row. "Total fees" on
     // it repeats the payment's fee, which was charged once: nothing is split off.
-    // A rejected payment: Wise gave back the amount and the fee. All three rows are neutral.
+    // A rejected payment: Wise gave back the amount and the fee. All three rows are returned
+    // (and so neutral); the money in shows what the payment was for, not "income".
     expect(byId.get('TRANSFER-1000000015:IDR:in')).toMatchObject({
       amount: { amountMinor: 75_950_000, currency: 'IDR' },
-      category: 'transfers',
+      category: 'other',
       isTransfer: true,
+      returned: true,
     });
     expect(byId.get('TRANSFER-1000000015:IDR:out')).toMatchObject({
       amount: { amountMinor: -75_000_000, currency: 'IDR' },
-      category: 'transfers',
+      category: 'other',
       isTransfer: true,
+      returned: true,
     });
     expect(byId.get('FEE-TRANSFER-1000000015:IDR:out')).toMatchObject({
       amount: { amountMinor: -950_000, currency: 'IDR' },
-      category: 'transfers',
+      category: 'other',
       isTransfer: true,
+      returned: true,
     });
     expect(byId.has('FEE-TRANSFER-1000000015:IDR:in')).toBe(false);
     expect(rows).toHaveLength(9 + 4);
@@ -190,14 +194,21 @@ describe('parseWiseCsv', () => {
       }),
     );
     expect(
-      rows.map((r) => [r.externalId, r.amount.amountMinor, r.isTransfer]),
+      rows.map((r) => [
+        r.externalId,
+        r.amount.amountMinor,
+        r.isTransfer,
+        r.returned ?? false,
+      ]),
     ).toEqual([
-      ['TRANSFER-7:IDR:in', Number(back.replace('.', '')), true],
-      ['TRANSFER-7:IDR:out', -50_000, true],
-      ['FEE-TRANSFER-7:IDR:out', -1_000, feeRefunded],
+      ['TRANSFER-7:IDR:in', Number(back.replace('.', '')), true, true],
+      ['TRANSFER-7:IDR:out', -50_000, true, true],
+      ['FEE-TRANSFER-7:IDR:out', -1_000, feeRefunded, feeRefunded],
       // An unrelated payment is untouched.
-      ['TRANSFER-8:IDR:out', -1_000, false],
+      ['TRANSFER-8:IDR:out', -1_000, false, false],
     ]);
+    // The money back takes the payment's category, not "income".
+    expect(rows[0].category).toBe(rows[1].category);
   });
 
   it('drops the fee note the "separately" export adds to descriptions', () => {

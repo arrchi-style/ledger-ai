@@ -118,6 +118,24 @@ describe('TransactionsService', () => {
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 
+  it('stops calling a payment returned once the user counts it again', async () => {
+    const returned: Transaction = {
+      ...demo[0],
+      id: 'returned-1',
+      isTransfer: true,
+      returned: true,
+    };
+    service = new TransactionsService(
+      new InMemoryTransactionsRepository([...demo, returned]),
+    );
+    await expect(
+      service.update(USER, 'returned-1', { category: 'groceries' }),
+    ).resolves.toMatchObject({ isTransfer: true, returned: true });
+    await expect(
+      service.update(USER, 'returned-1', { isTransfer: false }),
+    ).resolves.toMatchObject({ isTransfer: false, returned: false });
+  });
+
   it('deletes cash entries but refuses bank transactions', async () => {
     const [bank, cash] = [
       demo.find((t) => t.source !== 'cash'),

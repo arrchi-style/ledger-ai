@@ -73,6 +73,12 @@ export interface Transaction {
   readonly category: CategoryId;
   /** A transfer between the user's own accounts: neither an expense nor income. */
   readonly isTransfer: boolean;
+  /**
+   * One of the rows of a payment that came back (a Wise transfer the receiving bank rejected):
+   * the payment, the money returned and a refunded fee. Always with `isTransfer`, so it counts
+   * nowhere; the category stays what was paid for. Absent = false.
+   */
+  readonly returned?: boolean;
   /** Merchant Category Code from the bank (5411 = grocery store); null for cash and unknown. */
   readonly mcc: number | null;
 }

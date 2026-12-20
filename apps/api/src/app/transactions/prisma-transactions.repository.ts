@@ -98,6 +98,7 @@ function toRow(userId: string, data: NewTransaction) {
     amountUahMinor: data.amountUahMinor,
     category: data.category,
     isTransfer: data.isTransfer,
+    returned: data.returned ?? false,
     mcc: data.mcc,
   };
 }
@@ -116,6 +117,7 @@ function toTransaction(row: TransactionRow): Transaction {
     amountUahMinor: row.amountUahMinor,
     category: row.category,
     isTransfer: row.isTransfer,
+    returned: row.returned,
     mcc: row.mcc,
   };
 }
@@ -347,14 +349,28 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
         },
         update: effect, // undefined fields are left alone
       });
-      const { count } = await tx.transaction.updateMany({
-        where: { userId, description },
-        data: {
-          ...(rule.category !== null && { category: rule.category }),
-          ...(rule.isTransfer !== null && { isTransfer: rule.isTransfer }),
-        },
-      });
-      return { rule: toRule(rule), updated: count };
+      // Like applyRules: the category goes to every row, the own-transfer flag skips returned
+      // payments (they net to zero whatever the shop is).
+      const where = { userId, description };
+      // One after the other: an interactive transaction runs on one connection.
+      const byCategory =
+        rule.category === null
+          ? { count: 0 }
+          : await tx.transaction.updateMany({
+              where,
+              data: { category: rule.category },
+            });
+      const byTransfer =
+        rule.isTransfer === null
+          ? { count: 0 }
+          : await tx.transaction.updateMany({
+              where: { ...where, returned: false },
+              data: { isTransfer: rule.isTransfer },
+            });
+      return {
+        rule: toRule(rule),
+        updated: Math.max(byCategory.count, byTransfer.count),
+      };
     });
   }
 

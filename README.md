@@ -262,8 +262,9 @@ the repository:
      balances). Fees always end up as a row of their own ("Wise fee", spending), whichever way the
      statement was exported (fees included or shown separately), so the two styles never
      duplicate each other; a conversion between own balances is an own transfer. A transfer the
-     receiving bank rejected comes back under the same id: the pair is neutral (neither spending
-     nor income), the fee stays spending unless it was refunded too. Times are local, in the zone
+     receiving bank rejected comes back under the same id: the pair is marked "↩ returned" and
+     counts nowhere (neither spending nor income), the fee stays spending unless it was refunded
+     too. The category stays what was paid for, and a rule cannot make a returned pair count. Times are local, in the zone
      the file was exported in (found by matching Wise credits with Binance P2P orders), so the
      Import page asks for it, as for Binance.
    - Binance parser ✅ (checked with `tools/binance-check.ts` on a real export: every line

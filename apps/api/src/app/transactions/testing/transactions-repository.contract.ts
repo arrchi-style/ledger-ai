@@ -69,6 +69,7 @@ function tx(overrides: Partial<NewTransaction> = {}): NewTransaction {
     amountUahMinor: -10_000,
     category: 'groceries',
     isTransfer: false,
+    returned: false,
     mcc: 5411,
     ...overrides,
   };
@@ -576,6 +577,37 @@ export function transactionsRepositoryContract(
         }
         await expect(repo.findById(other.id)).resolves.toMatchObject({
           isTransfer: false,
+        });
+      });
+
+      it('leaves the own-transfer flag of a returned payment alone', async () => {
+        const paid = await repo.create(
+          tx({ description: 'Sent money to Shop', category: 'other' }),
+        );
+        const back = await repo.create(
+          tx({
+            description: 'Sent money to Shop',
+            category: 'other',
+            isTransfer: true,
+            returned: true,
+          }),
+        );
+
+        const { updated } = await repo.saveRule('Sent money to Shop', {
+          category: 'groceries',
+          isTransfer: false,
+        });
+
+        expect(updated).toBe(2);
+        await expect(repo.findById(back.id)).resolves.toMatchObject({
+          category: 'groceries',
+          isTransfer: true,
+          returned: true,
+        });
+        await expect(repo.findById(paid.id)).resolves.toMatchObject({
+          category: 'groceries',
+          isTransfer: false,
+          returned: false,
         });
       });
 

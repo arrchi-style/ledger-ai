@@ -31,15 +31,26 @@ export interface SaveRuleResult {
   readonly updated: number;
 }
 
-/** Applies the rule with this description, if any, to an imported row. Pure: used by the API. */
+/**
+ * Applies the rule with this description, if any, to an imported row. Pure: used by the API.
+ * A returned payment keeps its flag: it nets to zero, so a "spending" rule for the shop must not
+ * count it (once as spending and again as income). The category still follows the rule.
+ */
 export function applyRules<
-  T extends { description: string; category: CategoryId; isTransfer: boolean },
+  T extends {
+    description: string;
+    category: CategoryId;
+    isTransfer: boolean;
+    returned?: boolean;
+  },
 >(row: T, rules: ReadonlyMap<string, TransactionRule>): T {
   const rule = rules.get(row.description);
   if (!rule) return row;
   return {
     ...row,
     category: rule.category ?? row.category,
-    isTransfer: rule.isTransfer ?? row.isTransfer,
+    isTransfer: row.returned
+      ? row.isTransfer
+      : (rule.isTransfer ?? row.isTransfer),
   };
 }

@@ -234,6 +234,7 @@ export async function mockApi(
               amountUahMinor: -41_250,
               category: 'restaurants',
               isTransfer: false,
+              returned: false,
               duplicate: false,
             },
             {

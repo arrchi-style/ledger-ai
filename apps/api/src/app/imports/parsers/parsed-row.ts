@@ -32,6 +32,8 @@ export interface ParsedRow {
    * conversion between two of its balances). Absent = false; the user's rules may still set it.
    */
   readonly isTransfer?: boolean;
+  /** A payment that came back, the money returned, or its refunded fee: see `Transaction.returned`. */
+  readonly returned?: boolean;
   /**
    * The bank's own id for the operation, when the statement has one (Wise: "TRANSFER-123…").
    * Deduplication then keys on it instead of on the row's contents.

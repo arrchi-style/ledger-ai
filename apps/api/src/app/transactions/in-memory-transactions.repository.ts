@@ -1,4 +1,5 @@
 import {
+  applyRules,
   isExpense,
   toMonthKey,
   type CategoryId,
@@ -281,11 +282,7 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
       updated++;
       return {
         ...r,
-        transaction: {
-          ...r.transaction,
-          category: rule.category ?? r.transaction.category,
-          isTransfer: rule.isTransfer ?? r.transaction.isTransfer,
-        },
+        transaction: applyRules(r.transaction, new Map([[description, rule]])),
       };
     });
     return { rule, updated };
@@ -304,7 +301,12 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
     data: NewTransaction,
     importHash: string | null,
   ): Transaction {
-    const transaction: Transaction = { id: randomUUID(), ...data };
+    // Like the column default.
+    const transaction: Transaction = {
+      id: randomUUID(),
+      ...data,
+      returned: data.returned ?? false,
+    };
     this.rows.push({ userId, transaction, importHash });
     return transaction;
   }

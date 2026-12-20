@@ -26,6 +26,7 @@ import { intlLocale } from '../../shared/intl-locale';
           @for (t of group.transactions; track t.id) {
             <li
               [class.transfer]="t.isTransfer"
+              [class.is-returned]="t.returned"
               [class.income]="t.amountUahMinor > 0 && !t.isTransfer"
             >
               <span class="icon" aria-hidden="true">{{
@@ -36,7 +37,16 @@ import { intlLocale } from '../../shared/intl-locale';
                 <span class="meta"
                   >{{ sourceLabels[t.source] }} ·
                   {{ categoryLabels[t.category] }}
-                  @if (t.isTransfer) {
+                  @if (t.returned) {
+                    ·
+                    <span
+                      class="returned"
+                      i18n-title
+                      title="The payment came back: counted neither as spending nor as income"
+                      i18n
+                      >↩ returned</span
+                    >
+                  } @else if (t.isTransfer) {
                     · <ng-container i18n>own transfer</ng-container>
                   }
                 </span>
@@ -208,6 +218,10 @@ import { intlLocale } from '../../shared/intl-locale';
     }
     .transfer {
       opacity: 0.55;
+    }
+    /* The money came back: the amount is crossed out, it counts nowhere. */
+    .is-returned .amounts {
+      text-decoration: line-through;
     }
     .empty {
       color: var(--muted);

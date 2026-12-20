@@ -64,6 +64,7 @@ describe('ImportsService', () => {
       amountUahMinor: -41_250,
       category: 'restaurants',
       isTransfer: false,
+      returned: false,
       duplicate: false,
     });
     expect((await repository.search(all)).total).toBe(0);
@@ -402,6 +403,7 @@ describe('ImportsService', () => {
         amountUahMinor: 1_624_000, // $406 × 40
         category: 'transfers',
         isTransfer: true,
+        returned: false,
         duplicate: false,
         match: null, // no statement with the payment yet
       });

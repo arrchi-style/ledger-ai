@@ -288,35 +288,39 @@ export function parseWiseCsv(
   return { rows: markReturnedTransfers(rows), errors };
 }
 
-const OWN_TRANSFER = { category: 'transfers', isTransfer: true } as const;
-
 /**
  * A transfer the receiving bank rejected comes back as money in under the same Wise id (common
- * with Indonesian banks). The pair is no spending and no income: both rows become own transfers,
- * so neither summary is inflated. The fee stays spending (it was paid), unless the money that
- * came back covers it too: then it was refunded and is neutral as well.
+ * with Indonesian banks). The pair is no spending and no income: both rows are marked returned
+ * (and so neutral), so neither summary is inflated. The money in takes the payment's category:
+ * the list shows what the payment was for. The fee stays spending (it was paid), unless the
+ * money that came back covers it too: then it was refunded and is returned as well.
  *
  * Only a pair inside one file is seen: a payment in November returned in December needs both
  * months in one statement (or a later cross-import check).
  */
 function markReturnedTransfers(rows: ParsedRow[]): ParsedRow[] {
   const byKey = new Map(rows.map((r) => [r.externalId, r]));
-  const neutral = new Set<string>();
+  const returned = new Set<string>();
+  const categoryOf = new Map<string, CategoryId>();
   for (const back of rows) {
     const key = back.externalId ?? '';
     if (!key.endsWith(':in') || key.startsWith(FEE_PREFIX)) continue;
     const base = key.slice(0, -':in'.length); // "TRANSFER-123:IDR"
     const out = byKey.get(`${base}:out`);
     if (!out) continue;
-    neutral.add(key).add(`${base}:out`);
+    returned.add(key).add(`${base}:out`);
+    categoryOf.set(key, out.category);
     const feeKey = `${FEE_PREFIX}${base}:out`;
     const fee = -(byKey.get(feeKey)?.amount.amountMinor ?? 0);
     if (fee > 0 && back.amount.amountMinor === -out.amount.amountMinor + fee)
-      neutral.add(feeKey);
+      returned.add(feeKey);
   }
-  return rows.map((r) =>
-    neutral.has(r.externalId ?? '') ? { ...r, ...OWN_TRANSFER } : r,
-  );
+  return rows.map((r) => {
+    const key = r.externalId ?? '';
+    if (!returned.has(key)) return r;
+    const category = categoryOf.get(key) ?? r.category;
+    return { ...r, category, isTransfer: true, returned: true };
+  });
 }
 
 /** For tools/wise-check.ts: the rows as read, before fees are normalized. */

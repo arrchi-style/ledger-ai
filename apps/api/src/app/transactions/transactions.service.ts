@@ -144,7 +144,9 @@ export class TransactionsService {
     id: string,
     dto: UpdateTransactionDto,
   ): Promise<Transaction> {
-    const updated = await this.repository.update(userId, id, dto);
+    // Counting a returned payment again is the user's call; it then stops being "returned".
+    const patch = dto.isTransfer === false ? { ...dto, returned: false } : dto;
+    const updated = await this.repository.update(userId, id, patch);
     if (!updated) throw new NotFoundException(`Transaction ${id} not found`);
     return updated;
   }
