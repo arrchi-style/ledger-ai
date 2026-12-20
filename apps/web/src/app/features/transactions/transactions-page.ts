@@ -39,6 +39,8 @@ import { TransactionsStore } from './transactions.store';
               [totalUahMinor]="store.totalSpentUahMinor()"
               [byCategory]="store.byCategory()"
               [byMonth]="store.byMonth()"
+              [activeCategory]="store.filter().category"
+              (categoryToggle)="store.updateFilter({ category: $event })"
             />
           } @placeholder {
             <div class="card skeleton"></div>

@@ -26,6 +26,26 @@ test.describe('signed in', () => {
     await expect(page.getByText('Silpo')).toHaveCount(0);
   });
 
+  test('a category in the spending summary filters by it, a second click clears it', async ({
+    page,
+  }) => {
+    await page.goto('/transactions');
+    const groceries = page
+      .getByRole('list', { name: 'Spending by category' })
+      .getByRole('button', { name: /Groceries/ });
+    const select = page.getByRole('combobox', { name: 'Category' });
+
+    await groceries.click();
+    await expect(groceries).toHaveAttribute('aria-pressed', 'true');
+    await expect(select).toHaveValue('groceries');
+    await expect(page.getByText('Silpo').first()).toBeVisible();
+    await expect(page.getByText('Spotify')).toHaveCount(0);
+
+    await groceries.click();
+    await expect(select).toHaveValue('all');
+    await expect(page.getByText('Spotify')).toBeVisible();
+  });
+
   test('switches the period from a month to the whole year, with spending per month', async ({
     page,
   }) => {

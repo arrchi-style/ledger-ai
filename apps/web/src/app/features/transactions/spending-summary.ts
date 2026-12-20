@@ -3,8 +3,14 @@ import {
   Component,
   computed,
   input,
+  output,
 } from '@angular/core';
-import { CATEGORIES, MonthKey, MonthSpent } from '@ledger-ai/shared/models';
+import {
+  CATEGORIES,
+  CategoryId,
+  MonthKey,
+  MonthSpent,
+} from '@ledger-ai/shared/models';
 import { MoneyPipe } from '../../shared/money.pipe';
 import { CategorySpending } from './transactions.utils';
 
@@ -19,15 +25,24 @@ import { CategorySpending } from './transactions.utils';
       <span class="hint">own transfers and income excluded</span>
     </div>
 
-    <ul class="bars">
+    <ul class="bars" aria-label="Spending by category">
       @for (item of byCategory(); track item.category) {
         <li>
-          <span class="name"
-            >{{ categories[item.category].icon }}
-            {{ categories[item.category].label }}</span
+          <!-- a row is a shortcut for the category filter: click again to clear it -->
+          <button
+            type="button"
+            class="row"
+            [class.active]="item.category === activeCategory()"
+            [attr.aria-pressed]="item.category === activeCategory()"
+            (click)="toggle(item.category)"
           >
-          <span class="value">{{ item.totalUahMinor | money }}</span>
-          <span class="bar" [style.width.%]="item.share * 100"></span>
+            <span class="name"
+              >{{ categories[item.category].icon }}
+              {{ categories[item.category].label }}</span
+            >
+            <span class="value">{{ item.totalUahMinor | money }}</span>
+            <span class="bar" [style.width.%]="item.share * 100"></span>
+          </button>
         </li>
       } @empty {
         <li class="empty">No spending for this filter.</li>
@@ -85,11 +100,32 @@ import { CategorySpending } from './transactions.utils';
       display: grid;
       gap: 0.6rem;
     }
-    li {
+    li,
+    .row {
       display: grid;
       grid-template-columns: 1fr auto;
       gap: 0.25rem 1rem;
       font-size: 0.9rem;
+    }
+    .row {
+      width: 100%;
+      margin: -0.3rem -0.4rem;
+      padding: 0.3rem 0.4rem;
+      box-sizing: content-box;
+      border: 0;
+      border-radius: 0.4rem;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .row:hover,
+    .row.active {
+      background: var(--line);
+    }
+    .row:focus-visible {
+      outline: 2px solid var(--accent);
     }
     .value {
       font-variant-numeric: tabular-nums;
@@ -125,6 +161,16 @@ export class SpendingSummary {
   readonly byCategory = input.required<readonly CategorySpending[]>();
   /** Every month of the period, oldest first; a single month shows no breakdown. */
   readonly byMonth = input<readonly MonthSpent[]>([]);
+  /** The category filter in force, so its row shows as pressed. */
+  readonly activeCategory = input<CategoryId | 'all'>('all');
+  /** The category to filter by, or 'all' when the active one is clicked again. */
+  readonly categoryToggle = output<CategoryId | 'all'>();
+
+  protected toggle(category: CategoryId): void {
+    this.categoryToggle.emit(
+      category === this.activeCategory() ? 'all' : category,
+    );
+  }
 
   /** Over the months of the period, empty ones included. */
   protected readonly averagePerMonth = computed(() => {
