@@ -5,7 +5,7 @@
 All your spending from every bank, card and cash in one place: import monthly statements
 (Monobank, Wise, Binance), add cash by hand, and get AI help with categories and savings.
 
-> Status: in development, used daily on real statements. Import from three banks, own-transfer
+> Status: deployed (Vercel + Neon), in development, used daily on real statements. Import from three banks, own-transfer
 > detection, multi-year history with period views, read-only demo. AI features are next.
 
 ![Transactions page: monthly spending by category and a daily feed across Monobank, Wise, Binance and cash (demo data)](docs/screenshot.png)
