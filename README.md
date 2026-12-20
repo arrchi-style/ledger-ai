@@ -81,7 +81,8 @@ SQL for the chosen filter, so years of history never travel to the browser.
   shared), started without a port inside a Vercel function. It is bundled by webpack with the
   `tsc` compiler, not esbuild, because Nest's dependency injection needs the decorator metadata
   esbuild does not emit; Prisma 7 with the `pg` adapter has no native engine, so it runs there
-  as plain JavaScript.
+  as plain JavaScript. Other packages stay in `node_modules`, except `@nestjs/*`: Nest 12 ships
+  only as ES modules, which the function's loader cannot `require()`, so they go into the bundle.
 - **Translations at build time.** Angular's built-in i18n (`i18n` attributes, `$localize`, XLIFF):
   the build makes one bundle per language (English at `/`, Ukrainian at `/uk/`) with the text
   already inlined, so nothing is looked up at runtime and a missing translation fails the build.
