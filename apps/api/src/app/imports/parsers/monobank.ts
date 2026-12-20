@@ -9,8 +9,8 @@ import type { ParseError, ParsedRow, ParseResult } from './parsed-row';
 /**
  * Header names per statement language. The format is recognised by its header row, never by
  * column position: an export in another app language, or a new column, must not shift values
- * into the wrong fields. Only the English export is known so far; the Ukrainian one is added
- * once its shape is checked with tools/csv-shape.mjs.
+ * into the wrong fields. The card amount column carries the card's currency in its name
+ * ("(UAH)", "(USD)", "(EUR)"), so it is matched by a pattern.
  */
 const HEADERS = {
   en: {
@@ -22,7 +22,18 @@ const HEADERS = {
     currency: 'Operation currency',
     balance: 'Balance',
   },
+  uk: {
+    date: 'Дата і час операції',
+    description: 'Деталі операції',
+    mcc: 'MCC',
+    cardAmount: /^Сума в валюті картки,? \(([A-Z]{3})\)$/,
+    amount: 'Сума в валюті операції',
+    currency: 'Валюта',
+    balance: 'Залишок після операції',
+  },
 } as const;
+
+type Spec = (typeof HEADERS)[keyof typeof HEADERS];
 
 type Columns = Record<
   | 'date'
@@ -35,33 +46,47 @@ type Columns = Record<
   number
 >;
 
+/**
+ * A header name as the specs spell it: trimmed, runs of spaces as one, and a Latin "i" next to
+ * Cyrillic letters read as the Ukrainian "і" (exports have been seen to mix the two, as in
+ * "Дата i час"; they look the same and the column must not be missed for it).
+ */
+export function headerName(name: string): string {
+  return name
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/(?<=[Ѐ-ӿ]\s*)i|i(?=\s*[Ѐ-ӿ])/g, 'і');
+}
+
+const required = (spec: Spec, cardAmount: string) => [
+  spec.date,
+  spec.description,
+  spec.mcc,
+  cardAmount,
+  spec.amount,
+  spec.currency,
+  spec.balance,
+];
+
 /** Which Monobank columns the header lacks, for its best-fitting language. */
 export function checkMonobankHeader(header: readonly string[]): HeaderCheck {
-  const names = header.map((h) => h.trim());
-  // The card amount column carries the card's currency in its name: matched by pattern.
-  const withCardAmount = names.some((n) =>
-    Object.values(HEADERS).some((spec) => spec.cardAmount.test(n)),
-  )
-    ? [...names, 'Card currency amount, (UAH)']
-    : names;
+  const names = header.map(headerName);
   return bestCheck(
-    withCardAmount,
-    Object.values(HEADERS).map((spec) => [
-      spec.date,
-      spec.description,
-      spec.mcc,
-      'Card currency amount, (UAH)',
-      spec.amount,
-      spec.currency,
-      spec.balance,
-    ]),
+    names,
+    Object.values(HEADERS).map((spec) =>
+      // The card amount column counts as present in any currency.
+      required(
+        spec,
+        names.find((n) => spec.cardAmount.test(n)) ?? spec.cardAmount.source,
+      ),
+    ),
   );
 }
 
 function findColumns(
   header: readonly string[],
 ): { columns: Columns; cardCurrency: string } | string {
-  const names = header.map((h) => h.trim());
+  const names = header.map(headerName);
   for (const spec of Object.values(HEADERS)) {
     const index = (name: string) => names.indexOf(name);
     const cardAmount = names.findIndex((n) => spec.cardAmount.test(n));
@@ -76,9 +101,7 @@ function findColumns(
     };
     if (Object.values(columns).some((i) => i === -1)) continue;
     const cardCurrency = spec.cardAmount.exec(names[cardAmount])?.[1] ?? '';
-    // A USD or EUR card has no UAH amount in the file: it needs NBU rates, not built yet.
-    if (cardCurrency !== 'UAH')
-      return 'only UAH card statements are supported for now';
+    if (!isCurrencyCode(cardCurrency)) return 'invalid card currency';
     return { columns, cardCurrency };
   }
   return 'not a Monobank statement header (or an unsupported language)';
@@ -96,7 +119,8 @@ export function parseMonobankCsv(text: string): ParseResult {
   const found = findColumns(header.fields);
   if (typeof found === 'string')
     return { rows: [], errors: [{ line: header.line, reason: found }] };
-  const { columns: c } = found;
+  const { columns: c, cardCurrency } = found;
+  const uahCard = cardCurrency === 'UAH';
 
   const rows: ParsedRow[] = [];
   const errors: ParseError[] = [];
@@ -112,9 +136,10 @@ export function parseMonobankCsv(text: string): ParseResult {
       fail('invalid date');
       continue;
     }
-    const amountUahMinor = toMinor(fields[c.cardAmount]);
+    // What left or reached the card, in the card's currency.
+    const cardMinor = toMinor(fields[c.cardAmount]);
     const amountMinor = toMinor(fields[c.amount]);
-    if (amountUahMinor == null || amountMinor == null) {
+    if (cardMinor == null || amountMinor == null) {
       fail('invalid amount');
       continue;
     }
@@ -141,9 +166,15 @@ export function parseMonobankCsv(text: string): ParseResult {
       description: fields[c.description].trim(),
       mcc,
       amount: { amountMinor, currency },
-      amountUahMinor,
+      // A USD or EUR card has no UAH amount in the file: the import prices the card amount at
+      // the booking day's NBU rate (not the operation amount: a card in USD paying in IDR lost
+      // dollars, whatever the merchant charged).
+      amountUahMinor: uahCard ? cardMinor : null,
+      ...(!uahCard && {
+        priceIn: { amountMinor: cardMinor, currency: cardCurrency },
+      }),
       balanceMinor,
-      category: categoryFor(mcc, amountUahMinor),
+      category: categoryFor(mcc, cardMinor),
     });
   }
   return { rows, errors };

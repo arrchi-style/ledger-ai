@@ -22,6 +22,9 @@ export function rowHash(source: SourceId, row: ParsedRow): string {
     row.amount.currency,
     row.amountUahMinor,
     row.balanceMinor ?? '',
+    // Only for rows that have it (a USD or EUR card), so the hashes of every row imported
+    // before stay the same.
+    ...(row.priceIn ? [row.priceIn.amountMinor, row.priceIn.currency] : []),
   ].join('\u001f'); // unit separator: cannot appear in a CSV field by accident
   return sha256(key);
 }

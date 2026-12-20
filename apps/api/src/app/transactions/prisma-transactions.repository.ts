@@ -15,6 +15,8 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import {
   AmountSearch,
+  StoredTransaction,
+  WindowSearch,
   CategoryTotal,
   ImportedTransaction,
   NewTransaction,
@@ -271,6 +273,22 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
       orderBy: [{ bookedAt: 'asc' }, { id: 'asc' }],
     });
     return rows.map(toTransaction);
+  }
+
+  async findUnmarked(
+    userId: string,
+    s: WindowSearch,
+  ): Promise<StoredTransaction[]> {
+    const rows = await this.prisma.transaction.findMany({
+      where: {
+        userId,
+        source: s.source,
+        isTransfer: false,
+        bookedAt: { gte: new Date(s.from), lte: new Date(s.to) },
+      },
+      orderBy: [{ bookedAt: 'asc' }, { id: 'asc' }],
+    });
+    return rows.map((r) => ({ ...toTransaction(r), importHash: r.importHash }));
   }
 
   async existingImportHashes(

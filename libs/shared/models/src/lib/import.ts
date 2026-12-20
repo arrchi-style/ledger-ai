@@ -111,4 +111,9 @@ export interface ImportResult {
    * order history, or the statement that holds the payments. Absent = 0.
    */
   readonly linked?: number;
+  /**
+   * Moves between the user's own Monobank cards found during this import (black → white, buying
+   * dollars with hryvnias), both halves marked as own transfers. Absent = 0.
+   */
+  readonly transfers?: number;
 }

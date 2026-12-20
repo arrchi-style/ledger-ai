@@ -27,6 +27,7 @@ import { rowHash } from './parsers/row-hash';
 import { parseBinanceCsv } from './parsers/binance';
 import { parseBinanceP2pCsv, type P2pOrder } from './parsers/binance-p2p';
 import { parseWiseCsv } from './parsers/wise';
+import { OWN_TRANSFER_WINDOW_MS, pairOwnTransfers } from './own-transfers';
 
 const PARSERS: Readonly<
   Record<ImportSource, (text: string, options: ImportOptions) => ParseResult>
@@ -119,7 +120,13 @@ export class ImportsService {
           : 'Nothing to import',
       );
     }
-    const rules = await this.rulesOf(userId);
+    const [rules, before] = await Promise.all([
+      this.rulesOf(userId),
+      this.repository.existingImportHashes(
+        userId,
+        rows.map((r) => r.importHash),
+      ),
+    ]);
     const inserted = await this.repository.createImported(
       userId,
       rows.map<ImportedTransaction>((r) =>
@@ -143,12 +150,63 @@ export class ImportsService {
     );
     // The new rows may hold the payments of P2P trades imported earlier.
     const linked = await this.matcher.linkAll(userId);
+    const fresh = new Set(
+      rows.map((r) => r.importHash).filter((h) => !before.has(h)),
+    );
+    const transfers =
+      source === 'monobank'
+        ? await this.markOwnTransfers(userId, rows, fresh, rules)
+        : 0;
     return {
       inserted,
       duplicates: rows.length - inserted,
       errors,
       ...(linked > 0 && { linked }),
+      ...(transfers > 0 && { transfers }),
     };
+  }
+
+  /**
+   * Moves between the user's own Monobank cards, found among the stored rows around this
+   * statement: the other half is on another card's statement, imported before or after. Only
+   * pairs with a row new in this import are marked, so a pair the user unmarked by hand stays
+   * as they left it on a re-import. A rule that says a description is not a transfer wins.
+   * Returns the number of pairs.
+   */
+  private async markOwnTransfers(
+    userId: string,
+    rows: readonly ReadyRow[],
+    fresh: ReadonlySet<string>,
+    rules: ReadonlyMap<string, TransactionRule>,
+  ): Promise<number> {
+    if (fresh.size === 0) return 0;
+    const times = rows.map((r) => Date.parse(r.bookedAt));
+    const [first, last] = times.reduce(
+      ([lo, hi], t) => [Math.min(lo, t), Math.max(hi, t)],
+      [Infinity, -Infinity],
+    );
+    const candidates = (
+      await this.repository.findUnmarked(userId, {
+        source: 'monobank',
+        from: new Date(first - OWN_TRANSFER_WINDOW_MS).toISOString(),
+        to: new Date(last + OWN_TRANSFER_WINDOW_MS).toISOString(),
+      })
+    ).filter((t) => rules.get(t.description)?.isTransfer !== false);
+    const isFresh = new Set(
+      candidates
+        .filter((t) => t.importHash !== null && fresh.has(t.importHash))
+        .map((t) => t.id),
+    );
+    const pairs = pairOwnTransfers(candidates).filter(
+      (p) => isFresh.has(p.out.id) || isFresh.has(p.in.id),
+    );
+    for (const { out, in: into } of pairs)
+      for (const id of [out.id, into.id])
+        await this.repository.update(userId, id, {
+          isTransfer: true,
+          category: 'transfers',
+        });
+    return pairs.length;
   }
 
   /**
@@ -275,9 +333,14 @@ export class ImportsService {
     const parsed = PARSERS[source](text, options);
     const errors = [...parsed.errors];
 
-    // Wise and Binance give no UAH amount: price those rows at the booking day's NBU rate.
+    // Wise, Binance and USD/EUR Monobank cards give no UAH amount: price those rows at the booking day's NBU rate.
     const unpriced = parsed.rows.filter((r) => r.amountUahMinor === null);
-    const converted = await this.rates.toUah(unpriced);
+    const converted = await this.rates.toUah(
+      unpriced.map((r) => ({
+        bookedAt: r.bookedAt,
+        amount: r.priceIn ?? r.amount,
+      })),
+    );
     const uah = new Map(unpriced.map((r, i) => [r, converted[i]]));
 
     const rows: ReadyRow[] = [];

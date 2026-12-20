@@ -61,7 +61,9 @@ npx nx e2e web-e2e -- --project=chromium
    `npx tsx --tsconfig tsconfig.base.json tools/monobank-check.ts ~/ledger-private/<file>.csv`
    (Binance: `tools/binance-check.ts <file> 480`, the last argument being the export's time zone
    in minutes from UTC; Wise: `tools/wise-check.ts`; give it two exports of the same balance and period, one with
-   fees included and one with fees shown separately, to check that both become the same rows).
+   fees included and one with fees shown separately, to check that both become the same rows;
+   several Monobank cards together: `tools/mono-transfers-check.ts <card1.csv> <card2.csv> …`
+   counts the transfers between them that the import will mark).
 3. Sign in to your own account, open **Import**, pick one or several files (the bank is recognized
    from each), check the previews, import.
    Rows belong to your account only; importing an overlapping statement later adds only new rows.
@@ -122,6 +124,12 @@ npx nx e2e web-e2e -- --project=chromium
    - Monobank parser ✅: columns found by header name, Kyiv wall-clock time → UTC with DST,
      exact decimal → minor units, MCC → category, sha256 row hash (the balance after the operation
      tells identical rows apart). Any currency (IDR on a Bali card payment), amounts in `BIGINT`.
+     English or Ukrainian export; UAH, USD and EUR cards (a USD or EUR card's amount is priced in
+     UAH at the NBU rate of the day, the merchant's currency stays as the original).
+   - Transfers between own Monobank cards ✅: after each Monobank import, money out on one card and
+     the same money in on another within 2 minutes (black → white, buying dollars with hryvnias;
+     across currencies the UAH amounts within 3 %) are marked as own transfers. Only pairs with a
+     row new in that import, and a rule saying "not a transfer" wins, so manual fixes stay.
    - Import API and page ✅: `POST /api/imports/preview` and `POST /api/imports` (multipart, 2 MB,
      parsed in memory, the file is never stored). Stateless two-step flow: the preview writes nothing,
      the commit re-sends the file and inserts with `ON CONFLICT DO NOTHING` on the row hash, so it is

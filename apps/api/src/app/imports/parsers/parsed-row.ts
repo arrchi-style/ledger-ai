@@ -19,6 +19,11 @@ export interface ParsedRow {
    * has no UAH amount (Wise, Binance): the import fills it in at the booking day's NBU rate.
    */
   readonly amountUahMinor: number | null;
+  /**
+   * The money to price at the NBU rate when `amountUahMinor` is null, if not `amount`: what left
+   * a USD or EUR Monobank card, in the card's currency.
+   */
+  readonly priceIn?: Money;
   /** Card balance after the operation; null if the bank does not give it. */
   readonly balanceMinor: number | null;
   readonly category: CategoryId;

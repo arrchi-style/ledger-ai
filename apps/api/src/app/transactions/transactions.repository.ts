@@ -41,6 +41,17 @@ export interface AmountSearch {
   from: string;
   to: string;
 }
+/** Rows of one source in a time window, for pairing own transfers between cards. */
+export interface WindowSearch {
+  source: SourceId;
+  /** Inclusive UTC ISO bounds. */
+  from: string;
+  to: string;
+}
+
+/** A stored row with its import hash (null for a cash entry). */
+export type StoredTransaction = Transaction & { importHash: string | null };
+
 /** A statement row: carries the row hash that makes re-imports a no-op. */
 export type ImportedTransaction = NewTransaction & { importHash: string };
 export type TransactionPatch = Partial<
@@ -96,6 +107,11 @@ export abstract class TransactionsRepository {
     userId: string,
     search: AmountSearch,
   ): Promise<Transaction[]>;
+  /** This user's rows of the source in the window not marked as own transfers, oldest first. */
+  abstract findUnmarked(
+    userId: string,
+    search: WindowSearch,
+  ): Promise<StoredTransaction[]>;
   /** Which of these row hashes this user already has. */
   abstract existingImportHashes(
     userId: string,

@@ -80,6 +80,8 @@ interface Summary {
   readonly duplicates: number;
   /** P2P trades matched with their payment. */
   readonly linked: number;
+  /** Moves between own cards marked as transfers. */
+  readonly transfers: number;
   readonly failed: number;
 }
 
@@ -150,6 +152,12 @@ const plural = (n: number, one: string, many = `${one}s`) =>
             counted as income or spending.
           </p>
         }
+        @if (s.transfers > 0) {
+          <p>
+            Found {{ plural(s.transfers, 'transfer') }} between your own cards:
+            marked as own transfers, not counted as spending or income.
+          </p>
+        }
         @if (s.failed > 0) {
           <p class="error">
             {{ plural(s.failed, 'file') }} failed: see below, then try again.
@@ -213,6 +221,9 @@ const plural = (n: number, one: string, many = `${one}s`) =>
                   }
                   @if (r.linked) {
                     · {{ plural(r.linked, 'P2P trade') }} matched
+                  }
+                  @if (r.transfers) {
+                    · {{ plural(r.transfers, 'own transfer') }} found
                   }
                 </p>
               }
@@ -623,6 +634,7 @@ export class ImportPage {
     let orders = 0;
     let duplicates = 0;
     let linked = 0;
+    let transfers = 0;
     let failed = 0;
     for (const item of queue) {
       const preview = this.previewOf(item);
@@ -638,6 +650,7 @@ export class ImportPage {
         else inserted += result.inserted;
         duplicates += result.duplicates;
         linked += result.linked ?? 0;
+        transfers += result.transfers ?? 0;
         this.patch(item.id, { state: { kind: 'imported', preview, result } });
       } catch (e) {
         failed++;
@@ -653,6 +666,7 @@ export class ImportPage {
       orders,
       duplicates,
       linked,
+      transfers,
       failed,
     });
   }

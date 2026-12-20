@@ -38,6 +38,9 @@ function asUser(repo: TransactionsRepository, userId: string) {
     createImported: (
       rows: Parameters<TransactionsRepository['createImported']>[1],
     ) => repo.createImported(userId, rows),
+    findUnmarked: (
+      search: Parameters<TransactionsRepository['findUnmarked']>[1],
+    ) => repo.findUnmarked(userId, search),
     listRules: () => repo.listRules(userId),
     saveRule: (
       description: string,
@@ -374,6 +377,39 @@ export function transactionsRepositoryContract(
         await expect(repo.months()).resolves.toEqual(['2026-02', '2025-12']);
         await expect(repo.countByDescription('Silpo')).resolves.toBe(2);
         await expect(repo.countByDescription('Sil')).resolves.toBe(0);
+      });
+    });
+
+    describe('findUnmarked', () => {
+      it("returns the source's rows in the window that are not transfers, with their hash, oldest first", async () => {
+        await repo.createImported([
+          { ...tx({ bookedAt: '2026-11-15T12:00:05.000Z' }), importHash: 'b' },
+          { ...tx({ bookedAt: '2026-11-15T12:00:00.000Z' }), importHash: 'a' },
+          {
+            ...tx({ bookedAt: '2026-11-15T12:00:01.000Z', isTransfer: true }),
+            importHash: 'marked',
+          },
+          {
+            ...tx({ bookedAt: '2026-11-15T12:00:02.000Z', source: 'wise' }),
+            importHash: 'wise',
+          },
+          {
+            ...tx({ bookedAt: '2026-11-15T12:10:00.000Z' }),
+            importHash: 'late',
+          },
+        ]);
+        const cash = await repo.create(
+          tx({ bookedAt: '2026-11-15T12:00:03.000Z' }),
+        );
+        await other.createImported([{ ...tx(), importHash: 'other' }]);
+
+        const found = await repo.findUnmarked({
+          source: 'monobank',
+          from: '2026-11-15T12:00:00.000Z',
+          to: '2026-11-15T12:00:05.000Z',
+        });
+        expect(found.map((t) => t.importHash)).toEqual(['a', null, 'b']);
+        expect(found[1].id).toBe(cash.id);
       });
     });
 

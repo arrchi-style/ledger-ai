@@ -283,6 +283,92 @@ describe('ImportsService', () => {
     });
   });
 
+  describe('Monobank cards together', () => {
+    const file = (name: string) =>
+      readFileSync(join(__dirname, 'parsers/fixtures', name));
+    // Black card in Ukrainian: buys 100 USD at 10:05 and sends 2 000 UAH to the white card.
+    const black = file('monobank-uk.csv');
+    // Dollar card in English: the 100 USD arrive at 10:05.
+    const usd = file('monobank-en-usd.csv');
+    const ukHeader = black.toString('utf8').split('\n')[0];
+    const white = Buffer.from(
+      `${ukHeader}\n"15.11.2026 12:00:00","З чорної картки","4829","2000.00","2000.00","UAH","—","—","—","2500.00"\n"15.11.2026 13:00:00","АТБ","5411","-120.00","-120.00","UAH","—","—","—","2380.00"\n`,
+    );
+    const byDescription = async (description: string) =>
+      (await repository.search({ ...all, query: description })).items;
+
+    it('prices a dollar card at the NBU rate and keeps the merchant currency', async () => {
+      await service.commit(USER, 'monobank', usd);
+      const [warung] = await byDescription('Warung');
+      // 10.00 USD × 40 = 400.00 UAH; what the warung charged stays in IDR.
+      expect(warung).toMatchObject({
+        amountUahMinor: -40_000,
+        amount: { amountMinor: -16_500_000, currency: 'IDR' },
+        category: 'restaurants',
+      });
+    });
+
+    it('marks buying dollars and black → white as own transfers, in any import order', async () => {
+      await expect(
+        service.commit(USER, 'monobank', usd),
+      ).resolves.not.toHaveProperty('transfers');
+      await expect(
+        service.commit(USER, 'monobank', black),
+      ).resolves.toMatchObject({
+        transfers: 1,
+      });
+      await expect(
+        service.commit(USER, 'monobank', white),
+      ).resolves.toMatchObject({
+        transfers: 1,
+      });
+
+      const exchange = await byDescription('Купівля валюти');
+      expect(exchange).toHaveLength(2);
+      expect(exchange).toEqual([
+        expect.objectContaining({ isTransfer: true, category: 'transfers' }),
+        expect.objectContaining({ isTransfer: true, category: 'transfers' }),
+      ]);
+      expect((await byDescription('На білу картку'))[0].isTransfer).toBe(true);
+      expect((await byDescription('З чорної картки'))[0].isTransfer).toBe(true);
+      expect((await byDescription('АТБ'))[0].isTransfer).toBe(false);
+    });
+
+    it('leaves a pair the user unmarked alone on a re-import', async () => {
+      await service.commit(USER, 'monobank', black);
+      await service.commit(USER, 'monobank', white);
+      const [sent] = await byDescription('На білу картку');
+      const [received] = await byDescription('З чорної картки');
+      for (const t of [sent, received])
+        await repository.update(USER, t.id, {
+          isTransfer: false,
+          category: 'other',
+        });
+
+      const again = await service.commit(USER, 'monobank', white);
+      expect(again).toMatchObject({ inserted: 0 });
+      expect(again).not.toHaveProperty('transfers');
+      expect((await byDescription('З чорної картки'))[0].isTransfer).toBe(
+        false,
+      );
+    });
+
+    it('lets a rule saying "not a transfer" win', async () => {
+      await repository.saveRule(USER, 'З чорної картки', { isTransfer: false });
+      await service.commit(USER, 'monobank', black);
+      await expect(
+        service.commit(USER, 'monobank', white),
+      ).resolves.not.toHaveProperty('transfers');
+    });
+
+    it("never pairs with another user's card", async () => {
+      await service.commit('bob', 'monobank', black);
+      await expect(
+        service.commit(USER, 'monobank', white),
+      ).resolves.not.toHaveProperty('transfers');
+    });
+  });
+
   describe('Binance P2P order history', () => {
     const fixtures = (name: string) =>
       readFileSync(join(__dirname, 'parsers/fixtures', name));

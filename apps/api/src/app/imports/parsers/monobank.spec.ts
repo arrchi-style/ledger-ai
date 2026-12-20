@@ -10,6 +10,35 @@ const fixture = readFileSync(
 );
 const HEADER = fixture.slice(0, fixture.indexOf('\n'));
 
+describe('parseMonobankCsv in Ukrainian', () => {
+  const uk = readFileSync(join(__dirname, 'fixtures/monobank-uk.csv'), 'utf8');
+
+  it('reads the Ukrainian export the same way', () => {
+    const { rows, errors } = parseMonobankCsv(uk);
+    expect(errors).toEqual([]);
+    expect(rows).toHaveLength(4);
+    expect(rows[1]).toMatchObject({
+      bookedAt: '2026-11-15T18:30:12.000Z',
+      description: 'Сільпо',
+      amount: { amountMinor: -84_520, currency: 'UAH' },
+      amountUahMinor: -84_520,
+      balanceMinor: 1_824_530,
+      category: 'groceries',
+    });
+    expect(rows[3].amount).toEqual({
+      amountMinor: -41_310_000,
+      currency: 'IDR',
+    });
+  });
+
+  it('takes "Дата i час" with a Latin i or a Cyrillic і, and a comma before the currency', () => {
+    const cyrillic = uk
+      .replace('Дата i час', 'Дата і час')
+      .replace('картки (UAH)', 'картки, (UAH)');
+    expect(parseMonobankCsv(cyrillic).rows).toHaveLength(4);
+  });
+});
+
 describe('parseMonobankCsv', () => {
   const { rows, errors } = parseMonobankCsv(fixture);
 
@@ -139,11 +168,38 @@ describe('parseMonobankCsv', () => {
     });
   });
 
-  it('rejects a USD card statement until NBU rates exist', () => {
-    const usd = HEADER.replace('(UAH)', '(USD)');
-    expect(parseMonobankCsv(usd).errors).toEqual([
-      { line: 1, reason: 'only UAH card statements are supported for now' },
-    ]);
+  it('leaves a USD card row to be priced at the NBU rate: the card amount, not the merchant one', () => {
+    const usd = parseMonobankCsv(
+      readFileSync(join(__dirname, 'fixtures/monobank-en-usd.csv'), 'utf8'),
+    );
+    expect(usd.errors).toEqual([]);
+    expect(usd.rows[0]).toMatchObject({
+      amount: { amountMinor: -16_500_000, currency: 'IDR' },
+      amountUahMinor: null,
+      priceIn: { amountMinor: -1000, currency: 'USD' },
+      balanceMinor: 9000,
+      category: 'restaurants',
+    });
+    // The sign of the card amount decides money in: the exchange is income until it is matched.
+    expect(usd.rows[1]).toMatchObject({
+      amountUahMinor: null,
+      priceIn: { amountMinor: 10_000, currency: 'USD' },
+    });
+  });
+
+  it('keeps the hashes of UAH rows as they were, and gives card currency rows their own', () => {
+    expect(rows[0].priceIn).toBeUndefined();
+    const usdRow = {
+      ...rows[0],
+      amountUahMinor: null,
+      priceIn: { amountMinor: -1, currency: 'USD' },
+    };
+    expect(rowHash('monobank', usdRow)).not.toBe(rowHash('monobank', rows[0]));
+  });
+
+  it('refuses a card currency that is not a currency code', () => {
+    const bad = HEADER.replace('(UAH)', '(U5D)');
+    expect(parseMonobankCsv(bad).errors[0].reason).toMatch(/not a Monobank/);
   });
 
   it('handles an empty file', () => {

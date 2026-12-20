@@ -16,6 +16,8 @@ function reasonOf(text: string): string {
 describe('detectSource', () => {
   it.each([
     ['monobank-en.csv', 'monobank'],
+    ['monobank-uk.csv', 'monobank'],
+    ['monobank-en-usd.csv', 'monobank'],
     ['wise-usd-fees-included.csv', 'wise'],
     ['wise-idr-fees-separate.csv', 'wise'],
     ['binance-uk.csv', 'binance'],

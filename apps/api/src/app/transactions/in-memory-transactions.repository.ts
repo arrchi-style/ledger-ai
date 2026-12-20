@@ -12,6 +12,8 @@ import {
 import { randomUUID } from 'node:crypto';
 import {
   AmountSearch,
+  StoredTransaction,
+  WindowSearch,
   CategoryTotal,
   ImportedTransaction,
   NewTransaction,
@@ -189,6 +191,29 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
           at <= to
         );
       })
+      .sort(
+        (a, b) =>
+          a.bookedAt.localeCompare(b.bookedAt) || (a.id < b.id ? -1 : 1),
+      );
+  }
+
+  async findUnmarked(
+    userId: string,
+    s: WindowSearch,
+  ): Promise<StoredTransaction[]> {
+    const [from, to] = [Date.parse(s.from), Date.parse(s.to)];
+    return this.rows
+      .filter(({ userId: owner, transaction: t }) => {
+        const at = Date.parse(t.bookedAt);
+        return (
+          owner === userId &&
+          t.source === s.source &&
+          !t.isTransfer &&
+          at >= from &&
+          at <= to
+        );
+      })
+      .map(({ transaction, importHash }) => ({ ...transaction, importHash }))
       .sort(
         (a, b) =>
           a.bookedAt.localeCompare(b.bookedAt) || (a.id < b.id ? -1 : 1),
