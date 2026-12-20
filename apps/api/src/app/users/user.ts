@@ -1,3 +1,5 @@
+import type { Locale } from '@ledger-ai/shared/models';
+
 export interface User {
   readonly id: string;
   /** Lowercased. */
@@ -5,6 +7,8 @@ export interface User {
   readonly passwordHash: string | null;
   readonly googleSub: string | null;
   readonly isDemo: boolean;
+  /** The language picked in the web app; null (or absent) until one is picked. */
+  readonly locale?: Locale | null;
 }
 
 export interface NewUser {

@@ -33,19 +33,19 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   host: { class: 'auth-page' },
   template: `
     <div class="auth-card">
-      <h1>Create an account</h1>
-      <p class="note">
+      <h1 i18n>Create an account</h1>
+      <p class="note" i18n>
         Sign-up is by invitation: use the email you were invited with.
       </p>
 
       <form [formGroup]="form" (ngSubmit)="submit()">
         <label class="field">
-          <span>Email</span>
+          <span i18n>Email</span>
           <input type="email" formControlName="email" autocomplete="email" />
         </label>
 
         <label class="field">
-          <span>Password (at least {{ minLength }} characters)</span>
+          <span i18n>Password (at least {{ minLength }} characters)</span>
           <input
             type="password"
             formControlName="password"
@@ -54,7 +54,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
         </label>
 
         <label class="field">
-          <span>Repeat password</span>
+          <span i18n>Repeat password</span>
           <input
             type="password"
             formControlName="confirm"
@@ -67,11 +67,17 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
         }
 
         <button type="submit" class="primary" [disabled]="pending()">
-          {{ pending() ? 'Creating…' : 'Create account' }}
+          @if (pending()) {
+            <ng-container i18n>Creating…</ng-container>
+          } @else {
+            <ng-container i18n>Create account</ng-container>
+          }
         </button>
       </form>
 
-      <p class="note">Have an account? <a routerLink="/login">Sign in</a></p>
+      <p class="note" i18n>
+        Have an account? <a routerLink="/login">Sign in</a>
+      </p>
     </div>
   `,
 })
@@ -97,13 +103,13 @@ export class RegisterPage {
 
   protected submit(): void {
     const { email, password } = this.form.controls;
-    if (email.invalid) return this.error.set('Enter a valid email.');
+    if (email.invalid) return this.error.set($localize`Enter a valid email.`);
     if (password.invalid)
       return this.error.set(
-        `The password needs at least ${MIN_PASSWORD_LENGTH} characters.`,
+        $localize`The password needs at least ${MIN_PASSWORD_LENGTH}:min: characters.`,
       );
     if (this.form.hasError('mismatch'))
-      return this.error.set('The passwords do not match.');
+      return this.error.set($localize`The passwords do not match.`);
 
     this.pending.set(true);
     this.error.set(null);

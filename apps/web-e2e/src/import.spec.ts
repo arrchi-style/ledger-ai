@@ -27,7 +27,7 @@ test.describe('statement import', () => {
     await page.getByLabel('Statements (CSV)').setInputFiles(statement);
 
     await expect(
-      page.getByText(/1 new · 1 already imported · 0 errors/),
+      page.getByText(/New: 1 · already imported: 1 · errors: 0/),
     ).toBeVisible();
     await page.getByText('Show 2 rows').click();
     await expect(
@@ -56,13 +56,13 @@ test.describe('statement import', () => {
     ).toContainText('Monobank statement');
     await expect(
       page.getByRole('listitem', { name: 'wise-usd.csv' }),
-    ).toContainText('1 new');
+    ).toContainText('New: 1');
 
     await page
       .getByRole('button', { name: 'Import 2 new rows from 2 files' })
       .click();
     await expect(page.getByRole('status')).toContainText(
-      /Imported 2 rows\s*from 2 files/,
+      /Imported 2 rows\s*from\s*2 files/,
     );
     await expect(page.getByText('✓ Imported 1 row')).toHaveCount(2);
   });

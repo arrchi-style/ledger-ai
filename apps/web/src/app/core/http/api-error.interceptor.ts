@@ -40,17 +40,17 @@ function serverMessage(error: HttpErrorResponse): string | null {
 
 function messageFor(error: HttpErrorResponse): string {
   if (error.status === 0)
-    return 'No connection to the server. Check your internet and try again.';
+    return $localize`No connection to the server. Check your internet and try again.`;
   if (error.status === 401)
-    return 'Your session has expired. Please sign in again.';
+    return $localize`Your session has expired. Please sign in again.`;
   // A 403 from this API says why ("The demo is read-only", "Sign-up is by invitation only"):
   // keep that reason, fall back to a generic text only when there is none.
   if (error.status === 403)
-    return serverMessage(error) ?? 'You do not have access to this.';
-  if (error.status === 404) return 'Not found.';
+    return serverMessage(error) ?? $localize`You do not have access to this.`;
+  if (error.status === 404) return $localize`Not found.`;
   if (error.status >= 500)
-    return 'The server is having trouble. Please try again later.';
-  return serverMessage(error) ?? 'Something went wrong.';
+    return $localize`The server is having trouble. Please try again later.`;
+  return serverMessage(error) ?? $localize`Something went wrong.`;
 }
 
 /**

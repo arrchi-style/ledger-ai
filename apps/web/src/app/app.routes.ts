@@ -5,21 +5,21 @@ export const appRoutes: Route[] = [
   { path: '', pathMatch: 'full', redirectTo: 'transactions' },
   {
     path: 'login',
-    title: 'Sign in · Ledger AI',
+    title: $localize`Sign in · Ledger AI`,
     canActivate: [guestGuard],
     loadComponent: () =>
       import('./features/login/login-page').then((m) => m.LoginPage),
   },
   {
     path: 'register',
-    title: 'Create an account · Ledger AI',
+    title: $localize`Create an account · Ledger AI`,
     canActivate: [guestGuard],
     loadComponent: () =>
       import('./features/login/register-page').then((m) => m.RegisterPage),
   },
   {
     path: 'transactions',
-    title: 'Transactions · Ledger AI',
+    title: $localize`Transactions · Ledger AI`,
     canActivate: [authGuard],
     loadComponent: () =>
       import('./features/transactions/transactions-page').then(
@@ -28,14 +28,14 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'import',
-    title: 'Import · Ledger AI',
+    title: $localize`Import · Ledger AI`,
     canActivate: [authGuard, notDemoGuard],
     loadComponent: () =>
       import('./features/import/import-page').then((m) => m.ImportPage),
   },
   {
     path: 'rules',
-    title: 'Rules · Ledger AI',
+    title: $localize`Rules · Ledger AI`,
     canActivate: [authGuard, notDemoGuard],
     loadComponent: () =>
       import('./features/rules/rules-page').then((m) => m.RulesPage),

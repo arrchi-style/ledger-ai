@@ -1,19 +1,36 @@
 <header>
   <a class="brand" routerLink="/">Ledger <span>AI</span></a>
-  @if (auth.isAuthenticated()) {
-  <nav aria-label="Main">
-    <a routerLink="/transactions" routerLinkActive="active">Transactions</a>
-    @if (!auth.isDemo()) {
-    <a routerLink="/import" routerLinkActive="active">Import</a>
-    <a routerLink="/rules" routerLinkActive="active">Rules</a>
+  <div class="end">
+    @if (auth.isAuthenticated()) {
+    <nav aria-label="Main" i18n-aria-label>
+      <a routerLink="/transactions" routerLinkActive="active" i18n
+        >Transactions</a
+      >
+      @if (!auth.isDemo()) {
+      <a routerLink="/import" routerLinkActive="active" i18n>Import</a>
+      <a routerLink="/rules" routerLinkActive="active" i18n>Rules</a>
+      }
+      <button type="button" class="link" (click)="auth.logout()" i18n>
+        Sign out
+      </button>
+    </nav>
     }
-    <button type="button" class="link" (click)="auth.logout()">Sign out</button>
-  </nav>
-  }
+    <!-- each language named in itself, so it is found by someone who cannot read the other -->
+    @if (other(); as lang) {
+    <a
+      class="link lang"
+      [href]="locale.hrefIn(lang.id)"
+      [attr.lang]="lang.id"
+      [attr.hreflang]="lang.id"
+      (click)="$event.preventDefault(); switchTo(lang.id)"
+      >{{ lang.name }}</a
+    >
+    }
+  </div>
 </header>
 
 @if (auth.isDemo()) {
-<p class="demo-banner" role="note">
+<p class="demo-banner" role="note" i18n>
   Demo: sample data, read-only.
   <button type="button" class="link" (click)="auth.logout()">
     Sign in or create an account

@@ -1,3 +1,4 @@
+import type { Locale } from '@ledger-ai/shared/models';
 import {
   CanActivate,
   ExecutionContext,
@@ -15,6 +16,8 @@ export interface JwtPayload {
   email: string;
   /** The read-only showcase account. */
   demo: boolean;
+  /** The language picked in the web app, when one is. */
+  locale?: Locale;
 }
 
 /** Requests that only read. Everything else changes data or uploads a file. */

@@ -150,7 +150,7 @@ export const TransactionsStore = signalStore(
                 patchState(store, {
                   status: 'error',
                   refreshing: false,
-                  error: 'Could not load transactions.',
+                  error: $localize`Could not load transactions.`,
                 });
                 return EMPTY;
               }),
@@ -204,7 +204,7 @@ export const TransactionsStore = signalStore(
                 catchError(() => {
                   patchState(store, {
                     status: 'error',
-                    error: 'Could not load transactions.',
+                    error: $localize`Could not load transactions.`,
                   });
                   return EMPTY;
                 }),
@@ -275,14 +275,14 @@ export const TransactionsStore = signalStore(
                           category: rule.category ?? t.category,
                           isTransfer: rule.isTransfer ?? t.isTransfer,
                         }),
-                        text: `Rule saved: ${updated} ${updated === 1 ? 'transaction' : 'transactions'} updated.`,
+                        text: $localize`Rule saved. Transactions updated: ${updated}:count:.`,
                       })),
                     )
                 : repository.update(transaction.id, change).pipe(
                     map((saved) => ({
                       matches: (t: Transaction) => t.id === saved.id,
                       apply: (): Transaction => saved,
-                      text: 'Saved.',
+                      text: $localize`Saved.`,
                     })),
                   )
               ).pipe(
@@ -299,7 +299,7 @@ export const TransactionsStore = signalStore(
                 catchError(() => {
                   patchState(store, {
                     editMessage: {
-                      text: 'Could not save the change.',
+                      text: $localize`Could not save the change.`,
                       error: true,
                     },
                   });

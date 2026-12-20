@@ -1,10 +1,20 @@
+import { LOCALE_ID } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { MoneyPipe } from './money.pipe';
 
 // Intl separates groups with (narrow) no-break spaces; \s matches them, so asserts stay readable.
 const normalize = (value: string) => value.replace(/\s/g, ' ');
 
+function pipeFor(locale: string): MoneyPipe {
+  TestBed.configureTestingModule({
+    providers: [{ provide: LOCALE_ID, useValue: locale }],
+  });
+  return TestBed.runInInjectionContext(() => new MoneyPipe());
+}
+
 describe('MoneyPipe', () => {
-  const pipe = new MoneyPipe();
+  let pipe: MoneyPipe;
+  beforeEach(() => (pipe = pipeFor('uk')));
 
   it('formats kopecks as hryvnias', () => {
     // The symbol depends on the ICU version ("грн" or "₴"), so assert the number and sign only.
@@ -21,6 +31,13 @@ describe('MoneyPipe', () => {
     // 150 000 IDR in minor units (1/100); Intl picks the code or symbol for the locale.
     expect(normalize(pipe.transform(-15_000_000, 'IDR'))).toMatch(
       /^-150 000(,00)? (IDR|Rp)$/,
+    );
+  });
+
+  it('follows the language of the build', () => {
+    TestBed.resetTestingModule();
+    expect(normalize(pipeFor('en').transform(-128_450, 'UAH'))).toMatch(
+      /^-(UAH|₴) ?1,284\.50$/,
     );
   });
 });

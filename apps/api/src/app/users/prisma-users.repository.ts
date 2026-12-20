@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
+import { isLocale, type Locale } from '@ledger-ai/shared/models';
 import { PrismaService } from '../prisma/prisma.service';
 import type { NewUser, User } from './user';
 import { UserExistsError, UsersRepository } from './users.repository';
@@ -10,7 +11,17 @@ const columns = {
   passwordHash: true,
   googleSub: true,
   isDemo: true,
+  locale: true,
 } as const;
+
+type Row = Omit<User, 'locale'> & { locale: string | null };
+
+/** The column is TEXT with a CHECK, so anything else is not expected; read it as "not picked". */
+const toUser = (row: Row): User => ({
+  ...row,
+  locale: isLocale(row.locale) ? row.locale : null,
+});
+const toUserOrNull = (row: Row | null): User | null => row && toUser(row);
 
 @Injectable()
 export class PrismaUsersRepository extends UsersRepository {
@@ -19,30 +30,34 @@ export class PrismaUsersRepository extends UsersRepository {
   }
 
   findById(id: string): Promise<User | null> {
-    return this.prisma.user.findUnique({ where: { id }, select: columns });
+    return this.prisma.user
+      .findUnique({ where: { id }, select: columns })
+      .then(toUserOrNull);
   }
 
   findByEmail(email: string): Promise<User | null> {
-    return this.prisma.user.findUnique({ where: { email }, select: columns });
+    return this.prisma.user
+      .findUnique({ where: { email }, select: columns })
+      .then(toUserOrNull);
   }
 
   findByGoogleSub(googleSub: string): Promise<User | null> {
-    return this.prisma.user.findUnique({
-      where: { googleSub },
-      select: columns,
-    });
+    return this.prisma.user
+      .findUnique({ where: { googleSub }, select: columns })
+      .then(toUserOrNull);
   }
 
   findDemo(): Promise<User | null> {
-    return this.prisma.user.findFirst({
-      where: { isDemo: true },
-      select: columns,
-    });
+    return this.prisma.user
+      .findFirst({ where: { isDemo: true }, select: columns })
+      .then(toUserOrNull);
   }
 
   async create(user: NewUser): Promise<User> {
     try {
-      return await this.prisma.user.create({ data: user, select: columns });
+      return toUser(
+        await this.prisma.user.create({ data: user, select: columns }),
+      );
     } catch (e) {
       // P2002: unique constraint violation (email or google_sub taken).
       if (
@@ -55,10 +70,12 @@ export class PrismaUsersRepository extends UsersRepository {
   }
 
   linkGoogle(id: string, googleSub: string): Promise<User> {
-    return this.prisma.user.update({
-      where: { id },
-      data: { googleSub },
-      select: columns,
-    });
+    return this.prisma.user
+      .update({ where: { id }, data: { googleSub }, select: columns })
+      .then(toUser);
+  }
+
+  async setLocale(id: string, locale: Locale): Promise<void> {
+    await this.prisma.user.update({ where: { id }, data: { locale } });
   }
 }

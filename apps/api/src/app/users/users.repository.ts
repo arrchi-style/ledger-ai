@@ -1,3 +1,4 @@
+import type { Locale } from '@ledger-ai/shared/models';
 import type { NewUser, User } from './user';
 
 /** Thrown by create() when the email (or Google account) is already registered. */
@@ -16,4 +17,5 @@ export abstract class UsersRepository {
   abstract create(user: NewUser): Promise<User>;
   abstract linkGoogle(id: string, sub: string): Promise<User>;
   abstract findDemo(): Promise<User | null>;
+  abstract setLocale(id: string, locale: Locale): Promise<void>;
 }

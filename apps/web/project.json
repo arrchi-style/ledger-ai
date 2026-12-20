@@ -4,6 +4,18 @@
   "projectType": "application",
   "prefix": "la",
   "sourceRoot": "apps/web/src",
+  "i18n": {
+    "sourceLocale": {
+      "code": "en",
+      "subPath": ""
+    },
+    "locales": {
+      "uk": {
+        "translation": "apps/web/src/locale/messages.uk.xlf",
+        "subPath": "uk"
+      }
+    }
+  },
   "tags": ["scope:web", "type:app"],
   "targets": {
     "build": {
@@ -21,7 +33,10 @@
             "input": "apps/web/public"
           }
         ],
-        "styles": ["apps/web/src/styles.scss"]
+        "styles": ["apps/web/src/styles.scss"],
+        "polyfills": ["@angular/localize/init"],
+        "localize": true,
+        "i18nMissingTranslation": "error"
       },
       "configurations": {
         "production": {
@@ -42,7 +57,14 @@
         "development": {
           "optimization": false,
           "extractLicenses": false,
-          "sourceMap": true
+          "sourceMap": true,
+          "localize": false
+        },
+        "development-uk": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "localize": ["uk"]
         }
       }
     },
@@ -63,6 +85,9 @@
         },
         "development": {
           "buildTarget": "web:build:development"
+        },
+        "development-uk": {
+          "buildTarget": "web:build:development-uk"
         }
       },
       "dependsOn": ["api:serve"]
@@ -85,6 +110,14 @@
         "port": 4200,
         "staticFilePath": "dist/apps/web/browser",
         "spa": true
+      }
+    },
+    "extract-i18n": {
+      "executor": "@angular/build:extract-i18n",
+      "options": {
+        "buildTarget": "web:build",
+        "outputPath": "apps/web/src/locale",
+        "format": "xlf2"
       }
     }
   }

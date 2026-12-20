@@ -24,7 +24,7 @@ test.describe('editing transactions', () => {
     await editor.getByRole('button', { name: 'Save' }).click();
 
     await expect(page.getByRole('status')).toHaveText(
-      'Rule saved: 2 transactions updated.',
+      'Rule saved. Transactions updated: 2.',
     );
     await expect(uklon.first()).toContainText('Travel');
     await expect(editor).toHaveCount(0);

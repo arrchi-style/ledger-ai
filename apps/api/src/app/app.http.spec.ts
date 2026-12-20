@@ -126,6 +126,38 @@ describe('API (HTTP, in-memory storage)', () => {
       .expect(403);
   });
 
+  it('saves the language picked, and the next sign-in token carries it', async () => {
+    const payload = (token: string) =>
+      JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString());
+    const first = await register('alice@test.local');
+    expect(payload(first).locale).toBeUndefined(); // not picked yet
+
+    await http()
+      .patch('/auth/me')
+      .set(bearer(first))
+      .send({ locale: 'de' })
+      .expect(400);
+    await http()
+      .patch('/auth/me')
+      .set(bearer(first))
+      .send({ locale: 'uk' })
+      .expect(204);
+
+    const { body } = await http()
+      .post('/auth/login')
+      .send({ email: 'alice@test.local', password: 'long enough pw' })
+      .expect(200);
+    expect(payload(body.accessToken).locale).toBe('uk');
+
+    // The demo stays read-only: its language lives in the browser only.
+    const demo = (await http().post('/auth/demo').expect(200)).body.accessToken;
+    await http()
+      .patch('/auth/me')
+      .set(bearer(demo))
+      .send({ locale: 'uk' })
+      .expect(403);
+  });
+
   it('serves the period picker, a period summary and the description count', async () => {
     const { body } = await http().post('/auth/demo').expect(200);
     const demo = bearer(body.accessToken);

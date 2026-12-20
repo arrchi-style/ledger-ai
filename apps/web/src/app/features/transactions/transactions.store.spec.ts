@@ -267,7 +267,7 @@ describe('TransactionsStore edits', () => {
       byId('c').isTransfer,
     ]).toEqual([true, true, false]);
     expect(store.editMessage()?.text).toBe(
-      'Rule saved: 2 transactions updated.',
+      'Rule saved. Transactions updated: 2.',
     );
   });
 

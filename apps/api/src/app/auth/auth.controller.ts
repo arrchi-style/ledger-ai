@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Patch,
   Post,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
@@ -13,6 +14,7 @@ import { CurrentUser } from './current-user.decorator';
 import { GoogleLoginDto } from './dto/google-login.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { UpdateMeDto } from './dto/update-me.dto';
 import type { JwtPayload } from './jwt-auth.guard';
 import { Public } from './public.decorator';
 
@@ -68,5 +70,19 @@ export class AuthController {
   @Get('me')
   me(@CurrentUser() user: JwtPayload) {
     return user;
+  }
+
+  /**
+   * Saves the language picked in the web app, so a sign-in on another device opens in it (the
+   * next token carries it). Not for the demo: the guard keeps it read-only.
+   */
+  @ApiBearerAuth()
+  @Patch('me')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async updateMe(
+    @CurrentUser() user: JwtPayload,
+    @Body() { locale }: UpdateMeDto,
+  ): Promise<void> {
+    await this.auth.setLocale(user.sub, locale);
   }
 }

@@ -17,6 +17,7 @@ import {
   type Transaction,
 } from '@ledger-ai/shared/models';
 import type { TransactionEdit } from './transactions.store';
+import { CATEGORY_LABELS } from '../../shared/labels';
 
 /**
  * Inline editor for one row: category, "own transfer", and whether to remember it as a rule.
@@ -31,14 +32,14 @@ import type { TransactionEdit } from './transactions.store';
       (keydown.escape)="cancelled.emit()"
     >
       <label>
-        Category
+        <span i18n>Category</span>
         <select
           #categorySelect
           (change)="category.set($any($event.target).value)"
         >
           @for (id of categoryIds; track id) {
             <option [value]="id" [selected]="id === category()">
-              {{ categories[id].icon }} {{ categories[id].label }}
+              {{ categories[id].icon }} {{ categoryLabels[id] }}
             </option>
           }
         </select>
@@ -50,7 +51,7 @@ import type { TransactionEdit } from './transactions.store';
           [checked]="isTransfer()"
           (change)="isTransfer.set($any($event.target).checked)"
         />
-        Own transfer — between my accounts, not spending
+        <span i18n>Own transfer — between my accounts, not spending</span>
       </label>
 
       <label class="check">
@@ -60,16 +61,18 @@ import type { TransactionEdit } from './transactions.store';
           (change)="applyToAll.set($any($event.target).checked)"
         />
         @if (sameCount() > 1) {
-          Apply to all {{ sameCount() }} with this description and to future
-          imports
+          <span i18n
+            >Apply to all {{ sameCount() }} with this description and to future
+            imports</span
+          >
         } @else {
-          Apply to future imports with this description too
+          <span i18n>Apply to future imports with this description too</span>
         }
       </label>
 
       <div class="actions">
-        <button type="submit" [disabled]="!changed()">Save</button>
-        <button type="button" (click)="cancelled.emit()">Cancel</button>
+        <button type="submit" [disabled]="!changed()" i18n>Save</button>
+        <button type="button" (click)="cancelled.emit()" i18n>Cancel</button>
       </div>
     </form>
   `,
@@ -109,6 +112,7 @@ export class TransactionEditor {
   readonly cancelled = output<void>();
 
   protected readonly categories = CATEGORIES;
+  protected readonly categoryLabels = CATEGORY_LABELS;
   protected readonly categoryIds = CATEGORY_IDS;
 
   // linkedSignal: starts from the row's values, then the user changes it locally.

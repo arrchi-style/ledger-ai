@@ -1,0 +1,1275 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en">
+  <file id="ngi18n" original="ng.template">
+    <unit id="3815928829326879804">
+      <notes>
+        <note category="location">apps/web/src/app/app.html:5</note>
+      </notes>
+      <segment>
+        <source>Main</source>
+      </segment>
+    </unit>
+    <unit id="2611475427610660053">
+      <notes>
+        <note category="location">apps/web/src/app/app.html:7,8</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page.ts:15,17</note>
+      </notes>
+      <segment>
+        <source>Transactions</source>
+      </segment>
+    </unit>
+    <unit id="1071721880474488785">
+      <notes>
+        <note category="location">apps/web/src/app/app.html:10,11</note>
+      </notes>
+      <segment>
+        <source>Import</source>
+      </segment>
+    </unit>
+    <unit id="4645345687322304891">
+      <notes>
+        <note category="location">apps/web/src/app/app.html:11,12</note>
+        <note category="location">apps/web/src/app/features/rules/rules-page.ts:21,22</note>
+      </notes>
+      <segment>
+        <source>Rules</source>
+      </segment>
+    </unit>
+    <unit id="3209433866980480523">
+      <notes>
+        <note category="location">apps/web/src/app/app.html:14,15</note>
+      </notes>
+      <segment>
+        <source> Sign out </source>
+      </segment>
+    </unit>
+    <unit id="1179456935614420961">
+      <notes>
+        <note category="location">apps/web/src/app/app.html:34,43</note>
+      </notes>
+      <segment>
+        <source> Demo: sample data, read-only. <pc id="0" equivStart="START_TAG_BUTTON" equivEnd="CLOSE_TAG_BUTTON" type="other" dispStart="&lt;button type=&quot;button&quot; class=&quot;link&quot; (click)=&quot;auth.logout()&quot;&gt;" dispEnd="&lt;/button&gt;"> Sign in or create an account </pc> to import your own statements.
+</source>
+      </segment>
+    </unit>
+    <unit id="2994205301435483330">
+      <notes>
+        <note category="location">apps/web/src/app/app.routes.ts:8</note>
+      </notes>
+      <segment>
+        <source>Sign in · Ledger AI</source>
+      </segment>
+    </unit>
+    <unit id="575757863859012706">
+      <notes>
+        <note category="location">apps/web/src/app/app.routes.ts:15</note>
+      </notes>
+      <segment>
+        <source>Create an account · Ledger AI</source>
+      </segment>
+    </unit>
+    <unit id="2479033809078827588">
+      <notes>
+        <note category="location">apps/web/src/app/app.routes.ts:22</note>
+      </notes>
+      <segment>
+        <source>Transactions · Ledger AI</source>
+      </segment>
+    </unit>
+    <unit id="1178708492362135612">
+      <notes>
+        <note category="location">apps/web/src/app/app.routes.ts:31</note>
+      </notes>
+      <segment>
+        <source>Import · Ledger AI</source>
+      </segment>
+    </unit>
+    <unit id="9153936896475395853">
+      <notes>
+        <note category="location">apps/web/src/app/app.routes.ts:38</note>
+      </notes>
+      <segment>
+        <source>Rules · Ledger AI</source>
+      </segment>
+    </unit>
+    <unit id="6966245984615994947">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:43</note>
+      </notes>
+      <segment>
+        <source>No connection to the server. Check your internet and try again.</source>
+      </segment>
+    </unit>
+    <unit id="3239589020047044075">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:45</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:35,36</note>
+      </notes>
+      <segment>
+        <source>Your session has expired. Please sign in again.</source>
+      </segment>
+    </unit>
+    <unit id="9105107101531551303">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:49</note>
+      </notes>
+      <segment>
+        <source>You do not have access to this.</source>
+      </segment>
+    </unit>
+    <unit id="4288887368676845936">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:50</note>
+      </notes>
+      <segment>
+        <source>Not found.</source>
+      </segment>
+    </unit>
+    <unit id="3388034117814017188">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:52</note>
+      </notes>
+      <segment>
+        <source>The server is having trouble. Please try again later.</source>
+      </segment>
+    </unit>
+    <unit id="460799937634193265">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:53</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:828</note>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:9</note>
+      </notes>
+      <segment>
+        <source>Something went wrong.</source>
+      </segment>
+    </unit>
+    <unit id="4183059364667983132">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:97,98</note>
+      </notes>
+      <segment>
+        <source>Import statements</source>
+      </segment>
+    </unit>
+    <unit id="2639903601606042392">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:99,101</note>
+      </notes>
+      <segment>
+        <source> Files are read in memory on the server and never stored. The bank is recognized from each file. Rows that are already imported are skipped, so importing the same file twice is safe. </source>
+      </segment>
+    </unit>
+    <unit id="8820051099512992735">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:115,116</note>
+      </notes>
+      <segment>
+        <source>Statements (CSV)</source>
+      </segment>
+    </unit>
+    <unit id="6938970859917497985">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:125,128</note>
+      </notes>
+      <segment>
+        <source>Pick or drop several files at once: Monobank, Wise (one file per currency), Binance. Up to <ph id="0" equiv="INTERPOLATION" disp="{{ maxFiles }}"/>.</source>
+      </segment>
+    </unit>
+    <unit id="1235749258065938558">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:141,145</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:148,155</note>
+      </notes>
+      <segment>
+        <source>Imported <ph id="0" equiv="ICU" disp="{s.inserted, plural, one {1 row} other {{{ s.inserted }} rows}
+              }" subFlows="3936497418027947776"/><ph id="1" equiv="ICU_1" disp="{s.files, plural, =1 {} other {&amp;ngsp;from {{ s.files }} files}
+              }" subFlows="4211225390480975547"/>.</source>
+      </segment>
+    </unit>
+    <unit id="477599769357255449">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:141,142</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:158,159</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:259,261</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {1 row} other {<ph id="0" equiv="INTERPOLATION"/> rows}}</source>
+      </segment>
+    </unit>
+    <unit id="3546059307789208637">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:142,143</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:152,153</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:164,165</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:411,413</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {} other {from <ph id="0" equiv="INTERPOLATION"/> files}}</source>
+      </segment>
+    </unit>
+    <unit id="2724783851013931597">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:148,150</note>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:160,162</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {1 P2P order} other {<ph id="0" equiv="INTERPOLATION"/> P2P orders}}</source>
+      </segment>
+    </unit>
+    <unit id="3581750770125357177">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:158,167</note>
+      </notes>
+      <segment>
+        <source>Imported <ph id="0" equiv="ICU" disp="{s.inserted, plural, one {1 row} other {{{ s.inserted }} rows}}" subFlows="3936497418027947776"/> and <ph id="1" equiv="ICU_1" disp="{s.orders, plural,
+                one {1 P2P order}
+                other {{{ s.orders }} P2P orders}
+
+              }" subFlows="1882066096054581984"/><ph id="2" equiv="ICU_2" disp="{s.files, plural, =1 {} other {&amp;ngsp;from {{ s.files }} files}
+              }" subFlows="4211225390480975547"/>.</source>
+      </segment>
+    </unit>
+    <unit id="2251623076486860302">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:170,172</note>
+      </notes>
+      <segment>
+        <source>Already imported, skipped: <ph id="0" equiv="INTERPOLATION" disp="{{ s.duplicates }}"/>.</source>
+      </segment>
+    </unit>
+    <unit id="5577911267970513809">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:174,181</note>
+      </notes>
+      <segment>
+        <source> <ph id="0" equiv="ICU" disp="{s.linked, plural,
+              one {Matched 1 P2P trade with its payment}
+              other {Matched {{ s.linked }} P2P trades with their payments}
+
+            }" subFlows="3847101407814564402"/>: no longer counted as income or spending. </source>
+      </segment>
+    </unit>
+    <unit id="1820115147645144763">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:174,176</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {Matched 1 P2P trade with its payment} other {Matched <ph id="0" equiv="INTERPOLATION"/> P2P trades with their payments}}</source>
+      </segment>
+    </unit>
+    <unit id="840398629812689613">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:183,189</note>
+      </notes>
+      <segment>
+        <source> <ph id="0" equiv="ICU" disp="{s.transfers, plural,
+              one {Found 1 transfer}
+              other {Found {{ s.transfers }} transfers}
+            }" subFlows="7450703267654824662"/> between your own cards: marked as own transfers, not counted as spending or income. </source>
+      </segment>
+    </unit>
+    <unit id="305934081991001907">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:183,185</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {Found 1 transfer} other {Found <ph id="0" equiv="INTERPOLATION"/> transfers}}</source>
+      </segment>
+    </unit>
+    <unit id="559436621770285565">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:193,200</note>
+      </notes>
+      <segment>
+        <source> <ph id="0" equiv="ICU" disp="{s.failed, plural,
+              one {1 file failed}
+              other {{{ s.failed }} files failed}
+
+            }" subFlows="7314116759092509517"/>: see below, then try again. </source>
+      </segment>
+    </unit>
+    <unit id="3782753868150894126">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:193,195</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {1 file failed} other {<ph id="0" equiv="INTERPOLATION"/> files failed}}</source>
+      </segment>
+    </unit>
+    <unit id="8099505291331410299">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:201,202</note>
+      </notes>
+      <segment>
+        <source>View transactions</source>
+      </segment>
+    </unit>
+    <unit id="6131208566724563584">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:203</note>
+      </notes>
+      <segment>
+        <source> Import more files </source>
+      </segment>
+    </unit>
+    <unit id="8212177249756365917">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:229</note>
+      </notes>
+      <segment>
+        <source> Remove </source>
+      </segment>
+    </unit>
+    <unit id="2525769111231094291">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:235,236</note>
+      </notes>
+      <segment>
+        <source>Reading…</source>
+      </segment>
+    </unit>
+    <unit id="1506945197392896757">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:243,246</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">New: <ph id="1" equiv="INTERPOLATION" disp="{{ p.newCount }}"/></pc> · already imported: <ph id="2" equiv="INTERPOLATION_1" disp="{{ p.duplicateCount }}"/> · errors: <ph id="3" equiv="INTERPOLATION_2" disp="{{ p.errors.length }}"/> </source>
+      </segment>
+    </unit>
+    <unit id="5468062085744410185">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:251,255</note>
+      </notes>
+      <segment>
+        <source>✓ Saved <ph id="0" equiv="ICU" disp="{r.inserted, plural,
+                        one {1 order}
+                        other {{{ r.inserted }} orders}
+                      }" subFlows="6111174773892862645"/></source>
+      </segment>
+    </unit>
+    <unit id="1917297461636074944">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:251,253</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {1 order} other {<ph id="0" equiv="INTERPOLATION"/> orders}}</source>
+      </segment>
+    </unit>
+    <unit id="2115936285586208207">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:258,263</note>
+      </notes>
+      <segment>
+        <source>✓ Imported <ph id="0" equiv="ICU" disp="{r.inserted, plural,
+                        one {1 row}
+                        other {{{ r.inserted }} rows}
+                      }" subFlows="3936497418027947776"/></source>
+      </segment>
+    </unit>
+    <unit id="5100980345697760888">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:267,269</note>
+      </notes>
+      <segment>
+        <source>· already there, skipped: <ph id="0" equiv="INTERPOLATION" disp="{{ r.duplicates }}"/></source>
+      </segment>
+    </unit>
+    <unit id="6590667596375301707">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:273,274</note>
+      </notes>
+      <segment>
+        <source>· P2P trades matched: <ph id="0" equiv="INTERPOLATION" disp="{{ r.linked }}"/></source>
+      </segment>
+    </unit>
+    <unit id="8002349442713295173">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:278,279</note>
+      </notes>
+      <segment>
+        <source>· own transfers found: <ph id="0" equiv="INTERPOLATION" disp="{{ r.transfers }}"/></source>
+      </segment>
+    </unit>
+    <unit id="6145917267987421402">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:289,290</note>
+      </notes>
+      <segment>
+        <source>Statement time zone</source>
+      </segment>
+    </unit>
+    <unit id="712360888604855507">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:305,306</note>
+      </notes>
+      <segment>
+        <source>The file says only the local time. Usually the zone of the device it was exported on; changing it reads the file again.</source>
+      </segment>
+    </unit>
+    <unit id="7440347382465295082">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:315,316</note>
+      </notes>
+      <segment>
+        <source>Line <ph id="0" equiv="INTERPOLATION" disp="{{ e.line }}"/>: <ph id="1" equiv="INTERPOLATION_1" disp="{{ e.reason }}"/></source>
+      </segment>
+    </unit>
+    <unit id="8856905278208146821">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:323,327</note>
+      </notes>
+      <segment>
+        <source> <ph id="0" equiv="ICU" disp="{p.rows.length, plural,
+                      one {Show 1 row}
+                      other {Show {{ p.rows.length }} rows}
+                    }" subFlows="8566267425014133996"/> </source>
+      </segment>
+    </unit>
+    <unit id="1000875404373469276">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:323,325</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {Show 1 row} other {Show <ph id="0" equiv="INTERPOLATION"/> rows}}</source>
+      </segment>
+    </unit>
+    <unit id="3973931101896534797">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:332,333</note>
+      </notes>
+      <segment>
+        <source>Date</source>
+      </segment>
+    </unit>
+    <unit id="4902817035128594900">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:333,334</note>
+      </notes>
+      <segment>
+        <source>Description</source>
+      </segment>
+    </unit>
+    <unit id="1806667489382256324">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:334,335</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:130,131</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor.ts:35,36</note>
+      </notes>
+      <segment>
+        <source>Category</source>
+      </segment>
+    </unit>
+    <unit id="6533918067030990396">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:335,336</note>
+      </notes>
+      <segment>
+        <source>Amount</source>
+      </segment>
+    </unit>
+    <unit id="1642380279430963253">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:345,346</note>
+      </notes>
+      <segment>
+        <source>already imported</source>
+      </segment>
+    </unit>
+    <unit id="6933639870087123676">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:348,349</note>
+        <note category="location">apps/web/src/app/features/rules/rules-page.ts:166</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list.ts:40</note>
+      </notes>
+      <segment>
+        <source>own transfer</source>
+      </segment>
+    </unit>
+    <unit id="3522005555380266524">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:358,359</note>
+      </notes>
+      <segment>
+        <source>No payment found yet: import the statement it was paid from or into.</source>
+      </segment>
+    </unit>
+    <unit id="5018127444508394939">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:390,391</note>
+      </notes>
+      <segment>
+        <source> The same operation in two files (one Wise statement exported twice, a conversion seen from both currencies) is imported once. </source>
+      </segment>
+    </unit>
+    <unit id="4046367523862390009">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:402</note>
+      </notes>
+      <segment>
+        <source>Importing…</source>
+      </segment>
+    </unit>
+    <unit id="4645101101340830743">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:407,416</note>
+      </notes>
+      <segment>
+        <source>Import <ph id="0" equiv="ICU" disp="{counts.rows, plural,
+                one {1 new row}
+                other {{{ counts.rows }} new rows}
+
+              }" subFlows="8804913186466778362"/><ph id="1" equiv="ICU_1" disp="{counts.files, plural,
+                =1 {}
+                other {&amp;ngsp;from {{ counts.files }} files}
+              }" subFlows="4211225390480975547"/></source>
+      </segment>
+    </unit>
+    <unit id="7933543328860770750">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:407,409</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {1 new row} other {<ph id="0" equiv="INTERPOLATION"/> new rows}}</source>
+      </segment>
+    </unit>
+    <unit id="8700121026680200191">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:425</note>
+      </notes>
+      <segment>
+        <source>Clear</source>
+      </segment>
+    </unit>
+    <unit id="2159130950882492111">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:427</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor.ts:75,76</note>
+      </notes>
+      <segment>
+        <source>Cancel</source>
+      </segment>
+    </unit>
+    <unit id="3887890920756715817">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:679</note>
+      </notes>
+      <segment>
+        <source>Up to <ph id="0" equiv="max" disp="MAX_IMPORT_FILES"/> files at once. Files left out: <ph id="1" equiv="count" disp="fresh.length - Math.max(room, 0)"/>.</source>
+      </segment>
+    </unit>
+    <unit id="2657198585600435325">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:690</note>
+      </notes>
+      <segment>
+        <source>The file is larger than 2 MB. Is it really a statement?</source>
+      </segment>
+    </unit>
+    <unit id="4263022775042874305">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page.ts:782</note>
+      </notes>
+      <segment>
+        <source>Remove <ph id="0" equiv="fileName" disp="name"/></source>
+      </segment>
+    </unit>
+    <unit id="5680798519867533405">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:6</note>
+      </notes>
+      <segment>
+        <source>Wrong email or password.</source>
+      </segment>
+    </unit>
+    <unit id="3880340964860451337">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:8</note>
+      </notes>
+      <segment>
+        <source>Too many attempts. Wait a minute and try again.</source>
+      </segment>
+    </unit>
+    <unit id="6155173900826328617">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/google-sign-in.ts:40</note>
+      </notes>
+      <segment>
+        <source>Could not load Google sign-in.</source>
+      </segment>
+    </unit>
+    <unit id="5207635742003539443">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:32,34</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:83</note>
+      </notes>
+      <segment>
+        <source>Sign in</source>
+      </segment>
+    </unit>
+    <unit id="3077929230382340144">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:45,46</note>
+      </notes>
+      <segment>
+        <source> Try the demo </source>
+      </segment>
+    </unit>
+    <unit id="5105758211663462814">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:47,49</note>
+      </notes>
+      <segment>
+        <source>Sample data, read-only. No account needed.</source>
+      </segment>
+    </unit>
+    <unit id="6627551976444260400">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:51</note>
+      </notes>
+      <segment>
+        <source>or</source>
+      </segment>
+    </unit>
+    <unit id="4164393095721346125">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:58,60</note>
+      </notes>
+      <segment>
+        <source>or with email</source>
+      </segment>
+    </unit>
+    <unit id="4768749765465246664">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:62,63</note>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:43,44</note>
+      </notes>
+      <segment>
+        <source>Email</source>
+      </segment>
+    </unit>
+    <unit id="1431416938026210429">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:67,68</note>
+      </notes>
+      <segment>
+        <source>Password</source>
+      </segment>
+    </unit>
+    <unit id="1041104936823929398">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:81</note>
+      </notes>
+      <segment>
+        <source>Signing in…</source>
+      </segment>
+    </unit>
+    <unit id="1881965531372592407">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:90,92</note>
+      </notes>
+      <segment>
+        <source> No account? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/register&quot;&gt;" dispEnd="&lt;/a&gt;">Create one</pc></source>
+      </segment>
+    </unit>
+    <unit id="187562900679258892">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:121</note>
+      </notes>
+      <segment>
+        <source>Enter your email and password.</source>
+      </segment>
+    </unit>
+    <unit id="2308975396733519902">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:36,37</note>
+      </notes>
+      <segment>
+        <source>Create an account</source>
+      </segment>
+    </unit>
+    <unit id="2492691350851391386">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:38,39</note>
+      </notes>
+      <segment>
+        <source> Sign-up is by invitation: use the email you were invited with. </source>
+      </segment>
+    </unit>
+    <unit id="5527092667003634722">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:48,49</note>
+      </notes>
+      <segment>
+        <source>Password (at least <ph id="0" equiv="INTERPOLATION" disp="{{ minLength }}"/> characters)</source>
+      </segment>
+    </unit>
+    <unit id="5373727393387841282">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:57,58</note>
+      </notes>
+      <segment>
+        <source>Repeat password</source>
+      </segment>
+    </unit>
+    <unit id="5554949022015540852">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:71</note>
+      </notes>
+      <segment>
+        <source>Creating…</source>
+      </segment>
+    </unit>
+    <unit id="5907476126990913307">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:73</note>
+      </notes>
+      <segment>
+        <source>Create account</source>
+      </segment>
+    </unit>
+    <unit id="2506216736628834936">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:79,81</note>
+      </notes>
+      <segment>
+        <source> Have an account? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot;&gt;" dispEnd="&lt;/a&gt;">Sign in</pc></source>
+      </segment>
+    </unit>
+    <unit id="8158750227986780185">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:106</note>
+      </notes>
+      <segment>
+        <source>Enter a valid email.</source>
+      </segment>
+    </unit>
+    <unit id="6823004018653666124">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:109</note>
+      </notes>
+      <segment>
+        <source>The password needs at least <ph id="0" equiv="min" disp="MIN_PASSWORD_LENGTH"/> characters.</source>
+      </segment>
+    </unit>
+    <unit id="6729136776649548048">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:112</note>
+      </notes>
+      <segment>
+        <source>The passwords do not match.</source>
+      </segment>
+    </unit>
+    <unit id="6319735066614168243">
+      <notes>
+        <note category="location">apps/web/src/app/features/rules/rules-page.ts:23,25</note>
+      </notes>
+      <segment>
+        <source> A rule applies to every transaction with exactly this description, now and in future imports. Create one from a transaction: ✎ → “Apply to all”. Deleting a rule keeps the transactions as they are. </source>
+      </segment>
+    </unit>
+    <unit id="8770609403360361144">
+      <notes>
+        <note category="location">apps/web/src/app/features/rules/rules-page.ts:31</note>
+      </notes>
+      <segment>
+        <source>Could not load the rules.</source>
+      </segment>
+    </unit>
+    <unit id="6650633628037596693">
+      <notes>
+        <note category="location">apps/web/src/app/features/rules/rules-page.ts:32,33</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page.ts:21,22</note>
+      </notes>
+      <segment>
+        <source>Try again</source>
+      </segment>
+    </unit>
+    <unit id="2369742814572661392">
+      <notes>
+        <note category="location">apps/web/src/app/features/rules/rules-page.ts:36,37</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page.ts:73</note>
+      </notes>
+      <segment>
+        <source>Loading…</source>
+      </segment>
+    </unit>
+    <unit id="5987717440254867162">
+      <notes>
+        <note category="location">apps/web/src/app/features/rules/rules-page.ts:41,42</note>
+      </notes>
+      <segment>
+        <source>No rules yet.</source>
+      </segment>
+    </unit>
+    <unit id="6660925946511264619">
+      <notes>
+        <note category="location">apps/web/src/app/features/rules/rules-page.ts:54</note>
+      </notes>
+      <segment>
+        <source> Delete </source>
+      </segment>
+    </unit>
+    <unit id="3381704873961135451">
+      <notes>
+        <note category="location">apps/web/src/app/features/rules/rules-page.ts:151</note>
+      </notes>
+      <segment>
+        <source>Rule for “<ph id="0" equiv="description" disp="rule.description"/>” deleted.</source>
+      </segment>
+    </unit>
+    <unit id="4702377953383730659">
+      <notes>
+        <note category="location">apps/web/src/app/features/rules/rules-page.ts:154</note>
+      </notes>
+      <segment>
+        <source>Could not delete the rule.</source>
+      </segment>
+    </unit>
+    <unit id="5325688257448774648">
+      <notes>
+        <note category="location">apps/web/src/app/features/rules/rules-page.ts:159</note>
+      </notes>
+      <segment>
+        <source>Delete the rule for <ph id="0" equiv="description" disp="rule.description"/></source>
+      </segment>
+    </unit>
+    <unit id="5269877616047992907">
+      <notes>
+        <note category="location">apps/web/src/app/features/rules/rules-page.ts:166</note>
+      </notes>
+      <segment>
+        <source>spending</source>
+      </segment>
+    </unit>
+    <unit id="5403684285319082289">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:30</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:70,71</note>
+        <note category="description">Period preset</note>
+      </notes>
+      <segment>
+        <source>Month</source>
+      </segment>
+    </unit>
+    <unit id="1464072562214937907">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:31</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:85,86</note>
+        <note category="description">Period preset</note>
+      </notes>
+      <segment>
+        <source>Year</source>
+      </segment>
+    </unit>
+    <unit id="5554592740021607017">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:32</note>
+      </notes>
+      <segment>
+        <source>Last 12 months</source>
+      </segment>
+    </unit>
+    <unit id="8248908745082706548">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:33</note>
+      </notes>
+      <segment>
+        <source>Custom range</source>
+      </segment>
+    </unit>
+    <unit id="6766102946271499187">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:34</note>
+      </notes>
+      <segment>
+        <source>All time</source>
+      </segment>
+    </unit>
+    <unit id="1507949699959470925">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:57,58</note>
+      </notes>
+      <segment>
+        <source>Period</source>
+      </segment>
+    </unit>
+    <unit id="5203279511751768967">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:100,101</note>
+        <note category="description">First month of a range</note>
+      </notes>
+      <segment>
+        <source>From</source>
+      </segment>
+    </unit>
+    <unit id="1640609344969975994">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:113,114</note>
+        <note category="description">Last month of a range</note>
+      </notes>
+      <segment>
+        <source>To</source>
+      </segment>
+    </unit>
+    <unit id="3393133458004181121">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:135,136</note>
+      </notes>
+      <segment>
+        <source>All categories</source>
+      </segment>
+    </unit>
+    <unit id="4580988005648117665">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:145,146</note>
+      </notes>
+      <segment>
+        <source>Search</source>
+      </segment>
+    </unit>
+    <unit id="7645306030873210877">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:148,149</note>
+      </notes>
+      <segment>
+        <source>Merchant or description</source>
+      </segment>
+    </unit>
+    <unit id="3998597663055219440">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:163</note>
+      </notes>
+      <segment>
+        <source>Sources</source>
+      </segment>
+    </unit>
+    <unit id="5478121364779850827">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:184,185</note>
+      </notes>
+      <segment>
+        <source> Reset </source>
+      </segment>
+    </unit>
+    <unit id="5901651232151264423">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary.ts:25,26</note>
+      </notes>
+      <segment>
+        <source>Spent</source>
+      </segment>
+    </unit>
+    <unit id="4030465404168738236">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary.ts:27,28</note>
+      </notes>
+      <segment>
+        <source>own transfers and income excluded</source>
+      </segment>
+    </unit>
+    <unit id="334343876837453376">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary.ts:30</note>
+      </notes>
+      <segment>
+        <source>Spending by category</source>
+      </segment>
+    </unit>
+    <unit id="2602620364429503470">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary.ts:50,51</note>
+      </notes>
+      <segment>
+        <source>No spending for this filter.</source>
+      </segment>
+    </unit>
+    <unit id="472065183480969850">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary.ts:55</note>
+      </notes>
+      <segment>
+        <source>Spending per month</source>
+      </segment>
+    </unit>
+    <unit id="1325841334422866995">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary.ts:57,58</note>
+      </notes>
+      <segment>
+        <source>Per month</source>
+      </segment>
+    </unit>
+    <unit id="3356397341327301770">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary.ts:58,59</note>
+      </notes>
+      <segment>
+        <source>average <ph id="0" equiv="INTERPOLATION" disp="{{ averagePerMonth() | money }}"/></source>
+      </segment>
+    </unit>
+    <unit id="6186200150763406001">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor.ts:54,55</note>
+      </notes>
+      <segment>
+        <source>Own transfer — between my accounts, not spending</source>
+      </segment>
+    </unit>
+    <unit id="4594745364218394844">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor.ts:65,66</note>
+      </notes>
+      <segment>
+        <source>Apply to all <ph id="0" equiv="INTERPOLATION" disp="{{ sameCount() }}"/> with this description and to future imports</source>
+      </segment>
+    </unit>
+    <unit id="8363474038923508316">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor.ts:69,70</note>
+      </notes>
+      <segment>
+        <source>Apply to future imports with this description too</source>
+      </segment>
+    </unit>
+    <unit id="3768927257183755959">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor.ts:74,75</note>
+      </notes>
+      <segment>
+        <source>Save</source>
+      </segment>
+    </unit>
+    <unit id="8723981669626234594">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list.ts:91,93</note>
+      </notes>
+      <segment>
+        <source>No transactions match the filter.</source>
+      </segment>
+    </unit>
+    <unit id="5328147606762813871">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list.ts:243</note>
+      </notes>
+      <segment>
+        <source>Edit <ph id="0" equiv="description" disp="t.description"/></source>
+      </segment>
+    </unit>
+    <unit id="7086518600283085828">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page.ts:76,78</note>
+      </notes>
+      <segment>
+        <source>Show more (<ph id="0" equiv="INTERPOLATION" disp="{{ store.transactions().length }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ store.total() }}"/>)</source>
+      </segment>
+    </unit>
+    <unit id="811360202433185437">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page.ts:89,90</note>
+      </notes>
+      <segment>
+        <source>Loading transactions</source>
+      </segment>
+    </unit>
+    <unit id="2286446458214122738">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:153</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:207</note>
+      </notes>
+      <segment>
+        <source>Could not load transactions.</source>
+      </segment>
+    </unit>
+    <unit id="2088494297117718182">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:278</note>
+      </notes>
+      <segment>
+        <source>Rule saved. Transactions updated: <ph id="0" equiv="count" disp="updated"/>.</source>
+      </segment>
+    </unit>
+    <unit id="3319622416410005872">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:285</note>
+      </notes>
+      <segment>
+        <source>Saved.</source>
+      </segment>
+    </unit>
+    <unit id="2481369935758498391">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:302</note>
+      </notes>
+      <segment>
+        <source>Could not save the change.</source>
+      </segment>
+    </unit>
+    <unit id="3118180482818529920">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:11</note>
+        <note category="description">Spending category</note>
+      </notes>
+      <segment>
+        <source>Groceries</source>
+      </segment>
+    </unit>
+    <unit id="5980725669444013400">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:12</note>
+        <note category="description">Spending category</note>
+      </notes>
+      <segment>
+        <source>Cafés &amp; restaurants</source>
+      </segment>
+    </unit>
+    <unit id="1032539711043211945">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:13</note>
+        <note category="description">Spending category</note>
+      </notes>
+      <segment>
+        <source>Transport</source>
+      </segment>
+    </unit>
+    <unit id="1812379335568847528">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:14</note>
+        <note category="description">Spending category</note>
+      </notes>
+      <segment>
+        <source>Subscriptions</source>
+      </segment>
+    </unit>
+    <unit id="3534332415872786275">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:15</note>
+        <note category="description">Spending category</note>
+      </notes>
+      <segment>
+        <source>Utilities &amp; mobile</source>
+      </segment>
+    </unit>
+    <unit id="2041675390931385838">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:16</note>
+        <note category="description">Spending category</note>
+      </notes>
+      <segment>
+        <source>Health</source>
+      </segment>
+    </unit>
+    <unit id="3044779181567845642">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:17</note>
+        <note category="description">Spending category</note>
+      </notes>
+      <segment>
+        <source>Shopping</source>
+      </segment>
+    </unit>
+    <unit id="7150322731406802059">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:18</note>
+        <note category="description">Spending category</note>
+      </notes>
+      <segment>
+        <source>Travel</source>
+      </segment>
+    </unit>
+    <unit id="1822702713199099827">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:19</note>
+        <note category="description">Spending category</note>
+      </notes>
+      <segment>
+        <source>Sport &amp; fitness</source>
+      </segment>
+    </unit>
+    <unit id="1089730990375933792">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:20</note>
+        <note category="description">Spending category</note>
+      </notes>
+      <segment>
+        <source>Beauty &amp; care</source>
+      </segment>
+    </unit>
+    <unit id="5685993568179753519">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:21</note>
+        <note category="description">Spending category</note>
+      </notes>
+      <segment>
+        <source>Cash withdrawals</source>
+      </segment>
+    </unit>
+    <unit id="7721988664027512739">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:22</note>
+        <note category="description">Spending category</note>
+      </notes>
+      <segment>
+        <source>Income</source>
+      </segment>
+    </unit>
+    <unit id="6263132712305033285">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:23</note>
+        <note category="description">Spending category</note>
+      </notes>
+      <segment>
+        <source>Transfers</source>
+      </segment>
+    </unit>
+    <unit id="8693603235657020323">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:24</note>
+        <note category="description">Spending category</note>
+      </notes>
+      <segment>
+        <source>Other</source>
+      </segment>
+    </unit>
+    <unit id="787798817533231355">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:32</note>
+        <note category="description">Transaction source</note>
+      </notes>
+      <segment>
+        <source>Cash</source>
+      </segment>
+    </unit>
+    <unit id="8789020779802155575">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:36</note>
+      </notes>
+      <segment>
+        <source>Monobank statement</source>
+      </segment>
+    </unit>
+    <unit id="5331231084515657652">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:37</note>
+      </notes>
+      <segment>
+        <source>Wise statement</source>
+      </segment>
+    </unit>
+    <unit id="7550158522342821847">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:38</note>
+      </notes>
+      <segment>
+        <source>Binance transaction history</source>
+      </segment>
+    </unit>
+    <unit id="5196058728910233034">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:39</note>
+      </notes>
+      <segment>
+        <source>Binance P2P order history</source>
+      </segment>
+    </unit>
+  </file>
+</xliff>

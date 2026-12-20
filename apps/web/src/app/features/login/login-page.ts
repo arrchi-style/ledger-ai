@@ -29,10 +29,10 @@ export function safeReturnUrl(url: string | undefined): string {
   host: { class: 'auth-page' },
   template: `
     <div class="auth-card">
-      <h1>Sign in</h1>
+      <h1 i18n>Sign in</h1>
 
       @if (expired()) {
-        <p class="note">Your session has expired. Please sign in again.</p>
+        <p class="note" i18n>Your session has expired. Please sign in again.</p>
       }
 
       <button
@@ -40,13 +40,14 @@ export function safeReturnUrl(url: string | undefined): string {
         class="secondary"
         (click)="tryDemo()"
         [disabled]="pending()"
+        i18n
       >
         Try the demo
       </button>
-      <p class="hint">Sample data, read-only. No account needed.</p>
+      <p class="hint" i18n>Sample data, read-only. No account needed.</p>
 
       @if (config()?.googleClientId; as clientId) {
-        <div class="divider">or</div>
+        <div class="divider" i18n>or</div>
         <la-google-sign-in
           [clientId]="clientId"
           (credential)="google($event)"
@@ -54,16 +55,16 @@ export function safeReturnUrl(url: string | undefined): string {
         />
       }
 
-      <div class="divider">or with email</div>
+      <div class="divider" i18n>or with email</div>
 
       <form [formGroup]="form" (ngSubmit)="submit()">
         <label class="field">
-          <span>Email</span>
+          <span i18n>Email</span>
           <input type="email" formControlName="email" autocomplete="username" />
         </label>
 
         <label class="field">
-          <span>Password</span>
+          <span i18n>Password</span>
           <input
             type="password"
             formControlName="password"
@@ -76,12 +77,18 @@ export function safeReturnUrl(url: string | undefined): string {
         }
 
         <button type="submit" class="primary" [disabled]="pending()">
-          {{ pending() ? 'Signing in…' : 'Sign in' }}
+          @if (pending()) {
+            <ng-container i18n>Signing in…</ng-container>
+          } @else {
+            <ng-container i18n>Sign in</ng-container>
+          }
         </button>
       </form>
 
       @if (config()?.registration !== 'closed') {
-        <p class="note">No account? <a routerLink="/register">Create one</a></p>
+        <p class="note" i18n>
+          No account? <a routerLink="/register">Create one</a>
+        </p>
       }
     </div>
   `,
@@ -111,7 +118,7 @@ export class LoginPage {
 
   protected submit(): void {
     if (this.form.invalid) {
-      this.error.set('Enter your email and password.');
+      this.error.set($localize`Enter your email and password.`);
       return;
     }
     const { email, password } = this.form.getRawValue();

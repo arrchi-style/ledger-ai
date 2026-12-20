@@ -12,13 +12,13 @@ import { TransactionsStore } from './transactions.store';
   providers: [TransactionsStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1>Transactions</h1>
+    <h1 i18n>Transactions</h1>
 
     @switch (store.status()) {
       @case ('error') {
         <div class="card error" role="alert">
           {{ store.error() }}
-          <button type="button" (click)="store.load()">Try again</button>
+          <button type="button" (click)="store.load()" i18n>Try again</button>
         </div>
       }
       @case ('loaded') {
@@ -69,8 +69,14 @@ import { TransactionsStore } from './transactions.store';
                 [disabled]="store.loadingMore()"
                 (click)="store.loadMore()"
               >
-                {{ store.loadingMore() ? 'Loading…' : 'Show more' }}
-                ({{ store.transactions().length }} of {{ store.total() }})
+                @if (store.loadingMore()) {
+                  <ng-container i18n>Loading…</ng-container>
+                } @else {
+                  <ng-container i18n
+                    >Show more ({{ store.transactions().length }} of
+                    {{ store.total() }})</ng-container
+                  >
+                }
               </button>
             }
           </div>
@@ -81,6 +87,7 @@ import { TransactionsStore } from './transactions.store';
           class="card skeleton"
           aria-busy="true"
           aria-label="Loading transactions"
+          i18n-aria-label
         ></div>
       }
     }

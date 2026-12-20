@@ -37,7 +37,7 @@ function loadGoogle(): Promise<GoogleIdentityServices> {
       resolve((window as unknown as { google: GoogleIdentityServices }).google);
     script.onerror = () => {
       loading = null; // allow a retry on the next render
-      reject(new Error('Could not load Google sign-in'));
+      reject(new Error($localize`Could not load Google sign-in.`));
     };
     document.head.appendChild(script);
   });

@@ -27,10 +27,25 @@ header {
   }
 }
 
+/* on a phone the links wrap under each other instead of running off the screen */
+header,
+.end,
+nav {
+  flex-wrap: wrap;
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem 1rem;
+}
+
 nav {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  justify-content: flex-end;
+  gap: 0.5rem 1rem;
 }
 
 .link {

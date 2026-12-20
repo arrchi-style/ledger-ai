@@ -6,6 +6,7 @@ import {
 } from '@angular/core';
 import { CATEGORIES, type TransactionRule } from '@ledger-ai/shared/models';
 import { RulesApi } from '../../core/data/rules-api';
+import { CATEGORY_LABELS } from '../../shared/labels';
 
 type State =
   | { readonly status: 'loading' }
@@ -17,8 +18,8 @@ type State =
   selector: 'la-rules-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1>Rules</h1>
-    <p class="intro">
+    <h1 i18n>Rules</h1>
+    <p class="intro" i18n>
       A rule applies to every transaction with exactly this description, now and
       in future imports. Create one from a transaction: ✎ → “Apply to all”.
       Deleting a rule keeps the transactions as they are.
@@ -27,17 +28,17 @@ type State =
     @switch (state().status) {
       @case ('error') {
         <p class="card" role="alert">
-          Could not load the rules.
-          <button type="button" (click)="load()">Try again</button>
+          <ng-container i18n>Could not load the rules.</ng-container>
+          <button type="button" (click)="load()" i18n>Try again</button>
         </p>
       }
       @case ('loading') {
-        <p class="card" aria-busy="true">Loading…</p>
+        <p class="card" aria-busy="true" i18n>Loading…</p>
       }
       @default {
         @let rules = loadedRules();
         @if (rules.length === 0) {
-          <p class="card empty">No rules yet.</p>
+          <p class="card empty" i18n>No rules yet.</p>
         } @else {
           <ul class="card">
             @for (rule of rules; track rule.id) {
@@ -46,8 +47,9 @@ type State =
                 <span class="effect">{{ effect(rule) }}</span>
                 <button
                   type="button"
-                  [attr.aria-label]="'Delete the rule for ' + rule.description"
+                  [attr.aria-label]="deleteLabel(rule)"
                   (click)="remove(rule)"
+                  i18n
                 >
                   Delete
                 </button>
@@ -145,19 +147,27 @@ export class RulesPage {
             ? { ...s, rules: s.rules.filter((r) => r.id !== rule.id) }
             : s,
         );
-        this.message.set(`Rule for “${rule.description}” deleted.`);
+        this.message.set(
+          $localize`Rule for “${rule.description}:description:” deleted.`,
+        );
       },
-      error: () => this.message.set('Could not delete the rule.'),
+      error: () => this.message.set($localize`Could not delete the rule.`),
     });
+  }
+
+  protected deleteLabel(rule: TransactionRule): string {
+    return $localize`Delete the rule for ${rule.description}:description:`;
   }
 
   protected effect(rule: TransactionRule): string {
     const parts: string[] = [];
     if (rule.isTransfer !== null)
-      parts.push(rule.isTransfer ? 'own transfer' : 'spending');
+      parts.push(
+        rule.isTransfer ? $localize`own transfer` : $localize`spending`,
+      );
     if (rule.category !== null) {
       const c = CATEGORIES[rule.category];
-      parts.push(`${c.icon} ${c.label}`);
+      parts.push(`${c.icon} ${CATEGORY_LABELS[rule.category]}`);
     }
     return parts.join(' · ');
   }

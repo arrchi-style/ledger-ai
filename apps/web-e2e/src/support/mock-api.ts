@@ -137,6 +137,10 @@ export async function mockApi(
       return route.fulfill({ status: 201, json: { accessToken: fakeJwt() } });
     }
 
+    if (url.pathname === '/api/auth/me' && request.method() === 'PATCH') {
+      return route.fulfill({ status: 204 });
+    }
+
     if (
       options.sessionExpired ||
       !request.headers()['authorization']?.startsWith('Bearer ')

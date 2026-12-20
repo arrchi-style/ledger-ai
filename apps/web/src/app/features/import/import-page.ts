@@ -14,15 +14,19 @@ import {
   MAX_IMPORT_BYTES,
   MAX_IMPORT_FILES,
   FORMATS_WITH_TIME_ZONE,
-  IMPORT_FORMAT_INFO,
-  SOURCES,
   UTC_OFFSET_MINUTES,
   type ImportPreview,
   type ImportResult,
 } from '@ledger-ai/shared/models';
 import { ImportsApi } from '../../core/data/imports-api';
 import { ApiError } from '../../core/http/api-error.interceptor';
+import { intlLocale } from '../../shared/intl-locale';
 import { MoneyPipe } from '../../shared/money.pipe';
+import {
+  CATEGORY_LABELS,
+  SOURCE_LABELS,
+  FORMAT_LABELS,
+} from '../../shared/labels';
 
 /** 480 → "UTC+8", -210 → "UTC−3:30". */
 function offsetLabel(minutes: number): string {
@@ -85,23 +89,13 @@ interface Summary {
   readonly failed: number;
 }
 
-const dateTime = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-});
-
-const plural = (n: number, one: string, many = `${one}s`) =>
-  `${n} ${n === 1 ? one : many}`;
-
 @Component({
   selector: 'la-import-page',
   imports: [MoneyPipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1>Import statements</h1>
-    <p class="note">
+    <h1 i18n>Import statements</h1>
+    <p class="note" i18n>
       Files are read in memory on the server and never stored. The bank is
       recognized from each file. Rows that are already imported are skipped, so
       importing the same file twice is safe.
@@ -118,7 +112,7 @@ const plural = (n: number, one: string, many = `${one}s`) =>
         add($event.dataTransfer?.files ?? null)
       "
     >
-      <span>Statements (CSV)</span>
+      <span i18n>Statements (CSV)</span>
       <input
         #fileInput
         type="file"
@@ -127,7 +121,7 @@ const plural = (n: number, one: string, many = `${one}s`) =>
         (change)="add($any($event.target).files)"
         [disabled]="importing()"
       />
-      <small
+      <small i18n
         >Pick or drop several files at once: Monobank, Wise (one file per
         currency), Binance. Up to {{ maxFiles }}.</small
       >
@@ -139,33 +133,73 @@ const plural = (n: number, one: string, many = `${one}s`) =>
 
     @if (summary(); as s) {
       <div class="card" role="status">
+        <!-- "Imported 3 rows." / "… from 2 files.": rows unless only P2P orders came in -->
         <p class="headline">
-          {{ headline(s) }}
+          @if (s.orders === 0) {
+            <ng-container i18n
+              >Imported
+              {s.inserted, plural, one {1 row} other {{{ s.inserted }} rows}
+              }{s.files, plural, =1 {} other {&ngsp;from {{ s.files }} files}
+              }.</ng-container
+            >
+          } @else if (s.inserted === 0) {
+            <ng-container i18n
+              >Imported
+              {s.orders, plural,
+                one {1 P2P order}
+                other {{{ s.orders }} P2P orders}
+
+              }{s.files, plural, =1 {} other {&ngsp;from {{ s.files }} files}
+              }.</ng-container
+            >
+          } @else {
+            <ng-container i18n
+              >Imported
+              {s.inserted, plural, one {1 row} other {{{ s.inserted }} rows}}
+              and
+              {s.orders, plural,
+                one {1 P2P order}
+                other {{{ s.orders }} P2P orders}
+
+              }{s.files, plural, =1 {} other {&ngsp;from {{ s.files }} files}
+              }.</ng-container
+            >
+          }
         </p>
         @if (s.duplicates > 0) {
-          <p>{{ s.duplicates }} already imported, skipped.</p>
+          <p i18n>Already imported, skipped: {{ s.duplicates }}.</p>
         }
         @if (s.linked > 0) {
-          <p>
-            Matched {{ plural(s.linked, 'P2P trade') }} with
-            {{ s.linked === 1 ? 'its payment' : 'their payments' }}: no longer
-            counted as income or spending.
+          <p i18n>
+            {s.linked, plural,
+              one {Matched 1 P2P trade with its payment}
+              other {Matched {{ s.linked }} P2P trades with their payments}
+
+            }: no longer counted as income or spending.
           </p>
         }
         @if (s.transfers > 0) {
-          <p>
-            Found {{ plural(s.transfers, 'transfer') }} between your own cards:
-            marked as own transfers, not counted as spending or income.
+          <p i18n>
+            {s.transfers, plural,
+              one {Found 1 transfer}
+              other {Found {{ s.transfers }} transfers}
+            }
+            between your own cards: marked as own transfers, not counted as
+            spending or income.
           </p>
         }
         @if (s.failed > 0) {
-          <p class="error">
-            {{ plural(s.failed, 'file') }} failed: see below, then try again.
+          <p class="error" i18n>
+            {s.failed, plural,
+              one {1 file failed}
+              other {{{ s.failed }} files failed}
+
+            }: see below, then try again.
           </p>
         }
         <div class="actions">
-          <a routerLink="/transactions">View transactions</a>
-          <button type="button" class="secondary" (click)="reset()">
+          <a routerLink="/transactions" i18n>View transactions</a>
+          <button type="button" class="secondary" (click)="reset()" i18n>
             Import more files
           </button>
         </div>
@@ -180,7 +214,7 @@ const plural = (n: number, one: string, many = `${one}s`) =>
               <div>
                 <strong class="name">{{ item.file.name }}</strong>
                 @if (previewOf(item); as p) {
-                  <span class="source">{{ formatInfo[p.source].label }}</span>
+                  <span class="source">{{ formatLabels[p.source] }}</span>
                 }
               </div>
               @if (item.state.kind !== 'imported') {
@@ -189,7 +223,8 @@ const plural = (n: number, one: string, many = `${one}s`) =>
                   class="secondary small"
                   (click)="remove(item.id)"
                   [disabled]="importing()"
-                  [attr.aria-label]="'Remove ' + item.file.name"
+                  [attr.aria-label]="removeLabel(item.file.name)"
+                  i18n
                 >
                   Remove
                 </button>
@@ -197,33 +232,51 @@ const plural = (n: number, one: string, many = `${one}s`) =>
             </div>
 
             @if (item.state.kind === 'reading') {
-              <p class="muted">Reading…</p>
+              <p class="muted" i18n>Reading…</p>
             }
             @if (item.state.kind === 'unreadable') {
               <p class="error" role="alert">{{ item.state.message }}</p>
             }
 
             @if (previewOf(item); as p) {
-              <p class="counts">
-                <strong>{{ p.newCount }} new</strong> ·
-                {{ p.duplicateCount }} already imported ·
-                {{ plural(p.errors.length, 'error') }}
+              <p class="counts" i18n>
+                <strong>New: {{ p.newCount }}</strong> · already imported:
+                {{ p.duplicateCount }} · errors: {{ p.errors.length }}
               </p>
               @if (resultOf(item); as r) {
                 <p class="done">
                   @if (p.source === 'binance-p2p') {
-                    ✓ Saved {{ plural(r.inserted, 'order') }}
+                    <ng-container i18n
+                      >✓ Saved
+                      {r.inserted, plural,
+                        one {1 order}
+                        other {{{ r.inserted }} orders}
+                      }</ng-container
+                    >
                   } @else {
-                    ✓ Imported {{ plural(r.inserted, 'row') }}
+                    <ng-container i18n
+                      >✓ Imported
+                      {r.inserted, plural,
+                        one {1 row}
+                        other {{{ r.inserted }} rows}
+                      }</ng-container
+                    >
                   }
                   @if (r.duplicates > 0) {
-                    · {{ r.duplicates }} already there, skipped
+                    <ng-container i18n
+                      >· already there, skipped:
+                      {{ r.duplicates }}</ng-container
+                    >
                   }
                   @if (r.linked) {
-                    · {{ plural(r.linked, 'P2P trade') }} matched
+                    <ng-container i18n
+                      >· P2P trades matched: {{ r.linked }}</ng-container
+                    >
                   }
                   @if (r.transfers) {
-                    · {{ plural(r.transfers, 'own transfer') }} found
+                    <ng-container i18n
+                      >· own transfers found: {{ r.transfers }}</ng-container
+                    >
                   }
                 </p>
               }
@@ -233,7 +286,7 @@ const plural = (n: number, one: string, many = `${one}s`) =>
 
               @if (needsTimeZone(item)) {
                 <label class="field zone">
-                  <span>Statement time zone</span>
+                  <span i18n>Statement time zone</span>
                   <select
                     (change)="
                       changeTimeZone(item.id, +$any($event.target).value)
@@ -248,7 +301,7 @@ const plural = (n: number, one: string, many = `${one}s`) =>
                       </option>
                     }
                   </select>
-                  <small [id]="'zone-hint-' + item.id"
+                  <small [id]="'zone-hint-' + item.id" i18n
                     >The file says only the local time. Usually the zone of the
                     device it was exported on; changing it reads the file
                     again.</small
@@ -259,22 +312,27 @@ const plural = (n: number, one: string, many = `${one}s`) =>
               @if (p.errors.length > 0) {
                 <ul class="errors">
                   @for (e of p.errors; track e.line) {
-                    <li>Line {{ e.line }}: {{ e.reason }}</li>
+                    <li i18n>Line {{ e.line }}: {{ e.reason }}</li>
                   }
                 </ul>
               }
 
               @if (p.rows.length > 0) {
                 <details>
-                  <summary>Show {{ plural(p.rows.length, 'row') }}</summary>
+                  <summary i18n>
+                    {p.rows.length, plural,
+                      one {Show 1 row}
+                      other {Show {{ p.rows.length }} rows}
+                    }
+                  </summary>
                   <div class="table-wrap">
                     <table>
                       <thead>
                         <tr>
-                          <th scope="col">Date</th>
-                          <th scope="col">Description</th>
-                          <th scope="col">Category</th>
-                          <th scope="col" class="num">Amount</th>
+                          <th scope="col" i18n>Date</th>
+                          <th scope="col" i18n>Description</th>
+                          <th scope="col" i18n>Category</th>
+                          <th scope="col" class="num" i18n>Amount</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -284,19 +342,19 @@ const plural = (n: number, one: string, many = `${one}s`) =>
                             <td>
                               {{ row.description }}
                               @if (row.duplicate) {
-                                <span class="badge">already imported</span>
+                                <span class="badge" i18n>already imported</span>
                               }
                               @if (row.isTransfer) {
-                                <span class="badge">own transfer</span>
+                                <span class="badge" i18n>own transfer</span>
                               }
                               @if (row.match) {
                                 <span class="match"
-                                  >↔ {{ sourceInfo[row.match.source].label }} ·
+                                  >↔ {{ sourceLabels[row.match.source] }} ·
                                   {{ formatDate(row.match.bookedAt) }} ·
                                   {{ row.match.description }}</span
                                 >
                               } @else if (row.match === null) {
-                                <span class="match missing"
+                                <span class="match missing" i18n
                                   >No payment found yet: import the statement it
                                   was paid from or into.</span
                                 >
@@ -304,7 +362,7 @@ const plural = (n: number, one: string, many = `${one}s`) =>
                             </td>
                             <td>
                               {{ categories[row.category].icon }}
-                              {{ categories[row.category].label }}
+                              {{ categoryLabels[row.category] }}
                             </td>
                             <td class="num">
                               {{ row.amountUahMinor | money }}
@@ -328,7 +386,7 @@ const plural = (n: number, one: string, many = `${one}s`) =>
       </ul>
 
       @if (items().length > 1) {
-        <p class="note">
+        <p class="note" i18n>
           The same operation in two files (one Wise statement exported twice, a
           conversion seen from both currencies) is imported once.
         </p>
@@ -340,7 +398,22 @@ const plural = (n: number, one: string, many = `${one}s`) =>
           (click)="importAll()"
           [disabled]="toImport().length === 0 || reading() || importing()"
         >
-          {{ importing() ? 'Importing…' : importLabel() }}
+          @if (importing()) {
+            <ng-container i18n>Importing…</ng-container>
+          } @else {
+            @let counts = importCounts();
+            <ng-container i18n
+              >Import
+              {counts.rows, plural,
+                one {1 new row}
+                other {{{ counts.rows }} new rows}
+
+              }{counts.files, plural,
+                =1 {}
+                other {&ngsp;from {{ counts.files }} files}
+              }</ng-container
+            >
+          }
         </button>
         <button
           type="button"
@@ -348,7 +421,11 @@ const plural = (n: number, one: string, many = `${one}s`) =>
           (click)="reset()"
           [disabled]="importing()"
         >
-          {{ summary() ? 'Clear' : 'Cancel' }}
+          @if (summary()) {
+            <ng-container i18n>Clear</ng-container>
+          } @else {
+            <ng-container i18n>Cancel</ng-container>
+          }
         </button>
       </div>
     }
@@ -541,11 +618,17 @@ export class ImportPage {
   private readonly fileInput =
     viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
-  protected readonly sourceInfo = SOURCES;
-  protected readonly formatInfo = IMPORT_FORMAT_INFO;
+  protected readonly sourceLabels = SOURCE_LABELS;
+  protected readonly formatLabels = FORMAT_LABELS;
   protected readonly categories = CATEGORIES;
+  protected readonly categoryLabels = CATEGORY_LABELS;
   protected readonly maxFiles = MAX_IMPORT_FILES;
-  protected readonly plural = plural;
+  private readonly dateTime = new Intl.DateTimeFormat(intlLocale(), {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 
   /** Binance's default at export is the device's zone: the same one the browser reports. */
   private readonly deviceOffset = -new Date().getTimezoneOffset();
@@ -570,14 +653,14 @@ export class ImportPage {
       (i) => i.state.kind === 'ready' && i.state.preview.newCount > 0,
     ),
   );
-  protected readonly importLabel = computed(() => {
+  /** For the Import button: "Import 3 new rows from 2 files". */
+  protected readonly importCounts = computed(() => {
     const ready = this.toImport();
     const rows = ready.reduce(
       (n, i) => n + (this.previewOf(i)?.newCount ?? 0),
       0,
     );
-    const label = `Import ${rows} new ${rows === 1 ? 'row' : 'rows'}`;
-    return ready.length > 1 ? `${label} from ${ready.length} files` : label;
+    return { rows, files: ready.length };
   });
 
   protected add(files: FileList | null): void {
@@ -593,7 +676,7 @@ export class ImportPage {
     const room = MAX_IMPORT_FILES - this.items().length;
     if (fresh.length > room)
       this.error.set(
-        `Up to ${MAX_IMPORT_FILES} files at once: ${plural(fresh.length - Math.max(room, 0), 'file was', 'files were')} left out.`,
+        $localize`Up to ${MAX_IMPORT_FILES}:max: files at once. Files left out: ${fresh.length - Math.max(room, 0)}:count:.`,
       );
     const added = fresh.slice(0, Math.max(room, 0)).map<FileItem>((file) => ({
       id: this.nextId++,
@@ -604,8 +687,7 @@ export class ImportPage {
         file.size > MAX_IMPORT_BYTES
           ? {
               kind: 'unreadable',
-              message:
-                'The file is larger than 2 MB. Is it really a statement?',
+              message: $localize`The file is larger than 2 MB. Is it really a statement?`,
             }
           : { kind: 'reading' },
     }));
@@ -696,18 +778,12 @@ export class ImportPage {
     return source !== undefined && FORMATS_WITH_TIME_ZONE.includes(source);
   }
 
-  /** "Imported 3 rows." / "Imported 3 rows from 2 files.": one string, no stray spaces. */
-  protected headline(s: Summary): string {
-    const from = s.files > 1 ? ` from ${s.files} files` : '';
-    const what = [
-      ...(s.inserted > 0 || s.orders === 0 ? [plural(s.inserted, 'row')] : []),
-      ...(s.orders > 0 ? [plural(s.orders, 'P2P order')] : []),
-    ].join(' and ');
-    return `Imported ${what}${from}.`;
+  protected removeLabel(name: string): string {
+    return $localize`Remove ${name}:fileName:`;
   }
 
   protected formatDate(iso: string): string {
-    return dateTime.format(new Date(iso));
+    return this.dateTime.format(new Date(iso));
   }
 
   private readNext(): void {
@@ -749,5 +825,5 @@ export class ImportPage {
 const fileKey = (f: File) => `${f.name}|${f.size}|${f.lastModified}`;
 
 function messageOf(e: unknown): string {
-  return e instanceof ApiError ? e.message : 'Something went wrong.';
+  return e instanceof ApiError ? e.message : $localize`Something went wrong.`;
 }

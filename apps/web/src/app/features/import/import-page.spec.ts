@@ -127,12 +127,12 @@ describe('ImportPage', () => {
 
     const item = card('mono.csv') as HTMLElement;
     expect(item.querySelector('.counts')?.textContent).toMatch(
-      /1 new\s*·\s*1 already imported\s*·\s*1 error/,
+      /New: 1\s*·\s*already imported: 1\s*·\s*errors: 1/,
     );
     expect(item.querySelector('.errors')?.textContent).toContain(
       'Line 4: invalid date',
     );
-    expect(item.querySelector('summary')?.textContent).toContain('Show 2 rows');
+    expect(item.querySelector('summary')?.textContent).toMatch(/Show\s+2 rows/);
     const rows = item.querySelectorAll('tbody tr');
     expect(rows).toHaveLength(2);
     expect(rows[1].classList).toContain('duplicate');
@@ -175,7 +175,7 @@ describe('ImportPage', () => {
     await choose(...Array.from({ length: 22 }, (_, i) => csv(`f${i}.csv`)));
     expect(el.querySelectorAll('li[aria-label]')).toHaveLength(20);
     expect(el.querySelector('[role=alert]')?.textContent).toContain(
-      '2 files were left out',
+      'Files left out: 2.',
     );
     for (let i = 0; i < 20; i++) await answer(nextPreview());
   });
@@ -201,10 +201,10 @@ describe('ImportPage', () => {
 
     expect(card('mono.csv')?.textContent).toContain('Imported 1 row');
     expect(el.querySelector('[role=status]')?.textContent).toMatch(
-      /Imported 1 row\s*from 2 files/,
+      /Imported 1 row\s*from\s*2 files/,
     );
     expect(el.querySelector('[role=status]')?.textContent).toContain(
-      '2 already imported, skipped',
+      'Already imported, skipped: 2.',
     );
     expect(el.querySelector('a[href="/transactions"]')).toBeTruthy();
   });

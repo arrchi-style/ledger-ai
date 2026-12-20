@@ -1,3 +1,4 @@
+import type { Locale } from '@ledger-ai/shared/models';
 import { randomUUID } from 'node:crypto';
 import type { NewUser, User } from './user';
 import { UserExistsError, UsersRepository } from './users.repository';
@@ -42,6 +43,10 @@ export class InMemoryUsersRepository extends UsersRepository {
     };
     this.users.push(created);
     return created;
+  }
+
+  async setLocale(id: string, locale: Locale): Promise<void> {
+    this.users = this.users.map((u) => (u.id === id ? { ...u, locale } : u));
   }
 
   async linkGoogle(id: string, sub: string): Promise<User> {

@@ -1,3 +1,4 @@
+import type { Locale } from '@ledger-ai/shared/models';
 import {
   ConflictException,
   ForbiddenException,
@@ -122,11 +123,16 @@ export class AuthService {
     }
   }
 
+  setLocale(userId: string, locale: Locale): Promise<void> {
+    return this.users.setLocale(userId, locale);
+  }
+
   private async issue(user: User): Promise<Tokens> {
     const payload: JwtPayload = {
       sub: user.id,
       email: user.email,
       demo: user.isDemo,
+      ...(user.locale ? { locale: user.locale } : {}),
     };
     return { accessToken: await this.jwt.signAsync(payload) };
   }

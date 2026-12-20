@@ -30,6 +30,9 @@ All your spending from every bank, card and cash in one place: import monthly st
   saves a rule used for every matching row now and in future imports.
 - **Accounts and a demo.** Sign-up by invitation; anyone can try a read-only demo with generated
   data.
+- **Ukrainian and English.** The first visit opens in the browser's language; the switch in the
+  header remembers the choice on the device and in the account, so another device opens in it
+  too. Dates, money and category names follow the language.
 
 ## How it works
 
@@ -74,6 +77,11 @@ SQL for the chosen filter, so years of history never travel to the browser.
   tests is proven to behave like the database. Every query is scoped to its owner.
 - **Reactive client.** Angular signals and NgRx SignalStore; a filter change cancels the previous
   request (`switchMap`), typing is debounced, pages are appended with "Show more".
+- **Translations at build time.** Angular's built-in i18n (`i18n` attributes, `$localize`, XLIFF):
+  the build makes one bundle per language (English at `/`, Ukrainian at `/uk/`) with the text
+  already inlined, so nothing is looked up at runtime and a missing translation fails the build.
+  Plurals are ICU messages, because Ukrainian has three forms (1 рядок, 2 рядки, 5 рядків). The
+  bundle is picked before the app starts, so the page never flashes in the other language.
 
 ### What is deliberately not in this repository
 
@@ -140,6 +148,15 @@ npx nx e2e web-e2e -- --project=chromium
 4. Fix what the MCC cannot know: ✎ on a row → category and **Own transfer**. Tick
    **Apply to all** to save it as a rule: every row with that exact description changes now, and
    later imports get it too (the preview shows it). Rules are listed, and deleted, under **Rules**.
+
+### Translations
+
+- `npm start` runs the English app. For Ukrainian: `npx nx serve web --configuration=development-uk`.
+- A new text in the UI: mark it (`i18n` in a template, `` $localize`…` `` in code), run
+  `npx nx run web:extract-i18n` (updates `apps/web/src/locale/messages.xlf`), then add its
+  `<target>` to `messages.uk.xlf`. The production build stops on a text without a translation.
+- Hosting: the server must answer `/uk/*` with `/uk/index.html` (and everything else with
+  `/index.html`), so a reload deep inside the Ukrainian app gets the Ukrainian bundle.
 
 ## Design notes
 
@@ -271,11 +288,9 @@ npx nx e2e web-e2e -- --project=chromium
   00:30 Kyiv time on the 1st counts in the previous month. A time zone setting would fix that.
 - **Who is signed in.** The header shows the account (name from Google, otherwise the email) with
   a small menu: Rules, Sign out. Needed once there are several accounts on one deploy.
-- **Ukrainian and English.** A language switch in the header; the first visit picks the language
-  from the browser (`navigator.languages`), the choice is saved per user. Decided: Angular's
-  built-in i18n (`@angular/localize`, `$localize`, XLIFF files): one prebuilt bundle per locale,
-  no translation lookups at runtime; switching the language reloads the page into the other
-  bundle. Dates and money follow the locale, category names too.
+- **Error messages from the API in Ukrainian.** The client's own messages are translated, but the
+  text the API writes (an unknown statement format, a validation error) is still English. Next:
+  the API returns an error code, the client turns it into text in its language.
 - **Access for friends, later a monthly subscription.** Today `ALLOWED_EMAILS` invites people by
   hand. Next: invite links created in the app, then a paid plan (Stripe Checkout + webhooks, a
   `subscriptions` table with the period end; an expired plan turns the account read-only, data is

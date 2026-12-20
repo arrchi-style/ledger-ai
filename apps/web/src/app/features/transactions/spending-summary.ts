@@ -13,6 +13,8 @@ import {
 } from '@ledger-ai/shared/models';
 import { MoneyPipe } from '../../shared/money.pipe';
 import { CategorySpending } from './transactions.utils';
+import { CATEGORY_LABELS } from '../../shared/labels';
+import { intlLocale } from '../../shared/intl-locale';
 
 @Component({
   selector: 'la-spending-summary',
@@ -20,12 +22,12 @@ import { CategorySpending } from './transactions.utils';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="total">
-      <span class="label">Spent</span>
+      <span class="label" i18n>Spent</span>
       <strong>{{ totalUahMinor() | money }}</strong>
-      <span class="hint">own transfers and income excluded</span>
+      <span class="hint" i18n>own transfers and income excluded</span>
     </div>
 
-    <ul class="bars" aria-label="Spending by category">
+    <ul class="bars" aria-label="Spending by category" i18n-aria-label>
       @for (item of byCategory(); track item.category) {
         <li>
           <!-- a row is a shortcut for the category filter: click again to clear it -->
@@ -38,22 +40,22 @@ import { CategorySpending } from './transactions.utils';
           >
             <span class="name"
               >{{ categories[item.category].icon }}
-              {{ categories[item.category].label }}</span
+              {{ categoryLabels[item.category] }}</span
             >
             <span class="value">{{ item.totalUahMinor | money }}</span>
             <span class="bar" [style.width.%]="item.share * 100"></span>
           </button>
         </li>
       } @empty {
-        <li class="empty">No spending for this filter.</li>
+        <li class="empty" i18n>No spending for this filter.</li>
       }
     </ul>
 
     @if (byMonth().length > 1) {
-      <section class="months" aria-label="Spending per month">
+      <section class="months" aria-label="Spending per month" i18n-aria-label>
         <div class="months-head">
-          <span class="label">Per month</span>
-          <span class="hint">average {{ averagePerMonth() | money }}</span>
+          <span class="label" i18n>Per month</span>
+          <span class="hint" i18n>average {{ averagePerMonth() | money }}</span>
         </div>
         <ul class="bars">
           @for (m of byMonth(); track m.month) {
@@ -183,7 +185,7 @@ export class SpendingSummary {
     Math.max(1, ...this.byMonth().map((m) => m.spentUahMinor)),
   );
 
-  private readonly monthFormat = new Intl.DateTimeFormat('en-GB', {
+  private readonly monthFormat = new Intl.DateTimeFormat(intlLocale(), {
     month: 'short',
     year: 'numeric',
     timeZone: 'UTC',
@@ -194,4 +196,5 @@ export class SpendingSummary {
   }
 
   protected readonly categories = CATEGORIES;
+  protected readonly categoryLabels = CATEGORY_LABELS;
 }

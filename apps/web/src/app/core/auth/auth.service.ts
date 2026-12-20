@@ -1,7 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { isLocale } from '@ledger-ai/shared/models';
 import { map, Observable, tap } from 'rxjs';
+import { LocaleService } from '../locale/locale.service';
 
 const STORAGE_KEY = 'la.accessToken';
 
@@ -10,6 +12,8 @@ interface Claims {
   readonly exp?: unknown;
   readonly email?: unknown;
   readonly demo?: unknown;
+  /** The language saved for the account, when one is. */
+  readonly locale?: unknown;
 }
 
 /** A JWT's payload. Reading only: checking the signature is the server's job. */
@@ -52,6 +56,7 @@ function isUsable(token: string | null): token is string {
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly locale = inject(LocaleService);
 
   private readonly accessToken = signal<string | null>(this.restore());
   readonly token = this.accessToken.asReadonly();
@@ -110,7 +115,11 @@ export class AuthService {
 
   private signIn(request: Observable<TokenResponse>): Observable<void> {
     return request.pipe(
-      tap(({ accessToken }) => this.store(accessToken)),
+      tap(({ accessToken }) => {
+        this.store(accessToken);
+        const locale = claimsOf(accessToken)?.locale;
+        this.locale.followAccount(isLocale(locale) ? locale : null);
+      }),
       map(() => undefined),
     );
   }

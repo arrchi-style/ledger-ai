@@ -21,15 +21,17 @@ import {
   TransactionFilter,
   yearPeriod,
 } from '@ledger-ai/shared/models';
+import { CATEGORY_LABELS, SOURCE_LABELS } from '../../shared/labels';
+import { intlLocale } from '../../shared/intl-locale';
 
 export type PeriodMode = 'month' | 'year' | 'last12' | 'custom' | 'all';
 
 const PERIOD_MODES: readonly { id: PeriodMode; label: string }[] = [
-  { id: 'month', label: 'Month' },
-  { id: 'year', label: 'Year' },
-  { id: 'last12', label: 'Last 12 months' },
-  { id: 'custom', label: 'Custom range' },
-  { id: 'all', label: 'All time' },
+  { id: 'month', label: $localize`:Period preset:Month` },
+  { id: 'year', label: $localize`:Period preset:Year` },
+  { id: 'last12', label: $localize`Last 12 months` },
+  { id: 'custom', label: $localize`Custom range` },
+  { id: 'all', label: $localize`All time` },
 ];
 
 const thisMonth = (): MonthKey => toMonthKey(new Date().toISOString());
@@ -52,7 +54,7 @@ export function modeOf(period: Period | null): PeriodMode {
   template: `
     <div class="row">
       <label class="field">
-        <span>Period</span>
+        <span i18n>Period</span>
         <select (change)="choose(asMode($event))">
           @for (m of periodModes; track m.id) {
             <option [value]="m.id" [selected]="m.id === mode()">
@@ -65,7 +67,7 @@ export function modeOf(period: Period | null): PeriodMode {
       @switch (mode()) {
         @case ('month') {
           <label class="field">
-            <span>Month</span>
+            <span i18n="Field label: one month">Month</span>
             <select (change)="emitPeriod(singleMonth(asMonth($event)))">
               @for (month of months(); track month) {
                 <option
@@ -80,7 +82,7 @@ export function modeOf(period: Period | null): PeriodMode {
         }
         @case ('year') {
           <label class="field">
-            <span>Year</span>
+            <span i18n="Field label: one year">Year</span>
             <select (change)="emitPeriod(yearPeriod(+asText($event)))">
               @for (year of years(); track year) {
                 <option
@@ -95,7 +97,7 @@ export function modeOf(period: Period | null): PeriodMode {
         }
         @case ('custom') {
           <label class="field">
-            <span>From</span>
+            <span i18n="First month of a range">From</span>
             <select (change)="setFrom(asMonth($event))">
               @for (month of oldestFirst(); track month) {
                 <option
@@ -108,7 +110,7 @@ export function modeOf(period: Period | null): PeriodMode {
             </select>
           </label>
           <label class="field">
-            <span>To</span>
+            <span i18n="Last month of a range">To</span>
             <select (change)="setTo(asMonth($event))">
               @for (month of oldestFirst(); track month) {
                 <option
@@ -125,25 +127,26 @@ export function modeOf(period: Period | null): PeriodMode {
       }
 
       <label class="field">
-        <span>Category</span>
+        <span i18n>Category</span>
         <select
           [value]="filter().category"
           (change)="filterChange.emit({ category: asCategory($event) })"
         >
-          <option value="all">All categories</option>
+          <option value="all" i18n>All categories</option>
           @for (id of categoryIds; track id) {
             <option [value]="id">
-              {{ categories[id].icon }} {{ categories[id].label }}
+              {{ categories[id].icon }} {{ categoryLabels[id] }}
             </option>
           }
         </select>
       </label>
 
       <label class="field grow">
-        <span>Search</span>
+        <span i18n>Search</span>
         <input
           type="search"
           placeholder="Merchant or description"
+          i18n-placeholder
           list="merchant-suggestions"
           autocomplete="off"
           [value]="filter().query"
@@ -157,7 +160,7 @@ export function modeOf(period: Period | null): PeriodMode {
       </label>
     </div>
 
-    <div class="chips" role="group" aria-label="Sources">
+    <div class="chips" role="group" aria-label="Sources" i18n-aria-label>
       @for (id of sourceIds; track id) {
         <button
           type="button"
@@ -166,13 +169,18 @@ export function modeOf(period: Period | null): PeriodMode {
           [attr.aria-pressed]="isSelected(id)"
           (click)="toggleSource(id)"
         >
-          {{ sources[id].label }}
+          {{ sourceLabels[id] }}
         </button>
       }
       @if (
         filter().sources.length || filter().category !== 'all' || filter().query
       ) {
-        <button type="button" class="chip reset" (click)="resetFilters.emit()">
+        <button
+          type="button"
+          class="chip reset"
+          (click)="resetFilters.emit()"
+          i18n
+        >
           Reset
         </button>
       }
@@ -268,10 +276,12 @@ export class FilterBar {
 
   protected readonly sourceIds = SOURCE_IDS;
   protected readonly sources = SOURCES;
+  protected readonly sourceLabels = SOURCE_LABELS;
   protected readonly categoryIds = CATEGORY_IDS;
   protected readonly categories = CATEGORIES;
+  protected readonly categoryLabels = CATEGORY_LABELS;
 
-  private readonly monthFormat = new Intl.DateTimeFormat('en-GB', {
+  private readonly monthFormat = new Intl.DateTimeFormat(intlLocale(), {
     month: 'long',
     year: 'numeric',
   });

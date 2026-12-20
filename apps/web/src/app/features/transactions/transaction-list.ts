@@ -5,11 +5,13 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { CATEGORIES, SOURCES, Transaction } from '@ledger-ai/shared/models';
+import { CATEGORIES, Transaction } from '@ledger-ai/shared/models';
 import { MoneyPipe } from '../../shared/money.pipe';
 import { TransactionEditor } from './transaction-editor';
 import type { TransactionEdit } from './transactions.store';
 import { DayGroup } from './transactions.utils';
+import { CATEGORY_LABELS, SOURCE_LABELS } from '../../shared/labels';
+import { intlLocale } from '../../shared/intl-locale';
 
 @Component({
   selector: 'la-transaction-list',
@@ -32,10 +34,10 @@ import { DayGroup } from './transactions.utils';
               <span class="main">
                 <span class="description">{{ t.description }}</span>
                 <span class="meta"
-                  >{{ sources[t.source].label }} ·
-                  {{ categories[t.category].label }}
+                  >{{ sourceLabels[t.source] }} ·
+                  {{ categoryLabels[t.category] }}
                   @if (t.isTransfer) {
-                    · own transfer
+                    · <ng-container i18n>own transfer</ng-container>
                   }
                 </span>
               </span>
@@ -66,7 +68,7 @@ import { DayGroup } from './transactions.utils';
                   type="button"
                   class="edit"
                   [attr.aria-expanded]="editingId() === t.id"
-                  [attr.aria-label]="'Edit ' + t.description"
+                  [attr.aria-label]="editLabel(t)"
                   (click)="toggle(t)"
                 >
                   ✎
@@ -86,7 +88,7 @@ import { DayGroup } from './transactions.utils';
         </ul>
       </section>
     } @empty {
-      <p class="empty">No transactions match the filter.</p>
+      <p class="empty" i18n>No transactions match the filter.</p>
     }
   `,
   styles: `
@@ -228,13 +230,18 @@ export class TransactionList {
   protected readonly editingId = signal<string | null>(null);
 
   protected readonly categories = CATEGORIES;
-  protected readonly sources = SOURCES;
+  protected readonly categoryLabels = CATEGORY_LABELS;
+  protected readonly sourceLabels = SOURCE_LABELS;
 
-  private readonly dayFormat = new Intl.DateTimeFormat('en-GB', {
+  private readonly dayFormat = new Intl.DateTimeFormat(intlLocale(), {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
   });
+
+  protected editLabel(t: Transaction): string {
+    return $localize`Edit ${t.description}:description:`;
+  }
 
   protected toggle(t: Transaction): void {
     const opening = this.editingId() !== t.id;

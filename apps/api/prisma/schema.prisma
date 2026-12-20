@@ -50,6 +50,8 @@ model User {
   googleSub    String?           @unique @map("google_sub")
   /// The public showcase account: read-only, signs in without a password.
   isDemo       Boolean           @default(false) @map("is_demo")
+  /// The web app's language, 'en' or 'uk' (a CHECK in the migration); null: not picked yet.
+  locale       String?
   createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   transactions Transaction[]
   rules        TransactionRule[]
