@@ -51,6 +51,10 @@ test('a new user signs up and starts at Import', async ({ page }) => {
   await mockApi(page);
   await page.goto('/login');
   await page.getByRole('link', { name: 'Create one' }).click();
+  // The register page is lazy: until it renders, the login form (with its own Email) is still on screen.
+  await expect(
+    page.getByRole('heading', { name: 'Create an account' }),
+  ).toBeVisible();
 
   await page.getByLabel('Email').fill(USER_EMAIL);
   await page.getByLabel('Password (at least').fill(USER_PASSWORD);
