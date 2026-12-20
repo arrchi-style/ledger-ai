@@ -290,8 +290,40 @@ npx nx e2e web-e2e -- --project=chromium
     never the only cue (color-blind users, grayscale screens), and the initial is also read out
     by screen readers ("Olena: Silpo, −250 ₴"). The summary can split each category bar by member
     in the same colors. Each person still owns their rows and imports; the household only grants viewing.
-  - Salaries and spending of both partners; money moved between partners is an internal transfer
-    of the household (not spending in the family view, still visible in each personal view).
+  - Salaries and spending of both partners. **Money moved between members is never spending or
+    income, in any view**: a purchase is spending of whoever paid it, at the moment the money
+    leaves the household. Otherwise 2 000 ₴ sent to a partner who buys groceries with it would
+    count twice (the transfer and the groceries).
+    - Family view: every member's purchases; transfers between members are not shown at all.
+    - Personal view: one's own purchases, plus a separate line "sent to the family 12 000 ₴" /
+      "received from the family 12 000 ₴", so a member's contribution is visible and not mixed
+      with their spending.
+    - A transfer gets a kind instead of the single `isTransfer` flag: _own_ (between one's own
+      accounts) or _household_ (between members), and a `transfer_links` table keeps which rows
+      form a pair (shown in the UI, and a wrong pair can be undone).
+  - Finding household transfers, automatic first:
+    1. The pair matcher, as between one's own cards: money out on one member's account and the
+       same money in on another's. Monobank to Monobank within 2 minutes; to another bank a wider
+       window with an exact amount only.
+    2. Until the other half is imported, a description rule (Monobank names the recipient), so
+       the sender's side is right at once.
+    3. Manual corrections win, as they do today.
+
+    Matching runs only inside one household, between members who accepted it, never across
+    other users: the household is an explicit boundary next to the per-user one.
+
+  - Size: no special case for two, every rule works for any number of members (partners,
+    children, a grandparent). A server-side cap of 8 members per household keeps invitations
+    from being abused and the member colors distinct.
+  - **Pitfall: one account, two importers.** Some accounts are seen by two people: a card the
+    bank issues to a partner on the owner's account (the partner's purchases show up in the
+    owner's statement), or a Wise account both spouses log into. If both import its statement,
+    every row of it is in the family view twice. Deduplication is per user today, so it would not
+    catch this. Plan: an account belongs to one member; an import notices rows another member
+    already has (the fingerprint is the same: it comes from the row, or from the bank's id) and
+    says so ("120 of these rows are already in Olena's import, skip them?"); the family view
+    counts one fingerprint once. A card used only by its owner, or paying for a partner's
+    purchase from one's own card, has no such problem: there is one statement and one row.
   - Roles: _adult_ (sees and edits the household budget) and _child_. A child account sees only
     its own pocket money: allowances an adult records ("50 ₴ every Monday"), its own spending and
     what is left, nothing from the adults' accounts. A stranger who borrows the child's phone sees
