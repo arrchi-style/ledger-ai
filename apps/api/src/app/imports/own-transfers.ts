@@ -32,9 +32,15 @@ export interface TransferPair {
 
 /**
  * How out and in could be two halves of one move, or null.
- * - exact: the same money, out on one row and in on the other (−2 000 UAH / +2 000 UAH, or
- *   −100 USD on the hryvnia card / +100 USD on the dollar card);
+ * - exact: the same money on both rows, read one of three ways:
+ *   - the same operation amount out and in (−2 000 UAH black / +2 000 UAH white);
+ *   - an exchange as Monobank writes it: the hryvnia card's row is in the bought currency
+ *     (−100 USD) and the dollar card's row is in hryvnias (+4 150 UAH), so the hryvnias that
+ *     left one card are the operation amount of the other (the same the other way when selling);
  * - cross-currency: different operation currencies, UAH amounts within the tolerance.
+ *
+ * The UAH side of an exchange is the hryvnia card's own amount, exact; the foreign card's UAH
+ * amount is the NBU estimate, so it is never compared exactly.
  */
 export function matchOf(
   out: TransferCandidate,
@@ -45,6 +51,14 @@ export function matchOf(
   if (gap > OWN_TRANSFER_WINDOW_MS) return null;
   if (out.amount.currency === into.amount.currency)
     return -out.amount.amountMinor === into.amount.amountMinor ? 'exact' : null;
+  // Hryvnias out of a UAH card = the operation amount on the foreign card, and back.
+  const bought =
+    into.amount.currency === 'UAH' &&
+    -out.amountUahMinor === into.amount.amountMinor;
+  const sold =
+    out.amount.currency === 'UAH' &&
+    -out.amount.amountMinor === into.amountUahMinor;
+  if (bought || sold) return 'exact';
   const [sent, received] = [-out.amountUahMinor, into.amountUahMinor];
   return Math.abs(sent - received) <=
     CROSS_CURRENCY_TOLERANCE * Math.max(sent, received)

@@ -37,8 +37,20 @@ files.forEach((file, f) => {
   console.log(
     `[${f + 1}] ${basename(file)}: card ${card}, ${parsed.length} rows, ${errors.length} errors`,
   );
-  for (const e of errors.slice(0, 5))
+  const records = parseCsv(text);
+  const headerFields = records[0]?.fields ?? [];
+  for (const e of errors.slice(0, 5)) {
     console.log(`      line ${e.line}: ${e.reason}`);
+    // The shape of the amount fields only (digits → d, letters → a), never their values.
+    const fields = records.find((r) => r.line === e.line)?.fields ?? [];
+    headerFields.forEach((name, i) => {
+      if (!/amount|balance|сума|залишок|курс|rate/i.test(name)) return;
+      const shape = (fields[i] ?? '<missing>')
+        .replace(/\p{L}/gu, 'a')
+        .replace(/\d/g, 'd');
+      console.log(`        ${name.trim()}: "${shape}"`);
+    });
+  }
   if (parsed.length === 0) {
     const header = parseCsv(text)[0]?.fields ?? [];
     const check = checkMonobankHeader(header);

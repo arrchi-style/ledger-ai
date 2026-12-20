@@ -43,6 +43,42 @@ describe('pairOwnTransfers', () => {
     ]);
   });
 
+  it('pairs an exchange as Monobank writes it: the bought currency on one card, hryvnias on the other', () => {
+    // Buying: the hryvnia card loses 4 150 UAH (operation −100 USD); the dollar card's row is
+    // +4 150 UAH (its UAH amount is the NBU estimate, here far from the bank's rate).
+    const uah = row('uah', 0, -415_000, {
+      amountMinor: -10_000,
+      currency: 'USD',
+    });
+    const usd = row('usd', 2, 380_000, {
+      amountMinor: 415_000,
+      currency: 'UAH',
+    });
+    expect(ids(pairOwnTransfers([usd, uah]))).toEqual([
+      ['uah', 'usd', 'exact'],
+    ]);
+
+    // Selling euros: the euro card's row is −4 500 UAH, the hryvnia card gets 4 500 UAH (+100 EUR).
+    const eur = row('eur', 0, -470_000, {
+      amountMinor: -450_000,
+      currency: 'UAH',
+    });
+    const back = row('back', 0, 450_000, {
+      amountMinor: 10_000,
+      currency: 'EUR',
+    });
+    expect(ids(pairOwnTransfers([eur, back]))).toEqual([
+      ['eur', 'back', 'exact'],
+    ]);
+
+    // One kopeck off is not the same money.
+    const off = row('usd', 2, 380_000, {
+      amountMinor: 414_999,
+      currency: 'UAH',
+    });
+    expect(pairOwnTransfers([uah, off])).toEqual([]);
+  });
+
   it('pairs across currencies by the UAH amount, within 3 %', () => {
     const uah = row('uah', 0, -415_000);
     const usd = row('usd', 0, 405_000, {
