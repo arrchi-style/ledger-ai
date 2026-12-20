@@ -11,7 +11,9 @@
     "db:reset": "prisma migrate reset --force",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "db:up": "docker compose up -d --wait postgres"
+    "db:up": "docker compose up -d --wait postgres",
+    "check": "nx run-many -t lint test typecheck",
+    "check:quiet": "bash tools/check-quiet.sh"
   },
   "private": true,
   "dependencies": {
