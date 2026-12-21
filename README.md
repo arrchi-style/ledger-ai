@@ -15,8 +15,10 @@ All your spending from every bank, card and cash in one place: import monthly st
 - **One feed for every account.** Monobank cards in UAH, USD and EUR (English or Ukrainian
   export), Wise balances in any currency, Binance (transaction history and P2P orders), and cash
   entered by hand.
-- **Everything in hryvnias.** A foreign amount is converted at the official NBU rate of its
-  booking day; the original charge (150 000 IDR) stays visible next to it.
+- **Everything in hryvnias, or in dollars.** A foreign amount is converted at the official NBU
+  rate of its booking day; the original charge (150 000 IDR) stays visible next to it. A ₴ / $
+  switch shows the feed and the summary in dollars, each row at its own day's rate: $100 spent in
+  March stays $100 a year later.
 - **Real spending only.** Moving money between one's own accounts is neither spending nor
   income. The app finds such moves itself (between Monobank cards, Wise conversions, Binance P2P
   trades and the bank payment behind each) and lets the user add rules for the rest.
@@ -319,6 +321,10 @@ the repository:
      a day not published yet is not cached. Many missing days come in one range request (a year of
      every currency in ~3 s instead of ~365 daily requests), a few day by day. Exact decimal math in BigInt,
      USDT/USDC priced as USD, NBU down → 503 instead of a half-converted import.
+   - ₴ / $ toggle ✅: `GET /api/transactions` and `/summary` take `displayCurrency=USD`. A row in
+     dollars (or USDT) keeps its exact amount, the rest is the UAH amount ÷ the USD rate of its
+     Kyiv booking day. Sums stay in SQL (a `LATERAL` join to the rate cache, the latest rate on or
+     before the day); the days a query needs are fetched from NBU first, once, then cached.
    - Wise parser ✅ (checked with `tools/wise-check.ts` on real USD and IDR statements): one CSV
      per currency balance; dedup by Wise's own id + currency (a conversion has the same id in both
      balances). Fees always end up as a row of their own ("Wise fee", spending), whichever way the
@@ -373,10 +379,6 @@ the repository:
 - **Two views of the feed.** The current list grouped by day stays the default; a second view shows
   a chart of spending: cumulative spending through the month against the budget line, and a
   breakdown by category. A toggle switches between them, and both use the same filters.
-- **₴ / $ toggle at the rate of the booking day.** Convert on the server
-  (`GET /transactions?displayCurrency=USD`) with the official NBU rate for each transaction's date,
-  from the `exchange_rates` table the import already fills. The day's rate, not today's: $100
-  spent in March stays $100 a year later.
 - **Month boundaries in the user's time zone.** Months are UTC ranges today, so a purchase at
   00:30 Kyiv time on the 1st counts in the previous month. A time zone setting would fix that.
 - **A shared rate limit.** The limits live in the memory of each function instance, so on
