@@ -7,7 +7,10 @@ export const LOCALE_STORAGE_KEY = 'la.locale';
 
 const UK_PREFIX = '/uk';
 
-/** This bundle's language; null when the app runs without localization (ng serve, unit tests). */
+/**
+ * This bundle's language; null without $localize (unit tests). A dev server without localization
+ * still reports the source locale, 'en'.
+ */
 export function currentLocale(): Locale | null {
   const locale =
     typeof $localize === 'undefined' ? undefined : $localize.locale;
