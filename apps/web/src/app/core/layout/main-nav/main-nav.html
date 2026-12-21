@@ -20,6 +20,26 @@
   }
 </ng-template>
 
+<ng-template #install>
+  <!-- only where this browser can install and the app is not installed yet -->
+  @switch (installer.way()) { @case ('prompt') {
+  <button type="button" class="link" (click)="installer.install()" i18n>
+    Install app
+  </button>
+  } @case ('manual') {
+  <button
+    type="button"
+    class="link"
+    aria-haspopup="dialog"
+    (click)="help.open()"
+    i18n
+  >
+    Install app
+  </button>
+  <la-install-help #help />
+  } }
+</ng-template>
+
 @if (layout() === 'bar') {
 <!-- the header row -->
 @if (auth.isAuthenticated()) {
@@ -34,6 +54,7 @@
   </button>
 </nav>
 }
+<ng-container [ngTemplateOutlet]="install" />
 <ng-container [ngTemplateOutlet]="language" />
 } @else {
 <!-- the drawer column: sections first, the account at the bottom -->
@@ -51,6 +72,7 @@
       } }
     </p>
     }
+    <ng-container [ngTemplateOutlet]="install" />
     <ng-container [ngTemplateOutlet]="language" />
     <button type="button" class="link" (click)="auth.logout()" i18n>
       Sign out

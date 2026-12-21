@@ -161,10 +161,19 @@
         <source>Rules</source>
       </segment>
     </unit>
+    <unit id="6998916034665630962">
+      <notes>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:27,28</note>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:37,38</note>
+      </notes>
+      <segment>
+        <source> Install app </source>
+      </segment>
+    </unit>
     <unit id="3815928829326879804">
       <notes>
-        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:26</note>
-        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:40</note>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:46</note>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:61</note>
       </notes>
       <segment>
         <source>Main</source>
@@ -172,8 +181,8 @@
     </unit>
     <unit id="3209433866980480523">
       <notes>
-        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:33,34</note>
-        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:56,57</note>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:53,54</note>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:78,79</note>
       </notes>
       <segment>
         <source> Sign out </source>
@@ -181,10 +190,42 @@
     </unit>
     <unit id="1556270137829928334">
       <notes>
-        <note category="location">apps/web/src/app/core/layout/nav-drawer/nav-drawer.html:25,26</note>
+        <note category="location">apps/web/src/app/core/layout/nav-drawer/nav-drawer.html:26,27</note>
       </notes>
       <segment>
         <source>Close menu</source>
+      </segment>
+    </unit>
+    <unit id="4566887018153098527">
+      <notes>
+        <note category="location">apps/web/src/app/core/pwa/install-help/install-help.html:2,3</note>
+      </notes>
+      <segment>
+        <source>Install Ledger AI</source>
+      </segment>
+    </unit>
+    <unit id="6093932322421415350">
+      <notes>
+        <note category="location">apps/web/src/app/core/pwa/install-help/install-help.html:5,11</note>
+      </notes>
+      <segment>
+        <source> Tap Share <pc id="0" equivStart="START_TAG__SVG_SVG" equivEnd="CLOSE_TAG__SVG_SVG" type="other" dispStart="&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;" dispEnd="&lt;/svg&gt;"><pc id="1" equivStart="START_TAG__SVG_PATH" equivEnd="CLOSE_TAG__SVG_PATH" type="other" dispStart="&lt;path d=&quot;M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2&quot; /&gt;" dispEnd="&lt;path d=&quot;M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2&quot; /&gt;"></pc></pc> in Safari&apos;s toolbar. </source>
+      </segment>
+    </unit>
+    <unit id="2773133648707082007">
+      <notes>
+        <note category="location">apps/web/src/app/core/pwa/install-help/install-help.html:11,12</note>
+      </notes>
+      <segment>
+        <source>Choose “Add to Home Screen”.</source>
+      </segment>
+    </unit>
+    <unit id="8998179362936748717">
+      <notes>
+        <note category="location">apps/web/src/app/core/pwa/install-help/install-help.html:14,15</note>
+      </notes>
+      <segment>
+        <source>OK</source>
       </segment>
     </unit>
     <unit id="8212177249756365917">

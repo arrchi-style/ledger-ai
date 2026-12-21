@@ -37,8 +37,10 @@ All your spending from every bank, card and cash in one place: import monthly st
 - **Ukrainian and English.** The first visit opens in the browser's language; the switch in the
   header remembers the choice on the device and in the account, so another device opens in it
   too. Dates, money and category names follow the language.
-- **On the phone like an app.** "Add to Home Screen" (iPhone Safari) or "Install app" (Android
-  Chrome) puts Ledger AI on the home screen; it opens full screen and starts without a network.
+- **On the phone like an app.** An "Install app" link in the header puts Ledger AI on the home
+  screen: in Chrome and Edge it opens the browser's install dialog, on an iPhone (where Safari has
+  none) it shows the two taps (Share → Add to Home Screen); once installed it is gone. The app
+  opens full screen and starts without a network.
   Below 900px the navigation moves into a side drawer behind a menu button (a native modal
   dialog: focus trap, Esc, backdrop), with the account written out at its foot. A swipe to the
   left along the header opens it and one to the right closes it, the panel following the finger

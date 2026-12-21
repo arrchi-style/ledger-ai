@@ -43,4 +43,50 @@ test.describe('Install to the home screen', () => {
       expect(icon.headers()['content-type']).toBe('image/png');
     }
   });
+
+  test.describe('the Install app button', () => {
+    test('opens the browser install dialog where the browser offers one', async ({
+      page,
+    }) => {
+      await page.goto('/login');
+      const button = page.getByRole('button', { name: 'Install app' });
+      await expect(button).toBeHidden();
+
+      // what Chrome fires once the app is installable (a dev server has no service worker)
+      await page.evaluate(() => {
+        const event = new Event('beforeinstallprompt', { cancelable: true });
+        Object.assign(event, {
+          prompt: async () => {
+            (window as unknown as { prompted: boolean }).prompted = true;
+          },
+          userChoice: Promise.resolve({ outcome: 'accepted' }),
+        });
+        window.dispatchEvent(event);
+      });
+      await button.click();
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () => (window as unknown as { prompted?: boolean }).prompted,
+          ),
+        )
+        .toBe(true);
+      await expect(button).toBeHidden();
+    });
+
+    test('explains Share → Add to Home Screen in iPhone Safari', async ({
+      page,
+    }) => {
+      await page.addInitScript(() =>
+        Object.defineProperty(navigator, 'standalone', { value: false }),
+      );
+      await page.goto('/login');
+      await page.getByRole('button', { name: 'Install app' }).click();
+      const help = page.getByRole('dialog', { name: 'Install Ledger AI' });
+      await expect(help).toBeVisible();
+      await expect(help).toContainText('Add to Home Screen');
+      await help.getByRole('button', { name: 'OK' }).click();
+      await expect(help).toBeHidden();
+    });
+  });
 });

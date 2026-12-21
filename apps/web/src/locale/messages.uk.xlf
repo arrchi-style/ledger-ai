@@ -1699,5 +1699,51 @@
         <target>Історія P2P-ордерів Binance</target>
       </segment>
     </unit>
+    <unit id="6998916034665630962">
+      <notes>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:27,28</note>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:37,38</note>
+      </notes>
+      <segment>
+        <source> Install app </source>
+        <target>Встановити додаток</target>
+      </segment>
+    </unit>
+    <unit id="4566887018153098527">
+      <notes>
+        <note category="location">apps/web/src/app/core/pwa/install-help/install-help.html:2,3</note>
+      </notes>
+      <segment>
+        <source>Install Ledger AI</source>
+        <target>Встановити Ledger AI</target>
+      </segment>
+    </unit>
+    <unit id="2773133648707082007">
+      <notes>
+        <note category="location">apps/web/src/app/core/pwa/install-help/install-help.html:11,12</note>
+      </notes>
+      <segment>
+        <source>Choose “Add to Home Screen”.</source>
+        <target>Виберіть «На екран „Додому“».</target>
+      </segment>
+    </unit>
+    <unit id="8998179362936748717">
+      <notes>
+        <note category="location">apps/web/src/app/core/pwa/install-help/install-help.html:14,15</note>
+      </notes>
+      <segment>
+        <source>OK</source>
+        <target>OK</target>
+      </segment>
+    </unit>
+    <unit id="6093932322421415350">
+      <notes>
+        <note category="location">apps/web/src/app/core/pwa/install-help/install-help.html:5,11</note>
+      </notes>
+      <segment>
+        <source> Tap Share <pc id="0" equivStart="START_TAG__SVG_SVG" equivEnd="CLOSE_TAG__SVG_SVG" type="other" dispStart="&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;" dispEnd="&lt;/svg&gt;"><pc id="1" equivStart="START_TAG__SVG_PATH" equivEnd="CLOSE_TAG__SVG_PATH" type="other" dispStart="&lt;path d=&quot;M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2&quot; /&gt;" dispEnd="&lt;path d=&quot;M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2&quot; /&gt;"></pc></pc> in Safari&apos;s toolbar. </source>
+        <target>Торкніться «Поділитися» <pc id="0" equivStart="START_TAG__SVG_SVG" equivEnd="CLOSE_TAG__SVG_SVG" type="other" dispStart="&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;" dispEnd="&lt;/svg&gt;"><pc id="1" equivStart="START_TAG__SVG_PATH" equivEnd="CLOSE_TAG__SVG_PATH" type="other" dispStart="&lt;path d=&quot;M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2&quot; /&gt;" dispEnd="&lt;path d=&quot;M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2&quot; /&gt;"></pc></pc> на панелі Safari.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>
