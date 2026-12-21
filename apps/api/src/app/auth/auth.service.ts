@@ -18,6 +18,7 @@ import { UserExistsError, UsersRepository } from '../users/users.repository';
 import { AUTH_OPTIONS, type AuthOptions } from './auth.options';
 import { JwtPayload } from './jwt-auth.guard';
 import { DUMMY_HASH, hashPassword, verifyPassword } from './password';
+import { SessionsService } from './sessions/sessions.service';
 import { alreadyRegisteredMail, verifyEmailMail } from './verification-mail';
 
 export interface AuthConfig {
@@ -25,7 +26,11 @@ export interface AuthConfig {
   readonly registration: 'open' | 'closed';
 }
 
-type Tokens = { accessToken: string };
+export interface Tokens {
+  readonly accessToken: string;
+  /** For the httpOnly cookie, never the response body. Absent for the demo and inside a rotation's grace. */
+  readonly refreshToken?: string;
+}
 
 /** Who a provider says signed in. */
 export interface ProviderIdentity {
@@ -60,7 +65,9 @@ const passwordFingerprint = (hash: string | null) =>
 /**
  * Accounts: email + password, sign-in providers (Google, GitHub, LinkedIn), and the read-only
  * demo. Every way in ends in the same
- * short-lived JWT, so the rest of the API does not care how the user signed in.
+ * short-lived JWT, so the rest of the API does not care how the user signed in, plus a refresh
+ * token (a session per device) that gets a new JWT when it expires, so an installed app stays
+ * signed in. The demo gets no session: anyone may open it, and it needs no keeping.
  *
  * A password account counts only once its email is confirmed by a link sent there. Otherwise
  * anyone could sign up with someone else's address, and a later provider sign-in by the real
@@ -73,6 +80,7 @@ export class AuthService {
   constructor(
     private readonly jwt: JwtService,
     private readonly users: UsersRepository,
+    private readonly sessions: SessionsService,
     private readonly email: EmailSender,
     @Inject(AUTH_OPTIONS) private readonly options: AuthOptions,
     @Inject(EMAIL_OPTIONS) private readonly emailOptions: EmailOptions,
@@ -227,6 +235,25 @@ export class AuthService {
     return this.issue(demo);
   }
 
+  /**
+   * A new access token for the device's refresh token. The claims are read from the account
+   * again, so a language or name changed since the sign-in shows up.
+   */
+  async refresh(refreshToken: string): Promise<Tokens> {
+    const refreshed = await this.sessions.refresh(refreshToken);
+    const user = refreshed && (await this.users.findById(refreshed.userId));
+    if (!refreshed || !user || user.isDemo) throw new UnauthorizedException();
+    return {
+      accessToken: await this.accessToken(user),
+      ...(refreshed.token ? { refreshToken: refreshed.token } : {}),
+    };
+  }
+
+  /** Ends this device's session. The access token in memory runs out by itself (15 min). */
+  logout(refreshToken: string): Promise<void> {
+    return this.sessions.end(refreshToken);
+  }
+
   setLocale(userId: string, locale: Locale): Promise<void> {
     return this.users.setLocale(userId, locale);
   }
@@ -235,7 +262,10 @@ export class AuthService {
    * The first name a provider gives is kept: a later sign-in through another provider (a GitHub
    * login instead of the full name on Google) does not change what the header shows.
    */
-  private async fillName(user: User, identity: ProviderIdentity): Promise<User> {
+  private async fillName(
+    user: User,
+    identity: ProviderIdentity,
+  ): Promise<User> {
     if (user.name || !identity.name) return user;
     return this.users.setName(user.id, identity.name);
   }
@@ -286,6 +316,12 @@ export class AuthService {
   }
 
   private async issue(user: User): Promise<Tokens> {
+    const accessToken = await this.accessToken(user);
+    if (user.isDemo) return { accessToken };
+    return { accessToken, refreshToken: await this.sessions.start(user.id) };
+  }
+
+  private accessToken(user: User): Promise<string> {
     const payload: JwtPayload = {
       sub: user.id,
       email: user.email,
@@ -293,7 +329,7 @@ export class AuthService {
       ...(user.locale ? { locale: user.locale } : {}),
       ...(user.name ? { name: user.name } : {}),
     };
-    return { accessToken: await this.jwt.signAsync(payload) };
+    return this.jwt.signAsync(payload);
   }
 }
 

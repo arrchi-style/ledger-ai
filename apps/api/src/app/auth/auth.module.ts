@@ -14,6 +14,9 @@ import { OAuthProviders } from './oauth/oauth-providers';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
+import { PrismaSessionsRepository } from './sessions/prisma-sessions.repository';
+import { SessionsRepository } from './sessions/sessions.repository';
+import { SessionsService } from './sessions/sessions.service';
 
 const DEV_SECRET = 'dev-only-secret-change-me';
 
@@ -41,6 +44,8 @@ function jwtSecret(): string {
   controllers: [AuthController, OAuthController],
   providers: [
     AuthService,
+    SessionsService,
+    { provide: SessionsRepository, useClass: PrismaSessionsRepository },
     {
       provide: AUTH_OPTIONS,
       useFactory: () => authOptionsFromEnv(jwtSecret()),

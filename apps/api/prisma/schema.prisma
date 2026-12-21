@@ -59,6 +59,7 @@ model User {
   rules           TransactionRule[]
   p2pOrders       P2pOrder[]
   oauthAccounts   OAuthAccount[]
+  sessions        Session[]
 
   @@map("users")
 }
@@ -176,4 +177,23 @@ model OAuthAccount {
   @@id([provider, subject])
   @@index([userId])
   @@map("oauth_accounts")
+}
+
+/// A signed-in device: the refresh token behind the httpOnly cookie. Only hashes are stored, so a
+/// leaked table signs no one in. Each refresh rotates the token; the previous hash is kept for a
+/// short grace (two tabs refreshing at once), and later use of it means a stolen copy: the session ends.
+model Session {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// sha256 of the token's secret part, base64url.
+  tokenHash    String    @map("token_hash")
+  previousHash String?   @map("previous_hash")
+  rotatedAt    DateTime? @map("rotated_at") @db.Timestamptz(3)
+  /// Moves forward on every refresh: a device in use stays signed in, an idle one expires.
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("sessions")
 }

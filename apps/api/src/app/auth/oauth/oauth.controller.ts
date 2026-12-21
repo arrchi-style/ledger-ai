@@ -19,7 +19,7 @@ import type { Request, Response } from 'express';
 import { EMAIL_OPTIONS, type EmailOptions } from '../../email/email.options';
 import { GLOBAL_PREFIX } from '../../../configure-app';
 import { AuthService } from '../auth.service';
-import { readCookie } from '../cookies';
+import { readCookie, REFRESH_COOKIE, refreshCookieOptions } from '../cookies';
 import { Public } from '../public.decorator';
 import { appLink } from '../verification-mail';
 import { OAuthProviders } from './oauth-providers';
@@ -104,7 +104,14 @@ export class OAuthController {
         query['code'],
         this.callbackUrl(name),
       );
-      const { accessToken } = await this.auth.loginWithIdentity(identity);
+      const { accessToken, refreshToken } =
+        await this.auth.loginWithIdentity(identity);
+      if (refreshToken)
+        res.cookie(
+          REFRESH_COOKIE,
+          refreshToken,
+          refreshCookieOptions(this.options.appUrl),
+        );
       return back(`token=${accessToken}`);
     } catch (e) {
       if (e instanceof UnauthorizedException) return fail('email-not-verified');

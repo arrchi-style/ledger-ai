@@ -4,12 +4,24 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   Patch,
   Post,
+  Req,
+  Res,
+  UnauthorizedException,
 } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { AuthService } from './auth.service';
+import { EMAIL_OPTIONS, type EmailOptions } from '../email/email.options';
+import { AuthService, type Tokens } from './auth.service';
+import {
+  clearRefreshCookieOptions,
+  readCookie,
+  REFRESH_COOKIE,
+  refreshCookieOptions,
+} from './cookies';
 import { CurrentUser } from './current-user.decorator';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -25,6 +37,11 @@ import { Public } from './public.decorator';
  * global limit, and scrypt makes each attempt cost ~300 ms of CPU anyway.
  */
 const AUTH_LIMIT = { default: { limit: 10, ttl: 60_000 } };
+/** Each app launch and each expired access token refreshes; a guess at 256 bits gets nowhere. */
+const REFRESH_LIMIT = { default: { limit: 30, ttl: 60_000 } };
+
+/** The body the web app gets: the refresh token goes into the httpOnly cookie, never here. */
+type AccessToken = { accessToken: string };
 
 @ApiTags('auth')
 @Controller('auth')
@@ -32,6 +49,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly providers: OAuthProviders,
+    @Inject(EMAIL_OPTIONS) private readonly options: EmailOptions,
   ) {}
 
   /** What the sign-in page should offer. Public, and nothing in it is secret. */
@@ -56,8 +74,11 @@ export class AuthController {
   @Post('verify-email')
   @Throttle(AUTH_LIMIT)
   @HttpCode(HttpStatus.OK)
-  verifyEmail(@Body() { token }: VerifyEmailDto) {
-    return this.auth.verifyEmail(token);
+  async verifyEmail(
+    @Body() { token }: VerifyEmailDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<AccessToken> {
+    return this.signedIn(res, await this.auth.verifyEmail(token));
   }
 
   @Public()
@@ -72,15 +93,59 @@ export class AuthController {
   @Post('login')
   @Throttle(AUTH_LIMIT)
   @HttpCode(HttpStatus.OK) // login creates no resource → 200, not 201
-  login(@Body() { email, password }: LoginDto) {
-    return this.auth.login(email, password);
+  async login(
+    @Body() { email, password }: LoginDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<AccessToken> {
+    return this.signedIn(res, await this.auth.login(email, password));
   }
 
   @Public()
   @Post('demo')
   @HttpCode(HttpStatus.OK)
-  demo() {
-    return this.auth.loginDemo();
+  async demo(@Res({ passthrough: true }) res: Response): Promise<AccessToken> {
+    return this.signedIn(res, await this.auth.loginDemo());
+  }
+
+  /**
+   * A new access token for the refresh cookie: on app start (the token lives in memory only)
+   * and when the API answers 401. A refused cookie is cleared, so the app stops trying.
+   */
+  @Public()
+  @Post('refresh')
+  @Throttle(REFRESH_LIMIT)
+  @HttpCode(HttpStatus.OK)
+  async refresh(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<AccessToken> {
+    const token = readCookie(req.headers.cookie, REFRESH_COOKIE);
+    try {
+      if (!token) throw new UnauthorizedException();
+      return this.signedIn(res, await this.auth.refresh(token));
+    } catch (e) {
+      res.clearCookie(
+        REFRESH_COOKIE,
+        clearRefreshCookieOptions(this.options.appUrl),
+      );
+      throw e;
+    }
+  }
+
+  /** Public: the access token may have run out already, the cookie is what ends the session. */
+  @Public()
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async logout(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    const token = readCookie(req.headers.cookie, REFRESH_COOKIE);
+    if (token) await this.auth.logout(token);
+    res.clearCookie(
+      REFRESH_COOKIE,
+      clearRefreshCookieOptions(this.options.appUrl),
+    );
   }
 
   @ApiBearerAuth()
@@ -101,5 +166,16 @@ export class AuthController {
     @Body() { locale }: UpdateMeDto,
   ): Promise<void> {
     await this.auth.setLocale(user.sub, locale);
+  }
+
+  /** Puts the refresh token (when there is one) into the cookie and answers the rest. */
+  private signedIn(res: Response, tokens: Tokens): AccessToken {
+    if (tokens.refreshToken)
+      res.cookie(
+        REFRESH_COOKIE,
+        tokens.refreshToken,
+        refreshCookieOptions(this.options.appUrl),
+      );
+    return { accessToken: tokens.accessToken };
   }
 }

@@ -6,6 +6,8 @@ import { configureApp } from '../../../configure-app';
 import { EmailSender } from '../../email/email-sender';
 import { EMAIL_OPTIONS } from '../../email/email.options';
 import { InMemoryUsersRepository } from '../../users/in-memory-users.repository';
+import { InMemorySessionsRepository } from '../sessions/in-memory-sessions.repository';
+import { SessionsRepository } from '../sessions/sessions.repository';
 import { UsersRepository } from '../../users/users.repository';
 import { AUTH_OPTIONS, type AuthOptions } from '../auth.options';
 import { AuthModule } from '../auth.module';
@@ -44,6 +46,8 @@ describe('OAuth redirects (HTTP)', () => {
     const moduleRef = await Test.createTestingModule({ imports: [AuthModule] })
       .overrideProvider(UsersRepository)
       .useValue(users)
+      .overrideProvider(SessionsRepository)
+      .useValue(new InMemorySessionsRepository())
       .overrideProvider(EmailSender)
       .useValue({ send: async () => undefined })
       .overrideProvider(EMAIL_OPTIONS)

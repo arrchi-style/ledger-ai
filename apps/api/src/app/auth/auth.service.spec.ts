@@ -12,6 +12,8 @@ import { InMemoryUsersRepository } from '../users/in-memory-users.repository';
 import { DEMO_USER_ID, type User } from '../users/user';
 import type { AuthOptions } from './auth.options';
 import { AuthService } from './auth.service';
+import { InMemorySessionsRepository } from './sessions/in-memory-sessions.repository';
+import { SessionsService } from './sessions/sessions.service';
 import type { JwtPayload } from './jwt-auth.guard';
 
 const jwt = new JwtService({ secret: 'test-secret' });
@@ -62,11 +64,13 @@ const PW = 'long enough pw';
 describe('AuthService', () => {
   let users: InMemoryUsersRepository;
   let outbox: Outbox;
+  let sessions: SessionsService;
 
   const make = (options: Partial<AuthOptions> = {}) =>
     new AuthService(
       jwt,
       users,
+      sessions,
       outbox,
       {
         registration: 'open',
@@ -91,6 +95,7 @@ describe('AuthService', () => {
   beforeEach(() => {
     users = new InMemoryUsersRepository([demo]);
     outbox = new Outbox();
+    sessions = new SessionsService(new InMemorySessionsRepository());
   });
 
   describe('register + confirm + login', () => {
@@ -418,6 +423,43 @@ describe('AuthService', () => {
         auth.loginWithIdentity(github('12345', 'changed@example.com', false)),
       );
       expect(again.sub).toBe(first.sub);
+    });
+  });
+
+  describe('refresh', () => {
+    it('gives a signed-in device a new access token with the account as it is now', async () => {
+      const auth = make();
+      await signUp(auth, 'erin@test.local');
+      const { refreshToken } = await auth.login('erin@test.local', PW);
+      const { id } = (await users.findByEmail('erin@test.local'))!;
+      await auth.setLocale(id, 'uk');
+
+      const refreshed = await auth.refresh(refreshToken!);
+
+      expect(await claims(Promise.resolve(refreshed))).toMatchObject({
+        sub: id,
+        locale: 'uk',
+      });
+      expect(refreshed.refreshToken).not.toBe(refreshToken);
+    });
+
+    it('refuses an ended session or a forged token', async () => {
+      const auth = make();
+      await signUp(auth, 'erin@test.local');
+      const { refreshToken } = await auth.login('erin@test.local', PW);
+
+      await auth.logout(refreshToken!);
+
+      await expect(auth.refresh(refreshToken!)).rejects.toThrow(
+        UnauthorizedException,
+      );
+      await expect(auth.refresh('forged')).rejects.toThrow(
+        UnauthorizedException,
+      );
+    });
+
+    it('starts no session for the demo', async () => {
+      expect((await make().loginDemo()).refreshToken).toBeUndefined();
     });
   });
 

@@ -17,6 +17,8 @@ import { P2pOrdersRepository } from './p2p/p2p-orders.repository';
 import { InMemoryTransactionsRepository } from './transactions/in-memory-transactions.repository';
 import { TransactionsModule } from './transactions/transactions.module';
 import { TransactionsRepository } from './transactions/transactions.repository';
+import { InMemorySessionsRepository } from './auth/sessions/in-memory-sessions.repository';
+import { SessionsRepository } from './auth/sessions/sessions.repository';
 import { InMemoryUsersRepository } from './users/in-memory-users.repository';
 import { DEMO_USER_ID } from './users/user';
 import { UsersRepository } from './users/users.repository';
@@ -50,6 +52,8 @@ describe('API (HTTP, in-memory storage)', () => {
           },
         ]),
       )
+      .overrideProvider(SessionsRepository)
+      .useValue(new InMemorySessionsRepository())
       .overrideProvider(TransactionsRepository)
       .useValue(
         new InMemoryTransactionsRepository(
@@ -325,6 +329,53 @@ describe('API (HTTP, in-memory storage)', () => {
       .send({ token: 'forged' })
       .expect(400);
     expect(bad.body.code).toBe('invalid-verification-link');
+  });
+
+  it('keeps a device signed in with an httpOnly refresh cookie, until it signs out', async () => {
+    await register('dave@test.local');
+    const cookieOf = (res: request.Response) =>
+      (
+        (res.headers['set-cookie'] as unknown as string[] | undefined) ?? []
+      ).find((c) => c.startsWith('la_refresh='));
+
+    const login = await http()
+      .post('/auth/login')
+      .send({ email: 'dave@test.local', password: 'long enough pw' })
+      .expect(200);
+    const first = cookieOf(login);
+    expect(first).toMatch(/HttpOnly/);
+    expect(first).toMatch(/SameSite=Strict/);
+    expect(first).toMatch(/Path=\/api\/auth/);
+    expect(Object.keys(login.body)).toEqual(['accessToken']);
+
+    // An app launch: no access token in memory, only the cookie.
+    const pair = (cookie: string | undefined) => cookie?.split(';')[0] ?? '';
+    const refreshed = await http()
+      .post('/auth/refresh')
+      .set('cookie', pair(first))
+      .expect(200);
+    const me = await http()
+      .get('/auth/me')
+      .set(bearer(refreshed.body.accessToken))
+      .expect(200);
+    expect(me.body.email).toBe('dave@test.local');
+    const second = cookieOf(refreshed);
+    expect(pair(second)).not.toBe(pair(first));
+
+    await http().post('/auth/logout').set('cookie', pair(second)).expect(204);
+    const after = await http()
+      .post('/auth/refresh')
+      .set('cookie', pair(second))
+      .expect(401);
+    expect(cookieOf(after)).toMatch(/la_refresh=;/);
+    await http().post('/auth/refresh').expect(401);
+  });
+
+  it('gives the demo no refresh cookie', async () => {
+    const demo = await http().post('/auth/demo').expect(200);
+    expect(String(demo.headers['set-cookie'] ?? '')).not.toContain(
+      'la_refresh',
+    );
   });
 
   it('rejects a short password with 400', async () => {
