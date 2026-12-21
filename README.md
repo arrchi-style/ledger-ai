@@ -104,7 +104,7 @@ SQL for the chosen filter, so years of history never travel to the browser.
   and no transaction ever sits in the browser's cache. Each language bundle registers its own
   worker (`/` and `/uk/`). A new deploy downloads in the background and the app offers a reload
   instead of swapping code under an open page; an installed app checks for one each time it
-  comes back to the foreground.
+  comes back to the foreground. It stays signed in between launches (see Sessions below).
 
 ### What is deliberately not in this repository
 
@@ -276,9 +276,18 @@ the repository:
 - **Swappable data source.** Components depend on the abstract `TransactionsRepository`;
   `app.config.ts` picks the HTTP implementation, unit tests pass a fake.
 - **Auth on both sides.** The API guards every route with a JWT (`@Public()` opts out); the web
-  guard only redirects to the login page, which is UX, not security. A 401 from the API ends the
-  session and returns the user to where they were after signing in. The access token lives in
-  sessionStorage for now; the plan is memory + an httpOnly refresh cookie.
+  guard only redirects to the login page, which is UX, not security.
+- **Sessions: a short access token in memory, a refresh token in an httpOnly cookie.** The
+  15-minute JWT is never stored, so an injected script has no token to read; the refresh token
+  (`<session id>.<secret>`) is in an httpOnly, SameSite=Strict cookie scoped to `/api/auth`, and
+  the `sessions` table keeps only its sha256 hash. On start the app trades the cookie for an
+  access token, so a reload or an installed app reopened on an iPhone (which clears
+  sessionStorage) stays signed in; on a 401 it refreshes once and retries the request, and only a
+  refused refresh sends the user to sign in, then back where they were. Every refresh rotates the
+  token and moves the 30-day idle deadline. The previous token is accepted for 60 s (two tabs
+  refreshing at once, a compare-and-set in SQL decides which one rotates); presented later, it is
+  a stolen copy, and the session ends. Sign-out ends the device's session on the server. The
+  read-only demo gets no session: its token stays in sessionStorage for the tab.
 - **E2E without a backend.** Playwright mocks the API in the browser (`page.route`), so the web
   suite runs anywhere; the API is covered by its own unit and Postgres integration tests.
 - **Repository behind the service.** `TransactionsService` holds business rules and depends on the
@@ -371,9 +380,6 @@ the repository:
   backfill is a slow background job; a webhook can push new transactions as they happen.
   The token is a secret: `.env` only, never in the repo or logs. Check the current docs before
   building it: these details are from memory.
-- **Stay signed in in the installed app.** The access token is in sessionStorage, which an
-  iPhone clears when an app on the home screen is closed, so the installed app asks to sign in
-  again on every launch. The planned httpOnly refresh cookie fixes this too.
 - **Monthly budget.** Set a rough spending budget for a month (later maybe per category) and see
   how the month is going: spent vs budget, what is left, and a warning when spending goes over it,
   or is on pace to (spent so far compared with how much of the month has passed). Transfers and
