@@ -113,7 +113,7 @@ for development live outside the repository and never reach it, its tests or its
 | Layer    | Tech                                                                                                          |
 | -------- | ------------------------------------------------------------------------------------------------------------- |
 | Monorepo | Nx — `apps/web`, `apps/api`, `libs/shared/models` (types shared by frontend and backend)                      |
-| Web      | Angular 22 (zoneless, signals, standalone, `@defer`), NgRx SignalStore, installable PWA (planned)             |
+| Web      | Angular 22 (zoneless, signals, standalone, `@defer`), NgRx SignalStore, installable PWA                       |
 | API      | NestJS 12, class-validator, Swagger, JWT, PostgreSQL 18 + Prisma 7 (planned: Redis, LLM provider abstraction) |
 | Tests    | Vitest (unit + integration on Postgres), Playwright (e2e)                                                     |
 
@@ -375,13 +375,10 @@ the repository:
   breakdown by category. A toggle switches between them, and both use the same filters.
 - **₴ / $ toggle at the rate of the booking day.** Convert on the server
   (`GET /transactions?displayCurrency=USD`) with the official NBU rate for each transaction's date,
-  cached in an `exchange_rates(date, currency, rate)` table (a past day's rate never changes, so each
-  day is fetched once). The day's rate, not today's: $100 spent in March stays $100 a year later.
-  The same table fills in the UAH amount for Wise and Binance, whose statements have none.
+  from the `exchange_rates` table the import already fills. The day's rate, not today's: $100
+  spent in March stays $100 a year later.
 - **Month boundaries in the user's time zone.** Months are UTC ranges today, so a purchase at
   00:30 Kyiv time on the 1st counts in the previous month. A time zone setting would fix that.
-- **Who is signed in.** The header shows the account (name from Google, otherwise the email) with
-  a small menu: Rules, Sign out. Needed once there are several accounts on one deploy.
 - **A shared rate limit.** The limits live in the memory of each function instance, so on
   Vercel they are approximate (scrypt makes each password guess expensive anyway). With open
   sign-up, a shared store (Redis) would make them exact, and a CAPTCHA on sign-up would stop bots.
