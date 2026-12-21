@@ -1,3 +1,4 @@
+import { displayName } from '../../users/user';
 import type { ProviderIdentity } from '../auth.service';
 import { fetchJson, OAuthCodeProvider, OAuthError } from './oauth-provider';
 
@@ -5,6 +6,7 @@ interface LinkedinUserInfo {
   sub?: string;
   email?: string;
   email_verified?: boolean;
+  name?: string;
 }
 
 /**
@@ -67,6 +69,7 @@ export class LinkedinProvider extends OAuthCodeProvider {
       email: user.email ?? '',
       // Only an explicit true counts: a missing claim is not a verified email.
       emailVerified: user.email_verified === true && !!user.email,
+      name: displayName(user.name),
     };
   }
 }

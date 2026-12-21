@@ -10,6 +10,10 @@
       <a routerLink="/import" routerLinkActive="active" i18n>Import</a>
       <a routerLink="/rules" routerLinkActive="active" i18n>Rules</a>
       }
+      <!-- who is signed in; the demo account has its own banner instead -->
+      @if (!auth.isDemo() && auth.displayName(); as name) {
+      <span class="user" [title]="auth.email()">{{ name }}</span>
+      }
       <button type="button" class="link" (click)="auth.logout()" i18n>
         Sign out
       </button>

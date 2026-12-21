@@ -14,6 +14,8 @@ interface Claims {
   readonly demo?: unknown;
   /** The language saved for the account, when one is. */
   readonly locale?: unknown;
+  /** The name a sign-in provider gave, when one did. */
+  readonly name?: unknown;
 }
 
 /** A JWT's payload. Reading only: checking the signature is the server's job. */
@@ -73,6 +75,11 @@ export class AuthService {
   readonly email = computed(() => {
     const email = this.claims()?.email;
     return typeof email === 'string' ? email : null;
+  });
+  /** Who is signed in, as the header shows it: the provider's name, else the email. */
+  readonly displayName = computed(() => {
+    const name = this.claims()?.name;
+    return typeof name === 'string' && name ? name : this.email();
   });
 
   config(): Observable<AuthConfig> {

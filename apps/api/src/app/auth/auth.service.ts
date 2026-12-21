@@ -35,6 +35,8 @@ export interface ProviderIdentity {
   readonly email: string;
   /** Whether the provider checked that the person owns the email. */
   readonly emailVerified: boolean;
+  /** The person's name there (see displayName), when the provider gives one. */
+  readonly name?: string;
 }
 
 /** Codes the web app turns into its own text and actions (a resend button). */
@@ -184,7 +186,7 @@ export class AuthService {
   async loginWithIdentity(identity: ProviderIdentity): Promise<Tokens> {
     const { provider, subject } = identity;
     const linked = await this.users.findByOAuth({ provider, subject });
-    if (linked) return this.issue(linked);
+    if (linked) return this.issue(await this.fillName(linked, identity));
 
     // Linking or creating by email trusts the provider that the person owns it.
     if (!identity.emailVerified)
@@ -201,7 +203,7 @@ export class AuthService {
     if (byEmail) {
       const owned = await this.claimUnconfirmed(byEmail);
       await this.users.linkOAuth(owned.id, { provider, subject });
-      return this.issue(owned);
+      return this.issue(await this.fillName(owned, identity));
     }
 
     this.assertRegistrationOpen();
@@ -210,6 +212,7 @@ export class AuthService {
         email,
         oauth: { provider, subject },
         emailVerifiedAt: new Date(),
+        ...(identity.name && { name: identity.name }),
       }),
     );
   }
@@ -226,6 +229,15 @@ export class AuthService {
 
   setLocale(userId: string, locale: Locale): Promise<void> {
     return this.users.setLocale(userId, locale);
+  }
+
+  /**
+   * The first name a provider gives is kept: a later sign-in through another provider (a GitHub
+   * login instead of the full name on Google) does not change what the header shows.
+   */
+  private async fillName(user: User, identity: ProviderIdentity): Promise<User> {
+    if (user.name || !identity.name) return user;
+    return this.users.setName(user.id, identity.name);
   }
 
   /**
@@ -279,6 +291,7 @@ export class AuthService {
       email: user.email,
       demo: user.isDemo,
       ...(user.locale ? { locale: user.locale } : {}),
+      ...(user.name ? { name: user.name } : {}),
     };
     return { accessToken: await this.jwt.signAsync(payload) };
   }

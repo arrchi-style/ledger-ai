@@ -1,3 +1,4 @@
+import { displayName } from '../../users/user';
 import type { ProviderIdentity } from '../auth.service';
 import { fetchJson, OAuthCodeProvider, OAuthError } from './oauth-provider';
 
@@ -63,7 +64,7 @@ export class GithubProvider extends OAuthCodeProvider {
         },
       });
     const [user, emails] = await Promise.all([
-      api('/user') as Promise<{ id?: number }>,
+      api('/user') as Promise<{ id?: number; name?: string; login?: string }>,
       api('/user/emails') as Promise<GithubEmail[]>,
     ]);
     if (typeof user.id !== 'number' || !Array.isArray(emails))
@@ -77,6 +78,8 @@ export class GithubProvider extends OAuthCodeProvider {
       subject: String(user.id),
       email: chosen?.email ?? '',
       emailVerified: chosen?.verified === true,
+      // The profile name is optional on GitHub; the login is always there.
+      name: displayName(user.name) ?? displayName(user.login),
     };
   }
 

@@ -30,7 +30,8 @@ All your spending from every bank, card and cash in one place: import monthly st
   saves a rule used for every matching row now and in future imports.
 - **Accounts and a demo.** Anyone can sign up with an email (confirmed by a link), Google, GitHub
   or LinkedIn;
-  anyone can try a read-only demo with generated data.
+  anyone can try a read-only demo with generated data. The header shows who is signed in: the
+  name from the first provider that gave one, else the email.
 - **Ukrainian and English.** The first visit opens in the browser's language; the switch in the
   header remembers the choice on the device and in the account, so another device opens in it
   too. Dates, money and category names follow the language.

@@ -106,3 +106,28 @@ describe('PrismaUsersRepository provider accounts', () => {
     expect(await prisma.oAuthAccount.count()).toBe(0);
   });
 });
+
+describe('PrismaUsersRepository name', () => {
+  beforeEach(() => prisma.$executeRaw`TRUNCATE users CASCADE`);
+
+  it('creates with a name or without, and sets one later', async () => {
+    const users = new PrismaUsersRepository(prisma);
+    const ann = await users.create({ email: 'ann@test.local', name: 'Ann' });
+    expect(ann.name).toBe('Ann');
+
+    const bob = await users.create({ email: 'bob@test.local' });
+    expect(bob.name).toBeNull();
+    expect((await users.setName(bob.id, 'Bob')).name).toBe('Bob');
+    expect((await users.findById(bob.id))?.name).toBe('Bob');
+  });
+
+  it('refuses an empty name and one over 100 characters (CHECK)', async () => {
+    const { id } = await prisma.user.create({
+      data: { email: 'eve@test.local' },
+    });
+    for (const name of ['', 'x'.repeat(101)])
+      await expect(
+        prisma.user.update({ where: { id }, data: { name } }),
+      ).rejects.toThrow();
+  });
+});

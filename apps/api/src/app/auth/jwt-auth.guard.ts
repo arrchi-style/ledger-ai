@@ -18,6 +18,8 @@ export interface JwtPayload {
   demo: boolean;
   /** The language picked in the web app, when one is. */
   locale?: Locale;
+  /** The name to show, when a sign-in provider gave one. */
+  name?: string;
 }
 
 /** Requests that only read. Everything else changes data or uploads a file. */

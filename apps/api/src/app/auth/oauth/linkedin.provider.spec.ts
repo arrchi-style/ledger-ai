@@ -59,6 +59,7 @@ describe('LinkedinProvider', () => {
       subject: 'li-sub-1',
       email: 'me@example.com',
       emailVerified: true,
+      name: 'Me',
     });
     const [tokenCall, userCall] = calls;
     expect(tokenCall.url).toBe('https://www.linkedin.com/oauth/v2/accessToken');

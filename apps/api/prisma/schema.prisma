@@ -52,6 +52,8 @@ model User {
   locale          String?
   /// When the email was proven (confirmation link or a provider's verified email); null: not yet.
   emailVerifiedAt DateTime?         @map("email_verified_at") @db.Timestamptz(3)
+  /// The name to show, from the first sign-in provider that gave one (up to 100 characters, a CHECK).
+  name            String?
   createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   transactions    Transaction[]
   rules           TransactionRule[]

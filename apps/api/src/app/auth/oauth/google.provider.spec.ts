@@ -17,6 +17,7 @@ function fakeGoogle(answers: {
           sub: '1098765',
           email: 'me@gmail.com',
           email_verified: true,
+          name: '  Ann   Smith ',
         });
     return new Response(JSON.stringify(body), {
       status: answers.status ?? 200,
@@ -55,6 +56,7 @@ describe('GoogleProvider', () => {
       subject: '1098765',
       email: 'me@gmail.com',
       emailVerified: true,
+      name: 'Ann Smith', // whitespace tidied
     });
     expect(calls[0].url).toBe('https://oauth2.googleapis.com/token');
     expect(

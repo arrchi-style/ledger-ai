@@ -24,11 +24,12 @@ const demo: User = {
 };
 
 /** What Google's userinfo says after a sign-in: a verified email. */
-const google = (subject: string, email: string) => ({
+const google = (subject: string, email: string, name?: string) => ({
   provider: 'google' as const,
   subject,
   email,
   emailVerified: true,
+  name,
 });
 
 /** Keeps what would have been sent. */
@@ -369,6 +370,43 @@ describe('AuthService', () => {
       ).rejects.toThrow(UnauthorizedException);
       expect(users.links.size).toBe(0);
       expect((await users.findByEmail('me@example.com'))?.id).toBe(owner.sub);
+    });
+
+    it('keeps the first name a provider gave and puts it in the token', async () => {
+      const auth = make();
+      const first = await claims(
+        auth.loginWithIdentity(google('g-1', 'me@example.com', 'Ann Smith')),
+      );
+      expect(first.name).toBe('Ann Smith');
+
+      // Another provider, another name (a GitHub login): the first one stays.
+      const byGithub = await claims(
+        auth.loginWithIdentity({
+          ...github('12345', 'me@example.com'),
+          name: 'ann',
+        }),
+      );
+      expect(byGithub.name).toBe('Ann Smith');
+      expect((await users.findById(first.sub))?.name).toBe('Ann Smith');
+    });
+
+    it('fills in a name on a later sign-in of an account that had none', async () => {
+      const auth = make();
+      const byPassword = await signUp(auth, 'me@example.com');
+      expect(byPassword.name).toBeUndefined();
+
+      const byGithub = await claims(
+        auth.loginWithIdentity({
+          ...github('12345', 'me@example.com'),
+          name: 'ann',
+        }),
+      );
+      expect(byGithub.name).toBe('ann');
+      // The account is linked now; the next sign-in through it keeps the name.
+      const again = await claims(
+        auth.loginWithIdentity(github('12345', 'me@example.com')),
+      );
+      expect(again.name).toBe('ann');
     });
 
     it('still signs in a linked provider account whose email is no longer verified there', async () => {

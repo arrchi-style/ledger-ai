@@ -57,6 +57,18 @@ nav {
   cursor: pointer;
 }
 
+/* a long name is cut with an ellipsis; the email is in the tooltip */
+.user {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-size: 0.9rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--line);
+}
+
 nav a {
   color: var(--muted);
   text-decoration: none;

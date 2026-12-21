@@ -1,3 +1,4 @@
+import { displayName } from '../../users/user';
 import type { ProviderIdentity } from '../auth.service';
 import { fetchJson, OAuthCodeProvider, OAuthError } from './oauth-provider';
 
@@ -5,6 +6,7 @@ interface GoogleUserInfo {
   sub?: string;
   email?: string;
   email_verified?: boolean;
+  name?: string;
 }
 
 /**
@@ -68,6 +70,7 @@ export class GoogleProvider extends OAuthCodeProvider {
       subject: user.sub,
       email: user.email ?? '',
       emailVerified: user.email_verified === true && !!user.email,
+      name: displayName(user.name),
     };
   }
 }

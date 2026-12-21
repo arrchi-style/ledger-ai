@@ -22,4 +22,5 @@ export abstract class UsersRepository {
   abstract setPasswordHash(id: string, hash: string | null): Promise<User>;
   abstract findDemo(): Promise<User | null>;
   abstract setLocale(id: string, locale: Locale): Promise<void>;
+  abstract setName(id: string, name: string): Promise<User>;
 }

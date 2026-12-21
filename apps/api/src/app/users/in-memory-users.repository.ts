@@ -41,6 +41,7 @@ export class InMemoryUsersRepository extends UsersRepository {
       passwordHash: user.passwordHash ?? null,
       isDemo: false,
       emailVerifiedAt: user.emailVerifiedAt ?? null,
+      name: user.name ?? null,
     };
     this.users.push(created);
     if (user.oauth) this.links.set(key(user.oauth), created.id);
@@ -62,6 +63,10 @@ export class InMemoryUsersRepository extends UsersRepository {
 
   setPasswordHash(id: string, passwordHash: string | null): Promise<User> {
     return this.update(id, { passwordHash });
+  }
+
+  setName(id: string, name: string): Promise<User> {
+    return this.update(id, { name });
   }
 
   private async update(id: string, changes: Partial<User>): Promise<User> {

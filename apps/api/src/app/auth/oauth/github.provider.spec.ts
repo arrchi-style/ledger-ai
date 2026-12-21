@@ -95,6 +95,20 @@ describe('GithubProvider', () => {
     ).resolves.toMatchObject({ emailVerified: false });
   });
 
+  it('takes the profile name, else the login', async () => {
+    const named = fakeGithub({
+      user: { id: 1, name: 'Ann Smith', login: 'ann' },
+    });
+    await expect(
+      new GithubProvider('c', 's', named.http).identity('x', CALLBACK),
+    ).resolves.toMatchObject({ name: 'Ann Smith' });
+
+    const loginOnly = fakeGithub({ user: { id: 1, name: null, login: 'ann' } });
+    await expect(
+      new GithubProvider('c', 's', loginOnly.http).identity('x', CALLBACK),
+    ).resolves.toMatchObject({ name: 'ann' });
+  });
+
   it('fails on a used code, an HTTP error or an odd answer', async () => {
     const cases = [
       fakeGithub({ token: { error: 'bad_verification_code' } }),

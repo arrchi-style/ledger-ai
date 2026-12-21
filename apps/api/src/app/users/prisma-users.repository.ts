@@ -12,6 +12,7 @@ const columns = {
   isDemo: true,
   emailVerifiedAt: true,
   locale: true,
+  name: true,
 } as const;
 
 type Row = Omit<User, 'locale'> & { locale: string | null };
@@ -98,5 +99,11 @@ export class PrismaUsersRepository extends UsersRepository {
 
   async setLocale(id: string, locale: Locale): Promise<void> {
     await this.prisma.user.update({ where: { id }, data: { locale } });
+  }
+
+  setName(id: string, name: string): Promise<User> {
+    return this.prisma.user
+      .update({ where: { id }, data: { name }, select: columns })
+      .then(toUser);
   }
 }

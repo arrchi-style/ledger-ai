@@ -28,4 +28,40 @@ describe('App', () => {
     expect(element.querySelector('nav')?.textContent).toContain('Transactions');
     expect(element.querySelector('nav')?.textContent).toContain('Sign out');
   });
+
+  it('shows the email when there is no name', async () => {
+    sessionStorage.setItem(
+      'la.accessToken',
+      fakeJwt(900, { email: 'ann@example.com' }),
+    );
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const user = (fixture.nativeElement as HTMLElement).querySelector('.user');
+    expect(user?.textContent?.trim()).toBe('ann@example.com');
+    expect(user?.getAttribute('title')).toBe('ann@example.com');
+  });
+
+  it('shows the name from a sign-in provider, with the email in the tooltip', async () => {
+    sessionStorage.setItem(
+      'la.accessToken',
+      fakeJwt(900, { email: 'ann@example.com', name: 'Ann Smith' }),
+    );
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const user = (fixture.nativeElement as HTMLElement).querySelector('.user');
+    expect(user?.textContent?.trim()).toBe('Ann Smith');
+    expect(user?.getAttribute('title')).toBe('ann@example.com');
+  });
+
+  it('shows no address for the demo account', async () => {
+    sessionStorage.setItem(
+      'la.accessToken',
+      fakeJwt(900, { email: 'demo@example.com', demo: true }),
+    );
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.user'),
+    ).toBeNull();
+  });
 });
