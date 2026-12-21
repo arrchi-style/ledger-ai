@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   input,
   signal,
@@ -14,7 +15,10 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { catchError, Observable, of } from 'rxjs';
 import { ApiError } from '../../core/http/api-error.interceptor';
-import { AuthService } from '../../core/auth/auth.service';
+import {
+  AuthService,
+  type OAuthProviderName,
+} from '../../core/auth/auth.service';
 import { authErrorMessage } from './auth-error';
 import { GoogleSignIn } from './google-sign-in';
 import { ResendVerification } from './resend-verification';
@@ -48,13 +52,28 @@ export function safeReturnUrl(url: string | undefined): string {
       </button>
       <p class="hint" i18n>Sample data, read-only. No account needed.</p>
 
-      @if (config()?.googleClientId; as clientId) {
+      @if (config()?.googleClientId || providers().length) {
         <div class="divider" i18n>or</div>
+      }
+      @if (config()?.googleClientId; as clientId) {
         <la-google-sign-in
           [clientId]="clientId"
           (credential)="google($event)"
           (failed)="error.set($event)"
         />
+      }
+
+      @for (provider of providers(); track provider) {
+        <a class="secondary" [href]="startUrl(provider)">
+          @switch (provider) {
+            @case ('github') {
+              <ng-container i18n>Continue with GitHub</ng-container>
+            }
+            @case ('linkedin') {
+              <ng-container i18n>Continue with LinkedIn</ng-container>
+            }
+          }
+        </a>
       }
 
       <div class="divider" i18n>or with email</div>
@@ -113,6 +132,9 @@ export class LoginPage {
     this.auth.config().pipe(catchError(() => of(null))),
     { initialValue: null },
   );
+  protected readonly providers = computed(
+    () => this.config()?.oauthProviders ?? [],
+  );
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
   /** The email whose password matched but which is not confirmed yet: offer a new link. */
@@ -122,6 +144,10 @@ export class LoginPage {
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
   });
+
+  protected startUrl(provider: OAuthProviderName): string {
+    return this.auth.providerStartUrl(provider);
+  }
 
   protected submit(): void {
     if (this.form.invalid) {

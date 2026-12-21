@@ -151,4 +151,20 @@ describe('LoginPage', () => {
       backend.expectOne('/api/auth/resend-verification').request.body,
     ).toEqual({ email: 'me@example.com', locale: 'en' });
   });
+
+  it('offers the redirect providers the API lists, as links through the API', async () => {
+    const none = await render({ googleClientId: null, registration: 'open' });
+    expect(none.el.querySelector('a[href^="/api/auth/"]')).toBeNull();
+    TestBed.resetTestingModule();
+
+    const { el } = await render({
+      googleClientId: null,
+      registration: 'open',
+      oauthProviders: ['github'],
+    });
+    const link = el.querySelector('a[href^="/api/auth/"]') as HTMLAnchorElement;
+    expect(link.textContent).toContain('Continue with GitHub');
+    expect(link.getAttribute('href')).toBe('/api/auth/github/start?locale=en');
+    expect(el.textContent).toContain('or');
+  });
 });

@@ -36,7 +36,11 @@ export function tokenExpiresAt(token: string): number | null {
 export interface AuthConfig {
   readonly googleClientId: string | null;
   readonly registration: 'open' | 'closed';
+  /** Redirect sign-ins this deploy offers (GitHub, LinkedIn). */
+  readonly oauthProviders?: readonly OAuthProviderName[];
 }
+
+export type OAuthProviderName = 'github' | 'linkedin';
 
 type TokenResponse = { accessToken: string };
 
@@ -116,6 +120,16 @@ export class AuthService {
     );
   }
 
+  /** Where a provider sign-in starts: a full page redirect through the API, not an XHR. */
+  providerStartUrl(provider: OAuthProviderName): string {
+    return `/api/auth/${provider}/start?locale=${this.mailLocale()}`;
+  }
+
+  /** The token a provider sign-in brought back to /login/callback. */
+  acceptToken(accessToken: string): void {
+    this.applyToken(accessToken);
+  }
+
   loginDemo(): Observable<void> {
     return this.signIn(this.http.post<TokenResponse>('/api/auth/demo', {}));
   }
@@ -141,13 +155,15 @@ export class AuthService {
 
   private signIn(request: Observable<TokenResponse>): Observable<void> {
     return request.pipe(
-      tap(({ accessToken }) => {
-        this.store(accessToken);
-        const locale = claimsOf(accessToken)?.locale;
-        this.locale.followAccount(isLocale(locale) ? locale : null);
-      }),
+      tap(({ accessToken }) => this.applyToken(accessToken)),
       map(() => undefined),
     );
+  }
+
+  private applyToken(accessToken: string): void {
+    this.store(accessToken);
+    const locale = claimsOf(accessToken)?.locale;
+    this.locale.followAccount(isLocale(locale) ? locale : null);
   }
 
   private restore(): string | null {

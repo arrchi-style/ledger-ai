@@ -55,6 +55,7 @@
     <unit id="2994205301435483330">
       <notes>
         <note category="location">apps/web/src/app/app.routes.ts:8</note>
+        <note category="location">apps/web/src/app/app.routes.ts:16</note>
       </notes>
       <segment>
         <source>Sign in · Ledger AI</source>
@@ -62,7 +63,7 @@
     </unit>
     <unit id="575757863859012706">
       <notes>
-        <note category="location">apps/web/src/app/app.routes.ts:15</note>
+        <note category="location">apps/web/src/app/app.routes.ts:24</note>
       </notes>
       <segment>
         <source>Create an account · Ledger AI</source>
@@ -70,7 +71,7 @@
     </unit>
     <unit id="7992485296004220792">
       <notes>
-        <note category="location">apps/web/src/app/app.routes.ts:23</note>
+        <note category="location">apps/web/src/app/app.routes.ts:32</note>
       </notes>
       <segment>
         <source>Confirm your email · Ledger AI</source>
@@ -78,7 +79,7 @@
     </unit>
     <unit id="2479033809078827588">
       <notes>
-        <note category="location">apps/web/src/app/app.routes.ts:31</note>
+        <note category="location">apps/web/src/app/app.routes.ts:40</note>
       </notes>
       <segment>
         <source>Transactions · Ledger AI</source>
@@ -86,7 +87,7 @@
     </unit>
     <unit id="1178708492362135612">
       <notes>
-        <note category="location">apps/web/src/app/app.routes.ts:40</note>
+        <note category="location">apps/web/src/app/app.routes.ts:49</note>
       </notes>
       <segment>
         <source>Import · Ledger AI</source>
@@ -94,7 +95,7 @@
     </unit>
     <unit id="9153936896475395853">
       <notes>
-        <note category="location">apps/web/src/app/app.routes.ts:47</note>
+        <note category="location">apps/web/src/app/app.routes.ts:56</note>
       </notes>
       <segment>
         <source>Rules · Ledger AI</source>
@@ -111,7 +112,7 @@
     <unit id="3239589020047044075">
       <notes>
         <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:52</note>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:37,38</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:41,42</note>
       </notes>
       <segment>
         <source>Your session has expired. Please sign in again.</source>
@@ -639,18 +640,76 @@
         <source>Could not load Google sign-in.</source>
       </segment>
     </unit>
+    <unit id="2319099628339158211">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:16</note>
+      </notes>
+      <segment>
+        <source>Sign-in was cancelled.</source>
+      </segment>
+    </unit>
+    <unit id="5787939306500145100">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:18</note>
+      </notes>
+      <segment>
+        <source>The sign-in took too long or was started in another tab. Please try again.</source>
+      </segment>
+    </unit>
+    <unit id="8226373099661202063">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:20</note>
+      </notes>
+      <segment>
+        <source>Your email is not verified with this provider. Verify it there, or sign up with email.</source>
+      </segment>
+    </unit>
+    <unit id="7670747608742526629">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:22</note>
+      </notes>
+      <segment>
+        <source>This account cannot sign in this way, or sign-up is closed for now.</source>
+      </segment>
+    </unit>
+    <unit id="8979260775372577057">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:24</note>
+      </notes>
+      <segment>
+        <source>The sign-in did not work. Please try again.</source>
+      </segment>
+    </unit>
     <unit id="5207635742003539443">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:34,36</note>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:88</note>
+        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:36,37</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:38,40</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:107</note>
       </notes>
       <segment>
         <source>Sign in</source>
       </segment>
     </unit>
+    <unit id="4939428286618017421">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:39,40</note>
+      </notes>
+      <segment>
+        <source>Back to sign in</source>
+      </segment>
+    </unit>
+    <unit id="1041104936823929398">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:41,42</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:105</note>
+      </notes>
+      <segment>
+        <source>Signing in…</source>
+      </segment>
+    </unit>
     <unit id="3077929230382340144">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:47,48</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:51,52</note>
       </notes>
       <segment>
         <source> Try the demo </source>
@@ -658,7 +717,7 @@
     </unit>
     <unit id="5105758211663462814">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:49,51</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:53,55</note>
       </notes>
       <segment>
         <source>Sample data, read-only. No account needed.</source>
@@ -666,15 +725,31 @@
     </unit>
     <unit id="6627551976444260400">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:53</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:57</note>
       </notes>
       <segment>
         <source>or</source>
       </segment>
     </unit>
+    <unit id="205893145549690950">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:70</note>
+      </notes>
+      <segment>
+        <source>Continue with GitHub</source>
+      </segment>
+    </unit>
+    <unit id="1028776959024389098">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:73</note>
+      </notes>
+      <segment>
+        <source>Continue with LinkedIn</source>
+      </segment>
+    </unit>
     <unit id="4164393095721346125">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:60,62</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:79,81</note>
       </notes>
       <segment>
         <source>or with email</source>
@@ -682,7 +757,7 @@
     </unit>
     <unit id="4768749765465246664">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:64,65</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:83,84</note>
         <note category="location">apps/web/src/app/features/login/register-page.ts:49,50</note>
         <note category="location">apps/web/src/app/features/login/resend-verification.ts:24,25</note>
       </notes>
@@ -692,23 +767,15 @@
     </unit>
     <unit id="1431416938026210429">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:69,70</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:88,89</note>
       </notes>
       <segment>
         <source>Password</source>
       </segment>
     </unit>
-    <unit id="1041104936823929398">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:86</note>
-      </notes>
-      <segment>
-        <source>Signing in…</source>
-      </segment>
-    </unit>
     <unit id="1881965531372592407">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:95,97</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:114,116</note>
       </notes>
       <segment>
         <source> No account? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/register&quot;&gt;" dispEnd="&lt;/a&gt;">Create one</pc></source>
@@ -716,7 +783,7 @@
     </unit>
     <unit id="187562900679258892">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:128</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:154</note>
       </notes>
       <segment>
         <source>Enter your email and password.</source>

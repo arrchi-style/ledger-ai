@@ -18,6 +18,7 @@ import { ResendVerificationDto } from './dto/resend-verification.dto';
 import { UpdateMeDto } from './dto/update-me.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
 import type { JwtPayload } from './jwt-auth.guard';
+import { OAuthProviders } from './oauth/oauth-providers';
 import { Public } from './public.decorator';
 
 /**
@@ -29,13 +30,17 @@ const AUTH_LIMIT = { default: { limit: 10, ttl: 60_000 } };
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly providers: OAuthProviders,
+  ) {}
 
   /** What the sign-in page should offer. Public, and nothing in it is secret. */
   @Public()
   @Get('config')
   config() {
-    return this.auth.config();
+    // The redirect providers (GitHub, LinkedIn) that have credentials on this deploy.
+    return { ...this.auth.config(), oauthProviders: this.providers.names() };
   }
 
   /** 202: nothing is signed in yet, a confirmation mail is on its way. */

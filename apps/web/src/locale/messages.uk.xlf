@@ -1557,5 +1557,77 @@
         <target>Підтверджуємо…</target>
       </segment>
     </unit>
+    <unit id="2319099628339158211">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:16</note>
+      </notes>
+      <segment>
+        <source>Sign-in was cancelled.</source>
+        <target>Вхід скасовано.</target>
+      </segment>
+    </unit>
+    <unit id="5787939306500145100">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:18</note>
+      </notes>
+      <segment>
+        <source>The sign-in took too long or was started in another tab. Please try again.</source>
+        <target>Вхід тривав задовго або його почали в іншій вкладці. Спробуйте ще раз.</target>
+      </segment>
+    </unit>
+    <unit id="8226373099661202063">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:20</note>
+      </notes>
+      <segment>
+        <source>Your email is not verified with this provider. Verify it there, or sign up with email.</source>
+        <target>Ваш email не підтверджений у цього провайдера. Підтвердьте його там або зареєструйтеся через email.</target>
+      </segment>
+    </unit>
+    <unit id="7670747608742526629">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:22</note>
+      </notes>
+      <segment>
+        <source>This account cannot sign in this way, or sign-up is closed for now.</source>
+        <target>Цей акаунт не може входити так, або реєстрацію тимчасово закрито.</target>
+      </segment>
+    </unit>
+    <unit id="8979260775372577057">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:24</note>
+      </notes>
+      <segment>
+        <source>The sign-in did not work. Please try again.</source>
+        <target>Не вдалося увійти. Спробуйте ще раз.</target>
+      </segment>
+    </unit>
+    <unit id="4939428286618017421">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:39,40</note>
+      </notes>
+      <segment>
+        <source>Back to sign in</source>
+        <target>Повернутися до входу</target>
+      </segment>
+    </unit>
+    <unit id="205893145549690950">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:70</note>
+      </notes>
+      <segment>
+        <source>Continue with GitHub</source>
+        <target>Продовжити з GitHub</target>
+      </segment>
+    </unit>
+    <unit id="1028776959024389098">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:73</note>
+      </notes>
+      <segment>
+        <source>Continue with LinkedIn</source>
+        <target>Продовжити з LinkedIn</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

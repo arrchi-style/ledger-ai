@@ -14,6 +14,13 @@ export interface AuthOptions {
    * access token, which the guard checks with the JWT secret.
    */
   readonly emailTokenSecret: string;
+  /** GitHub OAuth App credentials; null turns GitHub sign-in off. */
+  readonly github: OAuthClient | null;
+}
+
+export interface OAuthClient {
+  readonly clientId: string;
+  readonly clientSecret: string;
 }
 
 export const AUTH_OPTIONS = Symbol('AUTH_OPTIONS');
@@ -29,9 +36,25 @@ export function authOptionsFromEnv(
     );
   return {
     registration,
+    github: oauthClient(env, 'GITHUB'),
     googleClientId: env['GOOGLE_CLIENT_ID']?.trim() || null,
     emailTokenSecret: createHmac('sha256', jwtSecret)
       .update('verify-email')
       .digest('base64url'),
   };
+}
+
+/** Both or neither: a half-configured provider would show a button that always fails. */
+function oauthClient(
+  env: NodeJS.ProcessEnv,
+  prefix: string,
+): OAuthClient | null {
+  const clientId = env[`${prefix}_CLIENT_ID`]?.trim() || null;
+  const clientSecret = env[`${prefix}_CLIENT_SECRET`]?.trim() || null;
+  if (!clientId && !clientSecret) return null;
+  if (!clientId || !clientSecret)
+    throw new Error(
+      `${prefix}_CLIENT_ID and ${prefix}_CLIENT_SECRET must be set together`,
+    );
+  return { clientId, clientSecret };
 }

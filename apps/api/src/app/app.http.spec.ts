@@ -68,6 +68,7 @@ describe('API (HTTP, in-memory storage)', () => {
         registration: 'open',
         googleClientId: null,
         emailTokenSecret: 'email-secret',
+        github: null,
       })
       .overrideProvider(EmailSender)
       .useValue({ send: async (m: EmailMessage) => void sent.push(m) })

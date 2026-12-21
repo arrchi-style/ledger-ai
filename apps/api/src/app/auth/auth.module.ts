@@ -4,7 +4,13 @@ import { JwtModule } from '@nestjs/jwt';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { EmailModule } from '../email/email.module';
 import { UsersModule } from '../users/users.module';
-import { AUTH_OPTIONS, authOptionsFromEnv } from './auth.options';
+import {
+  AUTH_OPTIONS,
+  authOptionsFromEnv,
+  type AuthOptions,
+} from './auth.options';
+import { OAuthController } from './oauth/oauth.controller';
+import { OAuthProviders } from './oauth/oauth-providers';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import {
@@ -36,12 +42,17 @@ function jwtSecret(): string {
     // A generous global limit (per IP): 300 requests a minute. Auth routes are stricter.
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, OAuthController],
   providers: [
     AuthService,
     {
       provide: AUTH_OPTIONS,
       useFactory: () => authOptionsFromEnv(jwtSecret()),
+    },
+    {
+      provide: OAuthProviders,
+      inject: [AUTH_OPTIONS],
+      useFactory: (options: AuthOptions) => OAuthProviders.fromOptions(options),
     },
     { provide: GoogleTokenVerifier, useClass: GoogleAuthLibraryVerifier },
     // Global guards with DI (unlike app.useGlobalGuards). Rate limit first, then the JWT.

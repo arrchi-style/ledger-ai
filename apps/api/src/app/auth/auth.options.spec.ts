@@ -32,4 +32,17 @@ describe('authOptionsFromEnv', () => {
     expect(authOptionsFromEnv('secret-a', {}).emailTokenSecret).toBe(a);
     expect(authOptionsFromEnv('secret-b', {}).emailTokenSecret).not.toBe(a);
   });
+
+  it('turns GitHub on with both credentials and refuses half of them', () => {
+    expect(authOptionsFromEnv('s', {}).github).toBeNull();
+    expect(
+      authOptionsFromEnv('s', {
+        GITHUB_CLIENT_ID: 'id',
+        GITHUB_CLIENT_SECRET: 'secret',
+      }).github,
+    ).toEqual({ clientId: 'id', clientSecret: 'secret' });
+    expect(() => authOptionsFromEnv('s', { GITHUB_CLIENT_ID: 'id' })).toThrow(
+      /GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET must be set together/,
+    );
+  });
 });

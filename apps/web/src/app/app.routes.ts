@@ -11,6 +11,15 @@ export const appRoutes: Route[] = [
       import('./features/login/login-page').then((m) => m.LoginPage),
   },
   {
+    // Back from GitHub or LinkedIn. No guard: it brings the token that signs in.
+    path: 'login/callback',
+    title: $localize`Sign in · Ledger AI`,
+    loadComponent: () =>
+      import('./features/login/login-callback-page').then(
+        (m) => m.LoginCallbackPage,
+      ),
+  },
+  {
     path: 'register',
     title: $localize`Create an account · Ledger AI`,
     canActivate: [guestGuard],

@@ -102,6 +102,16 @@ button {
     color: var(--ink);
   }
 
+  // A provider sign-in is a link (a full page redirect) that looks like a button.
+  a.secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    text-align: center;
+    text-decoration: none;
+  }
+
   button:disabled {
     opacity: 0.6;
     cursor: default;

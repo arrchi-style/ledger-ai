@@ -75,6 +75,7 @@ describe('AuthService', () => {
         registration: 'open',
         googleClientId: 'client-id',
         emailTokenSecret: 'email-secret',
+        github: null,
         ...options,
       },
       emailOptions,

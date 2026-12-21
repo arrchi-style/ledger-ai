@@ -3,6 +3,7 @@ import {
   USER_EMAIL,
   USER_PASSWORD,
   VERIFY_TOKEN,
+  fakeJwt,
   mockApi,
   signIn,
 } from './support/mock-api';
@@ -89,4 +90,25 @@ test('an expired confirmation link offers a new one', async ({ page }) => {
   await page.getByLabel('Email').fill(USER_EMAIL);
   await page.getByRole('button', { name: 'Send the link again' }).click();
   await expect(page.getByRole('status')).toContainText('Sent.');
+});
+
+test('GitHub: the button starts the redirect, and the way back signs in or explains', async ({
+  page,
+}) => {
+  await mockApi(page);
+  await page.goto('/login');
+  await expect(
+    page.getByRole('link', { name: 'Continue with GitHub' }),
+  ).toHaveAttribute('href', '/api/auth/github/start?locale=en');
+
+  // What the API sends the browser back to when GitHub refused.
+  await page.goto('/login/callback#error=cancelled');
+  await expect(page.getByRole('alert')).toHaveText('Sign-in was cancelled.');
+  await expect(page).toHaveURL(/\/login\/callback$/);
+
+  // ...and when it worked. A real return is a full page load: a hash-only change would not be.
+  await page.goto('about:blank');
+  await page.goto(`/login/callback#token=${fakeJwt()}`);
+  await expect(page).toHaveURL(/\/transactions$/);
+  await expect(page.getByText('Silpo').first()).toBeVisible();
 });
