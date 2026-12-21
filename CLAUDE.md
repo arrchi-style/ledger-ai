@@ -2,6 +2,17 @@
 
 Keep command output and file reads small: every line that lands in the context costs tokens.
 
+## Bash output
+
+- Never dump whole files, directories, logs or large command output unless explicitly asked.
+- Filter with `head`, `tail`, `grep` or `awk` to the lines that matter. Before a command that
+  may print a lot, decide how to limit or filter it.
+- To inspect a file, use the Read tool with `offset` and `limit` instead of `cat`.
+- Test runs: show the summary and the relevant errors only, not the full output.
+- Builds: suppress the noise and report success or failure plus the relevant warnings and errors.
+- When debugging needs detailed output, fetch only the relevant sections (save it to a file,
+  then `grep` or `tail` it).
+
 ## Checks
 
 - Run `npm run check:quiet` (lint, test and typecheck for every project). It prints one line
