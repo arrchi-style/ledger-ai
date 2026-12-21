@@ -10,13 +10,13 @@ import { MainNav } from './main-nav';
 @Component({ template: '' })
 class Page {}
 
-const TOKEN_KEY = 'la.accessToken';
-
 describe('MainNav', () => {
-  afterEach(() => sessionStorage.clear());
+  afterEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
 
   function setUp(claims: Record<string, unknown> | null, locale?: object) {
-    if (claims) sessionStorage.setItem(TOKEN_KEY, fakeJwt(900, claims));
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -26,9 +26,18 @@ describe('MainNav', () => {
             component: Page,
           })),
         ),
-        ...(locale ? [{ provide: LocaleService, useValue: locale }] : []),
+        ...(locale
+          ? [
+              {
+                provide: LocaleService,
+                useValue: { followAccount: () => undefined, ...locale },
+              },
+            ]
+          : []),
       ],
     });
+    // Signed in the way a provider sign-in does: the token goes to memory only.
+    if (claims) TestBed.inject(AuthService).acceptToken(fakeJwt(900, claims));
   }
 
   async function render(layout: 'bar' | 'drawer' = 'bar') {

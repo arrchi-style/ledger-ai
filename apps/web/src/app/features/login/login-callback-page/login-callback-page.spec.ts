@@ -9,6 +9,7 @@ import { LoginCallbackPage, providerErrorMessage } from './login-callback-page';
 
 describe('LoginCallbackPage', () => {
   async function render(fragment: string | null) {
+    localStorage.clear();
     sessionStorage.clear();
     TestBed.configureTestingModule({
       providers: [

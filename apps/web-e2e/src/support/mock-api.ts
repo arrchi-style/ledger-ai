@@ -89,7 +89,6 @@ function summaryOf(rows: readonly Transaction[], params: URLSearchParams) {
 /** A registered user of the mock API. The demo signs in without a password. */
 export const USER_EMAIL = 'me@example.com';
 export const USER_PASSWORD = 'long enough pw';
-const TOKEN_KEY = 'la.accessToken';
 /** The token in the confirmation link the mock "mails" after sign-up. */
 export const VERIFY_TOKEN = 'mock-verify-token';
 
@@ -104,16 +103,29 @@ export function fakeJwt(
   return `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: 'user-1', exp, ...claims })}.sig`;
 }
 
-/** Start the page already signed in (token in sessionStorage before the app boots). */
-export async function signIn(page: Page): Promise<void> {
-  await page.addInitScript(
-    ([key, token]) => sessionStorage.setItem(key, token),
-    [TOKEN_KEY, fakeJwt()] as const,
-  );
+/**
+ * Who holds a session in each page, with the claims of their tokens: the mock's stand-in for
+ * the httpOnly refresh cookie, which the app itself never sees.
+ */
+const sessions = new WeakMap<Page, Record<string, unknown>>();
+
+/**
+ * Start the page already signed in, as a device that signed in before: a session the app
+ * restores on start (POST /api/auth/refresh), plus the hint that tells the app to try.
+ */
+export async function signIn(
+  page: Page,
+  claims: Record<string, unknown> = {},
+): Promise<void> {
+  sessions.set(page, claims);
+  await page.addInitScript(() => localStorage.setItem('la.session', '1'));
 }
 
 interface MockOptions {
-  /** Every authorized call answers 401, as when the token has expired on the server. */
+  /**
+   * The server ends the session after the app has started: every authorized call answers
+   * 401, and so does every refresh but the first (the one on start).
+   */
   sessionExpired?: boolean;
 }
 
@@ -125,21 +137,43 @@ export async function mockApi(
     b.bookedAt.localeCompare(a.bookedAt),
   );
 
+  let refreshes = 0;
+  const unauthorized = (route: Route) =>
+    route.fulfill({
+      status: 401,
+      json: { message: 'Unauthorized', statusCode: 401 },
+    });
+
   await page.route('**/api/**', async (route: Route) => {
     const request = route.request();
     const url = new URL(request.url());
+
+    if (url.pathname === '/api/auth/refresh' && request.method() === 'POST') {
+      const claims = sessions.get(page);
+      refreshes += 1;
+      if (!claims || (options.sessionExpired && refreshes > 1))
+        return unauthorized(route);
+      return route.fulfill({ json: { accessToken: fakeJwt(900, claims) } });
+    }
+
+    if (url.pathname === '/api/auth/logout' && request.method() === 'POST') {
+      sessions.delete(page);
+      return route.fulfill({ status: 204 });
+    }
 
     if (url.pathname === '/api/auth/login' && request.method() === 'POST') {
       const { email, password } = request.postDataJSON() as {
         email: string;
         password: string;
       };
-      return email === USER_EMAIL && password === USER_PASSWORD
-        ? route.fulfill({ json: { accessToken: fakeJwt() } })
-        : route.fulfill({
-            status: 401,
-            json: { message: 'Invalid credentials', statusCode: 401 },
-          });
+      if (email === USER_EMAIL && password === USER_PASSWORD) {
+        sessions.set(page, {});
+        return route.fulfill({ json: { accessToken: fakeJwt() } });
+      }
+      return route.fulfill({
+        status: 401,
+        json: { message: 'Invalid credentials', statusCode: 401 },
+      });
     }
 
     if (url.pathname === '/api/auth/config') {
@@ -170,16 +204,18 @@ export async function mockApi(
       request.method() === 'POST'
     ) {
       const { token } = request.postDataJSON() as { token: string };
-      return token === VERIFY_TOKEN
-        ? route.fulfill({ json: { accessToken: fakeJwt() } })
-        : route.fulfill({
-            status: 400,
-            json: {
-              statusCode: 400,
-              code: 'invalid-verification-link',
-              message: 'This confirmation link is invalid or has expired.',
-            },
-          });
+      if (token === VERIFY_TOKEN) {
+        sessions.set(page, {});
+        return route.fulfill({ json: { accessToken: fakeJwt() } });
+      }
+      return route.fulfill({
+        status: 400,
+        json: {
+          statusCode: 400,
+          code: 'invalid-verification-link',
+          message: 'This confirmation link is invalid or has expired.',
+        },
+      });
     }
 
     if (

@@ -32,6 +32,7 @@ describe('LoginPage', () => {
   let backend: HttpTestingController;
 
   async function render(config: object) {
+    localStorage.clear();
     sessionStorage.clear();
     TestBed.configureTestingModule({
       providers: [

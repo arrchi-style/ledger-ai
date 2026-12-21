@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fakeJwt, mockApi } from './support/mock-api';
+import { mockApi, signIn } from './support/mock-api';
 
 const PHONE = { width: 390, height: 844 };
 const DESKTOP = { width: 1280, height: 800 };
@@ -39,14 +39,6 @@ async function drag(page: Page, y: number, xs: readonly number[]) {
 const steps = (from: number, to: number, n = 12) =>
   Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
 
-/** Signed in before the app boots, as an account with a name from a sign-in provider. */
-async function signInAs(page: Page, claims: Record<string, unknown>) {
-  await page.addInitScript(
-    (token) => sessionStorage.setItem('la.accessToken', token),
-    fakeJwt(900, claims),
-  );
-}
-
 test.describe('on a phone', () => {
   test.use({ viewport: PHONE });
 
@@ -57,7 +49,7 @@ test.describe('on a phone', () => {
   test('the navigation is behind the menu button, and Esc brings the focus back to it', async ({
     page,
   }) => {
-    await signInAs(page, { email: EMAIL, name: NAME });
+    await signIn(page, { email: EMAIL, name: NAME });
     await page.goto('/transactions');
 
     const menu = page.getByRole('button', { name: 'Menu', exact: true });
@@ -85,7 +77,7 @@ test.describe('on a phone', () => {
   });
 
   test('a section link navigates and closes the drawer', async ({ page }) => {
-    await signInAs(page, { email: EMAIL });
+    await signIn(page, { email: EMAIL });
     await page.goto('/transactions');
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     const drawer = page.getByRole('dialog', { name: 'Menu' });
@@ -99,7 +91,7 @@ test.describe('on a phone', () => {
   test('a click on the backdrop closes it, a click inside does not', async ({
     page,
   }) => {
-    await signInAs(page, { email: EMAIL, name: NAME });
+    await signIn(page, { email: EMAIL, name: NAME });
     await page.goto('/transactions');
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     const drawer = page.getByRole('dialog', { name: 'Menu' });
@@ -118,7 +110,7 @@ test.describe('on a phone', () => {
     test('a tap on the backdrop closes it and goes no further', async ({
       page,
     }) => {
-      await signInAs(page, { email: EMAIL });
+      await signIn(page, { email: EMAIL });
       await page.goto('/transactions');
       await page.getByRole('button', { name: 'Menu', exact: true }).tap();
       const drawer = page.getByRole('dialog', { name: 'Menu' });
@@ -150,7 +142,7 @@ test.describe('on a phone', () => {
   test('growing past the breakpoint closes it and puts the focus in the header navigation', async ({
     page,
   }) => {
-    await signInAs(page, { email: EMAIL });
+    await signIn(page, { email: EMAIL });
     await page.goto('/transactions');
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     const drawer = page.getByRole('dialog', { name: 'Menu' });
@@ -174,7 +166,7 @@ test.describe('on a phone', () => {
       browserName !== 'chromium',
       'touch input through the Chromium DevTools protocol',
     );
-    await signInAs(page, { email: EMAIL });
+    await signIn(page, { email: EMAIL });
     await page.goto('/transactions');
     const menu = page.getByRole('button', { name: 'Menu', exact: true });
     const drawer = page.getByRole('dialog', { name: 'Menu' });
@@ -205,7 +197,7 @@ test.describe('on a phone', () => {
   });
 
   test('slides in only without reduced motion', async ({ page }) => {
-    await signInAs(page, { email: EMAIL });
+    await signIn(page, { email: EMAIL });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/transactions');
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
@@ -230,7 +222,7 @@ test.describe('on a desktop', () => {
     page,
   }) => {
     await mockApi(page);
-    await signInAs(page, { email: EMAIL, name: NAME });
+    await signIn(page, { email: EMAIL, name: NAME });
     await page.goto('/transactions');
 
     const nav = page.getByRole('navigation', { name: 'Main' });

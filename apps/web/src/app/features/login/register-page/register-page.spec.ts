@@ -5,6 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { AuthService } from '../../../core/auth/auth.service';
 import { apiErrorInterceptor } from '../../../core/http/api-error.interceptor';
 import { RegisterPage } from './register-page';
 
@@ -14,6 +15,7 @@ describe('RegisterPage', () => {
   let whenStable: () => Promise<unknown>;
 
   beforeEach(async () => {
+    localStorage.clear();
     sessionStorage.clear();
     TestBed.configureTestingModule({
       providers: [
@@ -71,7 +73,7 @@ describe('RegisterPage', () => {
     );
     await whenStable();
 
-    expect(sessionStorage.length).toBe(0);
+    expect(TestBed.inject(AuthService).isAuthenticated()).toBe(false);
     expect(el.querySelector('h1')?.textContent).toContain('Check your email');
     expect(el.textContent).toContain('me@example.com');
 

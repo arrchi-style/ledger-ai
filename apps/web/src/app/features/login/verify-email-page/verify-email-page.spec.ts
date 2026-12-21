@@ -25,6 +25,7 @@ describe('VerifyEmailPage', () => {
   let backend: HttpTestingController;
 
   async function render(fragment: string | null) {
+    localStorage.clear();
     sessionStorage.clear();
     TestBed.configureTestingModule({
       providers: [

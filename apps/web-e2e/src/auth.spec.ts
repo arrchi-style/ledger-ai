@@ -26,6 +26,23 @@ test('sends a guest to sign in and back to the page they asked for', async ({
   await expect(page.getByText('Silpo').first()).toBeVisible();
 });
 
+test('stays signed in when the app is closed and opened again', async ({
+  page,
+}) => {
+  await mockApi(page);
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(USER_EMAIL);
+  await page.getByLabel('Password').fill(USER_PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(/\/transactions$/);
+
+  // A new load drops everything in memory, as an iPhone does to a closed home screen app.
+  await page.goto('/rules');
+
+  await expect(page).toHaveURL(/\/rules$/);
+  expect(await page.evaluate(() => Object.keys(sessionStorage).length)).toBe(0);
+});
+
 test('an expired session returns the user to sign in with a note', async ({
   page,
 }) => {

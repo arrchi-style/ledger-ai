@@ -26,6 +26,7 @@ describe('authInterceptor', () => {
   }
 
   beforeEach(() => {
+    localStorage.clear();
     sessionStorage.clear();
     TestBed.configureTestingModule({
       providers: [
@@ -63,7 +64,46 @@ describe('authInterceptor', () => {
     ).toBe(false);
   });
 
-  it('ends the session on 401 and sends the user to login with a way back', async () => {
+  it('on 401 refreshes from the session cookie and sends the request again', () => {
+    signIn();
+    const fresh = fakeJwt(900, { email: 'fresh@ledger.local' });
+    let body: unknown;
+
+    http.get('/api/transactions').subscribe((b) => (body = b));
+    backend
+      .expectOne('/api/transactions')
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+    const refresh = backend.expectOne('/api/auth/refresh');
+    expect(refresh.request.headers.has('Authorization')).toBe(false);
+    refresh.flush({ accessToken: fresh });
+    const retried = backend.expectOne('/api/transactions');
+    expect(retried.request.headers.get('Authorization')).toBe(
+      `Bearer ${fresh}`,
+    );
+    retried.flush({ items: [] });
+
+    expect(body).toEqual({ items: [] });
+    expect(auth.email()).toBe('fresh@ledger.local');
+  });
+
+  it('refreshes once for several requests that got 401 together', () => {
+    signIn();
+
+    http.get('/api/transactions').subscribe();
+    http.get('/api/rules').subscribe();
+    backend
+      .expectOne('/api/transactions')
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+    backend
+      .expectOne('/api/rules')
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+    backend.expectOne('/api/auth/refresh').flush({ accessToken: fakeJwt() });
+
+    backend.expectOne('/api/transactions').flush({});
+    backend.expectOne('/api/rules').flush([]);
+  });
+
+  it('ends the session when the refresh is refused, and sends the user to login with a way back', () => {
     signIn();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate');
 
@@ -71,9 +111,12 @@ describe('authInterceptor', () => {
     backend
       .expectOne('/api/transactions')
       .flush(null, { status: 401, statusText: 'Unauthorized' });
+    backend
+      .expectOne('/api/auth/refresh')
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
 
     expect(auth.isAuthenticated()).toBe(false);
-    expect(sessionStorage.length).toBe(0);
+    expect(localStorage.getItem('la.session')).toBeNull();
     expect(navigate).toHaveBeenCalledWith(['/login'], {
       queryParams: { returnUrl: '/', expired: true },
     });
@@ -96,41 +139,90 @@ describe('authInterceptor', () => {
 });
 
 describe('AuthService', () => {
-  beforeEach(() => sessionStorage.clear());
+  let backend: HttpTestingController;
+
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
 
   function create(): AuthService {
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), provideHttpClient()],
+      providers: [
+        // Signing out goes to the login page.
+        provideRouter([{ path: 'login', children: [] }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     });
+    backend = TestBed.inject(HttpTestingController);
     return TestBed.inject(AuthService);
   }
 
-  it('restores a valid token after a page reload', () => {
-    sessionStorage.setItem('la.accessToken', fakeJwt());
-    expect(create().isAuthenticated()).toBe(true);
-  });
+  afterEach(() => backend.verify());
 
-  it('drops an expired or malformed token', () => {
-    sessionStorage.setItem('la.accessToken', fakeJwt(-1));
-    expect(create().isAuthenticated()).toBe(false);
-    expect(sessionStorage.getItem('la.accessToken')).toBeNull();
-
-    TestBed.resetTestingModule();
-    sessionStorage.setItem('la.accessToken', 'not-a-jwt');
-    expect(create().isAuthenticated()).toBe(false);
-  });
-
-  it('reads the demo flag and email from the token', () => {
-    sessionStorage.setItem(
-      'la.accessToken',
-      fakeJwt(900, { demo: true, email: 'demo@ledger.local' }),
-    );
+  it('signs back in from the session cookie when the app starts', async () => {
+    localStorage.setItem('la.session', '1');
     const auth = create();
-    expect(auth.isDemo()).toBe(true);
-    expect(auth.email()).toBe('demo@ledger.local');
+
+    const restored = auth.restoreSession();
+    backend.expectOne('/api/auth/refresh').flush({ accessToken: fakeJwt() });
+    await restored;
+
+    expect(auth.isAuthenticated()).toBe(true);
+  });
+
+  it('asks nothing on start when this browser never signed in', async () => {
+    const auth = create();
+    await auth.restoreSession();
+    expect(auth.isAuthenticated()).toBe(false);
+  });
+
+  it('keeps the session for the next start when the refresh fails offline', async () => {
+    localStorage.setItem('la.session', '1');
+    const auth = create();
+
+    const restored = auth.restoreSession();
+    backend
+      .expectOne('/api/auth/refresh')
+      .error(new ProgressEvent('error'), { status: 0 });
+    await restored;
+
+    expect(auth.isAuthenticated()).toBe(false);
+    expect(localStorage.getItem('la.session')).toBe('1');
+  });
+
+  it('keeps an account token in memory only, and remembers that a session exists', () => {
+    const auth = create();
+    auth.acceptToken(fakeJwt(900, { email: 'ann@example.com' }));
+
+    expect(auth.email()).toBe('ann@example.com');
+    expect(localStorage.getItem('la.session')).toBe('1');
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it('keeps the demo open across a reload in the tab, until its token expires', () => {
+    create().acceptToken(fakeJwt(900, { demo: true }));
+    expect(localStorage.getItem('la.session')).toBeNull();
 
     TestBed.resetTestingModule();
-    sessionStorage.setItem('la.accessToken', fakeJwt(900, { demo: false }));
-    expect(create().isDemo()).toBe(false);
+    expect(create().isDemo()).toBe(true);
+
+    TestBed.resetTestingModule();
+    sessionStorage.setItem('la.demoToken', fakeJwt(-1, { demo: true }));
+    expect(create().isAuthenticated()).toBe(false);
+  });
+
+  it('ends the session on the server when signing out', () => {
+    const auth = create();
+    auth.acceptToken(fakeJwt());
+
+    auth.logout();
+
+    backend
+      .expectOne('/api/auth/logout')
+      .flush(null, { status: 204, statusText: 'No Content' });
+    expect(auth.isAuthenticated()).toBe(false);
+    expect(localStorage.getItem('la.session')).toBeNull();
   });
 });

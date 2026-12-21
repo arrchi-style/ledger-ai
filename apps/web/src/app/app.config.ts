@@ -1,6 +1,8 @@
 import {
   ApplicationConfig,
+  inject,
   isDevMode,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import {
@@ -12,6 +14,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { appRoutes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
+import { AuthService } from './core/auth/auth.service';
 import { HttpTransactionsRepository } from './core/data/http-transactions.repository';
 import { apiErrorInterceptor } from './core/http/api-error.interceptor';
 import { TransactionsRepository } from './core/data/transactions.repository';
@@ -27,6 +30,9 @@ export const appConfig: ApplicationConfig = {
       withFetch(),
       withInterceptors([authInterceptor, apiErrorInterceptor]),
     ),
+    // The access token lives in memory: sign back in from the session cookie before the first
+    // route, so the guards already know who it is.
+    provideAppInitializer(() => inject(AuthService).restoreSession()),
     { provide: TransactionsRepository, useClass: HttpTransactionsRepository },
     // Installable app (PWA): caches the app shell only, API responses always go to the network.
     // Relative to <base href>, so /uk/ registers its own worker. Off on the dev server.

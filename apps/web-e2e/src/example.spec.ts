@@ -124,9 +124,8 @@ test.describe('signed in', () => {
 
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
-    // Not another page.goto here: signIn()'s init script would put the token back on load.
-    expect(
-      await page.evaluate(() => sessionStorage.getItem('la.accessToken')),
-    ).toBeNull();
+    // The session is over on the server too: reopening the app does not sign back in.
+    await page.goto('/transactions');
+    await expect(page).toHaveURL(/\/login\?returnUrl=%2Ftransactions$/);
   });
 });
