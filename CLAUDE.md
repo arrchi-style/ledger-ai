@@ -22,3 +22,22 @@ Keep command output and file reads small: every line that lands in the context c
   few lines of context, then read only that range.
 - Logs (docker, postgres, dev servers): `docker compose logs --tail 50 <service>` or `grep`,
   never the whole log.
+
+## Project rules
+
+Code rules live in `.claude/rules/`, one file per area, loaded when matching files are opened:
+`typescript.md` (all `.ts`), `angular.md` (`apps/web`), `nestjs.md` (`apps/api`), `testing.md`
+(specs and e2e). They follow the current official guidance (angular.dev best practices and style
+guide, NestJS agent skills) and apply to new and changed code; existing code that does not match
+is refactored in its own commits, not on the side of a feature.
+
+- **Layout.** Nx monorepo: `apps/web` (Angular), `apps/api` (NestJS + Prisma), `apps/web-e2e`
+  (Playwright), `libs/shared/models` (types and pure functions both sides use).
+- **Boundaries.** Nx tags are enforced by ESLint: web and api import only `scope:shared`, never each
+  other. A type both sides need goes to `@ledger-ai/shared/models`, not into a copy.
+- **Privacy.** Real bank statements and real rows never enter the repo, tests, logs or prompts:
+  fixtures are synthetic. The server logs no row content.
+- **Comments** say why, not what: a constraint, a bank quirk, a trade-off. No commented-out code.
+- **README.** After a user-facing feature or an architecture change, update the overview and the
+  roadmap. No secrets, hosts or real data in it.
+- **Commits.** One concern per commit; a refactor never changes behaviour in the same commit.
