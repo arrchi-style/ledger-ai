@@ -217,6 +217,10 @@ the repository:
   Sign-up answers the same whether the email is new or taken; the owner gets a "you already have
   an account" mail instead. Mail goes through an `EmailSender` interface (console or Resend,
   picked by `EMAIL_PROVIDER` and checked at startup), so another provider is one more class.
+- **Sign-in providers in one table.** `oauth_accounts(provider, subject, user_id)`, keyed by the
+  provider's stable account id, never the email (it can change there); one user can link several
+  providers. Every provider goes through one method: the linked account if there is one, else
+  the account with the same email (only if the provider verified it), else a new account.
 - **Statement files are never stored.** Uploads stay in memory for one request, errors name only
   line numbers, and the server logs no row content.
 - **Own transfers are not spending.** A top-up from Wise to Monobank shows up in both statements;

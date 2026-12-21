@@ -13,7 +13,7 @@ import { JwtService } from '@nestjs/jwt';
 import { createHash } from 'node:crypto';
 import { EmailSender, type EmailMessage } from '../email/email-sender';
 import { EMAIL_OPTIONS, type EmailOptions } from '../email/email.options';
-import { normalizeEmail, type User } from '../users/user';
+import { normalizeEmail, type OAuthProvider, type User } from '../users/user';
 import { UserExistsError, UsersRepository } from '../users/users.repository';
 import { AUTH_OPTIONS, type AuthOptions } from './auth.options';
 import { GoogleTokenVerifier } from './google-token-verifier';
@@ -28,6 +28,16 @@ export interface AuthConfig {
 }
 
 type Tokens = { accessToken: string };
+
+/** Who a provider says signed in. */
+export interface ProviderIdentity {
+  readonly provider: OAuthProvider;
+  /** The provider's stable account id. */
+  readonly subject: string;
+  readonly email: string;
+  /** Whether the provider checked that the person owns the email. */
+  readonly emailVerified: boolean;
+}
 
 /** Codes the web app turns into its own text and actions (a resend button). */
 export type AuthErrorCode = 'email-not-verified' | 'invalid-verification-link';
@@ -48,11 +58,12 @@ const passwordFingerprint = (hash: string | null) =>
     .slice(0, 16);
 
 /**
- * Accounts: email + password, Google, and the read-only demo. Every way in ends in the same
+ * Accounts: email + password, sign-in providers (Google; GitHub and LinkedIn share the same
+ * path), and the read-only demo. Every way in ends in the same
  * short-lived JWT, so the rest of the API does not care how the user signed in.
  *
  * A password account counts only once its email is confirmed by a link sent there. Otherwise
- * anyone could sign up with someone else's address, and a later Google sign-in by the real
+ * anyone could sign up with someone else's address, and a later provider sign-in by the real
  * owner, which links on the same email, would open the stranger's account.
  */
 @Injectable()
@@ -174,27 +185,48 @@ export class AuthService {
     const clientId = this.options.googleClientId;
     if (!clientId)
       throw new NotFoundException('Google sign-in is not configured');
+    // The verifier refuses a token whose email Google has not verified.
     const { sub, email } = await this.google.verify(credential, clientId);
-    const normalized = normalizeEmail(email);
+    return this.loginWithIdentity({
+      provider: 'google',
+      subject: sub,
+      email,
+      emailVerified: true,
+    });
+  }
 
-    const bySub = await this.users.findByGoogleSub(sub);
-    if (bySub) return this.issue(bySub);
+  /**
+   * Every provider ends here (Google, GitHub, LinkedIn): the provider account if it is linked,
+   * else the account with the same email, else a new one.
+   */
+  async loginWithIdentity(identity: ProviderIdentity): Promise<Tokens> {
+    const { provider, subject } = identity;
+    const linked = await this.users.findByOAuth({ provider, subject });
+    if (linked) return this.issue(linked);
 
-    // Same email, registered with a password earlier: Google has verified the person owns
-    // this address, so the Google account is linked to it.
-    const byEmail = await this.users.findByEmail(normalized);
+    // Linking or creating by email trusts the provider that the person owns it.
+    if (!identity.emailVerified)
+      throw new UnauthorizedException(
+        'Your email is not verified with this provider. Verify it there, or sign up with email.',
+      );
+    const email = normalizeEmail(identity.email);
+
+    // Same email, registered earlier (password or another provider): the provider has proven
+    // the person owns this address, so its account is linked to it.
+    const byEmail = await this.users.findByEmail(email);
     if (byEmail?.isDemo)
-      throw new ForbiddenException('This account cannot use Google sign-in');
+      throw new ForbiddenException('This account cannot use this sign-in');
     if (byEmail) {
       const owned = await this.claimUnconfirmed(byEmail);
-      return this.issue(await this.users.linkGoogle(owned.id, sub));
+      await this.users.linkOAuth(owned.id, { provider, subject });
+      return this.issue(owned);
     }
 
     this.assertRegistrationOpen();
     return this.issue(
       await this.users.create({
-        email: normalized,
-        googleSub: sub,
+        email,
+        oauth: { provider, subject },
         emailVerifiedAt: new Date(),
       }),
     );

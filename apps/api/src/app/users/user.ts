@@ -1,11 +1,20 @@
 import type { Locale } from '@ledger-ai/shared/models';
 
+/** Sign-in providers; the database CHECK lists the same names. */
+export const OAUTH_PROVIDERS = ['google', 'github', 'linkedin'] as const;
+export type OAuthProvider = (typeof OAUTH_PROVIDERS)[number];
+
+/** One provider account: its stable id there (`sub`, GitHub's numeric id), never the email. */
+export interface OAuthLink {
+  readonly provider: OAuthProvider;
+  readonly subject: string;
+}
+
 export interface User {
   readonly id: string;
   /** Lowercased. */
   readonly email: string;
   readonly passwordHash: string | null;
-  readonly googleSub: string | null;
   readonly isDemo: boolean;
   /** When the email was proven; null: a password sign-up not confirmed yet (cannot sign in). */
   readonly emailVerifiedAt: Date | null;
@@ -16,7 +25,8 @@ export interface User {
 export interface NewUser {
   readonly email: string;
   readonly passwordHash?: string;
-  readonly googleSub?: string;
+  /** The provider account the user signed up with. */
+  readonly oauth?: OAuthLink;
   /** Set when the account comes from a provider that verified the email. */
   readonly emailVerifiedAt?: Date;
 }

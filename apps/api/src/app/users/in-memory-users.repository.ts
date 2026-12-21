@@ -1,10 +1,13 @@
 import type { Locale } from '@ledger-ai/shared/models';
 import { randomUUID } from 'node:crypto';
-import type { NewUser, User } from './user';
+import type { NewUser, OAuthLink, User } from './user';
 import { UserExistsError, UsersRepository } from './users.repository';
 
 /** For unit tests of the auth rules. */
 export class InMemoryUsersRepository extends UsersRepository {
+  /** Provider accounts, as `provider:subject` → user id. Public so tests can look. */
+  readonly links = new Map<string, string>();
+
   constructor(private users: User[] = []) {
     super();
   }
@@ -17,8 +20,9 @@ export class InMemoryUsersRepository extends UsersRepository {
     return this.users.find((u) => u.email === email) ?? null;
   }
 
-  async findByGoogleSub(sub: string) {
-    return this.users.find((u) => u.googleSub === sub) ?? null;
+  async findByOAuth(link: OAuthLink) {
+    const id = this.links.get(key(link));
+    return id ? this.findById(id) : null;
   }
 
   async findDemo() {
@@ -27,22 +31,19 @@ export class InMemoryUsersRepository extends UsersRepository {
 
   async create(user: NewUser): Promise<User> {
     if (
-      this.users.some(
-        (u) =>
-          u.email === user.email ||
-          (user.googleSub && u.googleSub === user.googleSub),
-      )
+      this.users.some((u) => u.email === user.email) ||
+      (user.oauth && this.links.has(key(user.oauth)))
     )
       throw new UserExistsError();
     const created: User = {
       id: randomUUID(),
       email: user.email,
       passwordHash: user.passwordHash ?? null,
-      googleSub: user.googleSub ?? null,
       isDemo: false,
       emailVerifiedAt: user.emailVerifiedAt ?? null,
     };
     this.users.push(created);
+    if (user.oauth) this.links.set(key(user.oauth), created.id);
     return created;
   }
 
@@ -50,8 +51,9 @@ export class InMemoryUsersRepository extends UsersRepository {
     this.users = this.users.map((u) => (u.id === id ? { ...u, locale } : u));
   }
 
-  linkGoogle(id: string, sub: string): Promise<User> {
-    return this.update(id, { googleSub: sub });
+  async linkOAuth(id: string, link: OAuthLink): Promise<void> {
+    if (this.links.has(key(link))) throw new UserExistsError();
+    this.links.set(key(link), id);
   }
 
   markEmailVerified(id: string): Promise<User> {
@@ -70,3 +72,5 @@ export class InMemoryUsersRepository extends UsersRepository {
     return updated;
   }
 }
+
+const key = ({ provider, subject }: OAuthLink) => `${provider}:${subject}`;

@@ -39,15 +39,13 @@ enum Category {
   other
 }
 
-/// A person with their own transactions. Signs in with a password, Google, or both.
+/// A person with their own transactions. Signs in with a password, providers (oauth_accounts), or both.
 model User {
   id              String            @id @default(uuid()) @db.Uuid
   /// Stored lowercased: "Me@Gmail.com" and "me@gmail.com" are one account.
   email           String            @unique
-  /// scrypt hash (salt and parameters inside). Null for Google-only accounts.
+  /// scrypt hash (salt and parameters inside). Null for provider-only accounts.
   passwordHash    String?           @map("password_hash")
-  /// Google's stable user id (`sub`): emails can change, this cannot.
-  googleSub       String?           @unique @map("google_sub")
   /// The public showcase account: read-only, signs in without a password.
   isDemo          Boolean           @default(false) @map("is_demo")
   /// The web app's language, 'en' or 'uk' (a CHECK in the migration); null: not picked yet.
@@ -58,6 +56,7 @@ model User {
   transactions    Transaction[]
   rules           TransactionRule[]
   p2pOrders       P2pOrder[]
+  oauthAccounts   OAuthAccount[]
 
   @@map("users")
 }
@@ -161,4 +160,18 @@ model P2pOrder {
 
   @@id([userId, orderNo])
   @@map("p2p_orders")
+}
+
+/// A sign-in provider linked to a user. The provider's stable account id is the key (emails can
+/// change); `provider` is google, github or linkedin (CHECK in the migration).
+model OAuthAccount {
+  provider  String
+  subject   String
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([provider, subject])
+  @@index([userId])
+  @@map("oauth_accounts")
 }

@@ -1,6 +1,7 @@
 // Integration test: real Postgres. Run with `npx nx run api:test-int`.
 import { PrismaService } from '../prisma/prisma.service';
 import { PrismaUsersRepository } from './prisma-users.repository';
+import { UserExistsError } from './users.repository';
 
 const prisma = new PrismaService();
 
@@ -46,5 +47,62 @@ describe('PrismaUsersRepository email confirmation', () => {
     expect(
       (await users.setPasswordHash(carol.id, null)).passwordHash,
     ).toBeNull();
+  });
+});
+
+describe('PrismaUsersRepository provider accounts', () => {
+  beforeEach(() => prisma.$executeRaw`TRUNCATE users CASCADE`);
+
+  it('creates a user with a provider account, links another, and finds by either', async () => {
+    const users = new PrismaUsersRepository(prisma);
+    const dana = await users.create({
+      email: 'dana@test.local',
+      oauth: { provider: 'google', subject: 'g-1' },
+      emailVerifiedAt: new Date(),
+    });
+    await users.linkOAuth(dana.id, { provider: 'github', subject: '12345' });
+
+    expect(
+      (await users.findByOAuth({ provider: 'google', subject: 'g-1' }))?.id,
+    ).toBe(dana.id);
+    expect(
+      (await users.findByOAuth({ provider: 'github', subject: '12345' }))?.id,
+    ).toBe(dana.id);
+    expect(
+      await users.findByOAuth({ provider: 'linkedin', subject: 'g-1' }),
+    ).toBeNull();
+  });
+
+  it('refuses a provider account that belongs to someone else, and a provider it does not know', async () => {
+    const users = new PrismaUsersRepository(prisma);
+    await users.create({
+      email: 'erin@test.local',
+      oauth: { provider: 'google', subject: 'g-2' },
+    });
+    await expect(
+      users.create({
+        email: 'frank@test.local',
+        oauth: { provider: 'google', subject: 'g-2' },
+      }),
+    ).rejects.toThrow(UserExistsError);
+    // Nothing half-created: the user row went with the failed link.
+    expect(await users.findByEmail('frank@test.local')).toBeNull();
+
+    const { id } = await users.create({ email: 'gina@test.local' });
+    await expect(
+      prisma.oAuthAccount.create({
+        data: { provider: 'myspace', subject: '1', userId: id },
+      }),
+    ).rejects.toThrow();
+  });
+
+  it('removes provider accounts with the user', async () => {
+    const users = new PrismaUsersRepository(prisma);
+    const { id } = await users.create({
+      email: 'hank@test.local',
+      oauth: { provider: 'linkedin', subject: 'li-1' },
+    });
+    await prisma.user.delete({ where: { id } });
+    expect(await prisma.oAuthAccount.count()).toBe(0);
   });
 });

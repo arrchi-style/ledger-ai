@@ -45,7 +45,6 @@ describe('API (HTTP, in-memory storage)', () => {
             id: DEMO_USER_ID,
             email: 'demo@ledger.local',
             passwordHash: null,
-            googleSub: null,
             isDemo: true,
             emailVerifiedAt: new Date(),
           },

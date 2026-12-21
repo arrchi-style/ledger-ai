@@ -23,7 +23,6 @@ const demo: User = {
   id: DEMO_USER_ID,
   email: 'demo@ledger.local',
   passwordHash: null,
-  googleSub: null,
   isDemo: true,
   emailVerifiedAt: new Date(),
 };
@@ -301,7 +300,8 @@ describe('AuthService', () => {
       );
 
       const user = await users.findById(byGoogle.sub);
-      expect(user).toMatchObject({ passwordHash: null, googleSub: 'g-1' });
+      expect(user?.passwordHash).toBeNull();
+      expect(users.links.get('google:g-1')).toBe(byGoogle.sub);
       expect(user?.emailVerifiedAt).toBeInstanceOf(Date);
       await expect(
         auth.login('me@example.com', "a stranger's password"),
@@ -333,6 +333,63 @@ describe('AuthService', () => {
           googleToken('g-1', 'me@example.com'),
         ),
       ).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('any provider (loginWithIdentity)', () => {
+    const github = (subject: string, email: string, emailVerified = true) => ({
+      provider: 'github' as const,
+      subject,
+      email,
+      emailVerified,
+    });
+
+    it('links several providers to one account through the shared email', async () => {
+      const auth = make();
+      const byGoogle = await claims(
+        auth.loginWithGoogle(googleToken('g-1', 'me@example.com')),
+      );
+      const byGithub = await claims(
+        auth.loginWithIdentity(github('12345', 'ME@example.com')),
+      );
+      expect(byGithub.sub).toBe(byGoogle.sub);
+      expect(users.links.get('github:12345')).toBe(byGoogle.sub);
+    });
+
+    it('keys accounts by provider and id: the same id at another provider is someone else', async () => {
+      const auth = make();
+      const a = await claims(
+        auth.loginWithGoogle(googleToken('42', 'a@example.com')),
+      );
+      const b = await claims(
+        auth.loginWithIdentity(github('42', 'b@example.com')),
+      );
+      expect(b.sub).not.toBe(a.sub);
+    });
+
+    it('never links or creates on an email the provider has not verified', async () => {
+      const auth = make();
+      const owner = await signUp(auth, 'me@example.com');
+
+      await expect(
+        auth.loginWithIdentity(github('666', 'me@example.com', false)),
+      ).rejects.toThrow(UnauthorizedException);
+      await expect(
+        auth.loginWithIdentity(github('777', 'new@example.com', false)),
+      ).rejects.toThrow(UnauthorizedException);
+      expect(users.links.size).toBe(0);
+      expect((await users.findByEmail('me@example.com'))?.id).toBe(owner.sub);
+    });
+
+    it('still signs in a linked provider account whose email is no longer verified there', async () => {
+      const auth = make();
+      const first = await claims(
+        auth.loginWithIdentity(github('12345', 'me@example.com')),
+      );
+      const again = await claims(
+        auth.loginWithIdentity(github('12345', 'changed@example.com', false)),
+      );
+      expect(again.sub).toBe(first.sub);
     });
   });
 

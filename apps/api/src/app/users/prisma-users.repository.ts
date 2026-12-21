@@ -2,14 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import { isLocale, type Locale } from '@ledger-ai/shared/models';
 import { PrismaService } from '../prisma/prisma.service';
-import type { NewUser, User } from './user';
+import type { NewUser, OAuthLink, User } from './user';
 import { UserExistsError, UsersRepository } from './users.repository';
 
 const columns = {
   id: true,
   email: true,
   passwordHash: true,
-  googleSub: true,
   isDemo: true,
   emailVerifiedAt: true,
   locale: true,
@@ -42,10 +41,13 @@ export class PrismaUsersRepository extends UsersRepository {
       .then(toUserOrNull);
   }
 
-  findByGoogleSub(googleSub: string): Promise<User | null> {
-    return this.prisma.user
-      .findUnique({ where: { googleSub }, select: columns })
-      .then(toUserOrNull);
+  findByOAuth({ provider, subject }: OAuthLink): Promise<User | null> {
+    return this.prisma.oAuthAccount
+      .findUnique({
+        where: { provider_subject: { provider, subject } },
+        select: { user: { select: columns } },
+      })
+      .then((row) => toUserOrNull(row?.user ?? null));
   }
 
   findDemo(): Promise<User | null> {
@@ -54,13 +56,17 @@ export class PrismaUsersRepository extends UsersRepository {
       .then(toUserOrNull);
   }
 
-  async create(user: NewUser): Promise<User> {
+  async create({ oauth, ...user }: NewUser): Promise<User> {
     try {
       return toUser(
-        await this.prisma.user.create({ data: user, select: columns }),
+        await this.prisma.user.create({
+          // One statement: the user and their provider account exist together or not at all.
+          data: { ...user, ...(oauth && { oauthAccounts: { create: oauth } }) },
+          select: columns,
+        }),
       );
     } catch (e) {
-      // P2002: unique constraint violation (email or google_sub taken).
+      // P2002: unique constraint violation (email or provider account taken).
       if (
         e instanceof Prisma.PrismaClientKnownRequestError &&
         e.code === 'P2002'
@@ -70,10 +76,8 @@ export class PrismaUsersRepository extends UsersRepository {
     }
   }
 
-  linkGoogle(id: string, googleSub: string): Promise<User> {
-    return this.prisma.user
-      .update({ where: { id }, data: { googleSub }, select: columns })
-      .then(toUser);
+  async linkOAuth(userId: string, link: OAuthLink): Promise<void> {
+    await this.prisma.oAuthAccount.create({ data: { ...link, userId } });
   }
 
   markEmailVerified(id: string): Promise<User> {
