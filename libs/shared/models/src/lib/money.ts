@@ -24,3 +24,17 @@ export interface Money {
   readonly amountMinor: number;
   readonly currency: CurrencyCode;
 }
+
+/**
+ * Currencies the feed and the summary can be shown in. Every amount is converted at the official
+ * NBU rate of its own booking day, not today's: $100 spent in March stays $100 a year later.
+ */
+export const DISPLAY_CURRENCIES = ['UAH', 'USD'] as const;
+export type DisplayCurrency = (typeof DISPLAY_CURRENCIES)[number];
+
+export function isDisplayCurrency(value: unknown): value is DisplayCurrency {
+  return (
+    typeof value === 'string' &&
+    (DISPLAY_CURRENCIES as readonly string[]).includes(value)
+  );
+}

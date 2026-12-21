@@ -54,3 +54,23 @@ export function rateToDecimal(value: unknown): string | undefined {
   const fixed = value.toFixed(10).replace(/\.?0+$/, '');
   return fixed === '0' ? undefined : fixed;
 }
+
+/**
+ * UAH kopecks ÷ rate (UAH per 1 unit) → minor units of that currency: the reverse of
+ * `toUahMinor`, with the same exact BigInt math and the same rounding (halves away from zero),
+ * which is also what Postgres `round(numeric)` does in the summary's SQL.
+ */
+export function fromUahMinor(uahMinor: number, rate: string): number {
+  const match = RATE.exec(rate);
+  if (!match || !Number.isSafeInteger(uahMinor))
+    throw new RangeError(`Cannot convert ${uahMinor} at rate ${rate}`);
+  const [, whole, fraction = ''] = match;
+  const divisor = BigInt(whole + fraction);
+  if (divisor === 0n) throw new RangeError(`Rate ${rate} is zero`);
+  const dividend = BigInt(uahMinor) * 10n ** BigInt(fraction.length);
+
+  const magnitude = dividend < 0n ? -dividend : dividend;
+  const rounded =
+    magnitude / divisor + (2n * (magnitude % divisor) >= divisor ? 1n : 0n);
+  return Number(dividend < 0n ? -rounded : rounded);
+}

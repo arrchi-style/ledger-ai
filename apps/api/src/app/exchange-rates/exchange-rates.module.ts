@@ -13,7 +13,7 @@ import { NbuRateSource, RateSource } from './rate-source';
     },
     { provide: RateSource, useClass: NbuRateSource },
   ],
-  // Imports will use it for Wise and Binance; later the ₴ / $ display toggle.
+  // Imports price Wise and Binance rows with it; the feed fetches rates for its ₴ / $ toggle.
   exports: [ExchangeRatesService],
 })
 export class ExchangeRatesModule {}

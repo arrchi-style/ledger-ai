@@ -1,8 +1,15 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import {
   buildDemoTransactions,
   type Transaction,
 } from '@ledger-ai/shared/models';
+import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
+import { InMemoryExchangeRatesRepository } from '../exchange-rates/in-memory-exchange-rates.repository';
+import { FakeRateSource } from '../exchange-rates/testing/fake-rate-source';
 import { InMemoryTransactionsRepository } from './in-memory-transactions.repository';
 import {
   FilterQuery,
@@ -13,15 +20,24 @@ import { TransactionsService } from './transactions.service';
 // Business rules only: storage is the in-memory repository, no database needed.
 // The repository seeds its rows for 'test-user'.
 const USER = 'test-user';
+
+/** NBU behind a fake: nothing leaves the process, and the test sees what was asked. */
+function serviceOf(
+  repository: InMemoryTransactionsRepository,
+  source = new FakeRateSource(),
+): TransactionsService {
+  return new TransactionsService(
+    repository,
+    new ExchangeRatesService(new InMemoryExchangeRatesRepository(), source),
+  );
+}
 describe('TransactionsService', () => {
   let demo: Transaction[];
   let service: TransactionsService;
 
   beforeEach(() => {
     demo = buildDemoTransactions();
-    service = new TransactionsService(
-      new InMemoryTransactionsRepository([...demo]),
-    );
+    service = serviceOf(new InMemoryTransactionsRepository([...demo]));
   });
 
   const query = (overrides: Partial<ListTransactionsQuery> = {}) =>
@@ -125,7 +141,7 @@ describe('TransactionsService', () => {
       isTransfer: true,
       returned: true,
     };
-    service = new TransactionsService(
+    service = serviceOf(
       new InMemoryTransactionsRepository([...demo, returned]),
     );
     await expect(
@@ -151,5 +167,96 @@ describe('TransactionsService', () => {
     await expect(service.findOne(USER, cash.id)).rejects.toBeInstanceOf(
       NotFoundException,
     );
+  });
+});
+
+describe('TransactionsService in another display currency', () => {
+  // Synthetic rows: a hryvnia purchase and a dollar one, on two Kyiv days.
+  const rows: Transaction[] = [
+    {
+      id: 'uah-1',
+      source: 'monobank',
+      bookedAt: '2026-12-10T10:00:00.000Z',
+      description: 'Shop',
+      amount: { amountMinor: -41_500, currency: 'UAH' },
+      amountUahMinor: -41_500,
+      category: 'groceries',
+      isTransfer: false,
+      mcc: null,
+    },
+    {
+      id: 'usd-1',
+      source: 'wise',
+      bookedAt: '2026-12-11T10:00:00.000Z',
+      description: 'Cafe',
+      amount: { amountMinor: -500, currency: 'USD' },
+      amountUahMinor: -20_800,
+      category: 'restaurants',
+      isTransfer: false,
+      mcc: null,
+    },
+  ];
+  const usd = { USD: '41.5' };
+  let source: FakeRateSource;
+  let service: TransactionsService;
+
+  beforeEach(() => {
+    source = new FakeRateSource({}, usd);
+    const repository = new InMemoryTransactionsRepository(rows);
+    repository.addRates('USD', { '2026-12-10': '41.5', '2026-12-11': '41.6' });
+    service = serviceOf(repository, source);
+  });
+
+  const query = (overrides: Partial<ListTransactionsQuery> = {}) =>
+    Object.assign(new ListTransactionsQuery(), overrides);
+
+  it('shows hryvnias without asking NBU for anything', async () => {
+    const page = await service.findAll(USER, query());
+    expect(page.items.map((t) => t.display)).toEqual([
+      { amountMinor: -20_800, currency: 'UAH' },
+      { amountMinor: -41_500, currency: 'UAH' },
+    ]);
+    expect((await service.summary(USER, query())).currency).toBe('UAH');
+    expect(source.asked).toEqual([]);
+    expect(source.rangesAsked).toEqual([]);
+  });
+
+  it('fetches the booking days, then converts each row at its own day', async () => {
+    const page = await service.findAll(USER, query({ displayCurrency: 'USD' }));
+    // A dollar row keeps its exact original; a hryvnia one is ÷ that day's rate.
+    expect(page.items.map((t) => t.display)).toEqual([
+      { amountMinor: -500, currency: 'USD' },
+      { amountMinor: -1_000, currency: 'USD' },
+    ]);
+    expect(source.asked.sort()).toEqual(['2026-12-10', '2026-12-11']);
+  });
+
+  it('sums the summary in the same currency, months adding up to the total', async () => {
+    const summary = await service.summary(
+      USER,
+      Object.assign(new FilterQuery(), {
+        month: '2026-12',
+        displayCurrency: 'USD',
+      }),
+    );
+    expect(summary).toMatchObject({
+      currency: 'USD',
+      totalSpentMinor: 1_500,
+      byCategory: [
+        { category: 'groceries', spentMinor: 1_000 },
+        { category: 'restaurants', spentMinor: 500 },
+      ],
+      byMonth: [{ month: '2026-12', spentMinor: 1_500 }],
+    });
+  });
+
+  it('answers 503 when NBU is down and the rates are not cached yet', async () => {
+    source.failing = true;
+    await expect(
+      service.findAll(USER, query({ displayCurrency: 'USD' })),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+    await expect(service.findAll(USER, query())).resolves.toMatchObject({
+      total: 2,
+    });
   });
 });

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ExchangeRatesModule } from '../exchange-rates/exchange-rates.module';
 import { RulesController } from './rules.controller';
 import { PrismaTransactionsRepository } from './prisma-transactions.repository';
 import { TransactionsController } from './transactions.controller';
@@ -6,6 +7,7 @@ import { TransactionsRepository } from './transactions.repository';
 import { TransactionsService } from './transactions.service';
 
 @Module({
+  imports: [ExchangeRatesModule],
   controllers: [TransactionsController, RulesController],
   providers: [
     TransactionsService,

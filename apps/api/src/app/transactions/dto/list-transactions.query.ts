@@ -1,9 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   CATEGORY_IDS,
+  DISPLAY_CURRENCIES,
   MONTH_KEY_PATTERN,
   SOURCE_IDS,
   type CategoryId,
+  type DisplayCurrency,
   type MonthKey,
   type SourceId,
 } from '@ledger-ai/shared/models';
@@ -89,6 +91,16 @@ export class FilterQuery extends PeriodQuery {
   @IsString()
   @MaxLength(100)
   query = '';
+
+  @ApiPropertyOptional({
+    enum: DISPLAY_CURRENCIES,
+    default: 'UAH',
+    description:
+      'Amounts and sums in this currency, at each booking day’s NBU rate',
+  })
+  @IsOptional()
+  @IsIn(DISPLAY_CURRENCIES)
+  displayCurrency: DisplayCurrency = 'UAH';
 }
 
 /** The feed: the filter plus pagination. */

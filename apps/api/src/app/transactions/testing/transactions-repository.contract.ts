@@ -28,6 +28,8 @@ function asUser(repo: TransactionsRepository, userId: string) {
     spendingByMonth: (q: Partial<Omit<TransactionQuery, 'userId'>> = {}) =>
       repo.spendingByMonth({ ...noFilter, ...q, userId }),
     months: () => repo.months(userId),
+    bookingDays: (q: Partial<Omit<TransactionQuery, 'userId'>> = {}) =>
+      repo.bookingDays({ ...noFilter, ...q, userId }),
     countByDescription: (description: string) =>
       repo.countByDescription(userId, description),
     existingImportHashes: (hashes: readonly string[]) =>
@@ -79,10 +81,17 @@ const ids = (items: Transaction[]) => items.map((t) => t.id);
 
 export function transactionsRepositoryContract(
   name: string,
-  /** An empty store and the ids of two existing users. */
+  /**
+   * An empty store, the ids of two existing users, and a way to put rates in the NBU rate
+   * cache (currency → day → UAH per unit), the table the display currency reads.
+   */
   makeRepository: () => Promise<{
     repository: TransactionsRepository;
     userIds: readonly [string, string];
+    addRates: (
+      currency: string,
+      byDay: Readonly<Record<string, string>>,
+    ) => Promise<void>;
   }>,
 ): void {
   describe(`${name} (TransactionsRepository contract)`, () => {
@@ -90,9 +99,12 @@ export function transactionsRepositoryContract(
     let repo: ReturnType<typeof asUser>;
     /** Bob: another user, to prove rows never cross between users. */
     let other: ReturnType<typeof asUser>;
+    let addRates: Awaited<ReturnType<typeof makeRepository>>['addRates'];
 
     beforeEach(async () => {
-      const { repository, userIds } = await makeRepository();
+      const made = await makeRepository();
+      const { repository, userIds } = made;
+      addRates = made.addRates;
       repo = asUser(repository, userIds[0]);
       other = asUser(repository, userIds[1]);
     });
@@ -284,6 +296,95 @@ export function transactionsRepositoryContract(
           'groceries',
           'health',
         ]);
+      });
+    });
+
+    describe('display currency', () => {
+      // Synthetic rows; 40 and 50 UAH per dollar keep the arithmetic readable.
+      beforeEach(async () => {
+        await addRates('USD', { '2026-11-15': '40', '2026-12-01': '50' });
+        await repo.create(tx({ description: 'uah', amountUahMinor: -40_000 }));
+        await repo.create(
+          tx({
+            description: 'usd',
+            category: 'restaurants',
+            amount: { amountMinor: -700, currency: 'USD' },
+            amountUahMinor: -28_001,
+          }),
+        );
+        await repo.create(
+          tx({
+            description: 'usdt',
+            category: 'travel',
+            amount: { amountMinor: -300, currency: 'USDT' },
+            amountUahMinor: -12_000,
+          }),
+        );
+        // No rate cached for 20 November: the latest earlier one (15th) applies.
+        await repo.create(
+          tx({
+            description: 'no-rate-day',
+            bookedAt: '2026-11-20T12:00:00.000Z',
+            amountUahMinor: -40_020,
+          }),
+        );
+        // 22:30 UTC on 30 November is already 1 December in Kyiv: December's rate, November's month.
+        await repo.create(
+          tx({
+            description: 'kyiv-day',
+            category: 'travel',
+            bookedAt: '2026-11-30T22:30:00.000Z',
+            amountUahMinor: -50_000,
+          }),
+        );
+      });
+
+      const shown = async (displayCurrency?: 'UAH' | 'USD') => {
+        const { items } = await repo.search({ ...all, displayCurrency });
+        return Object.fromEntries(items.map((t) => [t.description, t.display]));
+      };
+
+      it('shows the stored hryvnias by default', async () => {
+        expect((await shown())['usd']).toEqual({
+          amountMinor: -28_001,
+          currency: 'UAH',
+        });
+      });
+
+      it('converts at the rate of the Kyiv booking day; dollars and stablecoins stay exact', async () => {
+        const usd = (amountMinor: number) => ({ amountMinor, currency: 'USD' });
+        expect(await shown('USD')).toEqual({
+          uah: usd(-1_000),
+          usd: usd(-700),
+          usdt: usd(-300),
+          'no-rate-day': usd(-1_001), // 400.20 / 40 = 10.005: the half rounds away from zero
+          'kyiv-day': usd(-1_000),
+        });
+      });
+
+      it('sums the summary in the display currency, row by row', async () => {
+        await expect(
+          repo.spendingByCategory({ displayCurrency: 'USD' }),
+        ).resolves.toEqual([
+          { category: 'groceries', spentMinor: 2_001, count: 2 },
+          { category: 'travel', spentMinor: 1_300, count: 2 },
+          { category: 'restaurants', spentMinor: 700, count: 1 },
+        ]);
+        await expect(
+          repo.spendingByMonth({ displayCurrency: 'USD' }),
+        ).resolves.toEqual([{ month: '2026-11', spentMinor: 4_001 }]);
+      });
+
+      it('lists the Kyiv booking days of the matching rows only', async () => {
+        await other.create(tx({ bookedAt: '2026-10-01T12:00:00.000Z' }));
+        await expect(repo.bookingDays()).resolves.toEqual([
+          '2026-11-15',
+          '2026-11-20',
+          '2026-12-01',
+        ]);
+        await expect(
+          repo.bookingDays({ category: 'restaurants' }),
+        ).resolves.toEqual(['2026-11-15']);
       });
     });
 

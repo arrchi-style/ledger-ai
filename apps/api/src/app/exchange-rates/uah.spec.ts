@@ -1,4 +1,4 @@
-import { bookingDay, rateToDecimal, toUahMinor } from './uah';
+import { bookingDay, rateToDecimal, fromUahMinor, toUahMinor } from './uah';
 
 describe('bookingDay', () => {
   it('uses the Kyiv date, not the UTC one', () => {
@@ -56,5 +56,30 @@ describe('rateToDecimal', () => {
   it('rejects what is not a positive number', () => {
     for (const bad of [0, -1, NaN, Infinity, '45.38', null, undefined, 1e-12])
       expect(rateToDecimal(bad)).toBeUndefined();
+  });
+});
+
+describe('fromUahMinor', () => {
+  it('converts kopecks to the currency at a decimal rate', () => {
+    expect(fromUahMinor(-415_000, '41.5')).toBe(-10_000);
+    expect(fromUahMinor(100_000, '41.2345')).toBe(2_425);
+  });
+
+  it('rounds halves away from zero, symmetric for spending and income', () => {
+    // 1 kopeck at 2 UAH per unit is exactly half a cent.
+    expect(fromUahMinor(1, '2')).toBe(1);
+    expect(fromUahMinor(-1, '2')).toBe(-1);
+    expect(fromUahMinor(1, '3')).toBe(0);
+  });
+
+  it('undoes toUahMinor for whole cents', () => {
+    expect(fromUahMinor(toUahMinor(-12_345, '41.8172'), '41.8172')).toBe(
+      -12_345,
+    );
+  });
+
+  it('rejects a malformed or zero rate', () => {
+    expect(() => fromUahMinor(100, 'abc')).toThrow(RangeError);
+    expect(() => fromUahMinor(100, '0.000')).toThrow(RangeError);
   });
 });

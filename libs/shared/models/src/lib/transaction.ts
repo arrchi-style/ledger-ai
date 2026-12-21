@@ -1,5 +1,5 @@
 import { CategoryId } from './category';
-import { Money } from './money';
+import { DisplayCurrency, Money } from './money';
 import { SourceId } from './source';
 
 /** Calendar month in the form 'YYYY-MM', e.g. '2026-12'. */
@@ -83,6 +83,14 @@ export interface Transaction {
   readonly mcc: number | null;
 }
 
+/**
+ * A row of the feed: the transaction plus its amount in the currency the feed was asked in,
+ * at the NBU rate of its booking day. In UAH it is `amountUahMinor`.
+ */
+export interface FeedTransaction extends Transaction {
+  readonly display: Money;
+}
+
 export interface TransactionFilter {
   /** Null = all time. */
   readonly period: Period | null;
@@ -103,14 +111,14 @@ export function isExpense(transaction: Transaction): boolean {
 
 export interface CategorySpent {
   readonly category: CategoryId;
-  /** Positive kopecks. */
+  /** Positive minor units of the summary's currency. */
   readonly spentMinor: number;
   readonly count: number;
 }
 
 export interface MonthSpent {
   readonly month: MonthKey;
-  /** Positive kopecks; 0 for a month of the period with no spending. */
+  /** Positive minor units of the summary's currency; 0 for a month with no spending. */
   readonly spentMinor: number;
 }
 
@@ -118,6 +126,8 @@ export interface MonthSpent {
 export interface SpendingSummary {
   /** Null = all time. */
   readonly period: Period | null;
+  /** The currency every amount of the summary is in. */
+  readonly currency: DisplayCurrency;
   readonly totalSpentMinor: number;
   /** Biggest first. */
   readonly byCategory: readonly CategorySpent[];

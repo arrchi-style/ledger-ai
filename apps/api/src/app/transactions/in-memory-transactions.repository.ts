@@ -3,6 +3,8 @@ import {
   isExpense,
   toMonthKey,
   type CategoryId,
+  type DisplayCurrency,
+  type FeedTransaction,
   type MonthKey,
   type MonthSpent,
   type RuleEffect,
@@ -11,6 +13,8 @@ import {
   type TransactionRule,
 } from '@ledger-ai/shared/models';
 import { randomUUID } from 'node:crypto';
+import { codesPricedAs } from '../exchange-rates/priced-as';
+import { bookingDay, fromUahMinor } from '../exchange-rates/uah';
 import {
   AmountSearch,
   StoredTransaction,
@@ -53,6 +57,8 @@ interface StoredRow {
 export class InMemoryTransactionsRepository extends TransactionsRepository {
   private rows: StoredRow[];
   private rules: { userId: string; rule: TransactionRule }[] = [];
+  /** currency → Kyiv day → UAH per unit: the rate cache the Prisma version joins. */
+  private readonly rates = new Map<string, Map<string, string>>();
 
   /** `seed` rows belong to `ownerId`. */
   constructor(seed: readonly Transaction[] = [], ownerId = 'test-user') {
@@ -62,6 +68,27 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
       transaction,
       importHash: null,
     }));
+  }
+
+  /** What a test puts in the rate cache, as the exchange-rates service would. */
+  addRates(currency: string, byDay: Readonly<Record<string, string>>): void {
+    const days = this.rates.get(currency) ?? new Map<string, string>();
+    for (const [day, rate] of Object.entries(byDay)) days.set(day, rate);
+    this.rates.set(currency, days);
+  }
+
+  /** As `displayAmountOf` in SQL: the original if priced as the currency, else ÷ the latest rate. */
+  private displayAmount(t: Transaction, currency: DisplayCurrency): number {
+    if (currency === 'UAH') return t.amountUahMinor;
+    if (codesPricedAs(currency).includes(t.amount.currency))
+      return t.amount.amountMinor;
+    const day = bookingDay(t.bookedAt);
+    const latest = [...(this.rates.get(currency) ?? [])]
+      .filter(([d]) => d <= day)
+      .sort(([a], [b]) => (a < b ? 1 : -1))[0];
+    if (!latest)
+      throw new Error(`No ${currency} rate on or before a row's booking day`);
+    return fromUahMinor(t.amountUahMinor, latest[1]);
   }
 
   private own(userId: string): Transaction[] {
@@ -76,7 +103,8 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
 
   async search(
     s: TransactionSearch,
-  ): Promise<{ items: Transaction[]; total: number }> {
+  ): Promise<{ items: FeedTransaction[]; total: number }> {
+    const currency = s.displayCurrency ?? 'UAH';
     const filtered = this.own(s.userId)
       .filter((t) => matches(t, s))
       // Same order as Postgres: bookedAt desc, then id asc (byte order, not locale order).
@@ -85,9 +113,19 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
           b.bookedAt.localeCompare(a.bookedAt) || (a.id < b.id ? -1 : 1),
       );
     return {
-      items: filtered.slice(s.skip, s.skip + s.take),
+      items: filtered.slice(s.skip, s.skip + s.take).map((t) => ({
+        ...t,
+        display: { amountMinor: this.displayAmount(t, currency), currency },
+      })),
       total: filtered.length,
     };
+  }
+
+  async bookingDays(q: TransactionQuery): Promise<string[]> {
+    const days = this.own(q.userId)
+      .filter((t) => matches(t, q))
+      .map((t) => bookingDay(t.bookedAt));
+    return [...new Set(days)].sort();
   }
 
   async findById(userId: string, id: string): Promise<Transaction | null> {
@@ -128,6 +166,7 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
   }
 
   async spendingByCategory(q: TransactionQuery): Promise<CategoryTotal[]> {
+    const currency = q.displayCurrency ?? 'UAH';
     const totals = new Map<CategoryId, CategoryTotal>();
     for (const t of this.expenses(q)) {
       const row = totals.get(t.category) ?? {
@@ -137,18 +176,26 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
       };
       totals.set(t.category, {
         ...row,
-        spentMinor: row.spentMinor - t.amountUahMinor,
+        spentMinor: row.spentMinor - this.displayAmount(t, currency),
         count: row.count + 1,
       });
     }
-    return [...totals.values()].sort((a, b) => b.spentMinor - a.spentMinor);
+    // Ties by category, as the SQL's ORDER BY: a stable order for equal sums.
+    return [...totals.values()].sort(
+      (a, b) =>
+        b.spentMinor - a.spentMinor || (a.category < b.category ? -1 : 1),
+    );
   }
 
   async spendingByMonth(q: TransactionQuery): Promise<MonthSpent[]> {
+    const currency = q.displayCurrency ?? 'UAH';
     const totals = new Map<MonthKey, number>();
     for (const t of this.expenses(q)) {
       const month = toMonthKey(new Date(t.bookedAt).toISOString());
-      totals.set(month, (totals.get(month) ?? 0) - t.amountUahMinor);
+      totals.set(
+        month,
+        (totals.get(month) ?? 0) - this.displayAmount(t, currency),
+      );
     }
     return [...totals]
       .map(([month, spentMinor]) => ({ month, spentMinor }))

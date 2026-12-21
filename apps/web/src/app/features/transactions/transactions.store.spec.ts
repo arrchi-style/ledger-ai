@@ -59,6 +59,7 @@ class FakeRepository extends TransactionsRepository {
     this.summariesAsked.push(filter);
     return of({
       period: filter.period,
+      currency: 'UAH',
       totalSpentMinor: 100,
       byCategory: [{ category: 'groceries', spentMinor: 100, count: 1 }],
       byMonth: [],

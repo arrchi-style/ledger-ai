@@ -2,6 +2,8 @@ import {
   addMonths,
   type CategoryId,
   type CategorySpent,
+  type DisplayCurrency,
+  type FeedTransaction,
   type MonthKey,
   type MonthSpent,
   type Period,
@@ -23,6 +25,12 @@ export interface TransactionQuery {
   category: CategoryId | 'all';
   /** Case-insensitive substring of the description; empty = no filter. */
   query: string;
+  /**
+   * The currency of the feed's `display` amounts and of the sums. Absent = UAH. Another currency
+   * reads the NBU rate of each row's booking day (Kyiv date) from the rate cache, so the caller
+   * fills the cache first (`bookingDays`); a day missing from it takes the latest earlier rate.
+   */
+  displayCurrency?: DisplayCurrency;
 }
 
 export interface TransactionSearch extends TransactionQuery {
@@ -74,7 +82,9 @@ export abstract class TransactionsRepository {
   /** Newest first. */
   abstract search(
     search: TransactionSearch,
-  ): Promise<{ items: Transaction[]; total: number }>;
+  ): Promise<{ items: FeedTransaction[]; total: number }>;
+  /** Booking days (Kyiv dates, YYYY-MM-DD) of the matching rows: the rates a query will read. */
+  abstract bookingDays(query: TransactionQuery): Promise<string[]>;
   abstract findById(userId: string, id: string): Promise<Transaction | null>;
   /** Null when there is no such transaction for this user. */
   abstract update(
@@ -89,7 +99,10 @@ export abstract class TransactionsRepository {
     term: string,
     limit: number,
   ): Promise<string[]>;
-  /** Real spending (money out, transfers excluded) per category, biggest first. */
+  /**
+   * Real spending (money out, transfers excluded) per category, biggest first. Sums and months
+   * are in `displayCurrency`, each row at its own day's rate, so the months add up to the total.
+   */
   abstract spendingByCategory(
     query: TransactionQuery,
   ): Promise<CategoryTotal[]>;

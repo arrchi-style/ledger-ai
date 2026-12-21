@@ -9,8 +9,8 @@ const prisma = new PrismaService();
 afterAll(() => prisma.$disconnect());
 
 transactionsRepositoryContract('PrismaTransactionsRepository', async () => {
-  // CASCADE: transactions reference users.
-  await prisma.$executeRaw`TRUNCATE users, transactions, transaction_rules CASCADE`;
+  // CASCADE: transactions reference users. The rate cache too: the display currency reads it.
+  await prisma.$executeRaw`TRUNCATE users, transactions, transaction_rules, exchange_rates CASCADE`;
   // Real rows: user_id is a foreign key.
   const [alice, bob] = await Promise.all(
     ['alice@test.local', 'bob@test.local'].map((email) =>
@@ -20,5 +20,14 @@ transactionsRepositoryContract('PrismaTransactionsRepository', async () => {
   return {
     repository: new PrismaTransactionsRepository(prisma),
     userIds: [alice.id, bob.id],
+    addRates: async (currency, byDay) => {
+      await prisma.exchangeRate.createMany({
+        data: Object.entries(byDay).map(([day, rate]) => ({
+          date: new Date(`${day}T00:00:00.000Z`),
+          currency,
+          rate,
+        })),
+      });
+    },
   };
 });

@@ -2,16 +2,8 @@ import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import type { Money } from '@ledger-ai/shared/models';
 import { DayRates, ExchangeRatesRepository } from './exchange-rates.repository';
 import { RateSource, RateSourceError } from './rate-source';
+import { pricedAs } from './priced-as';
 import { bookingDay, IsoDate, toUahMinor } from './uah';
-
-/**
- * NBU publishes no crypto rates. Dollar stablecoins are valued as 1 USD: the market price
- * stays within a fraction of a percent of that, far below what matters for a spending summary.
- */
-const PRICED_AS: Readonly<Record<string, string>> = {
-  USDT: 'USD',
-  USDC: 'USD',
-};
 
 /** At most this many single days are requested from NBU at once: polite to a public API. */
 const CONCURRENT_FETCHES = 4;
@@ -85,12 +77,20 @@ export class ExchangeRatesService {
       const dayRates = rates.get(day);
       if (!dayRates)
         return { ok: false, reason: `no NBU rate published for ${day} yet` };
-      const code = PRICED_AS[amount.currency] ?? amount.currency;
+      const code = pricedAs(amount.currency);
       const rate = dayRates.get(code);
       if (!rate)
         return { ok: false, reason: `NBU has no rate for ${amount.currency}` };
       return { ok: true, amountUahMinor: toUahMinor(amount.amountMinor, rate) };
     });
+  }
+
+  /**
+   * Makes sure the cache holds these days, fetching the missing ones: what a query that joins
+   * the rate table (the feed in dollars) needs first. NBU down → 503, as for an import.
+   */
+  async ensureDays(days: readonly IsoDate[]): Promise<void> {
+    await this.ratesFor(days);
   }
 
   private async ratesFor(

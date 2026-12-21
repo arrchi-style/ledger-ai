@@ -11,8 +11,10 @@ import {
   type Paginated,
   type Period,
   type SpendingSummary,
+  type FeedTransaction,
   type Transaction,
 } from '@ledger-ai/shared/models';
+import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
 import { CreateCashTransactionDto } from './dto/create-cash-transaction.dto';
 import {
   FilterQuery,
@@ -42,7 +44,10 @@ export function periodOf({ month, from, to }: PeriodQuery): Period | undefined {
  */
 @Injectable()
 export class TransactionsService {
-  constructor(private readonly repository: TransactionsRepository) {}
+  constructor(
+    private readonly repository: TransactionsRepository,
+    private readonly rates: ExchangeRatesService,
+  ) {}
 
   createCash(
     userId: string,
@@ -65,9 +70,11 @@ export class TransactionsService {
   async findAll(
     userId: string,
     q: ListTransactionsQuery,
-  ): Promise<Paginated<Transaction>> {
+  ): Promise<Paginated<FeedTransaction>> {
+    const query = this.queryOf(userId, q);
+    await this.ensureRates(query);
     const { items, total } = await this.repository.search({
-      ...this.queryOf(userId, q),
+      ...query,
       skip: (q.page - 1) * q.limit,
       take: q.limit,
     });
@@ -86,6 +93,7 @@ export class TransactionsService {
    */
   async summary(userId: string, q: FilterQuery): Promise<SpendingSummary> {
     const query = this.queryOf(userId, q);
+    await this.ensureRates(query);
     const [byCategory, spentByMonth] = await Promise.all([
       this.repository.spendingByCategory(query),
       this.repository.spendingByMonth(query),
@@ -99,6 +107,7 @@ export class TransactionsService {
       : spentByMonth;
     return {
       period: query.period ?? null,
+      currency: q.displayCurrency,
       totalSpentMinor: byCategory.reduce((sum, r) => sum + r.spentMinor, 0),
       byCategory,
       byMonth,
@@ -126,7 +135,18 @@ export class TransactionsService {
       sources: q.sources,
       category: q.category,
       query: q.query,
+      displayCurrency: q.displayCurrency,
     };
+  }
+
+  /**
+   * The rates a query in another currency reads: every booking day of its rows, fetched from NBU
+   * once and cached for good. A month that has been shown in dollars once costs one cheap query
+   * after that; years never seen in dollars cost a range request per year the first time.
+   */
+  private async ensureRates(query: TransactionQuery): Promise<void> {
+    if (query.displayCurrency === 'UAH') return;
+    await this.rates.ensureDays(await this.repository.bookingDays(query));
   }
 
   async findOne(userId: string, id: string): Promise<Transaction> {

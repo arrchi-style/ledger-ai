@@ -1,5 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type {
+  CategoryId,
+  DisplayCurrency,
+  FeedTransaction,
   MonthKey,
   MonthSpent,
   RuleEffect,
@@ -12,6 +15,7 @@ import {
   type Transaction as TransactionRow,
   type TransactionRule as RuleRow,
 } from '../../generated/prisma/client';
+import { codesPricedAs } from '../exchange-rates/priced-as';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   AmountSearch,
@@ -70,6 +74,40 @@ function sqlWhereOf(q: TransactionQuery): Prisma.Sql {
       Prisma.sql`description ILIKE ${`%${likeLiteral(q.query.trim())}%`}`,
     );
   return Prisma.join(conditions, ' AND ');
+}
+
+/** The day whose NBU rate applies to a row: its date in Kyiv, as `bookingDay` in uah.ts. */
+const KYIV_DAY_OF_ROW = Prisma.sql`(t.booked_at AT TIME ZONE 'Europe/Kyiv')::date`;
+
+/**
+ * A row's amount in `currency` as SQL over `transactions t`, and the join it needs. UAH is the
+ * stored column. Another currency: a row already in it (or priced as it, USDT as USD) keeps its
+ * exact original amount; the rest is the UAH amount ÷ the rate of the booking day, or of the
+ * latest earlier day the cache has (today before NBU publishes it). The caller fills the cache
+ * first, so a row with no rate at all would need an empty cache and an unpublished day.
+ * `round(numeric)` rounds halves away from zero, like `fromUahMinor`.
+ */
+function displayAmountOf(currency: DisplayCurrency): {
+  amount: Prisma.Sql;
+  join: Prisma.Sql;
+} {
+  if (currency === 'UAH')
+    return {
+      amount: Prisma.sql`t.amount_uah_minor::bigint`,
+      join: Prisma.empty,
+    };
+  return {
+    amount: Prisma.sql`CASE
+      WHEN t.currency IN (${Prisma.join(codesPricedAs(currency))}) THEN t.amount_minor
+      ELSE round(t.amount_uah_minor / r.rate)::bigint
+    END`,
+    join: Prisma.sql`LEFT JOIN LATERAL (
+      SELECT rate FROM exchange_rates
+      WHERE currency = ${currency} AND date <= ${KYIV_DAY_OF_ROW}
+      ORDER BY date DESC
+      LIMIT 1
+    ) r ON true`,
+  };
 }
 
 /** A month as text, in UTC like every other month boundary in the app. */
@@ -150,7 +188,7 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
 
   async search(
     s: TransactionSearch,
-  ): Promise<{ items: Transaction[]; total: number }> {
+  ): Promise<{ items: FeedTransaction[]; total: number }> {
     // Filtering, sorting and paging happen in SQL: only one page leaves the database.
     const where = whereOf(s);
     // Two queries in one DB transaction, so `total` matches the page it was counted for.
@@ -164,7 +202,55 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
       }),
       this.prisma.transaction.count({ where }),
     ]);
-    return { items: rows.map(toTransaction), total };
+    const currency = s.displayCurrency ?? 'UAH';
+    const display = await this.displayAmounts(
+      rows.map((r) => r.id),
+      currency,
+    );
+    const items = rows.map((row) => {
+      const transaction = toTransaction(row);
+      return {
+        ...transaction,
+        display: {
+          amountMinor: display.get(row.id) ?? transaction.amountUahMinor,
+          currency,
+        },
+      };
+    });
+    return { items, total };
+  }
+
+  /** One page's amounts in another currency; UAH needs no query. */
+  private async displayAmounts(
+    ids: readonly string[],
+    currency: DisplayCurrency,
+  ): Promise<Map<string, number>> {
+    if (currency === 'UAH' || ids.length === 0) return new Map();
+    const { amount, join } = displayAmountOf(currency);
+    const rows = await this.prisma.$queryRaw<
+      { id: string; amount: bigint | null }[]
+    >`
+      SELECT t.id, ${amount} AS amount
+      FROM transactions t ${join}
+      WHERE t.id IN (${Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))})`;
+    return new Map(
+      rows.map((r) => {
+        if (r.amount === null)
+          throw new Error(
+            `No ${currency} rate on or before a row's booking day`,
+          );
+        return [r.id, toSafeNumber(r.amount)];
+      }),
+    );
+  }
+
+  async bookingDays(q: TransactionQuery): Promise<string[]> {
+    const rows = await this.prisma.$queryRaw<{ day: string }[]>`
+      SELECT DISTINCT to_char(${KYIV_DAY_OF_ROW}, 'YYYY-MM-DD') AS day
+      FROM transactions t
+      WHERE ${sqlWhereOf(q)}
+      ORDER BY 1`;
+    return rows.map((r) => r.day);
   }
 
   async findById(userId: string, id: string): Promise<Transaction | null> {
@@ -219,29 +305,32 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
   }
 
   async spendingByCategory(q: TransactionQuery): Promise<CategoryTotal[]> {
-    // SELECT category, SUM(amount_uah_minor), COUNT(*) ... GROUP BY category
-    const groups = await this.prisma.transaction.groupBy({
-      by: ['category'],
-      where: { ...whereOf(q), isTransfer: false, amountUahMinor: { lt: 0 } },
-      _sum: { amountUahMinor: true },
-      _count: { _all: true },
-      orderBy: { _sum: { amountUahMinor: 'asc' } }, // most negative = biggest spending first
-    });
-    return groups.map((g) => ({
-      category: g.category,
-      spentMinor: -(g._sum.amountUahMinor ?? 0),
-      count: g._count._all,
+    // Raw SQL: Prisma's groupBy cannot sum an amount computed with a join to the rate table.
+    // SUM over BIGINT is NUMERIC in Postgres; back to BIGINT, then a safe JS number.
+    const { amount, join } = displayAmountOf(q.displayCurrency ?? 'UAH');
+    const rows = await this.prisma.$queryRaw<
+      { category: CategoryId; total: bigint; count: number }[]
+    >`
+      SELECT t.category::text AS category, SUM(${amount})::bigint AS total, COUNT(*)::int AS count
+      FROM transactions t ${join}
+      WHERE ${sqlWhereOf(q)} AND t.is_transfer = false AND t.amount_uah_minor < 0
+      GROUP BY 1
+      ORDER BY 2, 1`; // most negative = biggest spending first
+    return rows.map((r) => ({
+      category: r.category,
+      spentMinor: -toSafeNumber(r.total),
+      count: r.count,
     }));
   }
 
   async spendingByMonth(q: TransactionQuery): Promise<MonthSpent[]> {
-    // SUM over INT is BIGINT in Postgres: years of kopecks can pass 2^31.
+    const { amount, join } = displayAmountOf(q.displayCurrency ?? 'UAH');
     const rows = await this.prisma.$queryRaw<
       { month: string; total: bigint }[]
     >`
-      SELECT ${MONTH_OF_ROW} AS month, SUM(amount_uah_minor)::bigint AS total
-      FROM transactions
-      WHERE ${sqlWhereOf(q)} AND is_transfer = false AND amount_uah_minor < 0
+      SELECT ${MONTH_OF_ROW} AS month, SUM(${amount})::bigint AS total
+      FROM transactions t ${join}
+      WHERE ${sqlWhereOf(q)} AND t.is_transfer = false AND t.amount_uah_minor < 0
       GROUP BY 1
       ORDER BY 1`;
     return rows.map((r) => ({

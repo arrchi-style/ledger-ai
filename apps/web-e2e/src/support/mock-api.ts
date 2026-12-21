@@ -53,6 +53,7 @@ function summaryOf(rows: readonly Transaction[], params: URLSearchParams) {
     .sort((a, b) => b.spentMinor - a.spentMinor);
   return {
     period,
+    currency: 'UAH',
     totalSpentMinor: categories.reduce((s, c) => s + c.spentMinor, 0),
     byCategory: categories,
     byMonth: months.map((month) => ({

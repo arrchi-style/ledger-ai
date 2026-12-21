@@ -1,7 +1,11 @@
 import { InMemoryTransactionsRepository } from './in-memory-transactions.repository';
 import { transactionsRepositoryContract } from './testing/transactions-repository.contract';
 
-transactionsRepositoryContract('InMemoryTransactionsRepository', async () => ({
-  repository: new InMemoryTransactionsRepository(),
-  userIds: ['alice', 'bob'],
-}));
+transactionsRepositoryContract('InMemoryTransactionsRepository', async () => {
+  const repository = new InMemoryTransactionsRepository();
+  return {
+    repository,
+    userIds: ['alice', 'bob'],
+    addRates: async (currency, byDay) => repository.addRates(currency, byDay),
+  };
+});
