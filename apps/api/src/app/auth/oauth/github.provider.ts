@@ -1,5 +1,5 @@
 import type { ProviderIdentity } from '../auth.service';
-import { OAuthCodeProvider, OAuthError } from './oauth-provider';
+import { fetchJson, OAuthCodeProvider, OAuthError } from './oauth-provider';
 
 interface GithubEmail {
   email: string;
@@ -80,14 +80,7 @@ export class GithubProvider extends OAuthCodeProvider {
     };
   }
 
-  private async json<T>(url: string, init: RequestInit): Promise<T> {
-    let res: Response;
-    try {
-      res = await this.http(url, init);
-    } catch (e) {
-      throw new OAuthError(`GitHub unreachable: ${String(e)}`);
-    }
-    if (!res.ok) throw new OAuthError(`GitHub ${url}: HTTP ${res.status}`);
-    return (await res.json()) as T;
+  private json<T>(url: string, init: RequestInit): Promise<T> {
+    return fetchJson<T>(this.http, 'GitHub', url, init);
   }
 }

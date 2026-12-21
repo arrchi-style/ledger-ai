@@ -19,3 +19,20 @@ export abstract class OAuthCodeProvider {
     redirectUri: string,
   ): Promise<ProviderIdentity>;
 }
+
+/** One JSON request to a provider; a network error or a non-2xx answer is an OAuthError. */
+export async function fetchJson<T>(
+  http: typeof fetch,
+  provider: string,
+  url: string,
+  init: RequestInit = {},
+): Promise<T> {
+  let res: Response;
+  try {
+    res = await http(url, init);
+  } catch (e) {
+    throw new OAuthError(`${provider} unreachable: ${String(e)}`);
+  }
+  if (!res.ok) throw new OAuthError(`${provider} ${url}: HTTP ${res.status}`);
+  return (await res.json()) as T;
+}

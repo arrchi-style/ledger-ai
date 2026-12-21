@@ -59,6 +59,7 @@ describe('OAuth redirects (HTTP)', () => {
         googleClientId: null,
         emailTokenSecret: 'email-secret',
         github: null,
+        linkedin: null,
         ...options,
       })
       .overrideProvider(OAuthProviders)

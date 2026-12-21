@@ -160,11 +160,15 @@ describe('LoginPage', () => {
     const { el } = await render({
       googleClientId: null,
       registration: 'open',
-      oauthProviders: ['github'],
+      oauthProviders: ['github', 'linkedin'],
     });
-    const link = el.querySelector('a[href^="/api/auth/"]') as HTMLAnchorElement;
-    expect(link.textContent).toContain('Continue with GitHub');
-    expect(link.getAttribute('href')).toBe('/api/auth/github/start?locale=en');
+    const links = [
+      ...el.querySelectorAll<HTMLAnchorElement>('a[href^="/api/auth/"]'),
+    ].map((a) => [a.textContent?.trim(), a.getAttribute('href')]);
+    expect(links).toEqual([
+      ['Continue with GitHub', '/api/auth/github/start?locale=en'],
+      ['Continue with LinkedIn', '/api/auth/linkedin/start?locale=en'],
+    ]);
     expect(el.textContent).toContain('or');
   });
 });

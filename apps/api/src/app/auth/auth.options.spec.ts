@@ -45,4 +45,18 @@ describe('authOptionsFromEnv', () => {
       /GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET must be set together/,
     );
   });
+
+  it('turns LinkedIn on with both credentials and refuses half of them', () => {
+    expect(
+      authOptionsFromEnv('s', {
+        LINKEDIN_CLIENT_ID: 'id',
+        LINKEDIN_CLIENT_SECRET: 'secret',
+      }).linkedin,
+    ).toEqual({ clientId: 'id', clientSecret: 'secret' });
+    expect(() =>
+      authOptionsFromEnv('s', { LINKEDIN_CLIENT_SECRET: 'secret' }),
+    ).toThrow(
+      /LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET must be set together/,
+    );
+  });
 });

@@ -16,6 +16,8 @@ export interface AuthOptions {
   readonly emailTokenSecret: string;
   /** GitHub OAuth App credentials; null turns GitHub sign-in off. */
   readonly github: OAuthClient | null;
+  /** LinkedIn app credentials (Sign In with LinkedIn using OpenID Connect); null turns it off. */
+  readonly linkedin: OAuthClient | null;
 }
 
 export interface OAuthClient {
@@ -37,6 +39,7 @@ export function authOptionsFromEnv(
   return {
     registration,
     github: oauthClient(env, 'GITHUB'),
+    linkedin: oauthClient(env, 'LINKEDIN'),
     googleClientId: env['GOOGLE_CLIENT_ID']?.trim() || null,
     emailTokenSecret: createHmac('sha256', jwtSecret)
       .update('verify-email')

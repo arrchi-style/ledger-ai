@@ -28,7 +28,8 @@ All your spending from every bank, card and cash in one place: import monthly st
   never creates duplicates.
 - **Corrections that stick.** Re-categorize a row or mark it as an own transfer; "apply to all"
   saves a rule used for every matching row now and in future imports.
-- **Accounts and a demo.** Anyone can sign up with an email (confirmed by a link), Google or GitHub;
+- **Accounts and a demo.** Anyone can sign up with an email (confirmed by a link), Google, GitHub
+  or LinkedIn;
   anyone can try a read-only demo with generated data.
 - **Ukrainian and English.** The first visit opens in the browser's language; the switch in the
   header remembers the choice on the device and in the account, so another device opens in it
@@ -131,11 +132,18 @@ npx nx e2e web-e2e -- --project=chromium
 - **Your own account**: **Create one** on the sign-in page, or sign in with Google. Sign-up is open
   to anyone; `REGISTRATION=closed` stops new accounts while existing ones keep signing in.
 - **GitHub sign-in** (optional): create an OAuth App (GitHub → Settings → Developer settings →
-  OAuth Apps) with the callback URL `http://localhost:4200/api/auth/github/callback`, and put its
-  client id and a generated client secret in `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`. An
-  OAuth App has one callback URL, so production gets an app of its own
-  (`<APP_URL>/api/auth/github/callback`). A GitHub sign-in with a verified email that already has
-  an account opens that account.
+  OAuth Apps, not a GitHub App) with the redirect URIs
+  `http://localhost:4200/api/auth/github/callback` and `<APP_URL>/api/auth/github/callback`
+  (one app serves both: the API names the one to return to), and put its client id and a
+  generated client secret in `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`. A GitHub sign-in with a
+  verified email that already has an account opens that account.
+- **LinkedIn sign-in** (optional): create an app at
+  [LinkedIn Developers](https://www.linkedin.com/developers/apps) (it must be tied to a LinkedIn
+  company page), add the product _Sign In with LinkedIn using OpenID Connect_, and on the _Auth_
+  tab add the redirect URLs `http://localhost:4200/api/auth/linkedin/callback` and
+  `<APP_URL>/api/auth/linkedin/callback`. Its client id and secret go in `LINKEDIN_CLIENT_ID` /
+  `LINKEDIN_CLIENT_SECRET`. The identity comes from the OpenID userinfo endpoint; an email
+  LinkedIn has not verified never links to or creates an account.
 - **Email confirmation**: a password account cannot sign in until its email is confirmed by the
   link mailed to it (valid 24 h; "Send the link again" on the sign-in and sign-up pages).
   Locally, with `EMAIL_PROVIDER=console` (the default), nothing is sent: the mail and its link
@@ -191,16 +199,17 @@ deploys (`vercel.json`); the rewrites send `/uk/*` to the Ukrainian `index.html`
 the English one. Settings come from environment variables set in the Vercel project, never from
 the repository:
 
-| Variable                                   | What it is                                                            |
-| ------------------------------------------ | --------------------------------------------------------------------- |
-| `DATABASE_URL`, `DATABASE_URL_UNPOOLED`    | Added by the Neon integration                                         |
-| `JWT_SECRET`                               | Long random value; the API refuses to start in production without it  |
-| `EMAIL_PROVIDER`                           | `resend` (the API refuses to start with `console` in production)      |
-| `RESEND_API_KEY`, `MAIL_FROM`              | Resend key and sender (`Ledger AI <noreply@domain>`, domain verified) |
-| `APP_URL`                                  | The site's URL, for links in emails                                   |
-| `REGISTRATION`                             | Optional: `closed` stops new sign-ups                                 |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Optional, for GitHub sign-in (the production OAuth App)               |
-| `GOOGLE_CLIENT_ID`                         | Optional, for Google sign-in                                          |
+| Variable                                       | What it is                                                            |
+| ---------------------------------------------- | --------------------------------------------------------------------- |
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED`        | Added by the Neon integration                                         |
+| `JWT_SECRET`                                   | Long random value; the API refuses to start in production without it  |
+| `EMAIL_PROVIDER`                               | `resend` (the API refuses to start with `console` in production)      |
+| `RESEND_API_KEY`, `MAIL_FROM`                  | Resend key and sender (`Ledger AI <noreply@domain>`, domain verified) |
+| `APP_URL`                                      | The site's URL, for links in emails                                   |
+| `REGISTRATION`                                 | Optional: `closed` stops new sign-ups                                 |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`     | Optional, for GitHub sign-in                                          |
+| `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | Optional, for LinkedIn sign-in                                        |
+| `GOOGLE_CLIENT_ID`                             | Optional, for Google sign-in                                          |
 
 ## Design notes
 
@@ -228,7 +237,7 @@ the repository:
   provider's stable account id, never the email (it can change there); one user can link several
   providers. Every provider goes through one method: the linked account if there is one, else
   the account with the same email (only if the provider verified it), else a new account.
-- **Redirect sign-in (GitHub).** The authorization code flow runs on the server, so the client
+- **Redirect sign-in (GitHub, LinkedIn).** The authorization code flow runs on the server, so the client
   secret never reaches the browser: `/api/auth/github/start` sets a random `state` in an
   httpOnly, SameSite=Lax cookie and redirects to GitHub; the callback checks that state in
   constant time (a forged callback cannot sign a visitor into someone else's account), trades the
