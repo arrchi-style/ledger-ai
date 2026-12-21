@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import {
   CATEGORIES,
   CATEGORY_IDS,
@@ -50,7 +43,6 @@ export function modeOf(period: Period | null): PeriodMode {
 
 @Component({
   selector: 'la-filter-bar',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="row">
       <label class="field">

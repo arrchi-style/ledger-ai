@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import type { OAuthProviderName } from '../../core/auth/auth.service';
 
 /**
@@ -8,7 +8,6 @@ import type { OAuthProviderName } from '../../core/auth/auth.service';
  */
 @Component({
   selector: 'la-provider-link',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="secondary provider" [href]="href()">
       @switch (provider()) {

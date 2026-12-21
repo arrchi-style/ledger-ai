@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { AuthService } from '../../core/auth/auth.service';
 import { FilterBar } from './filter-bar';
 import { SpendingSummary } from './spending-summary';
@@ -10,7 +10,6 @@ import { TransactionsStore } from './transactions.store';
   imports: [FilterBar, SpendingSummary, TransactionList],
   // Component-level provider: one store per page instance, destroyed with the page.
   providers: [TransactionsStore],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 i18n>Transactions</h1>
 

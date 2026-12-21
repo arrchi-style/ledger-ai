@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
@@ -92,7 +91,6 @@ interface Summary {
 @Component({
   selector: 'la-import-page',
   imports: [MoneyPipe, RouterLink],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 i18n>Import statements</h1>
     <p class="note" i18n>

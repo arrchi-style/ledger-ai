@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   NonNullableFormBuilder,
@@ -31,7 +24,6 @@ export function safeReturnUrl(url: string | undefined): string {
 @Component({
   selector: 'la-login-page',
   imports: [ReactiveFormsModule, RouterLink, ProviderLink, ResendVerification],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'auth-page' },
   template: `
     <div class="auth-card">

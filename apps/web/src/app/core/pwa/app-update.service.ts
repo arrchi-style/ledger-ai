@@ -1,4 +1,4 @@
-import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
+import { DOCUMENT, inject, signal, Service } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SwUpdate } from '@angular/service-worker';
 import { filter } from 'rxjs';
@@ -13,7 +13,7 @@ import { filter } from 'rxjs';
  *
  * Without a service worker (dev server, tests, an old browser) it stays idle.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class AppUpdateService {
   private readonly updates = inject(SwUpdate);
   private readonly document = inject(DOCUMENT);

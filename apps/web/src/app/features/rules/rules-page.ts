@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CATEGORIES, type TransactionRule } from '@ledger-ai/shared/models';
 import { RulesApi } from '../../core/data/rules-api';
 import { CATEGORY_LABELS } from '../../shared/labels';
@@ -16,7 +11,6 @@ type State =
 /** The user's description rules, with a way to delete them. Rules are created from a row's editor. */
 @Component({
   selector: 'la-rules-page',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 i18n>Rules</h1>
     <p class="intro" i18n>

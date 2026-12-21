@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth/auth.service';
 import { authErrorMessage } from './auth-error';
@@ -17,7 +11,6 @@ import { authErrorMessage } from './auth-error';
 @Component({
   selector: 'la-resend-verification',
   imports: [FormsModule],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (!email()) {
       <label class="field">

@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   NonNullableFormBuilder,
@@ -30,7 +25,6 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'la-register-page',
   imports: [ReactiveFormsModule, RouterLink, ResendVerification],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'auth-page' },
   template: `
     <div class="auth-card">

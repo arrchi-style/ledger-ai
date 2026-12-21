@@ -1,13 +1,13 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import type { Locale } from '@ledger-ai/shared/models';
 import { catchError, filter, of, take } from 'rxjs';
 import { currentLocale, pathIn, rememberLocale } from './locale';
 
 /** Moves between the language bundles and remembers the choice on this device and the account. */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class LocaleService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);

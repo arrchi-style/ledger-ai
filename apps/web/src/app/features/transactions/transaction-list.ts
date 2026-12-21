@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 import { CATEGORIES, Transaction } from '@ledger-ai/shared/models';
 import { MoneyPipe } from '../../shared/money.pipe';
 import { TransactionEditor } from './transaction-editor';
@@ -16,7 +10,6 @@ import { intlLocale } from '../../shared/intl-locale';
 @Component({
   selector: 'la-transaction-list',
   imports: [MoneyPipe, TransactionEditor],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @for (group of days(); track group.day) {
       <section>

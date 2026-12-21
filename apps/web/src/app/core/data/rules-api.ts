@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import type {
   SaveRuleRequest,
   SaveRuleResult,
@@ -8,7 +8,7 @@ import type {
 import { Observable } from 'rxjs';
 
 /** Description rules: "rows with this exact description are own transfers / this category". */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class RulesApi {
   private readonly http = inject(HttpClient);
 

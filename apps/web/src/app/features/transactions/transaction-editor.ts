@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
@@ -25,7 +24,6 @@ import { CATEGORY_LABELS } from '../../shared/labels';
  */
 @Component({
   selector: 'la-transaction-editor',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form
       (submit)="$event.preventDefault(); submit()"

@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  OnInit,
-  signal,
-} from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
@@ -29,7 +23,6 @@ export function providerErrorMessage(code: string | null): string {
 @Component({
   selector: 'la-login-callback-page',
   imports: [RouterLink],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'auth-page' },
   template: `
     <div class="auth-card">

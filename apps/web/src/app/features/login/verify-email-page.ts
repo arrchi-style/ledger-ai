@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  OnInit,
-  signal,
-} from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
@@ -20,7 +14,6 @@ export function tokenFromFragment(fragment: string | null): string | null {
 @Component({
   selector: 'la-verify-email-page',
   imports: [RouterLink, ResendVerification],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'auth-page' },
   template: `
     <div class="auth-card">

@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import type {
   ImportOptions,
   ImportPreview,
@@ -12,7 +12,7 @@ import { Observable } from 'rxjs';
  * Statement import endpoints. Both take the file as multipart/form-data: the browser sets
  * the Content-Type with its boundary when the body is FormData, so it must not be set here.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class ImportsApi {
   private readonly http = inject(HttpClient);
 

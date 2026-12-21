@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  output,
-} from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import {
   CATEGORIES,
   CategoryId,
@@ -19,7 +13,6 @@ import { intlLocale } from '../../shared/intl-locale';
 @Component({
   selector: 'la-spending-summary',
   imports: [MoneyPipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="total">
       <span class="label" i18n>Spent</span>

@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, signal, Service } from '@angular/core';
 import { Router } from '@angular/router';
 import { isLocale, type Locale } from '@ledger-ai/shared/models';
 import { map, Observable, tap } from 'rxjs';
@@ -57,7 +57,7 @@ function isUsable(token: string | null): token is string {
  * Trade-off: any script on the page (XSS) could read it. The planned production setup keeps the
  * access token in memory only and a refresh token in an httpOnly cookie that JS cannot read.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);

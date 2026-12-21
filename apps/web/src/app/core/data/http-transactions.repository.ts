@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import type {
   MonthKey,
   Paginated,
@@ -28,7 +28,7 @@ export function filterParams(
 }
 
 /** Transactions from the NestJS API. */
-@Injectable()
+@Service({ autoProvided: false })
 export class HttpTransactionsRepository extends TransactionsRepository {
   private readonly http = inject(HttpClient);
 
