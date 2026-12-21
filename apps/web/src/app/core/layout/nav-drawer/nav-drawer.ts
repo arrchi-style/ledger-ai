@@ -57,8 +57,8 @@ export class NavDrawer {
   protected readonly offset = signal(0);
   protected readonly dragging = signal(false);
 
-  /** A backdrop click must start on the backdrop too: a drag out of the panel is no click away. */
-  private pressedOnBackdrop = false;
+  /** A tap away must start beside the panel too: a drag out of the panel is no tap away. */
+  private pressedOutside = false;
 
   constructor() {
     // open → dialog. The dialog → open direction is the (close) event, so the two never differ
@@ -90,6 +90,8 @@ export class NavDrawer {
       onCleanup(() => media.removeEventListener('change', closeIfMatches));
     });
 
+    this.closeOnTapBeside();
+
     // Removed while open (signed out from inside it): the page must not stay locked.
     inject(DestroyRef).onDestroy(() => this.unlockScroll());
   }
@@ -117,40 +119,48 @@ export class NavDrawer {
     if (commit) this.close();
   }
 
-  protected pressed(event: Event): void {
-    this.pressedOnBackdrop = event.target === event.currentTarget;
-  }
-
   /**
-   * The panel fills the dialog, so a click whose target is the dialog itself landed on the
-   * backdrop. Clicks inside the panel, and drags that start there, keep it open.
+   * A tap or click beside the panel (on the dimmed page) closes the drawer. Decided by where the
+   * finger is, not by the event's target: iPhone Safari sends the backdrop's events to the
+   * dialog only where the page beneath takes taps itself (the header) and elsewhere to the
+   * document, and sends no click at all for most of it. Listening on the document in the capture
+   * phase sees every one. The touchend is cancelled so the browser makes up no click afterwards,
+   * which would land on the page uncovered by then.
    */
-  protected clicked(event: MouseEvent): void {
-    const onBackdrop =
-      this.pressedOnBackdrop && event.target === event.currentTarget;
-    this.pressedOnBackdrop = false;
-    if (onBackdrop) this.close();
-  }
-
-  /**
-   * A tap on the backdrop. iPhone Safari sends no click for it (the backdrop is not a link or a
-   * button), so a touch closes here: on a lift over the backdrop too, not a drag that ended on
-   * the panel. preventDefault stops the click the browser would make up afterwards, which would
-   * land on the page uncovered by then.
-   */
-  protected tapped(event: TouchEvent): void {
-    const dialog = event.currentTarget as HTMLElement;
-    const touch = event.changedTouches[0];
-    const pressed = this.pressedOnBackdrop;
-    this.pressedOnBackdrop = false;
-    if (!pressed || event.target !== dialog || !touch) return;
-    const under = this.document.elementFromPoint?.(
-      touch.clientX,
-      touch.clientY,
-    );
-    if (under !== dialog) return;
-    event.preventDefault();
-    this.close();
+  private closeOnTapBeside(): void {
+    const doc = this.document;
+    const isOpen = () => this.dialog().nativeElement.open;
+    const outside = (x: number, y: number) => {
+      const r = this.dialog().nativeElement.getBoundingClientRect();
+      return x < r.left || x > r.right || y < r.top || y > r.bottom;
+    };
+    const down = (e: PointerEvent) => {
+      this.pressedOutside = isOpen() && outside(e.clientX, e.clientY);
+    };
+    const touchEnd = (e: TouchEvent) => {
+      const touch = e.changedTouches[0];
+      if (!this.pressedOutside || !touch || !isOpen()) return;
+      this.pressedOutside = false;
+      if (!outside(touch.clientX, touch.clientY)) return;
+      if (e.cancelable) e.preventDefault();
+      this.close();
+    };
+    const click = (e: MouseEvent) => {
+      const pressed = this.pressedOutside;
+      this.pressedOutside = false;
+      if (pressed && isOpen() && outside(e.clientX, e.clientY)) this.close();
+    };
+    doc.addEventListener('pointerdown', down, true);
+    doc.addEventListener('touchend', touchEnd, {
+      capture: true,
+      passive: false,
+    });
+    doc.addEventListener('click', click, true);
+    inject(DestroyRef).onDestroy(() => {
+      doc.removeEventListener('pointerdown', down, true);
+      doc.removeEventListener('touchend', touchEnd, true);
+      doc.removeEventListener('click', click, true);
+    });
   }
 
   private show(dialog: HTMLDialogElement): void {

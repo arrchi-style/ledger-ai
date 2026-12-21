@@ -1,13 +1,9 @@
-<!-- A click on the backdrop is a pointer shortcut; keyboards close with Esc (native) or ✕. -->
-<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+<!-- A tap beside the panel closes it (nav-drawer.ts); keyboards close with Esc (native) or ✕. -->
 <dialog
   #dialog
   [id]="dialogId()"
   [attr.aria-label]="label()"
   (close)="closed()"
-  (pointerdown)="pressed($event)"
-  (click)="clicked($event)"
-  (touchend)="tapped($event)"
   [class.dragging]="dragging()"
   [style.translate]="offset() ? offset() + 'px 0' : null"
 >

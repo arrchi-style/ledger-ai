@@ -145,47 +145,6 @@ describe('NavDrawer', () => {
     expect(dialog.open).toBe(false);
   });
 
-  describe('a tap on the backdrop (iPhone Safari sends no click for it)', () => {
-    const originalFromPoint = document.elementFromPoint;
-    afterEach(() => {
-      document.elementFromPoint = originalFromPoint;
-    });
-
-    /** A finger pressed on `down` and lifted over `under`; returns whether the click was stopped. */
-    function tap(
-      dialog: HTMLDialogElement,
-      down: Element,
-      under: Element | null,
-    ) {
-      document.elementFromPoint = () => under;
-      down.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
-      const end = new Event('touchend', { bubbles: true, cancelable: true });
-      Object.defineProperty(end, 'changedTouches', {
-        value: [{ clientX: 10, clientY: 10 }],
-      });
-      down.dispatchEvent(end);
-      return end.defaultPrevented;
-    }
-
-    it('closes, and stops the click that would land on the page beneath', async () => {
-      const { dialog, open, state, fixture } = await render();
-      await open();
-      expect(tap(dialog, dialog, dialog)).toBe(true);
-      await fixture.whenStable();
-      expect(state.open()).toBe(false);
-    });
-
-    it('stays open for a tap in the panel, or a press on the backdrop lifted over the panel', async () => {
-      const { dialog, open, state, fixture } = await render();
-      await open();
-      const panel = dialog.querySelector('.panel') as HTMLElement;
-      expect(tap(dialog, panel, panel)).toBe(false);
-      expect(tap(dialog, dialog, panel)).toBe(false);
-      await fixture.whenStable();
-      expect(state.open()).toBe(true);
-    });
-  });
-
   it('writes false back however the dialog closes (Esc, the browser, close())', async () => {
     const { dialog, open, state, fixture } = await render();
     await open();
@@ -208,27 +167,76 @@ describe('NavDrawer', () => {
     expect(dialog.open).toBe(false);
   });
 
-  it('closes on a backdrop click, not on a click inside the panel', async () => {
-    const { dialog, host, open, state, fixture } = await render();
-    await open();
+  describe('a tap or click beside the panel', () => {
+    /** The panel on the right half of a 400 × 800 screen. */
+    function placePanel(dialog: HTMLDialogElement) {
+      dialog.getBoundingClientRect = () =>
+        ({ left: 200, right: 400, top: 0, bottom: 800 }) as DOMRect;
+    }
 
-    const inside = host.querySelector('#inside') as HTMLElement;
-    inside.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
-    inside.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    await fixture.whenStable();
-    expect(state.open()).toBe(true);
+    /** What iPhone Safari does: the events go to the document, not the dialog. */
+    function touch(downX: number, upX: number, target: EventTarget = document) {
+      target.dispatchEvent(
+        new MouseEvent('pointerdown', {
+          bubbles: true,
+          clientX: downX,
+          clientY: 400,
+        }),
+      );
+      const end = new Event('touchend', { bubbles: true, cancelable: true });
+      Object.defineProperty(end, 'changedTouches', {
+        value: [{ clientX: upX, clientY: 400 }],
+      });
+      target.dispatchEvent(end);
+      return end.defaultPrevented;
+    }
 
-    // pressed inside, released on the backdrop: the click lands on the dialog, still no close
-    inside.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
-    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    await fixture.whenStable();
-    expect(state.open()).toBe(true);
+    it('closes on a tap beside it, whatever the event target, and stops the made-up click', async () => {
+      const { dialog, open, state, fixture } = await render();
+      await open();
+      placePanel(dialog);
+      expect(touch(50, 52, document.body)).toBe(true);
+      await fixture.whenStable();
+      expect(state.open()).toBe(false);
+    });
 
-    dialog.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
-    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    await fixture.whenStable();
-    expect(state.open()).toBe(false);
-    expect(dialog.open).toBe(false);
+    it('stays open for a tap in the panel, or a press beside it lifted over the panel', async () => {
+      const { dialog, open, state, fixture } = await render();
+      await open();
+      placePanel(dialog);
+      const panel = dialog.querySelector('.panel') as HTMLElement;
+      expect(touch(300, 300, panel)).toBe(false);
+      expect(touch(50, 300)).toBe(false);
+      await fixture.whenStable();
+      expect(state.open()).toBe(true);
+    });
+
+    it('closes on a mouse click beside it, not on one that started in the panel', async () => {
+      const { dialog, open, state, fixture } = await render();
+      await open();
+      placePanel(dialog);
+      const at = (type: string, x: number) =>
+        dialog.dispatchEvent(
+          new MouseEvent(type, { bubbles: true, clientX: x, clientY: 400 }),
+        );
+
+      at('pointerdown', 300); // pressed in the panel, released beside it
+      at('click', 50);
+      await fixture.whenStable();
+      expect(state.open()).toBe(true);
+
+      at('pointerdown', 50);
+      at('click', 50);
+      await fixture.whenStable();
+      expect(state.open()).toBe(false);
+    });
+
+    it('does nothing while closed', async () => {
+      const { dialog, state } = await render();
+      placePanel(dialog);
+      expect(touch(50, 50)).toBe(false);
+      expect(state.open()).toBe(false);
+    });
   });
 
   it('closes when a navigation starts', async () => {
