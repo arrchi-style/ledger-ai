@@ -10,6 +10,35 @@ const EMAIL = 'ann@example.com';
 const bodyOverflow = (page: Page) =>
   page.evaluate(() => document.body.style.overflow);
 
+/**
+ * A finger dragged along `xs` at height `y`, 16 ms per step: real touch events (Chromium's
+ * DevTools protocol), so the browser's own touch-action and pointer events are in play.
+ */
+async function drag(page: Page, y: number, xs: readonly number[]) {
+  const cdp = await page.context().newCDPSession(page);
+  const at = (x: number) => [{ x, y, id: 1 }];
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: at(xs[0]),
+  });
+  for (const x of xs.slice(1)) {
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: at(x),
+    });
+    // the pace of a real finger: without it every drag would be a flick
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(16);
+  }
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchEnd',
+    touchPoints: [],
+  });
+}
+
+const steps = (from: number, to: number, n = 12) =>
+  Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
+
 /** Signed in before the app boots, as an account with a name from a sign-in provider. */
 async function signInAs(page: Page, claims: Record<string, unknown>) {
   await page.addInitScript(
@@ -115,6 +144,45 @@ test.describe('on a phone', () => {
     // the menu button is hidden now: the focus goes to the current section, not to <body>
     await expect(nav.getByRole('link', { name: 'Transactions' })).toBeFocused();
     await expect.poll(() => bodyOverflow(page)).toBe('');
+  });
+
+  test('a swipe to the left along the header opens it, one to the right closes it', async ({
+    page,
+    browserName,
+  }) => {
+    // eslint-disable-next-line playwright/no-skipped-test -- the touch input is Chromium's protocol
+    test.skip(
+      browserName !== 'chromium',
+      'touch input through the Chromium DevTools protocol',
+    );
+    await signInAs(page, { email: EMAIL });
+    await page.goto('/transactions');
+    const menu = page.getByRole('button', { name: 'Menu', exact: true });
+    const drawer = page.getByRole('dialog', { name: 'Menu' });
+    await expect(menu).toBeVisible();
+
+    // a short drag is not enough
+    await drag(page, 30, steps(300, 270, 3));
+    await expect(drawer).toBeHidden();
+
+    await drag(page, 30, steps(320, 160));
+    await expect(drawer).toBeVisible();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+
+    // a short drag to the right: the panel slides back and stays
+    await drag(page, 400, steps(200, 240, 4));
+    await expect(drawer).toBeVisible();
+    await expect(drawer).not.toHaveClass(/dragging/);
+
+    // over a link: closes, and the link is not followed
+    const link = drawer.getByRole('link', { name: 'Rules' });
+    const box = (await link.boundingBox()) as NonNullable<
+      Awaited<ReturnType<typeof link.boundingBox>>
+    >;
+    const y = box.y + box.height / 2;
+    await drag(page, y, steps(box.x + 10, box.x + 200));
+    await expect(drawer).toBeHidden();
+    await expect(page).toHaveURL(/\/transactions$/);
   });
 
   test('slides in only without reduced motion', async ({ page }) => {

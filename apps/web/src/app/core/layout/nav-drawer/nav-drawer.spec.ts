@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { fakeMatchMedia, stubDialog } from '../../../../testing/dialog';
+import { fakeMatchMedia, stubDialog, swipe } from '../../../../testing/dialog';
 import { NavDrawer } from './nav-drawer';
 
 @Component({ template: '' })
@@ -99,6 +99,50 @@ describe('NavDrawer', () => {
     expect(state.open()).toBe(false);
     expect(dialog.open).toBe(false);
     expect(document.body.style.overflow).toBe('scroll');
+  });
+
+  it('follows a swipe to the right and closes when it goes far enough', async () => {
+    const { dialog, open, state, fixture } = await render();
+    await open();
+    const panel = dialog.querySelector('.panel') as HTMLElement;
+
+    // a short, slow drag: the panel follows, then slides back and stays open
+    const pull = (x: number) =>
+      panel.dispatchEvent(
+        Object.defineProperties(
+          new MouseEvent('pointermove', { clientX: x, clientY: 0 }),
+          {
+            pointerId: { value: 1 },
+            pointerType: { value: 'touch' },
+            timeStamp: { value: 2000 },
+          },
+        ),
+      );
+    panel.dispatchEvent(
+      Object.defineProperties(
+        new MouseEvent('pointerdown', { clientX: 0, clientY: 0 }),
+        {
+          pointerId: { value: 1 },
+          pointerType: { value: 'touch' },
+          isPrimary: { value: true },
+          timeStamp: { value: 1000 },
+        },
+      ),
+    );
+    pull(30);
+    await fixture.whenStable();
+    expect(dialog.style.getPropertyValue('translate')).toBe('30px 0');
+    expect(dialog.classList).toContain('dragging');
+    swipe(panel, [0, 20, 40], { stepMs: 200 });
+    await fixture.whenStable();
+    expect(dialog.style.getPropertyValue('translate')).toBe('');
+    expect(dialog.classList).not.toContain('dragging');
+    expect(state.open()).toBe(true);
+
+    swipe(panel, [0, 60, 120], { stepMs: 200 });
+    await fixture.whenStable();
+    expect(state.open()).toBe(false);
+    expect(dialog.open).toBe(false);
   });
 
   it('writes false back however the dialog closes (Esc, the browser, close())', async () => {

@@ -44,3 +44,42 @@ export function fakeMatchMedia(): {
     listeners: () => listeners.size,
   };
 }
+
+/**
+ * A finger moving along `xs` (from y = 100, `dy` lower at each step), `stepMs` apart, then lifted
+ * (or, with `end: 'pointercancel'`, taken over by the browser).
+ * jsdom has no PointerEvent: a MouseEvent with the pointer fields is what the handlers read.
+ */
+export function swipe(
+  el: Element,
+  xs: readonly number[],
+  {
+    dy = 0,
+    stepMs = 50,
+    type = 'touch',
+    end = 'pointerup',
+  }: { dy?: number; stepMs?: number; type?: string; end?: string } = {},
+): void {
+  let t = 1000;
+  const fire = (name: string, i: number) => {
+    const e = new MouseEvent(name, {
+      bubbles: true,
+      cancelable: true,
+      clientX: xs[i],
+      clientY: 100 + dy * i,
+    });
+    Object.defineProperties(e, {
+      pointerId: { value: 1 },
+      pointerType: { value: type },
+      isPrimary: { value: true },
+      timeStamp: { value: t },
+    });
+    el.dispatchEvent(e);
+  };
+  fire('pointerdown', 0);
+  for (let i = 1; i < xs.length; i++) {
+    t += stepMs;
+    fire('pointermove', i);
+  }
+  fire(end, xs.length - 1);
+}

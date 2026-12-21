@@ -20,6 +20,13 @@ dialog {
     animation: slide-in 180ms ease-out;
   }
 
+  /* back into place after a swipe that did not go far enough; while dragging it follows the finger */
+  transition: translate 180ms ease-out;
+
+  &.dragging {
+    transition: none;
+  }
+
   &::backdrop {
     background: rgb(0 0 0 / 0.4);
   }
@@ -32,8 +39,10 @@ dialog {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  dialog,
   dialog[open] {
     animation: none;
+    transition: none;
   }
 }
 

@@ -148,3 +148,8 @@ button {
     color: var(--accent);
   }
 }
+
+/* [laSwipe] (shared/swipe.ts): horizontal moves are the swipe's, vertical ones still scroll */
+.swipeable {
+  touch-action: pan-y;
+}

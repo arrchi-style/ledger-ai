@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { App } from './app';
-import { stubDialog } from '../testing/dialog';
+import { fakeMatchMedia, stubDialog, swipe } from '../testing/dialog';
 import { fakeJwt } from '../testing/fake-jwt';
 
 describe('App', () => {
@@ -102,6 +102,36 @@ describe('App', () => {
       await fixture.whenStable();
       expect(menu?.getAttribute('aria-expanded')).toBe('false');
       expect(dialog.querySelector('la-main-nav')).toBeNull();
+    });
+
+    it('opens with a swipe to the left along the header, and closes with one to the right', async () => {
+      const { fixture, el, menu } = await render();
+      swipe(el.querySelector('header') as HTMLElement, [300, 250, 200]);
+      await fixture.whenStable();
+      const dialog = el.querySelector('dialog') as HTMLDialogElement;
+      expect(dialog.open).toBe(true);
+      expect(menu?.getAttribute('aria-expanded')).toBe('true');
+
+      swipe(dialog.querySelector('.panel') as HTMLElement, [100, 150, 200]);
+      await fixture.whenStable();
+      expect(dialog.open).toBe(false);
+    });
+
+    it('does not open with a swipe on a wide screen, where the header holds the navigation', async () => {
+      const media = fakeMatchMedia();
+      const original = globalThis.matchMedia;
+      media.install();
+      media.change(true);
+      try {
+        const { fixture, el } = await render();
+        swipe(el.querySelector('header') as HTMLElement, [300, 200]);
+        await fixture.whenStable();
+        expect((el.querySelector('dialog') as HTMLDialogElement).open).toBe(
+          false,
+        );
+      } finally {
+        globalThis.matchMedia = original;
+      }
     });
 
     it('is not offered to a guest', async () => {

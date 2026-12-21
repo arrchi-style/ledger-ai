@@ -1,4 +1,10 @@
-<header>
+<!-- signed in, a swipe to the left along the header opens the drawer (not from the screen edge:
+     the phone's own back and forward gestures live there) -->
+<header
+  laSwipe="left"
+  [swipeDisabled]="!auth.isAuthenticated()"
+  (swipeEnd)="$event && swipeOpenMenu()"
+>
   <a class="brand" routerLink="/">Ledger <span>AI</span></a>
   <!-- signed in, the row is for wide screens only: below the breakpoint it is in the drawer -->
   <la-main-nav #bar [class.collapsible]="auth.isAuthenticated()" />

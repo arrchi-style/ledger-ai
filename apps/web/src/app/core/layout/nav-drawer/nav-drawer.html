@@ -7,8 +7,16 @@
   (close)="closed()"
   (pointerdown)="pressed($event)"
   (click)="clicked($event)"
+  [class.dragging]="dragging()"
+  [style.translate]="offset() ? offset() + 'px 0' : null"
 >
-  <div class="panel">
+  <!-- a swipe to the right closes it, like the side it came from -->
+  <div
+    class="panel"
+    laSwipe="right"
+    (swipeMove)="drag($event)"
+    (swipeEnd)="released($event)"
+  >
     <div class="top">
       <ng-content select="[drawerTitle]" />
       <button

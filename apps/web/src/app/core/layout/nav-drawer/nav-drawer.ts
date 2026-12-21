@@ -8,11 +8,13 @@ import {
   inject,
   input,
   model,
+  signal,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router } from '@angular/router';
 import { filter } from 'rxjs';
+import { Swipe } from '../../../shared/swipe';
 
 /** Something that can take the focus back when the drawer's opener cannot (it was hidden). */
 export interface FocusTarget {
@@ -22,11 +24,12 @@ export interface FocusTarget {
 /**
  * A side drawer on a native modal <dialog>: the browser gives the focus trap, Esc, an inert page
  * behind and the backdrop. It knows nothing of what it holds; it only keeps `open` and the dialog
- * in step and closes itself when the user is done (close button, backdrop, Esc, a new navigation, or
- * the screen growing past `closeAtMedia`).
+ * in step and closes itself when the user is done (close button, backdrop, Esc, a swipe back to the
+ * right, a new navigation, or the screen growing past `closeAtMedia`).
  */
 @Component({
   selector: 'la-nav-drawer',
+  imports: [Swipe],
   templateUrl: './nav-drawer.html',
   styleUrl: './nav-drawer.scss',
 })
@@ -50,6 +53,10 @@ export class NavDrawer {
   private savedOverflow: string | null = null;
   /** The element focused when the drawer opened: the focus goes back there on close. */
   private opener: HTMLElement | null = null;
+  /** How far a swipe has pulled the panel to the right; it follows the finger. */
+  protected readonly offset = signal(0);
+  protected readonly dragging = signal(false);
+
   /** A backdrop click must start on the backdrop too: a drag out of the panel is no click away. */
   private pressedOnBackdrop = false;
 
@@ -96,6 +103,18 @@ export class NavDrawer {
     this.unlockScroll();
     this.restoreFocus();
     this.open.set(false);
+  }
+
+  protected drag(distance: number): void {
+    this.dragging.set(true);
+    this.offset.set(distance);
+  }
+
+  /** Far or fast enough: closed; otherwise the panel slides back into place. */
+  protected released(commit: boolean): void {
+    this.dragging.set(false);
+    this.offset.set(0);
+    if (commit) this.close();
   }
 
   protected pressed(event: Event): void {
