@@ -6,7 +6,7 @@ import {
   MonthSpent,
 } from '@ledger-ai/shared/models';
 import { MoneyPipe } from '../../../shared/money.pipe';
-import { CategorySpending } from '../transactions.utils';
+import { CategorySpending } from '../transaction-groups';
 import { CATEGORY_LABELS } from '../../../shared/labels';
 import { intlLocale } from '../../../shared/intl-locale';
 

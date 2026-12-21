@@ -3,7 +3,7 @@ import { CATEGORIES, Transaction } from '@ledger-ai/shared/models';
 import { MoneyPipe } from '../../../shared/money.pipe';
 import { TransactionEditor } from '../transaction-editor/transaction-editor';
 import type { TransactionEdit } from '../transactions.store';
-import { DayGroup } from '../transactions.utils';
+import { DayGroup } from '../transaction-groups';
 import { CATEGORY_LABELS, SOURCE_LABELS } from '../../../shared/labels';
 import { intlLocale } from '../../../shared/intl-locale';
 

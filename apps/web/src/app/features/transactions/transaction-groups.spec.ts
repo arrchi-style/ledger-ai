@@ -1,5 +1,5 @@
 import { Transaction } from '@ledger-ai/shared/models';
-import { groupByDay, withShares } from './transactions.utils';
+import { groupByDay, withShares } from './transaction-groups';
 
 function tx(overrides: Partial<Transaction>): Transaction {
   return {
@@ -16,7 +16,7 @@ function tx(overrides: Partial<Transaction>): Transaction {
   };
 }
 
-describe('transactions utils', () => {
+describe('transaction groups', () => {
   it('adds each category its share of the spending', () => {
     expect(
       withShares([

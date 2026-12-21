@@ -35,7 +35,7 @@ import {
 } from 'rxjs';
 import { RulesApi } from '../../core/data/rules-api';
 import { TransactionsRepository } from '../../core/data/transactions.repository';
-import { groupByDay, withShares } from './transactions.utils';
+import { groupByDay, withShares } from './transaction-groups';
 
 type LoadStatus = 'idle' | 'loading' | 'loaded' | 'error';
 
