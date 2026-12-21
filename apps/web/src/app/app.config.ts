@@ -1,5 +1,6 @@
 import {
   ApplicationConfig,
+  isDevMode,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import {
@@ -8,6 +9,7 @@ import {
   withInterceptors,
 } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideServiceWorker } from '@angular/service-worker';
 import { appRoutes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { HttpTransactionsRepository } from './core/data/http-transactions.repository';
@@ -26,5 +28,11 @@ export const appConfig: ApplicationConfig = {
       withInterceptors([authInterceptor, apiErrorInterceptor]),
     ),
     { provide: TransactionsRepository, useClass: HttpTransactionsRepository },
+    // Installable app (PWA): caches the app shell only, API responses always go to the network.
+    // Relative to <base href>, so /uk/ registers its own worker. Off on the dev server.
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
   ],
 };

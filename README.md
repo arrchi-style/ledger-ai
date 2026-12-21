@@ -34,6 +34,8 @@ All your spending from every bank, card and cash in one place: import monthly st
 - **Ukrainian and English.** The first visit opens in the browser's language; the switch in the
   header remembers the choice on the device and in the account, so another device opens in it
   too. Dates, money and category names follow the language.
+- **On the phone like an app.** "Add to Home Screen" (iPhone Safari) or "Install app" (Android
+  Chrome) puts Ledger AI on the home screen; it opens full screen and starts without a network.
 
 ## How it works
 
@@ -89,6 +91,13 @@ SQL for the chosen filter, so years of history never travel to the browser.
   already inlined, so nothing is looked up at runtime and a missing translation fails the build.
   Plurals are ICU messages, because Ukrainian has three forms (1 рядок, 2 рядки, 5 рядків). The
   bundle is picked before the app starts, so the page never flashes in the other language.
+- **Installable, but financial data is never cached.** A web app manifest plus Angular's service
+  worker (`ngsw-config.json`): the app shell (HTML, JS, CSS, icons) is cached, so it starts
+  offline and instantly; there are no `dataGroups`, so every `/api` request goes to the network
+  and no transaction ever sits in the browser's cache. Each language bundle registers its own
+  worker (`/` and `/uk/`). A new deploy downloads in the background and the app offers a reload
+  instead of swapping code under an open page; an installed app checks for one each time it
+  comes back to the foreground.
 
 ### What is deliberately not in this repository
 
@@ -351,6 +360,9 @@ the repository:
   backfill is a slow background job; a webhook can push new transactions as they happen.
   The token is a secret: `.env` only, never in the repo or logs. Check the current docs before
   building it: these details are from memory.
+- **Stay signed in in the installed app.** The access token is in sessionStorage, which an
+  iPhone clears when an app on the home screen is closed, so the installed app asks to sign in
+  again on every launch. The planned httpOnly refresh cookie fixes this too.
 - **Monthly budget.** Set a rough spending budget for a month (later maybe per category) and see
   how the month is going: spent vs budget, what is left, and a warning when spending goes over it,
   or is on pace to (spent so far compared with how much of the month has passed). Transfers and

@@ -37,6 +37,13 @@
   </button>
   to import your own statements.
 </p>
+} @if (update.updateReady()) {
+<p class="update-banner" role="status">
+  <span i18n>A new version of Ledger AI is ready.</span>
+  <button type="button" class="link" (click)="update.reload()" i18n>
+    Reload
+  </button>
+</p>
 }
 
 <main>

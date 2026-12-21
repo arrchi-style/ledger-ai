@@ -36,7 +36,8 @@
         "styles": ["apps/web/src/styles.scss"],
         "polyfills": ["@angular/localize/init"],
         "localize": true,
-        "i18nMissingTranslation": "error"
+        "i18nMissingTranslation": "error",
+        "serviceWorker": "apps/web/ngsw-config.json"
       },
       "configurations": {
         "production": {
@@ -58,13 +59,15 @@
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true,
-          "localize": false
+          "localize": false,
+          "serviceWorker": false
         },
         "development-uk": {
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true,
-          "localize": ["uk"]
+          "localize": ["uk"],
+          "serviceWorker": false
         }
       }
     },

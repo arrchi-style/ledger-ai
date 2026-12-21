@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './core/auth/auth.service';
+import { AppUpdateService } from './core/pwa/app-update.service';
 import { LocaleService } from './core/locale/locale.service';
 
 @Component({
@@ -13,6 +14,7 @@ import { LocaleService } from './core/locale/locale.service';
 export class App {
   protected readonly auth = inject(AuthService);
   protected readonly locale = inject(LocaleService);
+  protected readonly update = inject(AppUpdateService);
 
   /** The language to offer: the one this page is not in. None without localization. */
   protected readonly other = () => {

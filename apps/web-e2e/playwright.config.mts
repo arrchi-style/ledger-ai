@@ -30,6 +30,9 @@ export default defineConfig({
     baseURL,
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
+    // The production build (CI) registers a service worker; requests it forwards would bypass
+    // the page.route API mocks. pwa.spec.ts checks the installable parts without it.
+    serviceWorkers: 'block',
   },
   webServer: {
     command: isCI ? 'npx nx run web:serve-static' : 'npx nx run web:serve',

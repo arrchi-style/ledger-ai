@@ -72,9 +72,12 @@ main {
   max-width: 72rem;
   margin: 0 auto;
   padding: 1rem;
+  /* installed on an iPhone the page runs under the home indicator (viewport-fit=cover) */
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
 }
 
-.demo-banner {
+.demo-banner,
+.update-banner {
   margin: 0;
   padding: 0.5rem 1rem;
   text-align: center;

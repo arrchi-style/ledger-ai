@@ -50,12 +50,30 @@
     </unit>
     <unit id="1179456935614420961">
       <notes>
-        <note category="location">apps/web/src/app/app.html:34,43</note>
+        <note category="location">apps/web/src/app/app.html:34,42</note>
       </notes>
       <segment>
         <source> Demo: sample data, read-only. <pc id="0" equivStart="START_TAG_BUTTON" equivEnd="CLOSE_TAG_BUTTON" type="other" dispStart="&lt;button type=&quot;button&quot; class=&quot;link&quot; (click)=&quot;auth.logout()&quot;&gt;" dispEnd="&lt;/button&gt;"> Sign in or create an account </pc> to import your own statements.
 </source>
         <target>Демо: приклад даних, лише перегляд. <pc id="0" equivStart="START_TAG_BUTTON" equivEnd="CLOSE_TAG_BUTTON" type="other" dispStart="&lt;button type=&quot;button&quot; class=&quot;link&quot; (click)=&quot;auth.logout()&quot;&gt;" dispEnd="&lt;/button&gt;">Увійдіть або створіть акаунт</pc>, щоб імпортувати власні виписки.</target>
+      </segment>
+    </unit>
+    <unit id="5272571172347309132">
+      <notes>
+        <note category="location">apps/web/src/app/app.html:44,45</note>
+      </notes>
+      <segment>
+        <source>A new version of Ledger AI is ready.</source>
+        <target>Готова нова версія Ledger AI.</target>
+      </segment>
+    </unit>
+    <unit id="6992582657488330431">
+      <notes>
+        <note category="location">apps/web/src/app/app.html:46,47</note>
+      </notes>
+      <segment>
+        <source> Reload </source>
+        <target>Оновити</target>
       </segment>
     </unit>
     <unit id="2994205301435483330">
