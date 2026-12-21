@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { App } from './app';
+import { stubDialog } from '../testing/dialog';
 import { fakeJwt } from '../testing/fake-jwt';
 
 describe('App', () => {
@@ -63,5 +64,51 @@ describe('App', () => {
     expect(
       (fixture.nativeElement as HTMLElement).querySelector('.user'),
     ).toBeNull();
+  });
+
+  describe('menu on a phone', () => {
+    beforeAll(() => stubDialog());
+
+    async function render() {
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      const menu = el.querySelector<HTMLButtonElement>('button.menu');
+      return { fixture, el, menu };
+    }
+
+    it('is offered to a signed-in user, pointing at the drawer', async () => {
+      const { el, menu } = await render();
+      expect(menu?.getAttribute('aria-label')).toBe('Menu');
+      expect(menu?.getAttribute('aria-controls')).toBe('main-menu');
+      expect(menu?.getAttribute('aria-expanded')).toBe('false');
+      expect(el.querySelector('dialog#main-menu')).not.toBeNull();
+      // closed, the drawer builds no second navigation
+      expect(el.querySelectorAll('nav')).toHaveLength(1);
+    });
+
+    it('opens the drawer with the navigation and reports it expanded', async () => {
+      const { fixture, el, menu } = await render();
+      menu?.click();
+      await fixture.whenStable();
+      const dialog = el.querySelector('dialog') as HTMLDialogElement;
+      expect(dialog.open).toBe(true);
+      expect(menu?.getAttribute('aria-expanded')).toBe('true');
+      expect(
+        dialog.querySelector('la-main-nav.drawer nav')?.textContent,
+      ).toContain('Rules');
+
+      dialog.close(); // Esc, or any other way the browser closes it
+      await fixture.whenStable();
+      expect(menu?.getAttribute('aria-expanded')).toBe('false');
+      expect(dialog.querySelector('la-main-nav')).toBeNull();
+    });
+
+    it('is not offered to a guest', async () => {
+      sessionStorage.clear();
+      const { el, menu } = await render();
+      expect(menu).toBeNull();
+      expect(el.querySelector('dialog')).toBeNull();
+    });
   });
 });

@@ -1,56 +1,19 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="uk">
   <file id="ngi18n" original="ng.template">
-    <unit id="3815928829326879804">
+    <unit id="2102825898069375693">
       <notes>
-        <note category="location">apps/web/src/app/app.html:5</note>
+        <note category="location">apps/web/src/app/app.html:10</note>
+        <note category="location">apps/web/src/app/app.html:27</note>
       </notes>
       <segment>
-        <source>Main</source>
-        <target>Головне</target>
-      </segment>
-    </unit>
-    <unit id="2611475427610660053">
-      <notes>
-        <note category="location">apps/web/src/app/app.html:7,8</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:1,3</note>
-      </notes>
-      <segment>
-        <source>Transactions</source>
-        <target>Транзакції</target>
-      </segment>
-    </unit>
-    <unit id="1071721880474488785">
-      <notes>
-        <note category="location">apps/web/src/app/app.html:10,11</note>
-      </notes>
-      <segment>
-        <source>Import</source>
-        <target>Імпорт</target>
-      </segment>
-    </unit>
-    <unit id="4645345687322304891">
-      <notes>
-        <note category="location">apps/web/src/app/app.html:11,12</note>
-        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:1,2</note>
-      </notes>
-      <segment>
-        <source>Rules</source>
-        <target>Правила</target>
-      </segment>
-    </unit>
-    <unit id="3209433866980480523">
-      <notes>
-        <note category="location">apps/web/src/app/app.html:18,19</note>
-      </notes>
-      <segment>
-        <source> Sign out </source>
-        <target>Вийти</target>
+        <source>Menu</source>
+        <target>Меню</target>
       </segment>
     </unit>
     <unit id="1179456935614420961">
       <notes>
-        <note category="location">apps/web/src/app/app.html:38,44</note>
+        <note category="location">apps/web/src/app/app.html:40,46</note>
       </notes>
       <segment>
         <source> Demo: sample data, read-only. <pc id="0" equivStart="START_TAG_BUTTON" equivEnd="CLOSE_TAG_BUTTON" type="other" dispStart="&lt;button type=&quot;button&quot; class=&quot;link&quot; (click)=&quot;auth.logout()&quot;&gt;" dispEnd="&lt;/button&gt;"> Sign in or create an account </pc> to import your own statements.
@@ -60,7 +23,7 @@
     </unit>
     <unit id="5272571172347309132">
       <notes>
-        <note category="location">apps/web/src/app/app.html:46,47</note>
+        <note category="location">apps/web/src/app/app.html:48,49</note>
       </notes>
       <segment>
         <source>A new version of Ledger AI is ready.</source>
@@ -69,7 +32,7 @@
     </unit>
     <unit id="6992582657488330431">
       <notes>
-        <note category="location">apps/web/src/app/app.html:48,49</note>
+        <note category="location">apps/web/src/app/app.html:50,51</note>
       </notes>
       <segment>
         <source> Reload </source>
@@ -186,6 +149,64 @@
       <segment>
         <source>Something went wrong.</source>
         <target>Щось пішло не так.</target>
+      </segment>
+    </unit>
+    <unit id="2611475427610660053">
+      <notes>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:2,3</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:1,3</note>
+      </notes>
+      <segment>
+        <source>Transactions</source>
+        <target>Транзакції</target>
+      </segment>
+    </unit>
+    <unit id="1071721880474488785">
+      <notes>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:4,5</note>
+      </notes>
+      <segment>
+        <source>Import</source>
+        <target>Імпорт</target>
+      </segment>
+    </unit>
+    <unit id="4645345687322304891">
+      <notes>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:5,7</note>
+        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:1,2</note>
+      </notes>
+      <segment>
+        <source>Rules</source>
+        <target>Правила</target>
+      </segment>
+    </unit>
+    <unit id="3815928829326879804">
+      <notes>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:26</note>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:40</note>
+      </notes>
+      <segment>
+        <source>Main</source>
+        <target>Головне</target>
+      </segment>
+    </unit>
+    <unit id="3209433866980480523">
+      <notes>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:33,34</note>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:56,57</note>
+      </notes>
+      <segment>
+        <source> Sign out </source>
+        <target>Вийти</target>
+      </segment>
+    </unit>
+    <unit id="1556270137829928334">
+      <notes>
+        <note category="location">apps/web/src/app/core/layout/nav-drawer/nav-drawer.html:17,18</note>
+      </notes>
+      <segment>
+        <source>Close menu</source>
+        <target>Закрити меню</target>
       </segment>
     </unit>
     <unit id="8212177249756365917">

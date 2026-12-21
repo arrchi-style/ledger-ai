@@ -1,39 +1,41 @@
 <header>
   <a class="brand" routerLink="/">Ledger <span>AI</span></a>
-  <div class="end">
-    @if (auth.isAuthenticated()) {
-    <nav aria-label="Main" i18n-aria-label>
-      <a routerLink="/transactions" routerLinkActive="active" i18n
-        >Transactions</a
-      >
-      @if (!auth.isDemo()) {
-      <a routerLink="/import" routerLinkActive="active" i18n>Import</a>
-      <a routerLink="/rules" routerLinkActive="active" i18n>Rules</a>
-      }
-      <!-- who is signed in; the demo account has its own banner instead -->
-      @if (!auth.isDemo() && auth.displayName(); as name) {
-      <span class="user" [title]="auth.email()">{{ name }}</span>
-      }
-      <button type="button" class="link" (click)="auth.logout()" i18n>
-        Sign out
-      </button>
-    </nav>
-    }
-    <!-- each language named in itself, so it is found by someone who cannot read the other -->
-    @if (other(); as lang) {
-    <a
-      class="link lang"
-      [href]="locale.hrefIn(lang.id)"
-      [attr.lang]="lang.id"
-      [attr.hreflang]="lang.id"
-      (click)="$event.preventDefault(); switchTo(lang.id)"
-      >{{ lang.name }}</a
-    >
-    }
-  </div>
+  <!-- signed in, the row is for wide screens only: below the breakpoint it is in the drawer -->
+  <la-main-nav #bar [class.collapsible]="auth.isAuthenticated()" />
+  @if (auth.isAuthenticated()) {
+  <button
+    type="button"
+    class="menu"
+    aria-label="Menu"
+    i18n-aria-label
+    aria-haspopup="dialog"
+    aria-controls="main-menu"
+    [attr.aria-expanded]="menuOpen()"
+    (click)="openMenu()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+  </button>
+  }
 </header>
 
-@if (auth.isDemo()) {
+@if (auth.isAuthenticated()) {
+<la-nav-drawer
+  dialogId="main-menu"
+  label="Menu"
+  i18n-label
+  [closeAtMedia]="desktopMedia"
+  [fallbackFocus]="bar"
+  [(open)]="menuOpen"
+>
+  <span drawerTitle class="brand">Ledger <span>AI</span></span>
+  <!-- built only while open: no second navigation in the page otherwise -->
+  @if (menuOpen()) {
+  <la-main-nav layout="drawer" />
+  }
+</la-nav-drawer>
+} @if (auth.isDemo()) {
 <p class="demo-banner" role="note" i18n>
   Demo: sample data, read-only.
   <button type="button" class="link" (click)="auth.logout()">

@@ -5,10 +5,14 @@
 
 header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1rem;
+  /* installed on an iPhone in landscape the notch is at the side (viewport-fit=cover) */
+  padding-inline: calc(1rem + env(safe-area-inset-left))
+    calc(1rem + env(safe-area-inset-right));
   border-bottom: 1px solid var(--line);
   background: var(--surface);
   position: sticky;
@@ -27,25 +31,48 @@ header {
   }
 }
 
-/* on a phone the links wrap under each other instead of running off the screen */
-header,
-.end,
-nav {
-  flex-wrap: wrap;
+/* mobile first: signed in, the navigation sits in the drawer behind the menu button */
+la-main-nav.collapsible {
+  display: none;
 }
 
-.end {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem 1rem;
+.menu {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.5rem -0.5rem -0.5rem 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+
+  svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
-nav {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem 1rem;
+/* the same width as DESKTOP_MEDIA in app.ts: the whole navigation fits in the header row */
+@media (min-width: 900px) {
+  la-main-nav.collapsible {
+    display: flex;
+  }
+
+  .menu {
+    display: none;
+  }
 }
 
 .link {
@@ -55,29 +82,6 @@ nav {
   color: var(--muted);
   font-size: 0.9rem;
   cursor: pointer;
-}
-
-/* a long name is cut with an ellipsis; the email is in the tooltip */
-.user {
-  max-width: 14rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ink);
-  font-size: 0.9rem;
-  padding-left: 1rem;
-  border-left: 1px solid var(--line);
-}
-
-nav a {
-  color: var(--muted);
-  text-decoration: none;
-  font-size: 0.9rem;
-
-  &.active {
-    color: var(--ink);
-    font-weight: 600;
-  }
 }
 
 main {

@@ -1,0 +1,60 @@
+<ng-template #sections>
+  <a routerLink="/transactions" routerLinkActive="active" i18n>Transactions</a>
+  @if (!auth.isDemo()) {
+  <a routerLink="/import" routerLinkActive="active" i18n>Import</a>
+  <a routerLink="/rules" routerLinkActive="active" i18n>Rules</a>
+  }
+</ng-template>
+
+<ng-template #language>
+  <!-- each language named in itself, so it is found by someone who cannot read the other -->
+  @if (other; as lang) {
+  <a
+    class="link lang"
+    [href]="locale.hrefIn(lang.id)"
+    [attr.lang]="lang.id"
+    [attr.hreflang]="lang.id"
+    (click)="$event.preventDefault(); switchTo(lang.id)"
+    >{{ lang.name }}</a
+  >
+  }
+</ng-template>
+
+@if (layout() === 'bar') {
+<!-- the header row -->
+@if (auth.isAuthenticated()) {
+<nav aria-label="Main" i18n-aria-label>
+  <ng-container [ngTemplateOutlet]="sections" />
+  <!-- who is signed in; the demo account has its own banner instead -->
+  @if (!auth.isDemo() && auth.displayName(); as name) {
+  <span class="user" [title]="auth.email()">{{ name }}</span>
+  }
+  <button type="button" class="link" (click)="auth.logout()" i18n>
+    Sign out
+  </button>
+</nav>
+}
+<ng-container [ngTemplateOutlet]="language" />
+} @else {
+<!-- the drawer column: sections first, the account at the bottom -->
+<nav aria-label="Main" i18n-aria-label>
+  <div class="sections">
+    <ng-container [ngTemplateOutlet]="sections" />
+  </div>
+  <div class="account">
+    <!-- a tooltip does not exist on a phone: the email is written out under the name -->
+    @if (!auth.isDemo() && auth.displayName(); as name) {
+    <p class="user">
+      <span class="name">{{ name }}</span>
+      @if (auth.email(); as email) { @if (email !== name) {
+      <span class="email">{{ email }}</span>
+      } }
+    </p>
+    }
+    <ng-container [ngTemplateOutlet]="language" />
+    <button type="button" class="link" (click)="auth.logout()" i18n>
+      Sign out
+    </button>
+  </div>
+</nav>
+}

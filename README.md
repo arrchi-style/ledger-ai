@@ -37,6 +37,8 @@ All your spending from every bank, card and cash in one place: import monthly st
   too. Dates, money and category names follow the language.
 - **On the phone like an app.** "Add to Home Screen" (iPhone Safari) or "Install app" (Android
   Chrome) puts Ledger AI on the home screen; it opens full screen and starts without a network.
+  Below 900px the navigation moves into a side drawer behind a menu button (a native modal
+  dialog: focus trap, Esc, backdrop), with the account written out at its foot.
 
 ## How it works
 

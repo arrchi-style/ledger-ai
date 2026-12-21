@@ -1,0 +1,28 @@
+<!-- A click on the backdrop is a pointer shortcut; keyboards close with Esc (native) or ✕. -->
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+<dialog
+  #dialog
+  [id]="dialogId()"
+  [attr.aria-label]="label()"
+  (close)="closed()"
+  (pointerdown)="pressed($event)"
+  (click)="clicked($event)"
+>
+  <div class="panel">
+    <div class="top">
+      <ng-content select="[drawerTitle]" />
+      <button
+        type="button"
+        class="close"
+        aria-label="Close menu"
+        i18n-aria-label
+        (click)="close()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <ng-content />
+  </div>
+</dialog>
