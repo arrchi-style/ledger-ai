@@ -1,0 +1,26 @@
+:host {
+  position: fixed;
+  z-index: 10;
+  inset: auto 1rem calc(1.25rem + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 20%);
+  // Most requests end sooner than this: the indicator must not flash on each of them.
+  animation: appear 0.15s 0.25s both;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

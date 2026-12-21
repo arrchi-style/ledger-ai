@@ -38,7 +38,9 @@ test.describe('statement import', () => {
     ).toHaveCount(1);
 
     await page.getByRole('button', { name: 'Import 1 new row' }).click();
-    await expect(page.getByRole('status')).toContainText('Imported 1 row.');
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Imported 1 row.' }),
+    ).toBeVisible();
 
     await page.getByRole('link', { name: 'View transactions' }).click();
     await expect(page).toHaveURL(/\/transactions$/);
@@ -61,9 +63,11 @@ test.describe('statement import', () => {
     await page
       .getByRole('button', { name: 'Import 2 new rows from 2 files' })
       .click();
-    await expect(page.getByRole('status')).toContainText(
-      /Imported 2 rows\s*from\s*2 files/,
-    );
+    await expect(
+      page
+        .getByRole('status')
+        .filter({ hasText: /Imported 2 rows\s*from\s*2 files/ }),
+    ).toBeVisible();
     await expect(page.getByText('✓ Imported 1 row')).toHaveCount(2);
   });
 });

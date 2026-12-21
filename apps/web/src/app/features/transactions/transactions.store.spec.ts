@@ -276,6 +276,19 @@ describe('TransactionsStore edits', () => {
     );
   });
 
+  it('is saving until the server answers', () => {
+    const answer = new Subject<{ rule: unknown; updated: number }>();
+    saveRule.mockReturnValueOnce(answer);
+    store.edit({
+      transaction: byId('a'),
+      change: { isTransfer: true },
+      applyToAll: true,
+    });
+    expect(store.saving()).toBe(true);
+    answer.error(new Error('500'));
+    expect(store.saving()).toBe(false);
+  });
+
   it('keeps the rows and reports a failed save', () => {
     repository.failUpdate = true;
     store.edit({
@@ -438,6 +451,20 @@ describe('TransactionsStore display currency', () => {
     expect(repository.summariesAsked.at(-1)?.displayCurrency).toBe('USD');
     expect(store.summaryCurrency()).toBe('USD');
     expect(localStorage.getItem('la.display-currency')).toBe('USD');
+  });
+
+  it('says it is converting until the new currency arrives, not on other changes', () => {
+    create();
+    repository.holdPages = true;
+    store.updateFilter({ category: 'groceries' });
+    expect([store.refreshing(), store.converting()]).toEqual([true, false]);
+
+    store.updateFilter({ displayCurrency: 'USD' });
+    expect([store.refreshing(), store.converting()]).toEqual([true, true]);
+    const held = repository.heldPages.at(-1);
+    held?.next({ items: [], total: 0, page: 1, limit: PAGE });
+    held?.complete();
+    expect([store.refreshing(), store.converting()]).toEqual([false, false]);
   });
 
   it('opens in the currency chosen last time on this device', () => {

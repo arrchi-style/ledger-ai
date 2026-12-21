@@ -38,6 +38,19 @@ describe('ImportFileCard', () => {
     expect(host.querySelector('.counts')).toBeNull();
   });
 
+  it('tells a file that waits its turn from the one being worked on', async () => {
+    const queued = await render({ kind: 'queued' });
+    expect(queued.text('.muted')).toBe('Waiting…');
+    expect(queued.host.querySelector('la-spinner')).toBeNull();
+
+    const importing = await render(
+      { kind: 'importing', preview: preview('wise') },
+      true,
+    );
+    expect(importing.text('.busy')).toBe('Importing…');
+    expect(importing.host.querySelector('la-spinner')).not.toBeNull();
+  });
+
   it('shows why a file could not be read, as an alert', async () => {
     const { host } = await render({ kind: 'unreadable', message: 'Not a CSV' });
     const alert = host.querySelector('[role=alert]');

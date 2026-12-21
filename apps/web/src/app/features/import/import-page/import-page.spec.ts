@@ -77,6 +77,7 @@ describe('ImportPage', () => {
   const card = (name: string) =>
     el.querySelector(`li[aria-label="${name}"]`) as HTMLElement | null;
   const settle = () => fixture.whenStable();
+  const busy = () => text(el.querySelector('la-busy-indicator'));
 
   async function choose(...files: File[]): Promise<void> {
     const input = el.querySelector('input[type=file]') as HTMLInputElement;
@@ -107,10 +108,13 @@ describe('ImportPage', () => {
   it('reads every picked file in turn, without a bank picker', async () => {
     await choose(csv('mono.csv'), csv('wise-usd.csv'));
     expect(card('mono.csv')?.textContent).toContain('Reading…');
-    expect(card('wise-usd.csv')?.textContent).toContain('Reading…');
+    expect(card('wise-usd.csv')?.textContent).toContain('Waiting…');
+    expect(busy()).toBe('Reading file 1 of 2…');
 
     const first = await answer(nextPreview());
     expect((first.get('file') as File).name).toBe('mono.csv');
+    expect(card('wise-usd.csv')?.textContent).toContain('Reading…');
+    expect(busy()).toBe('Reading file 2 of 2…');
     // No bank picker: the server recognizes each statement.
     expect(first.get('source')).toBeNull();
     expect(first.get('utcOffsetMinutes')).toBe(
@@ -119,6 +123,7 @@ describe('ImportPage', () => {
 
     const second = await answer(nextPreview(), { source: 'wise' });
     expect((second.get('file') as File).name).toBe('wise-usd.csv');
+    expect(busy()).toBe('');
 
     expect(card('mono.csv')?.textContent).toContain('Monobank statement');
     expect(card('wise-usd.csv')?.textContent).toContain('Wise statement');
@@ -195,19 +200,23 @@ describe('ImportPage', () => {
     const first = backend.expectOne('/api/imports');
     expect((first.request.body as FormData).get('source')).toBe('monobank');
     expect(button(/Importing…/)?.disabled).toBe(true);
+    expect(card('mono.csv')?.textContent).toContain('Importing…');
+    expect(busy()).toBe('Importing file 1 of 2…');
     first.flush({ inserted: 1, duplicates: 1, errors: [] });
     await settle();
 
     const second = backend.expectOne('/api/imports');
     expect((second.request.body as FormData).get('source')).toBe('wise');
+    await vi.waitFor(() => expect(busy()).toBe('Importing file 2 of 2…'));
     second.flush({ inserted: 0, duplicates: 1, errors: [] });
     await settle();
+    await vi.waitFor(() => expect(busy()).toBe(''));
 
     expect(card('mono.csv')?.textContent).toContain('Imported 1 row');
-    expect(el.querySelector('[role=status]')?.textContent).toMatch(
+    expect(el.querySelector('la-import-summary')?.textContent).toMatch(
       /Imported 1 row\s*from\s*2 files/,
     );
-    expect(el.querySelector('[role=status]')?.textContent).toContain(
+    expect(el.querySelector('la-import-summary')?.textContent).toContain(
       'Already imported, skipped: 2.',
     );
     expect(el.querySelector('a[href="/transactions"]')).toBeTruthy();
@@ -232,7 +241,7 @@ describe('ImportPage', () => {
     expect(
       card('mono.csv')?.querySelector('[role=alert]')?.textContent,
     ).toContain('The server is having trouble'); // 5xx: the interceptor's own text
-    expect(el.querySelector('[role=status]')?.textContent).toContain(
+    expect(el.querySelector('la-import-summary')?.textContent).toContain(
       '1 file failed',
     );
     expect(button(/Import 1 new row/)?.disabled).toBe(false);
@@ -290,7 +299,7 @@ describe('ImportPage', () => {
     await settle();
 
     expect(text(item)).toContain('Saved 2 orders');
-    const status = el.querySelector('[role=status]')?.textContent ?? '';
+    const status = el.querySelector('la-import-summary')?.textContent ?? '';
     expect(status).toContain('Imported 1 row and 2 P2P orders from 2 files.');
     expect(status).toContain('Matched 1 P2P trade with its payment');
   });

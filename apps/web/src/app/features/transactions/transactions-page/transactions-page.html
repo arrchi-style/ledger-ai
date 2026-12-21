@@ -1,4 +1,5 @@
 <h1 i18n>Transactions</h1>
+<la-busy-indicator [label]="busyLabel()" />
 
 @switch (store.status()) { @case ('error') {
 <div class="card error" role="alert">
@@ -20,6 +21,8 @@
   @defer (on idle) {
   <la-spending-summary
     class="card"
+    [class.refreshing]="store.refreshing()"
+    [attr.aria-busy]="store.refreshing()"
     [totalMinor]="store.totalSpentMinor()"
     [currency]="store.summaryCurrency()"
     [byCategory]="store.byCategory()"

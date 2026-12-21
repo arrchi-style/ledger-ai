@@ -20,9 +20,17 @@
   }
 </div>
 
-@if (it.state.kind === 'reading') {
-<p class="muted" i18n>Reading…</p>
-} @if (unreadableMessage(); as message) {
+@switch (it.state.kind) { @case ('queued') {
+<p class="muted" i18n>Waiting…</p>
+} @case ('reading') {
+<p class="muted busy">
+  <la-spinner /><ng-container i18n>Reading…</ng-container>
+</p>
+} @case ('importing') {
+<p class="muted busy">
+  <la-spinner /><ng-container i18n>Importing…</ng-container>
+</p>
+} } @if (unreadableMessage(); as message) {
 <p class="error" role="alert">{{ message }}</p>
 } @if (preview(); as p) {
 <p class="counts" i18n>

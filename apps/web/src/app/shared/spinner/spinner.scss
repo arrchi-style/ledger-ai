@@ -1,0 +1,25 @@
+:host {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: turn 0.8s linear infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    animation: fade 1.6s ease-in-out infinite alternate;
+  }
+  @keyframes fade {
+    to {
+      opacity: 0.4;
+    }
+  }
+}

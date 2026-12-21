@@ -1,5 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { FORMAT_LABELS } from '../../../shared/labels';
+import { Spinner } from '../../../shared/spinner/spinner';
 import {
   importErrorOf,
   needsTimeZone,
@@ -24,7 +25,7 @@ import {
   selector: 'la-import-file-card',
   templateUrl: './import-file-card.html',
   styleUrl: './import-file-card.scss',
-  imports: [ImportPreviewTable],
+  imports: [ImportPreviewTable, Spinner],
 })
 export class ImportFileCard {
   readonly item = input.required<FileItem>();

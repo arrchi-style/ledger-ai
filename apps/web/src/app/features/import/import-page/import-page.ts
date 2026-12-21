@@ -10,9 +10,11 @@ import { firstValueFrom } from 'rxjs';
 import { MAX_IMPORT_BYTES, MAX_IMPORT_FILES } from '@ledger-ai/shared/models';
 import { ImportsApi } from '../../../core/data/imports-api';
 import { ApiError } from '../../../core/http/api-error.interceptor';
+import { BusyIndicator } from '../../../shared/busy-indicator/busy-indicator';
 import { ImportFileCard } from '../import-file-card/import-file-card';
 import {
   fileKey,
+  isUnread,
   previewOf,
   type FileItem,
   type FileState,
@@ -30,7 +32,7 @@ import { deviceUtcOffset } from '../utc-offset';
   selector: 'la-import-page',
   templateUrl: './import-page.html',
   styleUrl: './import-page.scss',
-  imports: [ImportFileCard, ImportSummary],
+  imports: [BusyIndicator, ImportFileCard, ImportSummary],
 })
 export class ImportPage {
   private readonly api = inject(ImportsApi);
@@ -44,15 +46,27 @@ export class ImportPage {
   protected readonly items = signal<readonly FileItem[]>([]);
   protected readonly error = signal<string | null>(null);
   protected readonly summary = signal<ImportRunSummary | null>(null);
-  protected readonly importing = signal(false);
+  /** The import run in progress: which of its files is being imported, counted from 1. */
+  private readonly run = signal<{ current: number; total: number } | null>(
+    null,
+  );
+  protected readonly importing = computed(() => this.run() !== null);
   protected readonly dragOver = signal(false);
   private nextId = 1;
   /** One file is read at a time: on an empty rate cache, parallel reads would fetch the same days. */
   private readingId: number | null = null;
 
-  protected readonly reading = computed(() =>
-    this.items().some((i) => i.state.kind === 'reading'),
-  );
+  protected readonly reading = computed(() => this.items().some(isUnread));
+  /** Which file is being read or imported, for the indicator that floats over the long list. */
+  protected readonly busyLabel = computed(() => {
+    const run = this.run();
+    if (run)
+      return $localize`Importing file ${run.current}:current: of ${run.total}:total:…`;
+    if (!this.reading()) return null;
+    const total = this.items().length;
+    const current = total - this.items().filter(isUnread).length + 1;
+    return $localize`Reading file ${current}:current: of ${total}:total:…`;
+  });
   /** Files with something new to import. */
   protected readonly toImport = computed(() =>
     this.items().filter(
@@ -92,7 +106,7 @@ export class ImportPage {
               kind: 'unreadable',
               message: $localize`The file is larger than 2 MB. Is it really a statement?`,
             }
-          : { kind: 'reading' },
+          : { kind: 'queued' },
     }));
     this.items.update((items) => [...items, ...added]);
     this.clearInput();
@@ -105,7 +119,7 @@ export class ImportPage {
 
   protected changeTimeZone(id: number, minutes: number): void {
     // The rows' dates and duplicate checks depend on it: the file is read again.
-    this.patch(id, { utcOffset: minutes, state: { kind: 'reading' } });
+    this.patch(id, { utcOffset: minutes, state: { kind: 'queued' } });
     this.readNext();
   }
 
@@ -113,7 +127,6 @@ export class ImportPage {
   protected async importAll(): Promise<void> {
     const queue = this.toImport();
     if (queue.length === 0) return;
-    this.importing.set(true);
     this.error.set(null);
     let inserted = 0;
     let orders = 0;
@@ -121,7 +134,8 @@ export class ImportPage {
     let linked = 0;
     let transfers = 0;
     let failed = 0;
-    for (const item of queue) {
+    for (const [index, item] of queue.entries()) {
+      this.run.set({ current: index + 1, total: queue.length });
       const preview = previewOf(item);
       if (!preview) continue;
       this.patch(item.id, { state: { kind: 'importing', preview } });
@@ -144,7 +158,7 @@ export class ImportPage {
         });
       }
     }
-    this.importing.set(false);
+    this.run.set(null);
     this.summary.set({
       files: queue.length - failed,
       inserted,
@@ -165,9 +179,10 @@ export class ImportPage {
 
   private readNext(): void {
     if (this.readingId !== null) return;
-    const next = this.items().find((i) => i.state.kind === 'reading');
+    const next = this.items().find((i) => i.state.kind === 'queued');
     if (!next) return;
     this.readingId = next.id;
+    this.patch(next.id, { state: { kind: 'reading' } });
     this.api
       .preview(next.file, { utcOffsetMinutes: next.utcOffset })
       .subscribe({

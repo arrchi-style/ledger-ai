@@ -9,6 +9,8 @@ import {
  * without a preview, no preview while the file is still being read.
  */
 export type FileState =
+  /** Waits its turn: the page reads one file at a time. */
+  | { readonly kind: 'queued' }
   | { readonly kind: 'reading' }
   /** The server could not read it (unknown format, not UTF-8, too big): it can only be removed. */
   | { readonly kind: 'unreadable'; readonly message: string }
@@ -51,6 +53,10 @@ export interface ImportRunSummary {
 /** Same name, size and modification time: the same file picked again. */
 export const fileKey = (f: File): string =>
   `${f.name}|${f.size}|${f.lastModified}`;
+
+/** The server has not answered for this file yet: it waits, or it is being read now. */
+export const isUnread = (item: FileItem): boolean =>
+  item.state.kind === 'queued' || item.state.kind === 'reading';
 
 export function previewOf(item: FileItem): ImportPreview | null {
   return 'preview' in item.state ? item.state.preview : null;

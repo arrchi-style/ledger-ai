@@ -1745,5 +1745,59 @@
         <target>Торкніться «Поділитися» <pc id="0" equivStart="START_TAG__SVG_SVG" equivEnd="CLOSE_TAG__SVG_SVG" type="other" dispStart="&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;" dispEnd="&lt;/svg&gt;"><pc id="1" equivStart="START_TAG__SVG_PATH" equivEnd="CLOSE_TAG__SVG_PATH" type="other" dispStart="&lt;path d=&quot;M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2&quot; /&gt;" dispEnd="&lt;path d=&quot;M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2&quot; /&gt;"></pc></pc> на панелі Safari.</target>
       </segment>
     </unit>
+    <unit id="3333620894534219587">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:24,25</note>
+      </notes>
+      <segment>
+        <source>Waiting…</source>
+        <target>Чекає…</target>
+      </segment>
+    </unit>
+    <unit id="1314562873676673298">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:23</note>
+      </notes>
+      <segment>
+        <source>Saving…</source>
+        <target>Зберігаю…</target>
+      </segment>
+    </unit>
+    <unit id="748787421626521342">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:24</note>
+      </notes>
+      <segment>
+        <source>Converting amounts…</source>
+        <target>Перераховую суми…</target>
+      </segment>
+    </unit>
+    <unit id="2706312198973609080">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:25</note>
+      </notes>
+      <segment>
+        <source>Updating…</source>
+        <target>Оновлюю…</target>
+      </segment>
+    </unit>
+    <unit id="340272557027203404">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:64</note>
+      </notes>
+      <segment>
+        <source>Importing file <ph id="0" equiv="current" disp="run.current"/> of <ph id="1" equiv="total" disp="run.total"/>…</source>
+        <target>Імпортую файл <ph id="0" equiv="current" disp="run.current"/> з <ph id="1" equiv="total" disp="run.total"/>…</target>
+      </segment>
+    </unit>
+    <unit id="9102309896001736967">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:68</note>
+      </notes>
+      <segment>
+        <source>Reading file <ph id="0" equiv="current" disp="current"/> of <ph id="1" equiv="total" disp="total"/>…</source>
+        <target>Читаю файл <ph id="0" equiv="current" disp="current"/> з <ph id="1" equiv="total" disp="total"/>…</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

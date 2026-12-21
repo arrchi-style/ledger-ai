@@ -66,6 +66,8 @@ interface TransactionsState {
   /** A new filter's first page is on its way; the old rows stay on screen meanwhile. */
   readonly refreshing: boolean;
   readonly loadingMore: boolean;
+  /** An edit is on its way; a rule may change many rows. */
+  readonly saving: boolean;
   readonly filter: TransactionFilter;
   /** Merchant names for the search box, loaded as the user types. */
   readonly suggestions: readonly string[];
@@ -88,6 +90,7 @@ const initialState: TransactionsState = {
   error: null,
   refreshing: false,
   loadingMore: false,
+  saving: false,
   filter: {
     period: null,
     sources: [],
@@ -114,12 +117,19 @@ const MIN_SUGGEST_LENGTH = 2;
  */
 export const TransactionsStore = signalStore(
   withState(initialState),
-  withComputed(({ transactions, total, summary, status }) => ({
+  withComputed(({ transactions, total, summary, status, ...state }) => ({
     days: computed(() => groupByDay(transactions())),
     hasMore: computed(() => transactions().length < total()),
     totalSpentMinor: computed(() => summary()?.totalSpentMinor ?? 0),
     /** The summary's own currency: its numbers and their symbol always come together. */
     summaryCurrency: computed(() => summary()?.currency ?? 'UAH'),
+    /** Refreshing in another currency: slow the first time, while the server fetches the rates. */
+    converting: computed(
+      () =>
+        state.refreshing() &&
+        summary() !== null &&
+        summary()?.currency !== state.filter().displayCurrency,
+    ),
     byCategory: computed(() => withShares(summary()?.byCategory ?? [])),
     byMonth: computed(() => summary()?.byMonth ?? []),
     isLoading: computed(() => status() === 'loading'),
@@ -282,31 +292,33 @@ export const TransactionsStore = signalStore(
          */
         edit: rxMethod<TransactionEdit>(
           pipe(
-            concatMap(({ transaction, change, applyToAll }) =>
-              (applyToAll
-                ? rules
-                    .save({ description: transaction.description, ...change })
-                    .pipe(
-                      map(({ rule, updated }) => ({
-                        matches: (t: FeedTransaction) =>
-                          t.description === rule.description,
-                        // The server's own logic: a returned payment keeps its flag.
-                        apply: (t: FeedTransaction): FeedTransaction =>
-                          applyRules(t, new Map([[rule.description, rule]])),
-                        text: $localize`Rule saved. Transactions updated: ${updated}:count:.`,
+            concatMap(({ transaction, change, applyToAll }) => {
+              patchState(store, { saving: true });
+              return (
+                applyToAll
+                  ? rules
+                      .save({ description: transaction.description, ...change })
+                      .pipe(
+                        map(({ rule, updated }) => ({
+                          matches: (t: FeedTransaction) =>
+                            t.description === rule.description,
+                          // The server's own logic: a returned payment keeps its flag.
+                          apply: (t: FeedTransaction): FeedTransaction =>
+                            applyRules(t, new Map([[rule.description, rule]])),
+                          text: $localize`Rule saved. Transactions updated: ${updated}:count:.`,
+                        })),
+                      )
+                  : repository.update(transaction.id, change).pipe(
+                      map((saved) => ({
+                        matches: (t: FeedTransaction) => t.id === saved.id,
+                        // An edit never changes the amount: the row keeps its converted one.
+                        apply: (t: FeedTransaction): FeedTransaction => ({
+                          ...saved,
+                          display: t.display,
+                        }),
+                        text: $localize`Saved.`,
                       })),
                     )
-                : repository.update(transaction.id, change).pipe(
-                    map((saved) => ({
-                      matches: (t: FeedTransaction) => t.id === saved.id,
-                      // An edit never changes the amount: the row keeps its converted one.
-                      apply: (t: FeedTransaction): FeedTransaction => ({
-                        ...saved,
-                        display: t.display,
-                      }),
-                      text: $localize`Saved.`,
-                    })),
-                  )
               ).pipe(
                 tap(({ matches, apply, text }) =>
                   patchState(store, (state) => ({
@@ -314,12 +326,14 @@ export const TransactionsStore = signalStore(
                       matches(t) ? apply(t) : t,
                     ),
                     editMessage: { text, error: false },
+                    saving: false,
                   })),
                 ),
                 // A new category or transfer flag changes the sums.
                 tap(() => refreshSummary()),
                 catchError(() => {
                   patchState(store, {
+                    saving: false,
                     editMessage: {
                       text: $localize`Could not save the change.`,
                       error: true,
@@ -327,8 +341,8 @@ export const TransactionsStore = signalStore(
                   });
                   return EMPTY;
                 }),
-              ),
-            ),
+              );
+            }),
           ),
         ),
         /**

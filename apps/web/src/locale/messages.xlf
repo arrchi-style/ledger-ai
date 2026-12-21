@@ -128,7 +128,7 @@
     <unit id="460799937634193265">
       <notes>
         <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:60</note>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:203</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:218</note>
         <note category="location">apps/web/src/app/features/login/auth-error.ts:15</note>
       </notes>
       <segment>
@@ -138,7 +138,7 @@
     <unit id="2611475427610660053">
       <notes>
         <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:2,3</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:1,3</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:1,2</note>
       </notes>
       <segment>
         <source>Transactions</source>
@@ -236,17 +236,34 @@
         <source> Remove </source>
       </segment>
     </unit>
-    <unit id="2525769111231094291">
+    <unit id="3333620894534219587">
       <notes>
         <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:24,25</note>
+      </notes>
+      <segment>
+        <source>Waiting…</source>
+      </segment>
+    </unit>
+    <unit id="2525769111231094291">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:27</note>
       </notes>
       <segment>
         <source>Reading…</source>
       </segment>
     </unit>
+    <unit id="4046367523862390009">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:31</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:67</note>
+      </notes>
+      <segment>
+        <source>Importing…</source>
+      </segment>
+    </unit>
     <unit id="8192465382521236145">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:29,32</note>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:37,40</note>
       </notes>
       <segment>
         <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">New: <ph id="1" equiv="INTERPOLATION" disp="{{ p.newCount }}"/></pc> · already imported: <ph id="2" equiv="INTERPOLATION_1" disp="{{ p.duplicateCount
@@ -256,7 +273,7 @@
     </unit>
     <unit id="5468062085744410185">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:36,39</note>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:44,47</note>
       </notes>
       <segment>
         <source>✓ Saved <ph id="0" equiv="ICU" disp="{r.inserted, plural, one {1 order} other {{{ r.inserted }} orders}
@@ -265,7 +282,7 @@
     </unit>
     <unit id="1917297461636074944">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:36,37</note>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:44,45</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, one {1 order} other {<ph id="0" equiv="INTERPOLATION"/> orders}}</source>
@@ -273,7 +290,7 @@
     </unit>
     <unit id="2115936285586208207">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:41,44</note>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:49,52</note>
       </notes>
       <segment>
         <source>✓ Imported <ph id="0" equiv="ICU" disp="{r.inserted, plural, one {1 row} other {{{ r.inserted }} rows}
@@ -282,7 +299,7 @@
     </unit>
     <unit id="477599769357255449">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:41,42</note>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:49,50</note>
         <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:6,7</note>
         <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:18,19</note>
       </notes>
@@ -292,7 +309,7 @@
     </unit>
     <unit id="5100980345697760888">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:45,46</note>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:53,54</note>
       </notes>
       <segment>
         <source>· already there, skipped: <ph id="0" equiv="INTERPOLATION" disp="{{ r.duplicates }}"/></source>
@@ -300,7 +317,7 @@
     </unit>
     <unit id="6590667596375301707">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:47,48</note>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:55,56</note>
       </notes>
       <segment>
         <source>· P2P trades matched: <ph id="0" equiv="INTERPOLATION" disp="{{ r.linked }}"/></source>
@@ -308,7 +325,7 @@
     </unit>
     <unit id="8002349442713295173">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:49,50</note>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:57,58</note>
       </notes>
       <segment>
         <source>· own transfers found: <ph id="0" equiv="INTERPOLATION" disp="{{ r.transfers }}"/></source>
@@ -316,7 +333,7 @@
     </unit>
     <unit id="6145917267987421402">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:56,57</note>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:64,65</note>
       </notes>
       <segment>
         <source>Statement time zone</source>
@@ -324,7 +341,7 @@
     </unit>
     <unit id="712360888604855507">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:70,71</note>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:78,79</note>
       </notes>
       <segment>
         <source>The file says only the local time. Usually the zone of the device it was exported on; changing it reads the file again.</source>
@@ -332,7 +349,7 @@
     </unit>
     <unit id="7440347382465295082">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:77,80</note>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:85,88</note>
       </notes>
       <segment>
         <source>Line <ph id="0" equiv="INTERPOLATION" disp="{{ e.line }}"/>: <ph id="1" equiv="INTERPOLATION_1" disp="{{ e.reason }}"/></source>
@@ -340,7 +357,7 @@
     </unit>
     <unit id="4263022775042874305">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.ts:49</note>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.ts:50</note>
       </notes>
       <segment>
         <source>Remove <ph id="0" equiv="fileName" disp="this.item().file.name"/></source>
@@ -356,7 +373,7 @@
     </unit>
     <unit id="1004923335970475530">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:3,7</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:4,8</note>
       </notes>
       <segment>
         <source> Files are read in memory on the server and never stored. The bank is recognized from each file. Rows that are already imported are skipped, so importing the same file twice is safe.
@@ -365,7 +382,7 @@
     </unit>
     <unit id="8820051099512992735">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:19,20</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:20,21</note>
       </notes>
       <segment>
         <source>Statements (CSV)</source>
@@ -373,7 +390,7 @@
     </unit>
     <unit id="6938970859917497985">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:29,32</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:30,33</note>
       </notes>
       <segment>
         <source>Pick or drop several files at once: Monobank, Wise (one file per currency), Binance. Up to <ph id="0" equiv="INTERPOLATION" disp="{{ maxFiles }}"/>.</source>
@@ -381,24 +398,16 @@
     </unit>
     <unit id="8216698182739976752">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:54,58</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:55,59</note>
       </notes>
       <segment>
         <source> The same operation in two files (one Wise statement exported twice, a conversion seen from both currencies) is imported once.
 </source>
       </segment>
     </unit>
-    <unit id="4046367523862390009">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:66</note>
-      </notes>
-      <segment>
-        <source>Importing…</source>
-      </segment>
-    </unit>
     <unit id="4645101101340830743">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:69,74</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:70,75</note>
       </notes>
       <segment>
         <source>Import <ph id="0" equiv="ICU" disp="{counts.rows, plural, one {1 new row} other {{{ counts.rows }} new
@@ -408,7 +417,7 @@
     </unit>
     <unit id="5621181376443752423">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:69,70</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:70,71</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, one {1 new row} other {<ph id="0" equiv="INTERPOLATION"/> new
@@ -417,7 +426,7 @@
     </unit>
     <unit id="4664367279417688750">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:70,71</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:71,72</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, =1 {} other {from <ph id="0" equiv="INTERPOLATION"/>
@@ -426,7 +435,7 @@
     </unit>
     <unit id="8700121026680200191">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:82</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:83</note>
       </notes>
       <segment>
         <source>Clear</source>
@@ -434,16 +443,32 @@
     </unit>
     <unit id="2159130950882492111">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:84</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:85</note>
         <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:43,44</note>
       </notes>
       <segment>
         <source>Cancel</source>
       </segment>
     </unit>
+    <unit id="340272557027203404">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:64</note>
+      </notes>
+      <segment>
+        <source>Importing file <ph id="0" equiv="current" disp="run.current"/> of <ph id="1" equiv="total" disp="run.total"/>…</source>
+      </segment>
+    </unit>
+    <unit id="9102309896001736967">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:68</note>
+      </notes>
+      <segment>
+        <source>Reading file <ph id="0" equiv="current" disp="current"/> of <ph id="1" equiv="total" disp="total"/>…</source>
+      </segment>
+    </unit>
     <unit id="3887890920756715817">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:82</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:96</note>
       </notes>
       <segment>
         <source>Up to <ph id="0" equiv="max" disp="MAX_IMPORT_FILES"/> files at once. Files left out: <ph id="1" equiv="count" disp="fresh.length - Math.max(room, 0)"/>.</source>
@@ -451,7 +476,7 @@
     </unit>
     <unit id="2657198585600435325">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:93</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:107</note>
       </notes>
       <segment>
         <source>The file is larger than 2 MB. Is it really a statement?</source>
@@ -1020,7 +1045,7 @@
     <unit id="6650633628037596693">
       <notes>
         <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:11,12</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:6,7</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:7,8</note>
       </notes>
       <segment>
         <source>Try again</source>
@@ -1029,7 +1054,7 @@
     <unit id="2369742814572661392">
       <notes>
         <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:14,15</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:58</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:61</note>
       </notes>
       <segment>
         <source>Loading…</source>
@@ -1315,7 +1340,7 @@
     </unit>
     <unit id="7086518600283085828">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:61,63</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:64,66</note>
       </notes>
       <segment>
         <source>Show more (<ph id="0" equiv="INTERPOLATION" disp="{{ store.transactions().length }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ store.total()
@@ -1324,16 +1349,40 @@
     </unit>
     <unit id="811360202433185437">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:73,74</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:76,77</note>
       </notes>
       <segment>
         <source>Loading transactions</source>
       </segment>
     </unit>
+    <unit id="1314562873676673298">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:23</note>
+      </notes>
+      <segment>
+        <source>Saving…</source>
+      </segment>
+    </unit>
+    <unit id="748787421626521342">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:24</note>
+      </notes>
+      <segment>
+        <source>Converting amounts…</source>
+      </segment>
+    </unit>
+    <unit id="2706312198973609080">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:25</note>
+      </notes>
+      <segment>
+        <source>Updating…</source>
+      </segment>
+    </unit>
     <unit id="2286446458214122738">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:166</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:227</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:176</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:237</note>
       </notes>
       <segment>
         <source>Could not load transactions.</source>
@@ -1341,7 +1390,7 @@
     </unit>
     <unit id="2088494297117718182">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:296</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:308</note>
       </notes>
       <segment>
         <source>Rule saved. Transactions updated: <ph id="0" equiv="count" disp="updated"/>.</source>
@@ -1349,7 +1398,7 @@
     </unit>
     <unit id="3319622416410005872">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:307</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:319</note>
       </notes>
       <segment>
         <source>Saved.</source>
@@ -1357,7 +1406,7 @@
     </unit>
     <unit id="2481369935758498391">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:324</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:338</note>
       </notes>
       <segment>
         <source>Could not save the change.</source>

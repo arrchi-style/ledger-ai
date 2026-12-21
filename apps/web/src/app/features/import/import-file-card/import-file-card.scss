@@ -25,6 +25,11 @@ p {
   margin-left: 0.5rem;
   font-size: 0.85rem;
 }
+.busy {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
 button.small {
   padding: 0.3rem 0.6rem;
   font-size: 0.85rem;
