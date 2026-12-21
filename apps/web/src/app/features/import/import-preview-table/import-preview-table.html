@@ -1,0 +1,57 @@
+<details>
+  <summary i18n>
+    {rows().length, plural, one {Show 1 row} other {Show {{ rows().length }}
+    rows} }
+  </summary>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col" i18n>Date</th>
+          <th scope="col" i18n>Description</th>
+          <th scope="col" i18n>Category</th>
+          <th scope="col" class="num" i18n>Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.line) {
+        <tr [class.duplicate]="row.duplicate">
+          <td>{{ formatDate(row.bookedAt) }}</td>
+          <td>
+            {{ row.description }} @if (row.duplicate) {
+            <span class="badge" i18n>already imported</span>
+            } @if (row.returned) {
+            <span class="badge" i18n>↩ returned</span>
+            } @else if (row.isTransfer) {
+            <span class="badge" i18n>own transfer</span>
+            } @if (row.match) {
+            <span class="match"
+              >↔ {{ sourceLabels[row.match.source] }} · {{
+              formatDate(row.match.bookedAt) }} · {{ row.match.description
+              }}</span
+            >
+            } @else if (row.match === null) {
+            <span class="match missing" i18n
+              >No payment found yet: import the statement it was paid from or
+              into.</span
+            >
+            }
+          </td>
+          <td>
+            {{ categories[row.category].icon }} {{ categoryLabels[row.category]
+            }}
+          </td>
+          <td class="num">
+            {{ row.amountUahMinor | money }} @if (row.amount.currency !== 'UAH')
+            {
+            <span class="original"
+              >{{ row.amount.amountMinor | money: row.amount.currency }}</span
+            >
+            }
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</details>

@@ -1,0 +1,58 @@
+:host {
+  display: block;
+}
+summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.table-wrap {
+  overflow-x: auto;
+  max-height: 60vh;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+th,
+td {
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.match {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.match.missing {
+  font-style: italic;
+}
+.original {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.duplicate {
+  opacity: 0.5;
+}
+.badge {
+  margin-left: 0.4rem;
+  font-size: 0.7rem;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}

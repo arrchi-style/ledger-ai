@@ -1,0 +1,9 @@
+@use '../import-controls';
+
+// The card look (.card) comes from the page, which puts it on this element.
+p {
+  margin: 0;
+}
+.headline {
+  font-weight: 600;
+}

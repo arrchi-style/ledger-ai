@@ -161,11 +161,129 @@
     <unit id="460799937634193265">
       <notes>
         <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:60</note>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:309</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:203</note>
         <note category="location">apps/web/src/app/features/login/auth-error.ts:15</note>
       </notes>
       <segment>
         <source>Something went wrong.</source>
+      </segment>
+    </unit>
+    <unit id="8212177249756365917">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:18,19</note>
+      </notes>
+      <segment>
+        <source> Remove </source>
+      </segment>
+    </unit>
+    <unit id="2525769111231094291">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:24,25</note>
+      </notes>
+      <segment>
+        <source>Reading…</source>
+      </segment>
+    </unit>
+    <unit id="8192465382521236145">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:29,32</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">New: <ph id="1" equiv="INTERPOLATION" disp="{{ p.newCount }}"/></pc> · already imported: <ph id="2" equiv="INTERPOLATION_1" disp="{{ p.duplicateCount
+  }}"/> · errors: <ph id="3" equiv="INTERPOLATION_2" disp="{{ p.errors.length }}"/>
+</source>
+      </segment>
+    </unit>
+    <unit id="5468062085744410185">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:36,39</note>
+      </notes>
+      <segment>
+        <source>✓ Saved <ph id="0" equiv="ICU" disp="{r.inserted, plural, one {1 order} other {{{ r.inserted }} orders}
+    }" subFlows="6111174773892862645"/></source>
+      </segment>
+    </unit>
+    <unit id="1917297461636074944">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:36,37</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {1 order} other {<ph id="0" equiv="INTERPOLATION"/> orders}}</source>
+      </segment>
+    </unit>
+    <unit id="2115936285586208207">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:41,44</note>
+      </notes>
+      <segment>
+        <source>✓ Imported <ph id="0" equiv="ICU" disp="{r.inserted, plural, one {1 row} other {{{ r.inserted }} rows}
+    }" subFlows="3936497418027947776"/></source>
+      </segment>
+    </unit>
+    <unit id="477599769357255449">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:41,42</note>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:6,7</note>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:18,19</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {1 row} other {<ph id="0" equiv="INTERPOLATION"/> rows}}</source>
+      </segment>
+    </unit>
+    <unit id="5100980345697760888">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:45,46</note>
+      </notes>
+      <segment>
+        <source>· already there, skipped: <ph id="0" equiv="INTERPOLATION" disp="{{ r.duplicates }}"/></source>
+      </segment>
+    </unit>
+    <unit id="6590667596375301707">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:47,48</note>
+      </notes>
+      <segment>
+        <source>· P2P trades matched: <ph id="0" equiv="INTERPOLATION" disp="{{ r.linked }}"/></source>
+      </segment>
+    </unit>
+    <unit id="8002349442713295173">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:49,50</note>
+      </notes>
+      <segment>
+        <source>· own transfers found: <ph id="0" equiv="INTERPOLATION" disp="{{ r.transfers }}"/></source>
+      </segment>
+    </unit>
+    <unit id="6145917267987421402">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:56,57</note>
+      </notes>
+      <segment>
+        <source>Statement time zone</source>
+      </segment>
+    </unit>
+    <unit id="712360888604855507">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:70,71</note>
+      </notes>
+      <segment>
+        <source>The file says only the local time. Usually the zone of the device it was exported on; changing it reads the file again.</source>
+      </segment>
+    </unit>
+    <unit id="7440347382465295082">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:77,80</note>
+      </notes>
+      <segment>
+        <source>Line <ph id="0" equiv="INTERPOLATION" disp="{{ e.line }}"/>: <ph id="1" equiv="INTERPOLATION_1" disp="{{ e.reason }}"/></source>
+      </segment>
+    </unit>
+    <unit id="4263022775042874305">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.ts:49</note>
+      </notes>
+      <segment>
+        <source>Remove <ph id="0" equiv="fileName" disp="this.item().file.name"/></source>
       </segment>
     </unit>
     <unit id="4183059364667983132">
@@ -201,339 +319,9 @@
         <source>Pick or drop several files at once: Monobank, Wise (one file per currency), Binance. Up to <ph id="0" equiv="INTERPOLATION" disp="{{ maxFiles }}"/>.</source>
       </segment>
     </unit>
-    <unit id="1235749258065938558">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:42,46</note>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:48,52</note>
-      </notes>
-      <segment>
-        <source>Imported <ph id="0" equiv="ICU" disp="{s.inserted, plural, one {1 row} other {{{ s.inserted }} rows}
-      }" subFlows="3936497418027947776"/><ph id="1" equiv="ICU_1" disp="{s.files, plural, =1 {} other {&amp;ngsp;from {{ s.files }} files}
-      }" subFlows="4211225390480975547"/>.</source>
-      </segment>
-    </unit>
-    <unit id="477599769357255449">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:42,43</note>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:54,55</note>
-      </notes>
-      <segment>
-        <source>{VAR_PLURAL, plural, one {1 row} other {<ph id="0" equiv="INTERPOLATION"/> rows}}</source>
-      </segment>
-    </unit>
-    <unit id="3546059307789208637">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:43,44</note>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:49,50</note>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:56,57</note>
-      </notes>
-      <segment>
-        <source>{VAR_PLURAL, plural, =1 {} other {from <ph id="0" equiv="INTERPOLATION"/> files}}</source>
-      </segment>
-    </unit>
-    <unit id="6029868940104408557">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:48,49</note>
-      </notes>
-      <segment>
-        <source>{VAR_PLURAL, plural, one {1 P2P order} other {<ph id="0" equiv="INTERPOLATION"/> P2P
-      orders}}</source>
-      </segment>
-    </unit>
-    <unit id="3581750770125357177">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:54,60</note>
-      </notes>
-      <segment>
-        <source>Imported <ph id="0" equiv="ICU" disp="{s.inserted, plural, one {1 row} other {{{ s.inserted }} rows}}" subFlows="3936497418027947776"/> and <ph id="1" equiv="ICU_1" disp="{s.orders, plural, one {1 P2P order} other {{{ s.orders }} P2P orders}
-      }" subFlows="1882066096054581984"/><ph id="2" equiv="ICU_2" disp="{s.files, plural, =1 {} other {&amp;ngsp;from {{ s.files }} files}
-      }" subFlows="4211225390480975547"/>.</source>
-      </segment>
-    </unit>
-    <unit id="2724783851013931597">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:55,56</note>
-      </notes>
-      <segment>
-        <source>{VAR_PLURAL, plural, one {1 P2P order} other {<ph id="0" equiv="INTERPOLATION"/> P2P orders}}</source>
-      </segment>
-    </unit>
-    <unit id="2251623076486860302">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:62,63</note>
-      </notes>
-      <segment>
-        <source>Already imported, skipped: <ph id="0" equiv="INTERPOLATION" disp="{{ s.duplicates }}"/>.</source>
-      </segment>
-    </unit>
-    <unit id="5577911267970513809">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:65,69</note>
-      </notes>
-      <segment>
-        <source> <ph id="0" equiv="ICU" disp="{s.linked, plural, one {Matched 1 P2P trade with its payment} other {Matched
-    {{ s.linked }} P2P trades with their payments} }" subFlows="9082290036482457353"/>: no longer counted as income or spending. </source>
-      </segment>
-    </unit>
-    <unit id="239598918300287514">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:65,66</note>
-      </notes>
-      <segment>
-        <source>{VAR_PLURAL, plural, one {Matched 1 P2P trade with its payment} other {Matched
-    <ph id="0" equiv="INTERPOLATION"/> P2P trades with their payments}}</source>
-      </segment>
-    </unit>
-    <unit id="840398629812689613">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:71,75</note>
-      </notes>
-      <segment>
-        <source> <ph id="0" equiv="ICU" disp="{s.transfers, plural, one {Found 1 transfer} other {Found {{ s.transfers }}
-    transfers} }" subFlows="8473528638434789866"/> between your own cards: marked as own transfers, not counted as spending or income. </source>
-      </segment>
-    </unit>
-    <unit id="883024834723210541">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:71,72</note>
-      </notes>
-      <segment>
-        <source>{VAR_PLURAL, plural, one {Found 1 transfer} other {Found <ph id="0" equiv="INTERPOLATION"/>
-    transfers}}</source>
-      </segment>
-    </unit>
-    <unit id="559436621770285565">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:77,81</note>
-      </notes>
-      <segment>
-        <source> <ph id="0" equiv="ICU" disp="{s.failed, plural, one {1 file failed} other {{{ s.failed }} files failed}
-    }" subFlows="7314116759092509517"/>: see below, then try again. </source>
-      </segment>
-    </unit>
-    <unit id="3782753868150894126">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:77,78</note>
-      </notes>
-      <segment>
-        <source>{VAR_PLURAL, plural, one {1 file failed} other {<ph id="0" equiv="INTERPOLATION"/> files failed}}</source>
-      </segment>
-    </unit>
-    <unit id="8099505291331410299">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:82,83</note>
-      </notes>
-      <segment>
-        <source>View transactions</source>
-      </segment>
-    </unit>
-    <unit id="6131208566724563584">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:84,85</note>
-      </notes>
-      <segment>
-        <source> Import more files </source>
-      </segment>
-    </unit>
-    <unit id="8212177249756365917">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:108,109</note>
-      </notes>
-      <segment>
-        <source> Remove </source>
-      </segment>
-    </unit>
-    <unit id="2525769111231094291">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:114,115</note>
-      </notes>
-      <segment>
-        <source>Reading…</source>
-      </segment>
-    </unit>
-    <unit id="1506945197392896757">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:119,122</note>
-      </notes>
-      <segment>
-        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">New: <ph id="1" equiv="INTERPOLATION" disp="{{ p.newCount }}"/></pc> · already imported: <ph id="2" equiv="INTERPOLATION_1" disp="{{
-      p.duplicateCount }}"/> · errors: <ph id="3" equiv="INTERPOLATION_2" disp="{{ p.errors.length }}"/> </source>
-      </segment>
-    </unit>
-    <unit id="5468062085744410185">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:126,129</note>
-      </notes>
-      <segment>
-        <source>✓ Saved <ph id="0" equiv="ICU" disp="{r.inserted, plural, one {1 order} other {{{ r.inserted }}
-        orders} }" subFlows="1856086452143521350"/></source>
-      </segment>
-    </unit>
-    <unit id="7802140094618908323">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:126,127</note>
-      </notes>
-      <segment>
-        <source>{VAR_PLURAL, plural, one {1 order} other {<ph id="0" equiv="INTERPOLATION"/>
-        orders}}</source>
-      </segment>
-    </unit>
-    <unit id="2115936285586208207">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:131,134</note>
-      </notes>
-      <segment>
-        <source>✓ Imported <ph id="0" equiv="ICU" disp="{r.inserted, plural, one {1 row} other {{{ r.inserted }}
-        rows} }" subFlows="6533004032580152833"/></source>
-      </segment>
-    </unit>
-    <unit id="1054506234339052216">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:131,132</note>
-      </notes>
-      <segment>
-        <source>{VAR_PLURAL, plural, one {1 row} other {<ph id="0" equiv="INTERPOLATION"/>
-        rows}}</source>
-      </segment>
-    </unit>
-    <unit id="5100980345697760888">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:136,137</note>
-      </notes>
-      <segment>
-        <source>· already there, skipped: <ph id="0" equiv="INTERPOLATION" disp="{{ r.duplicates }}"/></source>
-      </segment>
-    </unit>
-    <unit id="6590667596375301707">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:139,140</note>
-      </notes>
-      <segment>
-        <source>· P2P trades matched: <ph id="0" equiv="INTERPOLATION" disp="{{ r.linked }}"/></source>
-      </segment>
-    </unit>
-    <unit id="8002349442713295173">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:141,142</note>
-      </notes>
-      <segment>
-        <source>· own transfers found: <ph id="0" equiv="INTERPOLATION" disp="{{ r.transfers }}"/></source>
-      </segment>
-    </unit>
-    <unit id="6145917267987421402">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:148,149</note>
-      </notes>
-      <segment>
-        <source>Statement time zone</source>
-      </segment>
-    </unit>
-    <unit id="712360888604855507">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:164,165</note>
-      </notes>
-      <segment>
-        <source>The file says only the local time. Usually the zone of the device it was exported on; changing it reads the file again.</source>
-      </segment>
-    </unit>
-    <unit id="7440347382465295082">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:171,173</note>
-      </notes>
-      <segment>
-        <source>Line <ph id="0" equiv="INTERPOLATION" disp="{{ e.line }}"/>: <ph id="1" equiv="INTERPOLATION_1" disp="{{ e.reason }}"/></source>
-      </segment>
-    </unit>
-    <unit id="8856905278208146821">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:177,180</note>
-      </notes>
-      <segment>
-        <source> <ph id="0" equiv="ICU" disp="{p.rows.length, plural, one {Show 1 row} other {Show {{ p.rows.length }}
-        rows} }" subFlows="7703953689232376551"/> </source>
-      </segment>
-    </unit>
-    <unit id="8597309090749881095">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:177,179</note>
-      </notes>
-      <segment>
-        <source>{VAR_PLURAL, plural, one {Show 1 row} other {Show <ph id="0" equiv="INTERPOLATION"/>
-        rows}}</source>
-      </segment>
-    </unit>
-    <unit id="3973931101896534797">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:184,185</note>
-      </notes>
-      <segment>
-        <source>Date</source>
-      </segment>
-    </unit>
-    <unit id="4902817035128594900">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:185,186</note>
-      </notes>
-      <segment>
-        <source>Description</source>
-      </segment>
-    </unit>
-    <unit id="1806667489382256324">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:186,187</note>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:64,65</note>
-        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:6,7</note>
-      </notes>
-      <segment>
-        <source>Category</source>
-      </segment>
-    </unit>
-    <unit id="6533918067030990396">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:187,188</note>
-      </notes>
-      <segment>
-        <source>Amount</source>
-      </segment>
-    </unit>
-    <unit id="1642380279430963253">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:196,197</note>
-      </notes>
-      <segment>
-        <source>already imported</source>
-      </segment>
-    </unit>
-    <unit id="7004284841081398628">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:198,199</note>
-        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.html:25,26</note>
-      </notes>
-      <segment>
-        <source>↩ returned</source>
-      </segment>
-    </unit>
-    <unit id="6933639870087123676">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:200,201</note>
-        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.ts:64</note>
-        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.html:28</note>
-      </notes>
-      <segment>
-        <source>own transfer</source>
-      </segment>
-    </unit>
-    <unit id="3522005555380266524">
-      <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:209,210</note>
-      </notes>
-      <segment>
-        <source>No payment found yet: import the statement it was paid from or into.</source>
-      </segment>
-    </unit>
     <unit id="8216698182739976752">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:240,244</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:54,58</note>
       </notes>
       <segment>
         <source> The same operation in two files (one Wise statement exported twice, a conversion seen from both currencies) is imported once.
@@ -542,7 +330,7 @@
     </unit>
     <unit id="4046367523862390009">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:252</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:66</note>
       </notes>
       <segment>
         <source>Importing…</source>
@@ -550,7 +338,7 @@
     </unit>
     <unit id="4645101101340830743">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:255,260</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:69,74</note>
       </notes>
       <segment>
         <source>Import <ph id="0" equiv="ICU" disp="{counts.rows, plural, one {1 new row} other {{{ counts.rows }} new
@@ -560,7 +348,7 @@
     </unit>
     <unit id="5621181376443752423">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:255,256</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:69,70</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, one {1 new row} other {<ph id="0" equiv="INTERPOLATION"/> new
@@ -569,7 +357,7 @@
     </unit>
     <unit id="4664367279417688750">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:256,257</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:70,71</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, =1 {} other {from <ph id="0" equiv="INTERPOLATION"/>
@@ -578,7 +366,7 @@
     </unit>
     <unit id="8700121026680200191">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:268</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:82</note>
       </notes>
       <segment>
         <source>Clear</source>
@@ -586,7 +374,7 @@
     </unit>
     <unit id="2159130950882492111">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:270</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:84</note>
         <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:43,44</note>
       </notes>
       <segment>
@@ -595,7 +383,7 @@
     </unit>
     <unit id="3887890920756715817">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:160</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:82</note>
       </notes>
       <segment>
         <source>Up to <ph id="0" equiv="max" disp="MAX_IMPORT_FILES"/> files at once. Files left out: <ph id="1" equiv="count" disp="fresh.length - Math.max(room, 0)"/>.</source>
@@ -603,18 +391,224 @@
     </unit>
     <unit id="2657198585600435325">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:171</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:93</note>
       </notes>
       <segment>
         <source>The file is larger than 2 MB. Is it really a statement?</source>
       </segment>
     </unit>
-    <unit id="4263022775042874305">
+    <unit id="8856905278208146821">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:263</note>
+        <note category="location">apps/web/src/app/features/import/import-preview-table/import-preview-table.html:3,6</note>
       </notes>
       <segment>
-        <source>Remove <ph id="0" equiv="fileName" disp="name"/></source>
+        <source> <ph id="0" equiv="ICU" disp="{rows().length, plural, one {Show 1 row} other {Show {{ rows().length }}
+    rows} }" subFlows="5390003726370000976"/> </source>
+      </segment>
+    </unit>
+    <unit id="4750013412391607760">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-preview-table/import-preview-table.html:3,5</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {Show 1 row} other {Show <ph id="0" equiv="INTERPOLATION"/>
+    rows}}</source>
+      </segment>
+    </unit>
+    <unit id="3973931101896534797">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-preview-table/import-preview-table.html:10,11</note>
+      </notes>
+      <segment>
+        <source>Date</source>
+      </segment>
+    </unit>
+    <unit id="4902817035128594900">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-preview-table/import-preview-table.html:11,12</note>
+      </notes>
+      <segment>
+        <source>Description</source>
+      </segment>
+    </unit>
+    <unit id="1806667489382256324">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-preview-table/import-preview-table.html:12,13</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:64,65</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:6,7</note>
+      </notes>
+      <segment>
+        <source>Category</source>
+      </segment>
+    </unit>
+    <unit id="6533918067030990396">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-preview-table/import-preview-table.html:13,14</note>
+      </notes>
+      <segment>
+        <source>Amount</source>
+      </segment>
+    </unit>
+    <unit id="1642380279430963253">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-preview-table/import-preview-table.html:22,23</note>
+      </notes>
+      <segment>
+        <source>already imported</source>
+      </segment>
+    </unit>
+    <unit id="7004284841081398628">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-preview-table/import-preview-table.html:24,25</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.html:25,26</note>
+      </notes>
+      <segment>
+        <source>↩ returned</source>
+      </segment>
+    </unit>
+    <unit id="6933639870087123676">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-preview-table/import-preview-table.html:26,27</note>
+        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.ts:64</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.html:28</note>
+      </notes>
+      <segment>
+        <source>own transfer</source>
+      </segment>
+    </unit>
+    <unit id="3522005555380266524">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-preview-table/import-preview-table.html:35,36</note>
+      </notes>
+      <segment>
+        <source>No payment found yet: import the statement it was paid from or into.</source>
+      </segment>
+    </unit>
+    <unit id="1235749258065938558">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:6,10</note>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:12,16</note>
+      </notes>
+      <segment>
+        <source>Imported <ph id="0" equiv="ICU" disp="{s.inserted, plural, one {1 row} other {{{ s.inserted }} rows}
+    }" subFlows="3936497418027947776"/><ph id="1" equiv="ICU_1" disp="{s.files, plural, =1 {} other {&amp;ngsp;from {{ s.files }} files}
+    }" subFlows="4211225390480975547"/>.</source>
+      </segment>
+    </unit>
+    <unit id="3546059307789208637">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:7,8</note>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:13,14</note>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:20,21</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {} other {from <ph id="0" equiv="INTERPOLATION"/> files}}</source>
+      </segment>
+    </unit>
+    <unit id="3710614130610680175">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:12,13</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {1 P2P order} other {<ph id="0" equiv="INTERPOLATION"/> P2P
+    orders}}</source>
+      </segment>
+    </unit>
+    <unit id="3581750770125357177">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:18,25</note>
+      </notes>
+      <segment>
+        <source>Imported <ph id="0" equiv="ICU" disp="{s.inserted, plural, one {1 row} other {{{ s.inserted }} rows}}" subFlows="3936497418027947776"/> and <ph id="1" equiv="ICU_1" disp="{s.orders, plural, one {1 P2P order} other {{{ s.orders }} P2P orders}
+    }" subFlows="1882066096054581984"/><ph id="2" equiv="ICU_2" disp="{s.files, plural, =1 {} other {&amp;ngsp;from {{ s.files }} files}
+    }" subFlows="4211225390480975547"/>.</source>
+      </segment>
+    </unit>
+    <unit id="2724783851013931597">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:19,20</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {1 P2P order} other {<ph id="0" equiv="INTERPOLATION"/> P2P orders}}</source>
+      </segment>
+    </unit>
+    <unit id="2251623076486860302">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:26,27</note>
+      </notes>
+      <segment>
+        <source>Already imported, skipped: <ph id="0" equiv="INTERPOLATION" disp="{{ s.duplicates }}"/>.</source>
+      </segment>
+    </unit>
+    <unit id="8848747874387914727">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:29,33</note>
+      </notes>
+      <segment>
+        <source> <ph id="0" equiv="ICU" disp="{s.linked, plural, one {Matched 1 P2P trade with its payment} other {Matched
+  {{ s.linked }} P2P trades with their payments} }" subFlows="204207782029470177"/>: no longer counted as income or spending.
+</source>
+      </segment>
+    </unit>
+    <unit id="5810873265861267705">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:29,30</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {Matched 1 P2P trade with its payment} other {Matched
+  <ph id="0" equiv="INTERPOLATION"/> P2P trades with their payments}}</source>
+      </segment>
+    </unit>
+    <unit id="2316423134572261819">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:35,39</note>
+      </notes>
+      <segment>
+        <source> <ph id="0" equiv="ICU" disp="{s.transfers, plural, one {Found 1 transfer} other {Found {{ s.transfers }}
+  transfers} }" subFlows="2617181727765549365"/> between your own cards: marked as own transfers, not counted as spending or income.
+</source>
+      </segment>
+    </unit>
+    <unit id="3914810129628982026">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:35,36</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {Found 1 transfer} other {Found <ph id="0" equiv="INTERPOLATION"/>
+  transfers}}</source>
+      </segment>
+    </unit>
+    <unit id="3086578781814063518">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:41,45</note>
+      </notes>
+      <segment>
+        <source> <ph id="0" equiv="ICU" disp="{s.failed, plural, one {1 file failed} other {{{ s.failed }} files failed} }" subFlows="7314116759092509517"/>: see below, then try again.
+</source>
+      </segment>
+    </unit>
+    <unit id="3782753868150894126">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:41,42</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {1 file failed} other {<ph id="0" equiv="INTERPOLATION"/> files failed}}</source>
+      </segment>
+    </unit>
+    <unit id="8099505291331410299">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:46,47</note>
+      </notes>
+      <segment>
+        <source>View transactions</source>
+      </segment>
+    </unit>
+    <unit id="6131208566724563584">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:48,49</note>
+      </notes>
+      <segment>
+        <source> Import more files </source>
       </segment>
     </unit>
     <unit id="6498794563087949956">

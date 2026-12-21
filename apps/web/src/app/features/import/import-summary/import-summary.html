@@ -1,0 +1,50 @@
+@let s = summary();
+<!-- "Imported 3 rows." / "… from 2 files.": rows unless only P2P orders came in -->
+<p class="headline">
+  @if (s.orders === 0) {
+  <ng-container i18n
+    >Imported {s.inserted, plural, one {1 row} other {{{ s.inserted }} rows}
+    }{s.files, plural, =1 {} other {&ngsp;from {{ s.files }} files}
+    }.</ng-container
+  >
+  } @else if (s.inserted === 0) {
+  <ng-container i18n
+    >Imported {s.orders, plural, one {1 P2P order} other {{{ s.orders }} P2P
+    orders} }{s.files, plural, =1 {} other {&ngsp;from {{ s.files }} files}
+    }.</ng-container
+  >
+  } @else {
+  <ng-container i18n
+    >Imported {s.inserted, plural, one {1 row} other {{{ s.inserted }} rows}}
+    and {s.orders, plural, one {1 P2P order} other {{{ s.orders }} P2P orders}
+    }{s.files, plural, =1 {} other {&ngsp;from {{ s.files }} files}
+    }.</ng-container
+  >
+  }
+</p>
+@if (s.duplicates > 0) {
+<p i18n>Already imported, skipped: {{ s.duplicates }}.</p>
+} @if (s.linked > 0) {
+<p i18n>
+  {s.linked, plural, one {Matched 1 P2P trade with its payment} other {Matched
+  {{ s.linked }} P2P trades with their payments} }: no longer counted as income
+  or spending.
+</p>
+} @if (s.transfers > 0) {
+<p i18n>
+  {s.transfers, plural, one {Found 1 transfer} other {Found {{ s.transfers }}
+  transfers} } between your own cards: marked as own transfers, not counted as
+  spending or income.
+</p>
+} @if (s.failed > 0) {
+<p class="error" i18n>
+  {s.failed, plural, one {1 file failed} other {{{ s.failed }} files failed} }:
+  see below, then try again.
+</p>
+}
+<div class="actions">
+  <a routerLink="/transactions" i18n>View transactions</a>
+  <button type="button" class="secondary" (click)="importMore.emit()" i18n>
+    Import more files
+  </button>
+</div>

@@ -7,118 +7,43 @@ import {
   viewChild,
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { RouterLink } from '@angular/router';
-import {
-  CATEGORIES,
-  MAX_IMPORT_BYTES,
-  MAX_IMPORT_FILES,
-  FORMATS_WITH_TIME_ZONE,
-  UTC_OFFSET_MINUTES,
-  type ImportPreview,
-  type ImportResult,
-} from '@ledger-ai/shared/models';
+import { MAX_IMPORT_BYTES, MAX_IMPORT_FILES } from '@ledger-ai/shared/models';
 import { ImportsApi } from '../../../core/data/imports-api';
 import { ApiError } from '../../../core/http/api-error.interceptor';
-import { intlLocale } from '../../../shared/intl-locale';
-import { MoneyPipe } from '../../../shared/money.pipe';
+import { ImportFileCard } from '../import-file-card/import-file-card';
 import {
-  CATEGORY_LABELS,
-  SOURCE_LABELS,
-  FORMAT_LABELS,
-} from '../../../shared/labels';
-
-/** 480 → "UTC+8", -210 → "UTC−3:30". */
-function offsetLabel(minutes: number): string {
-  const sign = minutes < 0 ? '−' : '+';
-  const abs = Math.abs(minutes);
-  const rest = abs % 60;
-  return `UTC${sign}${Math.floor(abs / 60)}${rest ? `:${String(rest).padStart(2, '0')}` : ''}`;
-}
-
-/** Whole hours across the real range, plus this device's offset if it is not a whole hour. */
-function offsetChoices(device: number): readonly number[] {
-  const hours = [];
-  for (let m = UTC_OFFSET_MINUTES.min; m <= UTC_OFFSET_MINUTES.max; m += 60)
-    hours.push(m);
-  return hours.includes(device)
-    ? hours
-    : [...hours, device].sort((a, b) => a - b);
-}
+  fileKey,
+  previewOf,
+  type FileItem,
+  type FileState,
+  type ImportRunSummary,
+} from '../import-file';
+import { ImportSummary } from '../import-summary/import-summary';
+import { deviceUtcOffset } from '../utc-offset';
 
 /**
- * One picked file. Its state is a discriminated union, so impossible states stay out: no result
- * without a preview, no preview while the file is still being read.
+ * The import workflow: picks files, reads them one at a time for a preview, imports them in turn
+ * and sums the run up. Its parts only show state and report choices; every request and every
+ * state change happens here.
  */
-type FileState =
-  | { readonly kind: 'reading' }
-  /** The server could not read it (unknown format, not UTF-8, too big): it can only be removed. */
-  | { readonly kind: 'unreadable'; readonly message: string }
-  /** `error`: the last import attempt failed; trying again is safe (imports are idempotent). */
-  | {
-      readonly kind: 'ready';
-      readonly preview: ImportPreview;
-      readonly error?: string;
-    }
-  | { readonly kind: 'importing'; readonly preview: ImportPreview }
-  | {
-      readonly kind: 'imported';
-      readonly preview: ImportPreview;
-      readonly result: ImportResult;
-    };
-
-interface FileItem {
-  readonly id: number;
-  readonly file: File;
-  /** Sent with every request; the server uses it only for statements that need it (Binance). */
-  readonly utcOffset: number;
-  readonly state: FileState;
-}
-
-interface Summary {
-  readonly files: number;
-  /** Transactions added, from statements. */
-  readonly inserted: number;
-  /** P2P orders added, from order histories: not transactions. */
-  readonly orders: number;
-  readonly duplicates: number;
-  /** P2P trades matched with their payment. */
-  readonly linked: number;
-  /** Moves between own cards marked as transfers. */
-  readonly transfers: number;
-  readonly failed: number;
-}
-
 @Component({
   selector: 'la-import-page',
   templateUrl: './import-page.html',
   styleUrl: './import-page.scss',
-  imports: [MoneyPipe, RouterLink],
+  imports: [ImportFileCard, ImportSummary],
 })
 export class ImportPage {
   private readonly api = inject(ImportsApi);
   private readonly fileInput =
     viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
-  protected readonly sourceLabels = SOURCE_LABELS;
-  protected readonly formatLabels = FORMAT_LABELS;
-  protected readonly categories = CATEGORIES;
-  protected readonly categoryLabels = CATEGORY_LABELS;
   protected readonly maxFiles = MAX_IMPORT_FILES;
-  private readonly dateTime = new Intl.DateTimeFormat(intlLocale(), {
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-
   /** Binance's default at export is the device's zone: the same one the browser reports. */
-  private readonly deviceOffset = -new Date().getTimezoneOffset();
-  protected readonly offsetChoices = offsetChoices(this.deviceOffset);
-  protected readonly offsetLabel = offsetLabel;
+  private readonly deviceOffset = deviceUtcOffset();
 
   protected readonly items = signal<readonly FileItem[]>([]);
   protected readonly error = signal<string | null>(null);
-  protected readonly summary = signal<Summary | null>(null);
+  protected readonly summary = signal<ImportRunSummary | null>(null);
   protected readonly importing = signal(false);
   protected readonly dragOver = signal(false);
   private nextId = 1;
@@ -137,10 +62,7 @@ export class ImportPage {
   /** For the Import button: "Import 3 new rows from 2 files". */
   protected readonly importCounts = computed(() => {
     const ready = this.toImport();
-    const rows = ready.reduce(
-      (n, i) => n + (this.previewOf(i)?.newCount ?? 0),
-      0,
-    );
+    const rows = ready.reduce((n, i) => n + (previewOf(i)?.newCount ?? 0), 0);
     return { rows, files: ready.length };
   });
 
@@ -200,7 +122,7 @@ export class ImportPage {
     let transfers = 0;
     let failed = 0;
     for (const item of queue) {
-      const preview = this.previewOf(item);
+      const preview = previewOf(item);
       if (!preview) continue;
       this.patch(item.id, { state: { kind: 'importing', preview } });
       try {
@@ -241,32 +163,6 @@ export class ImportPage {
     this.summary.set(null);
   }
 
-  protected previewOf(item: FileItem): ImportPreview | null {
-    return 'preview' in item.state ? item.state.preview : null;
-  }
-
-  protected resultOf(item: FileItem): ImportResult | null {
-    return item.state.kind === 'imported' ? item.state.result : null;
-  }
-
-  protected importErrorOf(item: FileItem): string | null {
-    return item.state.kind === 'ready' ? (item.state.error ?? null) : null;
-  }
-
-  /** Asked once the server has recognized a statement whose times need it (Binance, Wise). */
-  protected needsTimeZone(item: FileItem): boolean {
-    const source = this.previewOf(item)?.source;
-    return source !== undefined && FORMATS_WITH_TIME_ZONE.includes(source);
-  }
-
-  protected removeLabel(name: string): string {
-    return $localize`Remove ${name}:fileName:`;
-  }
-
-  protected formatDate(iso: string): string {
-    return this.dateTime.format(new Date(iso));
-  }
-
   private readNext(): void {
     if (this.readingId !== null) return;
     const next = this.items().find((i) => i.state.kind === 'reading');
@@ -302,8 +198,6 @@ export class ImportPage {
     if (input) input.value = '';
   }
 }
-
-const fileKey = (f: File) => `${f.name}|${f.size}|${f.lastModified}`;
 
 function messageOf(e: unknown): string {
   return e instanceof ApiError ? e.message : $localize`Something went wrong.`;
