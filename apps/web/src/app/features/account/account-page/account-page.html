@@ -1,0 +1,74 @@
+<h1 i18n>Account</h1>
+
+@if (loadFailed()) {
+<p class="card" role="alert">
+  <ng-container i18n>Could not load the account.</ng-container>
+  <button type="button" (click)="load()" i18n>Try again</button>
+</p>
+} @else if (account(); as account) {
+<section class="card">
+  <p i18n>Signed in as <strong>{{ account.email }}</strong>.</p>
+  <p class="muted" i18n>
+    What is stored and who processes it:
+    <a routerLink="/privacy">privacy notice</a>.
+  </p>
+</section>
+
+<section class="card danger" aria-labelledby="delete-heading">
+  <h2 id="delete-heading" i18n>Delete account</h2>
+  <p class="muted" i18n>
+    Deletes the account and everything in it right away: transactions, rules,
+    P2P orders and sign-ins on every device. This cannot be undone.
+  </p>
+
+  @if (!confirming()) {
+  <button type="button" class="danger-button" (click)="startDelete()" i18n>
+    Delete account…
+  </button>
+  } @else {
+  <form [formGroup]="form" (ngSubmit)="delete()">
+    @if (account.hasPassword) {
+    <label class="field">
+      <span i18n>Your password, to confirm</span>
+      <input
+        type="password"
+        formControlName="proof"
+        autocomplete="current-password"
+      />
+    </label>
+    } @else {
+    <label class="field">
+      <span i18n>Type your email ({{ account.email }}) to confirm</span>
+      <input
+        type="email"
+        formControlName="proof"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </label>
+    } @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <div class="actions">
+      <button
+        type="submit"
+        class="danger-button"
+        [disabled]="proof.invalid || pending()"
+      >
+        @if (pending()) {
+        <ng-container i18n>Deleting…</ng-container>
+        } @else {
+        <ng-container i18n>Delete my account and data</ng-container>
+        }
+      </button>
+      <button type="button" (click)="cancel()" [disabled]="pending()" i18n>
+        Cancel
+      </button>
+    </div>
+  </form>
+  }
+</section>
+} @else {
+<p class="card" aria-busy="true" i18n>Loading…</p>
+}

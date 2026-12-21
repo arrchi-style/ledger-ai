@@ -34,6 +34,10 @@ All your spending from every bank, card and cash in one place: import monthly st
   or LinkedIn;
   anyone can try a read-only demo with generated data. The header shows who is signed in: the
   name from the first provider that gave one, else the email.
+- **Privacy notice and account deletion.** A public `/privacy` page says what is stored, who
+  processes it (Vercel, Neon, Resend, the sign-in providers) and for how long. **Account** →
+  "Delete account" erases the user and all their rows at once, after the password (or, for a
+  provider-only account, the email typed by hand).
 - **Ukrainian and English.** The first visit opens in the browser's language; the switch in the
   header remembers the choice on the device and in the account, so another device opens in it
   too. Dates, money and category names follow the language.
@@ -277,6 +281,12 @@ the repository:
   cash is not tracked note by note.
 - **Swappable data source.** Components depend on the abstract `TransactionsRepository`;
   `app.config.ts` picks the HTTP implementation, unit tests pass a fake.
+- **Deleting an account is one statement.** Every table that belongs to a user references
+  `users(id)` with `ON DELETE CASCADE` (transactions, rules, P2P orders, provider links, sessions),
+  so `DELETE /api/auth/me` removes the user row and Postgres removes the rest in the same
+  transaction; an integration test checks that nothing of that user is left and nobody else's row
+  is touched. The proof (password or email) goes in the request body, never the URL; the demo is
+  refused. The access token already issued expires within 15 minutes and finds no data.
 - **Auth on both sides.** The API guards every route with a JWT (`@Public()` opts out); the web
   guard only redirects to the login page, which is UX, not security.
 - **Sessions: a short access token in memory, a refresh token in an httpOnly cookie.** The

@@ -483,4 +483,53 @@ describe('AuthService', () => {
       registration: 'closed',
     });
   });
+
+  describe('deleteAccount', () => {
+    it('needs the password of a password account, then the account is gone', async () => {
+      const auth = make();
+      const { sub } = await signUp(auth, 'me@example.com');
+
+      await expect(
+        auth.deleteAccount(sub, { password: 'wrong one' }),
+      ).rejects.toMatchObject({ response: { code: 'wrong-confirmation' } });
+      expect(await users.findById(sub)).not.toBeNull();
+
+      await auth.deleteAccount(sub, { password: PW });
+      expect(await users.findById(sub)).toBeNull();
+      await expect(auth.login('me@example.com', PW)).rejects.toThrow(
+        UnauthorizedException,
+      );
+    });
+
+    it('needs the email typed for a provider-only account, and unlinks the provider', async () => {
+      const auth = make();
+      const { sub } = await claims(
+        auth.loginWithIdentity(google('g-1', 'me@example.com')),
+      );
+
+      await expect(
+        auth.deleteAccount(sub, { email: 'other@example.com' }),
+      ).rejects.toThrow(ForbiddenException);
+      await auth.deleteAccount(sub, { email: ' Me@Example.com ' });
+
+      expect(await users.findById(sub)).toBeNull();
+      expect(users.links.size).toBe(0);
+    });
+
+    it('tells the account page which proof to ask for', async () => {
+      const auth = make();
+      const { sub } = await signUp(auth, 'me@example.com');
+      expect(await auth.account(sub)).toEqual({
+        email: 'me@example.com',
+        hasPassword: true,
+      });
+    });
+
+    it('refuses the demo', async () => {
+      await expect(
+        make().deleteAccount(demo.id, { email: demo.email }),
+      ).rejects.toThrow(ForbiddenException);
+      expect(await users.findById(demo.id)).not.toBeNull();
+    });
+  });
 });

@@ -1799,5 +1799,393 @@
         <target>Читаю файл <ph id="0" equiv="current" disp="current"/> з <ph id="1" equiv="total" disp="total"/>…</target>
       </segment>
     </unit>
+    <unit id="594276694174311822">
+      <notes>
+        <note category="location">apps/web/src/app/app.routes.ts:67</note>
+      </notes>
+      <segment>
+        <source>Account · Ledger AI</source>
+        <target>Акаунт · Ledger AI</target>
+      </segment>
+    </unit>
+    <unit id="6343756452588130425">
+      <notes>
+        <note category="location">apps/web/src/app/app.routes.ts:77</note>
+      </notes>
+      <segment>
+        <source>Privacy · Ledger AI</source>
+        <target>Конфіденційність · Ledger AI</target>
+      </segment>
+    </unit>
+    <unit id="4086606389696938932">
+      <notes>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:6,8</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:1,3</note>
+      </notes>
+      <segment>
+        <source>Account</source>
+        <target>Акаунт</target>
+      </segment>
+    </unit>
+    <unit id="3570279353683267872">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:5</note>
+      </notes>
+      <segment>
+        <source>Could not load the account.</source>
+        <target>Не вдалося завантажити акаунт.</target>
+      </segment>
+    </unit>
+    <unit id="2449305640931606384">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:10,11</note>
+      </notes>
+      <segment>
+        <source>Signed in as <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ account.email }}"/></pc>.</source>
+        <target>Ви увійшли як <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ account.email }}"/></pc>.</target>
+      </segment>
+    </unit>
+    <unit id="623479444060835268">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:12,15</note>
+      </notes>
+      <segment>
+        <source> What is stored and who processes it: <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/privacy&quot;&gt;" dispEnd="&lt;/a&gt;">privacy notice</pc>. </source>
+        <target>Що зберігається і хто це обробляє: <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/privacy&quot;&gt;" dispEnd="&lt;/a&gt;">політика конфіденційності</pc>.</target>
+      </segment>
+    </unit>
+    <unit id="7662015208795302518">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:18,19</note>
+      </notes>
+      <segment>
+        <source>Delete account</source>
+        <target>Видалити акаунт</target>
+      </segment>
+    </unit>
+    <unit id="5973119221021045448">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:20,22</note>
+      </notes>
+      <segment>
+        <source> Deletes the account and everything in it right away: transactions, rules, P2P orders and sign-ins on every device. This cannot be undone. </source>
+        <target>Одразу видаляє акаунт і все, що в ньому: транзакції, правила, P2P-ордери та входи на всіх пристроях. Скасувати це неможливо.</target>
+      </segment>
+    </unit>
+    <unit id="8429807814714217069">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:26,27</note>
+      </notes>
+      <segment>
+        <source> Delete account… </source>
+        <target>Видалити акаунт…</target>
+      </segment>
+    </unit>
+    <unit id="6244188046771672226">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:32,33</note>
+      </notes>
+      <segment>
+        <source>Your password, to confirm</source>
+        <target>Ваш пароль для підтвердження</target>
+      </segment>
+    </unit>
+    <unit id="5839207041206256529">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:39,40</note>
+      </notes>
+      <segment>
+        <source>Type your email (<ph id="0" equiv="INTERPOLATION" disp="{{ account.email }}"/>) to confirm</source>
+        <target>Введіть свій email (<ph id="0" equiv="INTERPOLATION" disp="{{ account.email }}"/>) для підтвердження</target>
+      </segment>
+    </unit>
+    <unit id="7652811378040044470">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:60</note>
+      </notes>
+      <segment>
+        <source>Deleting…</source>
+        <target>Видаляємо…</target>
+      </segment>
+    </unit>
+    <unit id="2408588634448517735">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:62</note>
+      </notes>
+      <segment>
+        <source>Delete my account and data</source>
+        <target>Видалити мій акаунт і дані</target>
+      </segment>
+    </unit>
+    <unit id="2330577642930707695">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:66,67</note>
+      </notes>
+      <segment>
+        <source> Cancel </source>
+        <target>Скасувати</target>
+      </segment>
+    </unit>
+    <unit id="5840888229836183528">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:77</note>
+      </notes>
+      <segment>
+        <source>The password does not match.</source>
+        <target>Пароль не збігається.</target>
+      </segment>
+    </unit>
+    <unit id="6954272322758156568">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:78</note>
+      </notes>
+      <segment>
+        <source>The email does not match.</source>
+        <target>Email не збігається.</target>
+      </segment>
+    </unit>
+    <unit id="9166412443048345946">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:6,8</note>
+      </notes>
+      <segment>
+        <source> Your account and all its data have been deleted. </source>
+        <target>Ваш акаунт і всі його дані видалено.</target>
+      </segment>
+    </unit>
+    <unit id="8440128775129354214">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:65,66</note>
+      </notes>
+      <segment>
+        <source>Privacy</source>
+        <target>Конфіденційність</target>
+      </segment>
+    </unit>
+    <unit id="4419660187332612257">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:41,45</note>
+      </notes>
+      <segment>
+        <source> Your statements stay yours: no ads, no selling, no tracking. Read the <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/privacy&quot;&gt;" dispEnd="&lt;/a&gt;">privacy notice</pc>. </source>
+        <target>Ваші виписки належать вам: без реклами, без продажу даних, без стеження. Прочитайте <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/privacy&quot;&gt;" dispEnd="&lt;/a&gt;">політику конфіденційності</pc>.</target>
+      </segment>
+    </unit>
+    <unit id="3656603085097776398">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:2,3</note>
+      </notes>
+      <segment>
+        <source>Privacy notice</source>
+        <target>Політика конфіденційності</target>
+      </segment>
+    </unit>
+    <unit id="84026389765931868">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:3,5</note>
+      </notes>
+      <segment>
+        <source>Last updated: 21 December 2026</source>
+        <target>Оновлено: 21 грудня 2026</target>
+      </segment>
+    </unit>
+    <unit id="6311567167165033556">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:6,8</note>
+      </notes>
+      <segment>
+        <source> Ledger AI is a personal, non-commercial project built and run by one developer. It shows you where your money goes, using the bank statements you import. This page says what it stores, why, where, and how to delete it. </source>
+        <target>Ledger AI — особистий некомерційний проєкт, який створює та підтримує один розробник. Він показує, куди йдуть ваші гроші, на основі банківських виписок, які ви імпортуєте. Тут написано, що він зберігає, навіщо, де і як це видалити.</target>
+      </segment>
+    </unit>
+    <unit id="1712473160470535400">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:11,12</note>
+      </notes>
+      <segment>
+        <source>What is stored</source>
+        <target>Що зберігається</target>
+      </segment>
+    </unit>
+    <unit id="832912218644465791">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:14,17</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Your account:</pc> email, the name a sign-in provider gives (if any), the app language, and a password hash (scrypt) if you set a password. The password itself is never stored. </source>
+        <target><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Ваш акаунт:</pc> email, ім'я від сервісу входу (якщо є), мова застосунку і хеш пароля (scrypt), якщо ви задали пароль. Сам пароль ніколи не зберігається.</target>
+      </segment>
+    </unit>
+    <unit id="1423361701025493675">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:19,22</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Sign-in links:</pc> if you sign in with Google, GitHub or LinkedIn, the account id that provider gives, so the next sign-in finds you. Never your password there. </source>
+        <target><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Прив'язки входу:</pc> якщо ви входите через Google, GitHub або LinkedIn — ідентифікатор акаунта в цьому сервісі, щоб наступний вхід вас знайшов. Ваш пароль там — ніколи.</target>
+      </segment>
+    </unit>
+    <unit id="2966532060759742689">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:24,28</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Your finances:</pc> the rows of the statements you import (date, description, amount, currency, merchant category code), cash you add, your categories and rules, and Binance P2P orders. The uploaded file itself is not kept: it is read, and only its rows are saved. </source>
+        <target><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Ваші фінанси:</pc> рядки виписок, які ви імпортуєте (дата, опис, сума, валюта, код категорії продавця), готівка, яку ви додаєте, ваші категорії і правила, а також P2P-ордери Binance. Сам завантажений файл не зберігається: його прочитано, збережено лише рядки.</target>
+      </segment>
+    </unit>
+    <unit id="1050108260626978071">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:30,33</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Sessions:</pc> one cookie that keeps a device signed in (only a hash of it is stored on the server). There are no tracking or advertising cookies, and no analytics. </source>
+        <target><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Сесії:</pc> один cookie, який тримає пристрій у системі (на сервері зберігається лише його хеш). Немає cookie для стеження чи реклами і немає аналітики.</target>
+      </segment>
+    </unit>
+    <unit id="1872967339046644730">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:37</note>
+      </notes>
+      <segment>
+        <source>Why</source>
+        <target>Навіщо</target>
+      </segment>
+    </unit>
+    <unit id="2462640379563310773">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:38,40</note>
+      </notes>
+      <segment>
+        <source> Only to show you your own spending. Your data is not sold, not shared for advertising, and not used to train AI models. Nobody else can see it. </source>
+        <target>Лише щоб показати вам ваші власні витрати. Ваші дані не продаються, не передаються для реклами і не використовуються для навчання AI-моделей. Ніхто інший їх не бачить.</target>
+      </segment>
+    </unit>
+    <unit id="5979326713619346825">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:42,43</note>
+      </notes>
+      <segment>
+        <source>Who processes it</source>
+        <target>Хто обробляє дані</target>
+      </segment>
+    </unit>
+    <unit id="669718514385141218">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:45,47</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Vercel</pc> hosts the app and its server (region: Singapore). </source>
+        <target><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Vercel</pc> — хостинг застосунку і його сервера (регіон: Сінгапур).</target>
+      </segment>
+    </unit>
+    <unit id="8128142224249937113">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:48,50</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Neon</pc> hosts the PostgreSQL database, in the same region. </source>
+        <target><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Neon</pc> — база даних PostgreSQL, у тому самому регіоні.</target>
+      </segment>
+    </unit>
+    <unit id="9109693499283337307">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:51,54</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Resend</pc> sends the email confirmation link, so it sees your email address. </source>
+        <target><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Resend</pc> надсилає посилання для підтвердження email, тож бачить вашу адресу.</target>
+      </segment>
+    </unit>
+    <unit id="7961821049528336067">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:55,58</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Google, GitHub, LinkedIn</pc>: only if you sign in with them. The app receives your email, name and account id from them. </source>
+        <target><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Google, GitHub, LinkedIn</pc>: лише якщо ви входите через них. Застосунок отримує від них ваш email, ім'я та ідентифікатор акаунта.</target>
+      </segment>
+    </unit>
+    <unit id="3652182451780064233">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:59,62</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">National Bank of Ukraine</pc>: exchange rates are downloaded from it. Nothing about you is sent. </source>
+        <target><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Національний банк України</pc>: звідти завантажуються курси валют. Про вас нічого не надсилається.</target>
+      </segment>
+    </unit>
+    <unit id="1862085202498719319">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:64,66</note>
+      </notes>
+      <segment>
+        <source> No AI service receives your data today. If AI categorization is added, this page will say what is sent before it is turned on. </source>
+        <target>Сьогодні жоден AI-сервіс не отримує ваших даних. Якщо з'явиться AI-категоризація, ця сторінка скаже, що саме надсилається, ще до її ввімкнення.</target>
+      </segment>
+    </unit>
+    <unit id="656169892835699006">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:68,69</note>
+      </notes>
+      <segment>
+        <source>How it is protected</source>
+        <target>Як дані захищено</target>
+      </segment>
+    </unit>
+    <unit id="5362299097160741907">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:70,72</note>
+      </notes>
+      <segment>
+        <source> HTTPS everywhere; every request is checked against your account, so you see only your own rows; passwords are hashed; the sign-in token lives in memory, and the session cookie cannot be read by scripts on the page. </source>
+        <target>HTTPS усюди; кожен запит перевіряється за вашим акаунтом, тож ви бачите лише свої рядки; паролі хешовано; токен входу живе лише в пам'яті, а cookie сесії недоступний для скриптів на сторінці.</target>
+      </segment>
+    </unit>
+    <unit id="3161879255979524521">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:75,76</note>
+      </notes>
+      <segment>
+        <source>How long it is kept, and how to delete it</source>
+        <target>Як довго дані зберігаються і як їх видалити</target>
+      </segment>
+    </unit>
+    <unit id="8941181468662271588">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:77,83</note>
+      </notes>
+      <segment>
+        <source> Everything is kept until you delete your account. A session ends after 30 days without use. To delete everything at once, open <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/account&quot;&gt;" dispEnd="&lt;/a&gt;">Account</pc> and choose “Delete account”: the account, all transactions, rules, orders and sessions are removed right away and cannot be restored. Database backups held by Neon expire on their own shortly after. </source>
+        <target>Усе зберігається, доки ви не видалите акаунт. Сесія завершується після 30 днів без використання. Щоб видалити все одразу, відкрийте <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/account&quot;&gt;" dispEnd="&lt;/a&gt;">Акаунт</pc> і виберіть «Видалити акаунт»: акаунт, усі транзакції, правила, ордери і сесії буде видалено одразу й без можливості відновлення. Резервні копії бази в Neon самі зникають невдовзі після цього.</target>
+      </segment>
+    </unit>
+    <unit id="3076415211718366684">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:85,90</note>
+      </notes>
+      <segment>
+        <source> You can also see and correct your data in the app at any time. For a copy of your data or any other question, write to <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [href]=&quot;&apos;mailto:&apos; + contact&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ contact }}"/></pc>. </source>
+        <target>Ви також можете будь-коли переглянути й виправити свої дані в застосунку. Щоб отримати копію даних або з будь-яким іншим питанням, пишіть на <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [href]=&quot;&apos;mailto:&apos; + contact&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ contact }}"/></pc>.</target>
+      </segment>
+    </unit>
+    <unit id="3713756119624581044">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:90,91</note>
+      </notes>
+      <segment>
+        <source>Changes</source>
+        <target>Зміни</target>
+      </segment>
+    </unit>
+    <unit id="8559580872086527993">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:92,94</note>
+      </notes>
+      <segment>
+        <source> If this notice changes, the date at the top changes too. A change in what is collected or who receives it will be shown in the app before it applies. </source>
+        <target>Якщо ця політика зміниться, зміниться й дата вгорі. Про зміну того, що збирається або хто це отримує, застосунок повідомить до того, як вона почне діяти.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

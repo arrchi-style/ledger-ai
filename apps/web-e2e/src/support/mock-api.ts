@@ -229,6 +229,25 @@ export async function mockApi(
       return route.fulfill({ status: 204 });
     }
 
+    if (url.pathname === '/api/auth/account') {
+      return route.fulfill({
+        json: { email: USER_EMAIL, hasPassword: true },
+      });
+    }
+
+    if (url.pathname === '/api/auth/me' && request.method() === 'DELETE') {
+      if (request.postDataJSON()?.password !== USER_PASSWORD)
+        return route.fulfill({
+          status: 403,
+          json: {
+            statusCode: 403,
+            code: 'wrong-confirmation',
+            message: 'The password does not match.',
+          },
+        });
+      return route.fulfill({ status: 204 });
+    }
+
     if (
       options.sessionExpired ||
       !request.headers()['authorization']?.startsWith('Bearer ')

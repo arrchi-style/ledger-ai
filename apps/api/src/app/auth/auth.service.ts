@@ -45,7 +45,8 @@ export interface ProviderIdentity {
 }
 
 /** Codes the web app turns into its own text and actions (a resend button). */
-export type AuthErrorCode = 'email-not-verified' | 'invalid-verification-link';
+export type AuthErrorCode =
+  'email-not-verified' | 'invalid-verification-link' | 'wrong-confirmation';
 
 const VERIFY_PURPOSE = 'verify-email';
 interface VerifyEmailClaims {
@@ -256,6 +257,44 @@ export class AuthService {
 
   setLocale(userId: string, locale: Locale): Promise<void> {
     return this.users.setLocale(userId, locale);
+  }
+
+  /** What the account page needs: which proof deleting the account asks for. */
+  async account(
+    userId: string,
+  ): Promise<{ email: string; hasPassword: boolean }> {
+    const user = await this.users.findById(userId);
+    if (!user) throw new UnauthorizedException();
+    return { email: user.email, hasPassword: user.passwordHash !== null };
+  }
+
+  /**
+   * Erases the account and all its data (transactions, rules, P2P orders, sign-in links,
+   * sessions) for good. The person proves it is them once more: the password when the account
+   * has one, else the account's email typed by hand, so a forgotten open tab cannot do it.
+   */
+  async deleteAccount(
+    userId: string,
+    confirm: { password?: string; email?: string },
+  ): Promise<void> {
+    const user = await this.users.findById(userId);
+    if (!user) return;
+    if (user.isDemo) throw new ForbiddenException('The demo cannot be deleted');
+    const confirmed = user.passwordHash
+      ? await verifyPassword(confirm.password ?? '', user.passwordHash)
+      : normalizeEmail(confirm.email ?? '') === user.email;
+    if (!confirmed)
+      throw new ForbiddenException(
+        errorBody(
+          403,
+          'wrong-confirmation',
+          user.passwordHash
+            ? 'The password does not match.'
+            : 'The email does not match.',
+        ),
+      );
+    await this.users.delete(user.id);
+    this.logger.log('Account deleted');
   }
 
   /**

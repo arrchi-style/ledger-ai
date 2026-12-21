@@ -69,6 +69,12 @@ export class InMemoryUsersRepository extends UsersRepository {
     return this.update(id, { name });
   }
 
+  async delete(id: string): Promise<void> {
+    this.users = this.users.filter((u) => u.id !== id);
+    for (const [link, userId] of this.links)
+      if (userId === id) this.links.delete(link);
+  }
+
   private async update(id: string, changes: Partial<User>): Promise<User> {
     const user = await this.findById(id);
     if (!user) throw new Error('No such user');

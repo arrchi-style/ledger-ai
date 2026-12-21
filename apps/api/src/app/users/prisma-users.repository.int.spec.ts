@@ -131,3 +131,81 @@ describe('PrismaUsersRepository name', () => {
       ).rejects.toThrow();
   });
 });
+
+describe('PrismaUsersRepository delete', () => {
+  beforeEach(() => prisma.$executeRaw`TRUNCATE users CASCADE`);
+
+  it("removes the user and every row of theirs, and nobody else's", async () => {
+    const users = new PrismaUsersRepository(prisma);
+    const erin = await users.create({
+      email: 'erin@test.local',
+      oauth: { provider: 'github', subject: 'gh-1' },
+    });
+    const frank = await users.create({ email: 'frank@test.local' });
+    const seed = async (userId: string, n: string) => {
+      const tx = await prisma.transaction.create({
+        data: {
+          userId,
+          source: 'wise',
+          bookedAt: new Date('2026-12-01T10:00:00Z'),
+          description: 'P2P buyer',
+          amountMinor: 10_000n,
+          currency: 'USD',
+          amountUahMinor: 410_000,
+          category: 'other',
+          isTransfer: true,
+        },
+      });
+      await prisma.transactionRule.create({
+        data: { userId, description: 'Silpo', category: 'groceries' },
+      });
+      await prisma.p2pOrder.create({
+        data: {
+          userId,
+          orderNo: n,
+          side: 'sell',
+          coinAmountMinor: 100_000_000n,
+          coinCurrency: 'USDT',
+          fiatAmountMinor: 10_000n,
+          fiatCurrency: 'USD',
+          orderedAt: new Date('2026-12-01T09:50:00Z'),
+          transactionId: tx.id,
+        },
+      });
+      await prisma.session.create({
+        data: {
+          userId,
+          tokenHash: `hash-${n}`,
+          expiresAt: new Date('2027-01-01T00:00:00Z'),
+        },
+      });
+    };
+    await seed(erin.id, '1');
+    await seed(frank.id, '2');
+
+    await users.delete(erin.id);
+
+    const where = { where: { userId: erin.id } };
+    expect(await users.findById(erin.id)).toBeNull();
+    expect(
+      await users.findByOAuth({ provider: 'github', subject: 'gh-1' }),
+    ).toBeNull();
+    expect(await prisma.transaction.count(where)).toBe(0);
+    expect(await prisma.transactionRule.count(where)).toBe(0);
+    expect(await prisma.p2pOrder.count(where)).toBe(0);
+    expect(await prisma.session.count(where)).toBe(0);
+    expect(await prisma.oAuthAccount.count(where)).toBe(0);
+    // Frank keeps everything.
+    const his = { where: { userId: frank.id } };
+    expect(await prisma.transaction.count(his)).toBe(1);
+    expect(await prisma.session.count(his)).toBe(1);
+  });
+
+  it('never deletes the demo', async () => {
+    const { id } = await prisma.user.create({
+      data: { email: 'demo@test.local', isDemo: true },
+    });
+    await new PrismaUsersRepository(prisma).delete(id);
+    expect(await prisma.user.count({ where: { id } })).toBe(1);
+  });
+});

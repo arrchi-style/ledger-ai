@@ -1,7 +1,11 @@
 <div class="auth-card">
   <h1 i18n>Sign in</h1>
 
-  @if (expired()) {
+  @if (deleted()) {
+  <p class="note" role="status" i18n>
+    Your account and all its data have been deleted.
+  </p>
+  } @if (expired()) {
   <p class="note" i18n>Your session has expired. Please sign in again.</p>
   }
 
@@ -57,4 +61,6 @@
   @if (config()?.registration !== 'closed') {
   <p class="note" i18n>No account? <a routerLink="/register">Create one</a></p>
   }
+
+  <p class="note"><a routerLink="/privacy" i18n>Privacy</a></p>
 </div>

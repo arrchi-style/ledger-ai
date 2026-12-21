@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -23,6 +24,7 @@ import {
   refreshCookieOptions,
 } from './cookies';
 import { CurrentUser } from './current-user.decorator';
+import { DeleteAccountDto } from './dto/delete-account.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
@@ -166,6 +168,34 @@ export class AuthController {
     @Body() { locale }: UpdateMeDto,
   ): Promise<void> {
     await this.auth.setLocale(user.sub, locale);
+  }
+
+  /** The account page: the email and whether the account has a password. */
+  @ApiBearerAuth()
+  @Get('account')
+  account(@CurrentUser() user: JwtPayload) {
+    return this.auth.account(user.sub);
+  }
+
+  /**
+   * Deletes the account and everything in it, and signs this device out. POST-like body on a
+   * DELETE: the proof (password or email) must not go into a URL or a log. The demo is refused
+   * by the guard (read-only) and again in the service.
+   */
+  @ApiBearerAuth()
+  @Delete('me')
+  @Throttle(AUTH_LIMIT)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async deleteMe(
+    @CurrentUser() user: JwtPayload,
+    @Body() confirm: DeleteAccountDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    await this.auth.deleteAccount(user.sub, confirm);
+    res.clearCookie(
+      REFRESH_COOKIE,
+      clearRefreshCookieOptions(this.options.appUrl),
+    );
   }
 
   /** Puts the refresh token (when there is one) into the cookie and answers the rest. */

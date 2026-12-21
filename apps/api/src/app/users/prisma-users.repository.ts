@@ -106,4 +106,9 @@ export class PrismaUsersRepository extends UsersRepository {
       .update({ where: { id }, data: { name }, select: columns })
       .then(toUser);
   }
+
+  async delete(id: string): Promise<void> {
+    // deleteMany: a user already gone (a second tab) is not an error.
+    await this.prisma.user.deleteMany({ where: { id, isDemo: false } });
+  }
 }

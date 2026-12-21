@@ -190,6 +190,32 @@ export class AuthService {
     return this.refreshing;
   }
 
+  /** The account page: which proof deleting the account asks for. */
+  account(): Observable<{ email: string; hasPassword: boolean }> {
+    return this.http.get<{ email: string; hasPassword: boolean }>(
+      '/api/auth/account',
+    );
+  }
+
+  /**
+   * Erases the account and all its data on the server (it also clears the session cookie), then
+   * forgets the token here and opens the sign-in page saying so.
+   */
+  deleteAccount(confirm: {
+    password?: string;
+    email?: string;
+  }): Observable<void> {
+    return this.http.delete<void>('/api/auth/me', { body: confirm }).pipe(
+      tap(() => {
+        localStorage.removeItem(SESSION_HINT_KEY);
+        this.clear();
+        void this.router.navigate(['/login'], {
+          queryParams: { deleted: true },
+        });
+      }),
+    );
+  }
+
   logout(): void {
     // Ends this device's session on the server and clears the cookie; nothing to wait for.
     this.http

@@ -84,6 +84,22 @@
         <source>Rules · Ledger AI</source>
       </segment>
     </unit>
+    <unit id="594276694174311822">
+      <notes>
+        <note category="location">apps/web/src/app/app.routes.ts:67</note>
+      </notes>
+      <segment>
+        <source>Account · Ledger AI</source>
+      </segment>
+    </unit>
+    <unit id="6343756452588130425">
+      <notes>
+        <note category="location">apps/web/src/app/app.routes.ts:77</note>
+      </notes>
+      <segment>
+        <source>Privacy · Ledger AI</source>
+      </segment>
+    </unit>
     <unit id="6966245984615994947">
       <notes>
         <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:50</note>
@@ -95,7 +111,7 @@
     <unit id="3239589020047044075">
       <notes>
         <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:52</note>
-        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:5,8</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:9,12</note>
       </notes>
       <segment>
         <source>Your session has expired. Please sign in again.</source>
@@ -128,6 +144,7 @@
     <unit id="460799937634193265">
       <notes>
         <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:60</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:81</note>
         <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:218</note>
         <note category="location">apps/web/src/app/features/login/auth-error.ts:15</note>
       </notes>
@@ -154,17 +171,26 @@
     </unit>
     <unit id="4645345687322304891">
       <notes>
-        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:5,7</note>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:5,6</note>
         <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:1,2</note>
       </notes>
       <segment>
         <source>Rules</source>
       </segment>
     </unit>
+    <unit id="4086606389696938932">
+      <notes>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:6,8</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:1,3</note>
+      </notes>
+      <segment>
+        <source>Account</source>
+      </segment>
+    </unit>
     <unit id="6998916034665630962">
       <notes>
-        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:27,28</note>
-        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:37,38</note>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:28,29</note>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:38,39</note>
       </notes>
       <segment>
         <source> Install app </source>
@@ -172,8 +198,8 @@
     </unit>
     <unit id="3815928829326879804">
       <notes>
-        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:46</note>
-        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:61</note>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:47</note>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:62</note>
       </notes>
       <segment>
         <source>Main</source>
@@ -181,8 +207,8 @@
     </unit>
     <unit id="3209433866980480523">
       <notes>
-        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:53,54</note>
-        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:78,79</note>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:54,55</note>
+        <note category="location">apps/web/src/app/core/layout/main-nav/main-nav.html:79,80</note>
       </notes>
       <segment>
         <source> Sign out </source>
@@ -190,7 +216,7 @@
     </unit>
     <unit id="1556270137829928334">
       <notes>
-        <note category="location">apps/web/src/app/core/layout/nav-drawer/nav-drawer.html:26,27</note>
+        <note category="location">apps/web/src/app/core/layout/nav-drawer/nav-drawer.html:22,23</note>
       </notes>
       <segment>
         <source>Close menu</source>
@@ -226,6 +252,139 @@
       </notes>
       <segment>
         <source>OK</source>
+      </segment>
+    </unit>
+    <unit id="3570279353683267872">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:5</note>
+      </notes>
+      <segment>
+        <source>Could not load the account.</source>
+      </segment>
+    </unit>
+    <unit id="6650633628037596693">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:6,7</note>
+        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:11,12</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:7,8</note>
+      </notes>
+      <segment>
+        <source>Try again</source>
+      </segment>
+    </unit>
+    <unit id="2449305640931606384">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:10,11</note>
+      </notes>
+      <segment>
+        <source>Signed in as <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ account.email }}"/></pc>.</source>
+      </segment>
+    </unit>
+    <unit id="623479444060835268">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:12,15</note>
+      </notes>
+      <segment>
+        <source> What is stored and who processes it: <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/privacy&quot;&gt;" dispEnd="&lt;/a&gt;">privacy notice</pc>. </source>
+      </segment>
+    </unit>
+    <unit id="7662015208795302518">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:18,19</note>
+      </notes>
+      <segment>
+        <source>Delete account</source>
+      </segment>
+    </unit>
+    <unit id="5973119221021045448">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:20,22</note>
+      </notes>
+      <segment>
+        <source> Deletes the account and everything in it right away: transactions, rules, P2P orders and sign-ins on every device. This cannot be undone. </source>
+      </segment>
+    </unit>
+    <unit id="8429807814714217069">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:26,27</note>
+      </notes>
+      <segment>
+        <source> Delete account… </source>
+      </segment>
+    </unit>
+    <unit id="6244188046771672226">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:32,33</note>
+      </notes>
+      <segment>
+        <source>Your password, to confirm</source>
+      </segment>
+    </unit>
+    <unit id="5839207041206256529">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:41,42</note>
+      </notes>
+      <segment>
+        <source>Type your email (<ph id="0" equiv="INTERPOLATION" disp="{{ account.email }}"/>) to confirm</source>
+      </segment>
+    </unit>
+    <unit id="7652811378040044470">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:60</note>
+      </notes>
+      <segment>
+        <source>Deleting…</source>
+      </segment>
+    </unit>
+    <unit id="2408588634448517735">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:62</note>
+      </notes>
+      <segment>
+        <source>Delete my account and data</source>
+      </segment>
+    </unit>
+    <unit id="2330577642930707695">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:66,67</note>
+      </notes>
+      <segment>
+        <source> Cancel </source>
+      </segment>
+    </unit>
+    <unit id="2369742814572661392">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:73,75</note>
+        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:14,15</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:61</note>
+      </notes>
+      <segment>
+        <source>Loading…</source>
+      </segment>
+    </unit>
+    <unit id="5840888229836183528">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:77</note>
+      </notes>
+      <segment>
+        <source>The password does not match.</source>
+      </segment>
+    </unit>
+    <unit id="6954272322758156568">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:78</note>
+      </notes>
+      <segment>
+        <source>The email does not match.</source>
+      </segment>
+    </unit>
+    <unit id="3880340964860451337">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:80</note>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:14</note>
+      </notes>
+      <segment>
+        <source>Too many attempts. Wait a minute and try again.</source>
       </segment>
     </unit>
     <unit id="8212177249756365917">
@@ -729,19 +888,11 @@
         <source>Wrong email or password.</source>
       </segment>
     </unit>
-    <unit id="3880340964860451337">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:14</note>
-      </notes>
-      <segment>
-        <source>Too many attempts. Wait a minute and try again.</source>
-      </segment>
-    </unit>
     <unit id="5207635742003539443">
       <notes>
         <note category="location">apps/web/src/app/features/login/login-callback-page/login-callback-page.html:2,3</note>
         <note category="location">apps/web/src/app/features/login/login-page/login-page.html:2,4</note>
-        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:52</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:56</note>
       </notes>
       <segment>
         <source>Sign in</source>
@@ -750,6 +901,7 @@
     <unit id="4939428286618017421">
       <notes>
         <note category="location">apps/web/src/app/features/login/login-callback-page/login-callback-page.html:5,6</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:97,98</note>
       </notes>
       <segment>
         <source>Back to sign in</source>
@@ -758,7 +910,7 @@
     <unit id="1041104936823929398">
       <notes>
         <note category="location">apps/web/src/app/features/login/login-callback-page/login-callback-page.html:7,9</note>
-        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:50</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:54</note>
       </notes>
       <segment>
         <source>Signing in…</source>
@@ -804,9 +956,17 @@
         <source>The sign-in did not work. Please try again.</source>
       </segment>
     </unit>
+    <unit id="9166412443048345946">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:6,8</note>
+      </notes>
+      <segment>
+        <source> Your account and all its data have been deleted. </source>
+      </segment>
+    </unit>
     <unit id="3077929230382340144">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:15,16</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:19,20</note>
       </notes>
       <segment>
         <source> Try the demo </source>
@@ -814,7 +974,7 @@
     </unit>
     <unit id="5105758211663462814">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:17,19</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:21,23</note>
       </notes>
       <segment>
         <source>Sample data, read-only. No account needed.</source>
@@ -822,7 +982,7 @@
     </unit>
     <unit id="6627551976444260400">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:21</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:25</note>
       </notes>
       <segment>
         <source>or</source>
@@ -830,7 +990,7 @@
     </unit>
     <unit id="4164393095721346125">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:25,27</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:29,31</note>
       </notes>
       <segment>
         <source>or with email</source>
@@ -838,7 +998,7 @@
     </unit>
     <unit id="4768749765465246664">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:29,30</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:33,34</note>
         <note category="location">apps/web/src/app/features/login/register-page/register-page.html:14,15</note>
         <note category="location">apps/web/src/app/features/login/resend-verification/resend-verification.html:3,4</note>
       </notes>
@@ -848,7 +1008,7 @@
     </unit>
     <unit id="1431416938026210429">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:34,35</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:38,39</note>
       </notes>
       <segment>
         <source>Password</source>
@@ -856,15 +1016,23 @@
     </unit>
     <unit id="6021323126756650010">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:58,60</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:62,65</note>
       </notes>
       <segment>
         <source>No account? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/register&quot;&gt;" dispEnd="&lt;/a&gt;">Create one</pc></source>
       </segment>
     </unit>
+    <unit id="8440128775129354214">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:65,66</note>
+      </notes>
+      <segment>
+        <source>Privacy</source>
+      </segment>
+    </unit>
     <unit id="187562900679258892">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page/login-page.ts:65</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.ts:69</note>
       </notes>
       <segment>
         <source>Enter your email and password.</source>
@@ -934,9 +1102,17 @@
         <source>Repeat password</source>
       </segment>
     </unit>
+    <unit id="4419660187332612257">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:41,45</note>
+      </notes>
+      <segment>
+        <source> Your statements stay yours: no ads, no selling, no tracking. Read the <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/privacy&quot;&gt;" dispEnd="&lt;/a&gt;">privacy notice</pc>. </source>
+      </segment>
+    </unit>
     <unit id="5554949022015540852">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:42</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:47</note>
       </notes>
       <segment>
         <source>Creating…</source>
@@ -944,7 +1120,7 @@
     </unit>
     <unit id="5907476126990913307">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:44</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:49</note>
       </notes>
       <segment>
         <source>Create account</source>
@@ -952,7 +1128,7 @@
     </unit>
     <unit id="5339760463276013127">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:50,52</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:55,57</note>
       </notes>
       <segment>
         <source>Have an account? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot;&gt;" dispEnd="&lt;/a&gt;">Sign in</pc></source>
@@ -1025,6 +1201,198 @@
         <source>Confirming…</source>
       </segment>
     </unit>
+    <unit id="3656603085097776398">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:2,3</note>
+      </notes>
+      <segment>
+        <source>Privacy notice</source>
+      </segment>
+    </unit>
+    <unit id="84026389765931868">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:3,5</note>
+      </notes>
+      <segment>
+        <source>Last updated: 21 December 2026</source>
+      </segment>
+    </unit>
+    <unit id="6311567167165033556">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:6,8</note>
+      </notes>
+      <segment>
+        <source> Ledger AI is a personal, non-commercial project built and run by one developer. It shows you where your money goes, using the bank statements you import. This page says what it stores, why, where, and how to delete it. </source>
+      </segment>
+    </unit>
+    <unit id="1712473160470535400">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:11,12</note>
+      </notes>
+      <segment>
+        <source>What is stored</source>
+      </segment>
+    </unit>
+    <unit id="832912218644465791">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:14,17</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Your account:</pc> email, the name a sign-in provider gives (if any), the app language, and a password hash (scrypt) if you set a password. The password itself is never stored. </source>
+      </segment>
+    </unit>
+    <unit id="1423361701025493675">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:19,22</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Sign-in links:</pc> if you sign in with Google, GitHub or LinkedIn, the account id that provider gives, so the next sign-in finds you. Never your password there. </source>
+      </segment>
+    </unit>
+    <unit id="2966532060759742689">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:24,28</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Your finances:</pc> the rows of the statements you import (date, description, amount, currency, merchant category code), cash you add, your categories and rules, and Binance P2P orders. The uploaded file itself is not kept: it is read, and only its rows are saved. </source>
+      </segment>
+    </unit>
+    <unit id="1050108260626978071">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:30,33</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Sessions:</pc> one cookie that keeps a device signed in (only a hash of it is stored on the server). There are no tracking or advertising cookies, and no analytics. </source>
+      </segment>
+    </unit>
+    <unit id="1872967339046644730">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:37</note>
+      </notes>
+      <segment>
+        <source>Why</source>
+      </segment>
+    </unit>
+    <unit id="2462640379563310773">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:38,40</note>
+      </notes>
+      <segment>
+        <source> Only to show you your own spending. Your data is not sold, not shared for advertising, and not used to train AI models. Nobody else can see it. </source>
+      </segment>
+    </unit>
+    <unit id="5979326713619346825">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:42,43</note>
+      </notes>
+      <segment>
+        <source>Who processes it</source>
+      </segment>
+    </unit>
+    <unit id="669718514385141218">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:45,47</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Vercel</pc> hosts the app and its server (region: Singapore). </source>
+      </segment>
+    </unit>
+    <unit id="8128142224249937113">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:48,50</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Neon</pc> hosts the PostgreSQL database, in the same region. </source>
+      </segment>
+    </unit>
+    <unit id="9109693499283337307">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:51,54</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Resend</pc> sends the email confirmation link, so it sees your email address. </source>
+      </segment>
+    </unit>
+    <unit id="7961821049528336067">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:55,58</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Google, GitHub, LinkedIn</pc>: only if you sign in with them. The app receives your email, name and account id from them. </source>
+      </segment>
+    </unit>
+    <unit id="3652182451780064233">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:59,62</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">National Bank of Ukraine</pc>: exchange rates are downloaded from it. Nothing about you is sent. </source>
+      </segment>
+    </unit>
+    <unit id="1862085202498719319">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:64,66</note>
+      </notes>
+      <segment>
+        <source> No AI service receives your data today. If AI categorization is added, this page will say what is sent before it is turned on. </source>
+      </segment>
+    </unit>
+    <unit id="656169892835699006">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:68,69</note>
+      </notes>
+      <segment>
+        <source>How it is protected</source>
+      </segment>
+    </unit>
+    <unit id="5362299097160741907">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:70,72</note>
+      </notes>
+      <segment>
+        <source> HTTPS everywhere; every request is checked against your account, so you see only your own rows; passwords are hashed; the sign-in token lives in memory, and the session cookie cannot be read by scripts on the page. </source>
+      </segment>
+    </unit>
+    <unit id="3161879255979524521">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:75,76</note>
+      </notes>
+      <segment>
+        <source>How long it is kept, and how to delete it</source>
+      </segment>
+    </unit>
+    <unit id="8941181468662271588">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:77,83</note>
+      </notes>
+      <segment>
+        <source> Everything is kept until you delete your account. A session ends after 30 days without use. To delete everything at once, open <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/account&quot;&gt;" dispEnd="&lt;/a&gt;">Account</pc> and choose “Delete account”: the account, all transactions, rules, orders and sessions are removed right away and cannot be restored. Database backups held by Neon expire on their own shortly after. </source>
+      </segment>
+    </unit>
+    <unit id="3076415211718366684">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:85,90</note>
+      </notes>
+      <segment>
+        <source> You can also see and correct your data in the app at any time. For a copy of your data or any other question, write to <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [href]=&quot;&apos;mailto:&apos; + contact&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ contact }}"/></pc>. </source>
+      </segment>
+    </unit>
+    <unit id="3713756119624581044">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:90,91</note>
+      </notes>
+      <segment>
+        <source>Changes</source>
+      </segment>
+    </unit>
+    <unit id="8559580872086527993">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:92,94</note>
+      </notes>
+      <segment>
+        <source> If this notice changes, the date at the top changes too. A change in what is collected or who receives it will be shown in the app before it applies. </source>
+      </segment>
+    </unit>
     <unit id="8157889169348057765">
       <notes>
         <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:3,7</note>
@@ -1040,24 +1408,6 @@
       </notes>
       <segment>
         <source>Could not load the rules.</source>
-      </segment>
-    </unit>
-    <unit id="6650633628037596693">
-      <notes>
-        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:11,12</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:7,8</note>
-      </notes>
-      <segment>
-        <source>Try again</source>
-      </segment>
-    </unit>
-    <unit id="2369742814572661392">
-      <notes>
-        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:14,15</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:61</note>
-      </notes>
-      <segment>
-        <source>Loading…</source>
       </segment>
     </unit>
     <unit id="5987717440254867162">

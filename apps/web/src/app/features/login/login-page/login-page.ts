@@ -37,6 +37,10 @@ export class LoginPage {
   readonly expired = input(false, {
     transform: (v: unknown) => v === 'true' || v === true,
   });
+  /** Set after the account was deleted. */
+  readonly deleted = input(false, {
+    transform: (v: unknown) => v === 'true' || v === true,
+  });
 
   /** Null while loading or if the API is down: the email form still works. */
   protected readonly config = toSignal(

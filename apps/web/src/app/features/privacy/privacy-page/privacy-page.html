@@ -1,0 +1,99 @@
+<article>
+  <h1 i18n>Privacy notice</h1>
+  <p class="updated" i18n>Last updated: 21 December 2026</p>
+
+  <p i18n>
+    Ledger AI is a personal, non-commercial project built and run by one
+    developer. It shows you where your money goes, using the bank statements you
+    import. This page says what it stores, why, where, and how to delete it.
+  </p>
+
+  <h2 i18n>What is stored</h2>
+  <ul>
+    <li i18n>
+      <strong>Your account:</strong> email, the name a sign-in provider gives
+      (if any), the app language, and a password hash (scrypt) if you set a
+      password. The password itself is never stored.
+    </li>
+    <li i18n>
+      <strong>Sign-in links:</strong> if you sign in with Google, GitHub or
+      LinkedIn, the account id that provider gives, so the next sign-in finds
+      you. Never your password there.
+    </li>
+    <li i18n>
+      <strong>Your finances:</strong> the rows of the statements you import
+      (date, description, amount, currency, merchant category code), cash you
+      add, your categories and rules, and Binance P2P orders. The uploaded file
+      itself is not kept: it is read, and only its rows are saved.
+    </li>
+    <li i18n>
+      <strong>Sessions:</strong> one cookie that keeps a device signed in (only
+      a hash of it is stored on the server). There are no tracking or
+      advertising cookies, and no analytics.
+    </li>
+  </ul>
+
+  <h2 i18n>Why</h2>
+  <p i18n>
+    Only to show you your own spending. Your data is not sold, not shared for
+    advertising, and not used to train AI models. Nobody else can see it.
+  </p>
+
+  <h2 i18n>Who processes it</h2>
+  <ul>
+    <li i18n>
+      <strong>Vercel</strong> hosts the app and its server (region: Singapore).
+    </li>
+    <li i18n>
+      <strong>Neon</strong> hosts the PostgreSQL database, in the same region.
+    </li>
+    <li i18n>
+      <strong>Resend</strong> sends the email confirmation link, so it sees your
+      email address.
+    </li>
+    <li i18n>
+      <strong>Google, GitHub, LinkedIn</strong>: only if you sign in with them.
+      The app receives your email, name and account id from them.
+    </li>
+    <li i18n>
+      <strong>National Bank of Ukraine</strong>: exchange rates are downloaded
+      from it. Nothing about you is sent.
+    </li>
+  </ul>
+  <p i18n>
+    No AI service receives your data today. If AI categorization is added, this
+    page will say what is sent before it is turned on.
+  </p>
+
+  <h2 i18n>How it is protected</h2>
+  <p i18n>
+    HTTPS everywhere; every request is checked against your account, so you see
+    only your own rows; passwords are hashed; the sign-in token lives in memory,
+    and the session cookie cannot be read by scripts on the page.
+  </p>
+
+  <h2 i18n>How long it is kept, and how to delete it</h2>
+  <p i18n>
+    Everything is kept until you delete your account. A session ends after 30
+    days without use. To delete everything at once, open
+    <a routerLink="/account">Account</a> and choose “Delete account”: the
+    account, all transactions, rules, orders and sessions are removed right away
+    and cannot be restored. Database backups held by Neon expire on their own
+    shortly after.
+  </p>
+  <p i18n>
+    You can also see and correct your data in the app at any time. For a copy of
+    your data or any other question, write to
+    <a [href]="'mailto:' + contact">{{ contact }}</a>.
+  </p>
+
+  <h2 i18n>Changes</h2>
+  <p i18n>
+    If this notice changes, the date at the top changes too. A change in what is
+    collected or who receives it will be shown in the app before it applies.
+  </p>
+
+  @if (!auth.isAuthenticated()) {
+  <p class="back"><a routerLink="/login" i18n>Back to sign in</a></p>
+  }
+</article>

@@ -37,6 +37,11 @@
     <p class="error" role="alert">{{ message }}</p>
     }
 
+    <p class="note" i18n>
+      Your statements stay yours: no ads, no selling, no tracking. Read the
+      <a routerLink="/privacy">privacy notice</a>.
+    </p>
+
     <button type="submit" class="primary" [disabled]="pending()">
       @if (pending()) {
       <ng-container i18n>Creating…</ng-container>

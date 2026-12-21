@@ -371,6 +371,40 @@ describe('API (HTTP, in-memory storage)', () => {
     await http().post('/auth/refresh').expect(401);
   });
 
+  it('deletes an account only with its password, and signs the device out', async () => {
+    const token = await register('erin@test.local');
+
+    expect(
+      (await http().get('/auth/account').set(bearer(token)).expect(200)).body,
+    ).toEqual({ email: 'erin@test.local', hasPassword: true });
+    const wrong = await http()
+      .delete('/auth/me')
+      .set(bearer(token))
+      .send({ password: 'not the one' })
+      .expect(403);
+    expect(wrong.body.code).toBe('wrong-confirmation');
+
+    const done = await http()
+      .delete('/auth/me')
+      .set(bearer(token))
+      .send({ password: 'long enough pw' })
+      .expect(204);
+    expect(
+      (done.headers['set-cookie'] as unknown as string[]).join(';'),
+    ).toMatch(/la_refresh=;/);
+    await http()
+      .post('/auth/login')
+      .send({ email: 'erin@test.local', password: 'long enough pw' })
+      .expect(401);
+
+    const { body } = await http().post('/auth/demo').expect(200);
+    await http()
+      .delete('/auth/me')
+      .set(bearer(body.accessToken))
+      .send({ email: 'demo@ledger.local' })
+      .expect(403);
+  });
+
   it('gives the demo no refresh cookie', async () => {
     const demo = await http().post('/auth/demo').expect(200);
     expect(String(demo.headers['set-cookie'] ?? '')).not.toContain(

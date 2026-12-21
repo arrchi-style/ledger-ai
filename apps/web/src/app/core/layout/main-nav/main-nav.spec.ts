@@ -59,7 +59,7 @@ describe('MainNav', () => {
       expect(host.querySelector('nav')?.getAttribute('aria-label')).toBe(
         'Main',
       );
-      expect(links()).toEqual(['Transactions', 'Import', 'Rules']);
+      expect(links()).toEqual(['Transactions', 'Import', 'Rules', 'Account']);
       const user = host.querySelector('.user');
       expect(user?.textContent?.trim()).toBe('Ann Lee');
       expect(user?.getAttribute('title')).toBe('ann@example.com');
@@ -91,7 +91,7 @@ describe('MainNav', () => {
       setUp({ email: 'ann@example.com', name: 'Ann Lee' });
       const { host, links } = await render('drawer');
       expect(host.classList).toContain('drawer');
-      expect(links()).toEqual(['Transactions', 'Import', 'Rules']);
+      expect(links()).toEqual(['Transactions', 'Import', 'Rules', 'Account']);
       expect(host.querySelector('.user .name')?.textContent?.trim()).toBe(
         'Ann Lee',
       );

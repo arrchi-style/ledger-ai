@@ -62,5 +62,23 @@ export const appRoutes: Route[] = [
     loadComponent: () =>
       import('./features/rules/rules-page/rules-page').then((m) => m.RulesPage),
   },
+  {
+    path: 'account',
+    title: $localize`Account · Ledger AI`,
+    canActivate: [authGuard, notDemoGuard],
+    loadComponent: () =>
+      import('./features/account/account-page/account-page').then(
+        (m) => m.AccountPage,
+      ),
+  },
+  {
+    // Public: read before signing up, and linked from the sign-in providers' consent screens.
+    path: 'privacy',
+    title: $localize`Privacy · Ledger AI`,
+    loadComponent: () =>
+      import('./features/privacy/privacy-page/privacy-page').then(
+        (m) => m.PrivacyPage,
+      ),
+  },
   { path: '**', redirectTo: 'transactions' },
 ];
