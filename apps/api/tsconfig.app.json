@@ -8,9 +8,7 @@
     "emitDecoratorMetadata": true,
     "target": "es2021",
     "moduleResolution": "bundler",
-    "strictNullChecks": true,
-    "noImplicitAny": true,
-    "strictBindCallApply": true,
+    "strict": true,
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true
   },
