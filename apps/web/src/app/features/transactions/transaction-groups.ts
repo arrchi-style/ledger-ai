@@ -7,7 +7,7 @@ import {
 export interface CategorySpending {
   readonly category: CategoryId;
   /** Positive amount spent, in kopecks. */
-  readonly totalUahMinor: number;
+  readonly totalMinor: number;
   /** Share of the period's spending, 0..1. */
   readonly share: number;
 }
@@ -21,11 +21,11 @@ export interface DayGroup {
 export function withShares(
   byCategory: readonly CategorySpent[],
 ): CategorySpending[] {
-  const total = byCategory.reduce((sum, c) => sum + c.spentUahMinor, 0);
+  const total = byCategory.reduce((sum, c) => sum + c.spentMinor, 0);
   return byCategory.map((c) => ({
     category: c.category,
-    totalUahMinor: c.spentUahMinor,
-    share: total === 0 ? 0 : c.spentUahMinor / total,
+    totalMinor: c.spentMinor,
+    share: total === 0 ? 0 : c.spentMinor / total,
   }));
 }
 

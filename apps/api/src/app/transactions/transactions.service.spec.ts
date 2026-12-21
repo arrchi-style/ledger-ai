@@ -71,8 +71,8 @@ describe('TransactionsService', () => {
     const categories = summary.byCategory.map((r) => r.category);
     expect(categories).not.toContain('transfers');
     expect(categories).not.toContain('income');
-    expect(summary.totalSpentUahMinor).toBe(
-      summary.byCategory.reduce((s, r) => s + r.spentUahMinor, 0),
+    expect(summary.totalSpentMinor).toBe(
+      summary.byCategory.reduce((s, r) => s + r.spentMinor, 0),
     );
   });
 
@@ -89,9 +89,9 @@ describe('TransactionsService', () => {
       '2026-12',
       '2027-01',
     ]);
-    expect(summary.byMonth.at(-1)?.spentUahMinor).toBe(0);
-    expect(summary.byMonth.reduce((s, m) => s + m.spentUahMinor, 0)).toBe(
-      summary.totalSpentUahMinor,
+    expect(summary.byMonth.at(-1)?.spentMinor).toBe(0);
+    expect(summary.byMonth.reduce((s, m) => s + m.spentMinor, 0)).toBe(
+      summary.totalSpentMinor,
     );
   });
 

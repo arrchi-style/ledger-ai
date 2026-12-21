@@ -275,8 +275,8 @@ export function transactionsRepositoryContract(
             period: { from: '2026-11', to: '2026-11' },
           }),
         ).resolves.toEqual([
-          { category: 'travel', spentUahMinor: 90_000, count: 1 },
-          { category: 'groceries', spentUahMinor: 15_000, count: 2 },
+          { category: 'travel', spentMinor: 90_000, count: 1 },
+          { category: 'groceries', spentMinor: 15_000, count: 2 },
         ]);
         const allTime = await repo.spendingByCategory();
         expect(allTime.map((r) => r.category)).toEqual([
@@ -317,8 +317,8 @@ export function transactionsRepositoryContract(
         await expect(
           repo.spendingByMonth({ period: { from: '2025-12', to: '2026-03' } }),
         ).resolves.toEqual([
-          { month: '2025-12', spentUahMinor: 15_000 },
-          { month: '2026-02', spentUahMinor: 7_000 },
+          { month: '2025-12', spentMinor: 15_000 },
+          { month: '2026-02', spentMinor: 7_000 },
         ]);
         expect((await repo.spendingByMonth()).map((m) => m.month)).toEqual([
           '2025-12',
@@ -349,10 +349,10 @@ export function transactionsRepositoryContract(
           query: 'warung',
         };
         await expect(repo.spendingByCategory(narrow)).resolves.toEqual([
-          { category: 'restaurants', spentUahMinor: 10_000, count: 1 },
+          { category: 'restaurants', spentMinor: 10_000, count: 1 },
         ]);
         await expect(repo.spendingByMonth(narrow)).resolves.toEqual([
-          { month: '2026-11', spentUahMinor: 10_000 },
+          { month: '2026-11', spentMinor: 10_000 },
         ]);
       });
 
@@ -365,7 +365,7 @@ export function transactionsRepositoryContract(
         });
         expect((await repo.search({ ...all, query: '%' })).total).toBe(1);
         await expect(repo.spendingByMonth({ query: '%' })).resolves.toEqual([
-          { month: '2026-11', spentUahMinor: 10_000 },
+          { month: '2026-11', spentMinor: 10_000 },
         ]);
         await expect(repo.spendingByMonth({ query: '_' })).resolves.toEqual([]);
       });
@@ -439,7 +439,7 @@ export function transactionsRepositoryContract(
           'Silpo',
         ]);
         await expect(repo.spendingByCategory()).resolves.toEqual([
-          { category: 'groceries', spentUahMinor: 10_000, count: 1 },
+          { category: 'groceries', spentMinor: 10_000, count: 1 },
         ]);
       });
 

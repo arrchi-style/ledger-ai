@@ -90,19 +90,16 @@ export class TransactionsService {
       this.repository.spendingByCategory(query),
       this.repository.spendingByMonth(query),
     ]);
-    const spent = new Map(spentByMonth.map((m) => [m.month, m.spentUahMinor]));
+    const spent = new Map(spentByMonth.map((m) => [m.month, m.spentMinor]));
     const byMonth = query.period
       ? monthsOf(query.period).map((month) => ({
           month,
-          spentUahMinor: spent.get(month) ?? 0,
+          spentMinor: spent.get(month) ?? 0,
         }))
       : spentByMonth;
     return {
       period: query.period ?? null,
-      totalSpentUahMinor: byCategory.reduce(
-        (sum, r) => sum + r.spentUahMinor,
-        0,
-      ),
+      totalSpentMinor: byCategory.reduce((sum, r) => sum + r.spentMinor, 0),
       byCategory,
       byMonth,
     };

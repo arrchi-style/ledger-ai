@@ -132,18 +132,16 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
     for (const t of this.expenses(q)) {
       const row = totals.get(t.category) ?? {
         category: t.category,
-        spentUahMinor: 0,
+        spentMinor: 0,
         count: 0,
       };
       totals.set(t.category, {
         ...row,
-        spentUahMinor: row.spentUahMinor - t.amountUahMinor,
+        spentMinor: row.spentMinor - t.amountUahMinor,
         count: row.count + 1,
       });
     }
-    return [...totals.values()].sort(
-      (a, b) => b.spentUahMinor - a.spentUahMinor,
-    );
+    return [...totals.values()].sort((a, b) => b.spentMinor - a.spentMinor);
   }
 
   async spendingByMonth(q: TransactionQuery): Promise<MonthSpent[]> {
@@ -153,7 +151,7 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
       totals.set(month, (totals.get(month) ?? 0) - t.amountUahMinor);
     }
     return [...totals]
-      .map(([month, spentUahMinor]) => ({ month, spentUahMinor }))
+      .map(([month, spentMinor]) => ({ month, spentMinor }))
       .sort((a, b) => (a.month < b.month ? -1 : 1));
   }
 

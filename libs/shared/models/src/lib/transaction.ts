@@ -104,21 +104,21 @@ export function isExpense(transaction: Transaction): boolean {
 export interface CategorySpent {
   readonly category: CategoryId;
   /** Positive kopecks. */
-  readonly spentUahMinor: number;
+  readonly spentMinor: number;
   readonly count: number;
 }
 
 export interface MonthSpent {
   readonly month: MonthKey;
   /** Positive kopecks; 0 for a month of the period with no spending. */
-  readonly spentUahMinor: number;
+  readonly spentMinor: number;
 }
 
 /** Real spending (money out, own transfers excluded) for a filter: GET /transactions/summary. */
 export interface SpendingSummary {
   /** Null = all time. */
   readonly period: Period | null;
-  readonly totalSpentUahMinor: number;
+  readonly totalSpentMinor: number;
   /** Biggest first. */
   readonly byCategory: readonly CategorySpent[];
   /** Every month of the period, oldest first; for all time, the months that have spending. */

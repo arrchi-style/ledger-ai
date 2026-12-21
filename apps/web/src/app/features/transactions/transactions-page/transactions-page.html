@@ -20,7 +20,7 @@
   @defer (on idle) {
   <la-spending-summary
     class="card"
-    [totalUahMinor]="store.totalSpentUahMinor()"
+    [totalMinor]="store.totalSpentMinor()"
     [byCategory]="store.byCategory()"
     [byMonth]="store.byMonth()"
     [activeCategory]="store.filter().category"

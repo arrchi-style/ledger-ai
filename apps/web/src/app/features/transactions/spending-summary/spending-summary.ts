@@ -17,7 +17,7 @@ import { intlLocale } from '../../../shared/intl-locale';
   imports: [MoneyPipe],
 })
 export class SpendingSummary {
-  readonly totalUahMinor = input.required<number>();
+  readonly totalMinor = input.required<number>();
   readonly byCategory = input.required<readonly CategorySpending[]>();
   /** Every month of the period, oldest first; a single month shows no breakdown. */
   readonly byMonth = input<readonly MonthSpent[]>([]);
@@ -35,12 +35,12 @@ export class SpendingSummary {
   /** Over the months of the period, empty ones included. */
   protected readonly averagePerMonth = computed(() => {
     const months = this.byMonth();
-    const sum = months.reduce((s, m) => s + m.spentUahMinor, 0);
+    const sum = months.reduce((s, m) => s + m.spentMinor, 0);
     return months.length ? Math.round(sum / months.length) : 0;
   });
   /** The longest bar is full width; never 0, so empty months divide safely. */
   protected readonly maxPerMonth = computed(() =>
-    Math.max(1, ...this.byMonth().map((m) => m.spentUahMinor)),
+    Math.max(1, ...this.byMonth().map((m) => m.spentMinor)),
   );
 
   private readonly monthFormat = new Intl.DateTimeFormat(intlLocale(), {

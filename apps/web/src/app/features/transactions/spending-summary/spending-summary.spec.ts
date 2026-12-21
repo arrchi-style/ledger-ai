@@ -8,10 +8,10 @@ describe('SpendingSummary category rows', () => {
   async function render(active: CategoryId | 'all') {
     emitted.length = 0;
     const fixture = TestBed.createComponent(SpendingSummary);
-    fixture.componentRef.setInput('totalUahMinor', 30000);
+    fixture.componentRef.setInput('totalMinor', 30000);
     fixture.componentRef.setInput('byCategory', [
-      { category: 'groceries', totalUahMinor: 20000, share: 2 / 3 },
-      { category: 'transport', totalUahMinor: 10000, share: 1 / 3 },
+      { category: 'groceries', totalMinor: 20000, share: 2 / 3 },
+      { category: 'transport', totalMinor: 10000, share: 1 / 3 },
     ]);
     fixture.componentRef.setInput('activeCategory', active);
     fixture.componentInstance.categoryToggle.subscribe((c) => emitted.push(c));

@@ -1,6 +1,6 @@
 <div class="total">
   <span class="label" i18n>Spent</span>
-  <strong>{{ totalUahMinor() | money }}</strong>
+  <strong>{{ totalMinor() | money }}</strong>
   <span class="hint" i18n>own transfers and income excluded</span>
 </div>
 
@@ -19,7 +19,7 @@
         >{{ categories[item.category].icon }} {{ categoryLabels[item.category]
         }}</span
       >
-      <span class="value">{{ item.totalUahMinor | money }}</span>
+      <span class="value">{{ item.totalMinor | money }}</span>
       <span class="bar" [style.width.%]="item.share * 100"></span>
     </button>
   </li>
@@ -38,10 +38,10 @@
     @for (m of byMonth(); track m.month) {
     <li>
       <span class="name">{{ monthLabel(m.month) }}</span>
-      <span class="value">{{ m.spentUahMinor | money }}</span>
+      <span class="value">{{ m.spentMinor | money }}</span>
       <span
         class="bar month-bar"
-        [style.width.%]="(m.spentUahMinor / maxPerMonth()) * 100"
+        [style.width.%]="(m.spentMinor / maxPerMonth()) * 100"
       ></span>
     </li>
     }

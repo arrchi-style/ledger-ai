@@ -59,8 +59,8 @@ class FakeRepository extends TransactionsRepository {
     this.summariesAsked.push(filter);
     return of({
       period: filter.period,
-      totalSpentUahMinor: 100,
-      byCategory: [{ category: 'groceries', spentUahMinor: 100, count: 1 }],
+      totalSpentMinor: 100,
+      byCategory: [{ category: 'groceries', spentMinor: 100, count: 1 }],
       byMonth: [],
     });
   }
@@ -327,7 +327,7 @@ describe('TransactionsStore loading', () => {
     expect(repository.summariesAsked).toHaveLength(1);
     expect(store.status()).toBe('loaded');
     expect(store.transactions().map((t) => t.id)).toEqual(['r0', 'r1']);
-    expect(store.totalSpentUahMinor()).toBe(100);
+    expect(store.totalSpentMinor()).toBe(100);
   });
 
   it('opens on all time when there is no data yet', () => {

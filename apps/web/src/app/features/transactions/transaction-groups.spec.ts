@@ -20,12 +20,12 @@ describe('transaction groups', () => {
   it('adds each category its share of the spending', () => {
     expect(
       withShares([
-        { category: 'transport', spentUahMinor: 30_000, count: 2 },
-        { category: 'groceries', spentUahMinor: 10_000, count: 1 },
+        { category: 'transport', spentMinor: 30_000, count: 2 },
+        { category: 'groceries', spentMinor: 10_000, count: 1 },
       ]),
     ).toEqual([
-      { category: 'transport', totalUahMinor: 30_000, share: 0.75 },
-      { category: 'groceries', totalUahMinor: 10_000, share: 0.25 },
+      { category: 'transport', totalMinor: 30_000, share: 0.75 },
+      { category: 'groceries', totalMinor: 10_000, share: 0.25 },
     ]);
     expect(withShares([])).toEqual([]);
   });

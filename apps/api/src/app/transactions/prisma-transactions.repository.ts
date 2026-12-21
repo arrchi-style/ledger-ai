@@ -229,7 +229,7 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
     });
     return groups.map((g) => ({
       category: g.category,
-      spentUahMinor: -(g._sum.amountUahMinor ?? 0),
+      spentMinor: -(g._sum.amountUahMinor ?? 0),
       count: g._count._all,
     }));
   }
@@ -246,7 +246,7 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
       ORDER BY 1`;
     return rows.map((r) => ({
       month: r.month as MonthKey,
-      spentUahMinor: -toSafeNumber(r.total),
+      spentMinor: -toSafeNumber(r.total),
     }));
   }
 

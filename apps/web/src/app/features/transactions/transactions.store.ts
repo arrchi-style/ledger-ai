@@ -107,7 +107,7 @@ export const TransactionsStore = signalStore(
   withComputed(({ transactions, total, summary, status }) => ({
     days: computed(() => groupByDay(transactions())),
     hasMore: computed(() => transactions().length < total()),
-    totalSpentUahMinor: computed(() => summary()?.totalSpentUahMinor ?? 0),
+    totalSpentMinor: computed(() => summary()?.totalSpentMinor ?? 0),
     byCategory: computed(() => withShares(summary()?.byCategory ?? [])),
     byMonth: computed(() => summary()?.byMonth ?? []),
     isLoading: computed(() => status() === 'loading'),

@@ -47,17 +47,17 @@ function summaryOf(rows: readonly Transaction[], params: URLSearchParams) {
   const categories = [...byCategory]
     .map(([category, c]) => ({
       category,
-      spentUahMinor: c.spent,
+      spentMinor: c.spent,
       count: c.count,
     }))
-    .sort((a, b) => b.spentUahMinor - a.spentUahMinor);
+    .sort((a, b) => b.spentMinor - a.spentMinor);
   return {
     period,
-    totalSpentUahMinor: categories.reduce((s, c) => s + c.spentUahMinor, 0),
+    totalSpentMinor: categories.reduce((s, c) => s + c.spentMinor, 0),
     byCategory: categories,
     byMonth: months.map((month) => ({
       month,
-      spentUahMinor: byMonth.get(month) ?? 0,
+      spentMinor: byMonth.get(month) ?? 0,
     })),
   };
 }
