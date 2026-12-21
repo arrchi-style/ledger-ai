@@ -23,9 +23,11 @@ test.describe('editing transactions', () => {
     await editor.getByLabel(/Apply to all 2 with this description/).check();
     await editor.getByRole('button', { name: 'Save' }).click();
 
-    await expect(page.getByRole('status')).toHaveText(
-      'Rule saved. Transactions updated: 2.',
-    );
+    await expect(
+      page
+        .getByRole('status')
+        .filter({ hasText: 'Rule saved. Transactions updated: 2.' }),
+    ).toBeVisible();
     await expect(uklon.first()).toContainText('Travel');
     await expect(editor).toHaveCount(0);
   });
