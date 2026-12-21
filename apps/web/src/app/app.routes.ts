@@ -8,14 +8,14 @@ export const appRoutes: Route[] = [
     title: $localize`Sign in · Ledger AI`,
     canActivate: [guestGuard],
     loadComponent: () =>
-      import('./features/login/login-page').then((m) => m.LoginPage),
+      import('./features/login/login-page/login-page').then((m) => m.LoginPage),
   },
   {
     // Back from GitHub or LinkedIn. No guard: it brings the token that signs in.
     path: 'login/callback',
     title: $localize`Sign in · Ledger AI`,
     loadComponent: () =>
-      import('./features/login/login-callback-page').then(
+      import('./features/login/login-callback-page/login-callback-page').then(
         (m) => m.LoginCallbackPage,
       ),
   },
@@ -24,14 +24,16 @@ export const appRoutes: Route[] = [
     title: $localize`Create an account · Ledger AI`,
     canActivate: [guestGuard],
     loadComponent: () =>
-      import('./features/login/register-page').then((m) => m.RegisterPage),
+      import('./features/login/register-page/register-page').then(
+        (m) => m.RegisterPage,
+      ),
   },
   {
     // No guard: the link from the mail works whether or not someone is signed in on this device.
     path: 'verify-email',
     title: $localize`Confirm your email · Ledger AI`,
     loadComponent: () =>
-      import('./features/login/verify-email-page').then(
+      import('./features/login/verify-email-page/verify-email-page').then(
         (m) => m.VerifyEmailPage,
       ),
   },
@@ -40,7 +42,7 @@ export const appRoutes: Route[] = [
     title: $localize`Transactions · Ledger AI`,
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./features/transactions/transactions-page').then(
+      import('./features/transactions/transactions-page/transactions-page').then(
         (m) => m.TransactionsPage,
       ),
   },
@@ -49,14 +51,16 @@ export const appRoutes: Route[] = [
     title: $localize`Import · Ledger AI`,
     canActivate: [authGuard, notDemoGuard],
     loadComponent: () =>
-      import('./features/import/import-page').then((m) => m.ImportPage),
+      import('./features/import/import-page/import-page').then(
+        (m) => m.ImportPage,
+      ),
   },
   {
     path: 'rules',
     title: $localize`Rules · Ledger AI`,
     canActivate: [authGuard, notDemoGuard],
     loadComponent: () =>
-      import('./features/rules/rules-page').then((m) => m.RulesPage),
+      import('./features/rules/rules-page/rules-page').then((m) => m.RulesPage),
   },
   { path: '**', redirectTo: 'transactions' },
 ];

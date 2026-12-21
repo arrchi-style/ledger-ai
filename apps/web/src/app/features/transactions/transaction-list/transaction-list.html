@@ -1,0 +1,75 @@
+@for (group of days(); track group.day) {
+<section>
+  <h3>{{ dayLabel(group.day) }}</h3>
+  <ul>
+    <!-- track by a stable id: re-fetched data keeps DOM nodes, sorting never mixes rows -->
+    @for (t of group.transactions; track t.id) {
+    <li
+      [class.transfer]="t.isTransfer"
+      [class.is-returned]="t.returned"
+      [class.income]="t.amountUahMinor > 0 && !t.isTransfer"
+    >
+      <span class="icon" aria-hidden="true"
+        >{{ categories[t.category].icon }}</span
+      >
+      <span class="main">
+        <span class="description">{{ t.description }}</span>
+        <span class="meta"
+          >{{ sourceLabels[t.source] }} · {{ categoryLabels[t.category] }} @if
+          (t.returned) { ·
+          <span
+            class="returned"
+            i18n-title
+            title="The payment came back: counted neither as spending nor as income"
+            i18n
+            >↩ returned</span
+          >
+          } @else if (t.isTransfer) { ·
+          <ng-container i18n>own transfer</ng-container>
+          }
+        </span>
+      </span>
+      <span class="amounts">
+        @if (t.amount.currency !== 'UAH') {
+        <!-- One currency for every row; the original charge is a tooltip on hover and on
+                   keyboard focus, tied to the amount by aria-describedby for screen readers. -->
+        <span
+          class="uah has-original"
+          tabindex="0"
+          [attr.aria-describedby]="'original-' + t.id"
+        >
+          {{ t.amountUahMinor | money }}
+        </span>
+        <span class="original" role="tooltip" [id]="'original-' + t.id">
+          {{ t.amount.amountMinor | money: t.amount.currency }}
+        </span>
+        } @else {
+        <span class="uah">{{ t.amountUahMinor | money }}</span>
+        }
+      </span>
+      @if (editable()) {
+      <button
+        type="button"
+        class="edit"
+        [attr.aria-expanded]="editingId() === t.id"
+        [attr.aria-label]="editLabel(t)"
+        (click)="toggle(t)"
+      >
+        ✎
+      </button>
+      } @if (editingId() === t.id) {
+      <la-transaction-editor
+        class="editor"
+        [transaction]="t"
+        [sameCount]="sameCount() ?? 1"
+        (saved)="close(); edited.emit($event)"
+        (cancelled)="close()"
+      />
+      }
+    </li>
+    }
+  </ul>
+</section>
+} @empty {
+<p class="empty" i18n>No transactions match the filter.</p>
+}

@@ -1,0 +1,45 @@
+<form
+  (submit)="$event.preventDefault(); submit()"
+  (keydown.escape)="cancelled.emit()"
+>
+  <label>
+    <span i18n>Category</span>
+    <select #categorySelect (change)="category.set($any($event.target).value)">
+      @for (id of categoryIds; track id) {
+      <option [value]="id" [selected]="id === category()">
+        {{ categories[id].icon }} {{ categoryLabels[id] }}
+      </option>
+      }
+    </select>
+  </label>
+
+  <label class="check">
+    <input
+      type="checkbox"
+      [checked]="isTransfer()"
+      (change)="isTransfer.set($any($event.target).checked)"
+    />
+    <span i18n>Own transfer — between my accounts, not spending</span>
+  </label>
+
+  <label class="check">
+    <input
+      type="checkbox"
+      [checked]="applyToAll()"
+      (change)="applyToAll.set($any($event.target).checked)"
+    />
+    @if (sameCount() > 1) {
+    <span i18n
+      >Apply to all {{ sameCount() }} with this description and to future
+      imports</span
+    >
+    } @else {
+    <span i18n>Apply to future imports with this description too</span>
+    }
+  </label>
+
+  <div class="actions">
+    <button type="submit" [disabled]="!changed()" i18n>Save</button>
+    <button type="button" (click)="cancelled.emit()" i18n>Cancel</button>
+  </div>
+</form>

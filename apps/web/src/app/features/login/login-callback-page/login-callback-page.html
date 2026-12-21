@@ -1,0 +1,9 @@
+<div class="auth-card">
+  <h1 i18n>Sign in</h1>
+  @if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+  <a class="secondary" routerLink="/login" i18n>Back to sign in</a>
+  } @else {
+  <p class="note" role="status" i18n>Signing in…</p>
+  }
+</div>

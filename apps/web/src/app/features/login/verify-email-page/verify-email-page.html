@@ -1,0 +1,10 @@
+<div class="auth-card">
+  <h1 i18n>Confirm your email</h1>
+  @if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+  <la-resend-verification />
+  <p class="note" i18n>Already confirmed? <a routerLink="/login">Sign in</a></p>
+  } @else {
+  <p class="note" role="status" i18n>Confirming…</p>
+  }
+</div>

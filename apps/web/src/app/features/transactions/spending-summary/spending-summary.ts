@@ -1,0 +1,58 @@
+import { Component, computed, input, output } from '@angular/core';
+import {
+  CATEGORIES,
+  CategoryId,
+  MonthKey,
+  MonthSpent,
+} from '@ledger-ai/shared/models';
+import { MoneyPipe } from '../../../shared/money.pipe';
+import { CategorySpending } from '../transactions.utils';
+import { CATEGORY_LABELS } from '../../../shared/labels';
+import { intlLocale } from '../../../shared/intl-locale';
+
+@Component({
+  selector: 'la-spending-summary',
+  templateUrl: './spending-summary.html',
+  styleUrl: './spending-summary.scss',
+  imports: [MoneyPipe],
+})
+export class SpendingSummary {
+  readonly totalUahMinor = input.required<number>();
+  readonly byCategory = input.required<readonly CategorySpending[]>();
+  /** Every month of the period, oldest first; a single month shows no breakdown. */
+  readonly byMonth = input<readonly MonthSpent[]>([]);
+  /** The category filter in force, so its row shows as pressed. */
+  readonly activeCategory = input<CategoryId | 'all'>('all');
+  /** The category to filter by, or 'all' when the active one is clicked again. */
+  readonly categoryToggle = output<CategoryId | 'all'>();
+
+  protected toggle(category: CategoryId): void {
+    this.categoryToggle.emit(
+      category === this.activeCategory() ? 'all' : category,
+    );
+  }
+
+  /** Over the months of the period, empty ones included. */
+  protected readonly averagePerMonth = computed(() => {
+    const months = this.byMonth();
+    const sum = months.reduce((s, m) => s + m.spentUahMinor, 0);
+    return months.length ? Math.round(sum / months.length) : 0;
+  });
+  /** The longest bar is full width; never 0, so empty months divide safely. */
+  protected readonly maxPerMonth = computed(() =>
+    Math.max(1, ...this.byMonth().map((m) => m.spentUahMinor)),
+  );
+
+  private readonly monthFormat = new Intl.DateTimeFormat(intlLocale(), {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
+  protected monthLabel(month: MonthKey): string {
+    return this.monthFormat.format(new Date(`${month}-01T00:00:00Z`));
+  }
+
+  protected readonly categories = CATEGORIES;
+  protected readonly categoryLabels = CATEGORY_LABELS;
+}

@@ -1,0 +1,80 @@
+:host {
+  display: grid;
+  gap: 1rem;
+}
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+/* no display here: child components set their own (grid) on :host */
+.card {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+.layout {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: 20rem 1fr;
+  }
+  la-spending-summary,
+  .layout > .skeleton {
+    position: sticky;
+    top: 1rem;
+  }
+}
+.skeleton {
+  min-height: 8rem;
+  background: linear-gradient(
+    90deg,
+    var(--surface),
+    var(--line),
+    var(--surface)
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.list {
+  display: grid;
+  gap: 0.5rem;
+}
+.refreshing {
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+.more {
+  font: inherit;
+  justify-self: center;
+  cursor: pointer;
+  padding: 0.5rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.status {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.error-text {
+  color: var(--negative);
+}
+.error {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  border-color: var(--negative);
+}

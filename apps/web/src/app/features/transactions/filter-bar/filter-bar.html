@@ -1,0 +1,114 @@
+<div class="row">
+  <label class="field">
+    <span i18n>Period</span>
+    <select (change)="choose(asMode($event))">
+      @for (m of periodModes; track m.id) {
+      <option [value]="m.id" [selected]="m.id === mode()">{{ m.label }}</option>
+      }
+    </select>
+  </label>
+
+  @switch (mode()) { @case ('month') {
+  <label class="field">
+    <span i18n="Field label: one month">Month</span>
+    <select (change)="emitPeriod(singleMonth(asMonth($event)))">
+      @for (month of months(); track month) {
+      <option [value]="month" [selected]="month === filter().period?.to">
+        {{ monthLabel(month) }}
+      </option>
+      }
+    </select>
+  </label>
+  } @case ('year') {
+  <label class="field">
+    <span i18n="Field label: one year">Year</span>
+    <select (change)="emitPeriod(yearPeriod(+asText($event)))">
+      @for (year of years(); track year) {
+      <option
+        [value]="year"
+        [selected]="year === filter().period?.to?.slice(0, 4)"
+      >
+        {{ year }}
+      </option>
+      }
+    </select>
+  </label>
+  } @case ('custom') {
+  <label class="field">
+    <span i18n="First month of a range">From</span>
+    <select (change)="setFrom(asMonth($event))">
+      @for (month of oldestFirst(); track month) {
+      <option [value]="month" [selected]="month === filter().period?.from">
+        {{ monthLabel(month) }}
+      </option>
+      }
+    </select>
+  </label>
+  <label class="field">
+    <span i18n="Last month of a range">To</span>
+    <select (change)="setTo(asMonth($event))">
+      @for (month of oldestFirst(); track month) {
+      <option
+        [value]="month"
+        [selected]="month === filter().period?.to"
+        [disabled]="month < (filter().period?.from ?? '')"
+      >
+        {{ monthLabel(month) }}
+      </option>
+      }
+    </select>
+  </label>
+  } }
+
+  <label class="field">
+    <span i18n>Category</span>
+    <select
+      [value]="filter().category"
+      (change)="filterChange.emit({ category: asCategory($event) })"
+    >
+      <option value="all" i18n>All categories</option>
+      @for (id of categoryIds; track id) {
+      <option [value]="id">
+        {{ categories[id].icon }} {{ categoryLabels[id] }}
+      </option>
+      }
+    </select>
+  </label>
+
+  <label class="field grow">
+    <span i18n>Search</span>
+    <input
+      type="search"
+      placeholder="Merchant or description"
+      i18n-placeholder
+      list="merchant-suggestions"
+      autocomplete="off"
+      [value]="filter().query"
+      (input)="filterChange.emit({ query: asText($event) })"
+    />
+    <datalist id="merchant-suggestions">
+      @for (name of suggestions(); track name) {
+      <option [value]="name"></option>
+      }
+    </datalist>
+  </label>
+</div>
+
+<div class="chips" role="group" aria-label="Sources" i18n-aria-label>
+  @for (id of sourceIds; track id) {
+  <button
+    type="button"
+    class="chip"
+    [class.active]="isSelected(id)"
+    [attr.aria-pressed]="isSelected(id)"
+    (click)="toggleSource(id)"
+  >
+    {{ sourceLabels[id] }}
+  </button>
+  } @if ( filter().sources.length || filter().category !== 'all' ||
+  filter().query ) {
+  <button type="button" class="chip reset" (click)="resetFilters.emit()" i18n>
+    Reset
+  </button>
+  }
+</div>

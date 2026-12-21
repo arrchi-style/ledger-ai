@@ -13,7 +13,7 @@
     <unit id="2611475427610660053">
       <notes>
         <note category="location">apps/web/src/app/app.html:7,8</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page.ts:15,17</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:1,3</note>
       </notes>
       <segment>
         <source>Transactions</source>
@@ -32,7 +32,7 @@
     <unit id="4645345687322304891">
       <notes>
         <note category="location">apps/web/src/app/app.html:11,12</note>
-        <note category="location">apps/web/src/app/features/rules/rules-page.ts:21,22</note>
+        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:1,2</note>
       </notes>
       <segment>
         <source>Rules</source>
@@ -41,7 +41,7 @@
     </unit>
     <unit id="3209433866980480523">
       <notes>
-        <note category="location">apps/web/src/app/app.html:14,15</note>
+        <note category="location">apps/web/src/app/app.html:18,19</note>
       </notes>
       <segment>
         <source> Sign out </source>
@@ -50,7 +50,7 @@
     </unit>
     <unit id="1179456935614420961">
       <notes>
-        <note category="location">apps/web/src/app/app.html:34,42</note>
+        <note category="location">apps/web/src/app/app.html:38,44</note>
       </notes>
       <segment>
         <source> Demo: sample data, read-only. <pc id="0" equivStart="START_TAG_BUTTON" equivEnd="CLOSE_TAG_BUTTON" type="other" dispStart="&lt;button type=&quot;button&quot; class=&quot;link&quot; (click)=&quot;auth.logout()&quot;&gt;" dispEnd="&lt;/button&gt;"> Sign in or create an account </pc> to import your own statements.
@@ -60,7 +60,7 @@
     </unit>
     <unit id="5272571172347309132">
       <notes>
-        <note category="location">apps/web/src/app/app.html:44,45</note>
+        <note category="location">apps/web/src/app/app.html:46,47</note>
       </notes>
       <segment>
         <source>A new version of Ledger AI is ready.</source>
@@ -69,7 +69,7 @@
     </unit>
     <unit id="6992582657488330431">
       <notes>
-        <note category="location">apps/web/src/app/app.html:46,47</note>
+        <note category="location">apps/web/src/app/app.html:48,49</note>
       </notes>
       <segment>
         <source> Reload </source>
@@ -79,6 +79,7 @@
     <unit id="2994205301435483330">
       <notes>
         <note category="location">apps/web/src/app/app.routes.ts:8</note>
+        <note category="location">apps/web/src/app/app.routes.ts:16</note>
       </notes>
       <segment>
         <source>Sign in · Ledger AI</source>
@@ -87,16 +88,25 @@
     </unit>
     <unit id="575757863859012706">
       <notes>
-        <note category="location">apps/web/src/app/app.routes.ts:15</note>
+        <note category="location">apps/web/src/app/app.routes.ts:24</note>
       </notes>
       <segment>
         <source>Create an account · Ledger AI</source>
         <target>Створення акаунта · Ledger AI</target>
       </segment>
     </unit>
+    <unit id="7992485296004220792">
+      <notes>
+        <note category="location">apps/web/src/app/app.routes.ts:34</note>
+      </notes>
+      <segment>
+        <source>Confirm your email · Ledger AI</source>
+        <target>Підтвердження email · Ledger AI</target>
+      </segment>
+    </unit>
     <unit id="2479033809078827588">
       <notes>
-        <note category="location">apps/web/src/app/app.routes.ts:22</note>
+        <note category="location">apps/web/src/app/app.routes.ts:42</note>
       </notes>
       <segment>
         <source>Transactions · Ledger AI</source>
@@ -105,7 +115,7 @@
     </unit>
     <unit id="1178708492362135612">
       <notes>
-        <note category="location">apps/web/src/app/app.routes.ts:31</note>
+        <note category="location">apps/web/src/app/app.routes.ts:51</note>
       </notes>
       <segment>
         <source>Import · Ledger AI</source>
@@ -114,7 +124,7 @@
     </unit>
     <unit id="9153936896475395853">
       <notes>
-        <note category="location">apps/web/src/app/app.routes.ts:38</note>
+        <note category="location">apps/web/src/app/app.routes.ts:60</note>
       </notes>
       <segment>
         <source>Rules · Ledger AI</source>
@@ -123,7 +133,7 @@
     </unit>
     <unit id="6966245984615994947">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:43</note>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:50</note>
       </notes>
       <segment>
         <source>No connection to the server. Check your internet and try again.</source>
@@ -132,8 +142,8 @@
     </unit>
     <unit id="3239589020047044075">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:45</note>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:35,36</note>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:52</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:5,8</note>
       </notes>
       <segment>
         <source>Your session has expired. Please sign in again.</source>
@@ -142,7 +152,7 @@
     </unit>
     <unit id="9105107101531551303">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:49</note>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:56</note>
       </notes>
       <segment>
         <source>You do not have access to this.</source>
@@ -151,7 +161,7 @@
     </unit>
     <unit id="4288887368676845936">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:50</note>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:57</note>
       </notes>
       <segment>
         <source>Not found.</source>
@@ -160,7 +170,7 @@
     </unit>
     <unit id="3388034117814017188">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:52</note>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:59</note>
       </notes>
       <segment>
         <source>The server is having trouble. Please try again later.</source>
@@ -169,9 +179,9 @@
     </unit>
     <unit id="460799937634193265">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:53</note>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:828</note>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:9</note>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:60</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:309</note>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:15</note>
       </notes>
       <segment>
         <source>Something went wrong.</source>
@@ -180,25 +190,26 @@
     </unit>
     <unit id="4183059364667983132">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:97,98</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:1,2</note>
       </notes>
       <segment>
         <source>Import statements</source>
         <target>Імпорт виписок</target>
       </segment>
     </unit>
-    <unit id="2639903601606042392">
+    <unit id="1004923335970475530">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:99,101</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:3,7</note>
       </notes>
       <segment>
-        <source> Files are read in memory on the server and never stored. The bank is recognized from each file. Rows that are already imported are skipped, so importing the same file twice is safe. </source>
+        <source> Files are read in memory on the server and never stored. The bank is recognized from each file. Rows that are already imported are skipped, so importing the same file twice is safe.
+</source>
         <target>Файли читаються в пам'яті сервера й ніде не зберігаються. Банк визначається з кожного файлу. Уже імпортовані рядки пропускаються, тож повторний імпорт того самого файлу безпечний.</target>
       </segment>
     </unit>
     <unit id="8820051099512992735">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:115,116</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:19,20</note>
       </notes>
       <segment>
         <source>Statements (CSV)</source>
@@ -207,7 +218,7 @@
     </unit>
     <unit id="6938970859917497985">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:125,128</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:29,32</note>
       </notes>
       <segment>
         <source>Pick or drop several files at once: Monobank, Wise (one file per currency), Binance. Up to <ph id="0" equiv="INTERPOLATION" disp="{{ maxFiles }}"/>.</source>
@@ -216,13 +227,13 @@
     </unit>
     <unit id="1235749258065938558">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:141,145</note>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:148,155</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:42,46</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:48,52</note>
       </notes>
       <segment>
         <source>Imported <ph id="0" equiv="ICU" disp="{s.inserted, plural, one {1 row} other {{{ s.inserted }} rows}
-              }" subFlows="3936497418027947776"/><ph id="1" equiv="ICU_1" disp="{s.files, plural, =1 {} other {&amp;ngsp;from {{ s.files }} files}
-              }" subFlows="4211225390480975547"/>.</source>
+      }" subFlows="3936497418027947776"/><ph id="1" equiv="ICU_1" disp="{s.files, plural, =1 {} other {&amp;ngsp;from {{ s.files }} files}
+      }" subFlows="4211225390480975547"/>.</source>
         <target>Імпортовано <ph id="0" equiv="ICU" disp="{s.inserted, plural, one {1 row} other {{{ s.inserted }} rows}
               }" subFlows="3936497418027947776"/><ph id="1" equiv="ICU_1" disp="{s.files, plural, =1 {} other {&amp;ngsp;from {{ s.files }} files}
               }" subFlows="4211225390480975547"/>.</target>
@@ -230,9 +241,8 @@
     </unit>
     <unit id="477599769357255449">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:141,142</note>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:158,159</note>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:259,261</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:42,43</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:54,55</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, one {1 row} other {<ph id="0" equiv="INTERPOLATION"/> rows}}</source>
@@ -241,37 +251,33 @@
     </unit>
     <unit id="3546059307789208637">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:142,143</note>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:152,153</note>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:164,165</note>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:411,413</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:43,44</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:49,50</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:56,57</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, =1 {} other {from <ph id="0" equiv="INTERPOLATION"/> files}}</source>
         <target>{VAR_PLURAL, plural, =1 {} one {з <ph id="0" equiv="INTERPOLATION"/> файлу} other {з <ph id="0" equiv="INTERPOLATION"/> файлів}}</target>
       </segment>
     </unit>
-    <unit id="2724783851013931597">
+    <unit id="6029868940104408557">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:148,150</note>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:160,162</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:48,49</note>
       </notes>
       <segment>
-        <source>{VAR_PLURAL, plural, one {1 P2P order} other {<ph id="0" equiv="INTERPOLATION"/> P2P orders}}</source>
+        <source>{VAR_PLURAL, plural, one {1 P2P order} other {<ph id="0" equiv="INTERPOLATION"/> P2P
+      orders}}</source>
         <target>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> P2P-ордер} few {<ph id="0" equiv="INTERPOLATION"/> P2P-ордери} many {<ph id="0" equiv="INTERPOLATION"/> P2P-ордерів} other {<ph id="0" equiv="INTERPOLATION"/> P2P-ордера}}</target>
       </segment>
     </unit>
     <unit id="3581750770125357177">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:158,167</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:54,60</note>
       </notes>
       <segment>
-        <source>Imported <ph id="0" equiv="ICU" disp="{s.inserted, plural, one {1 row} other {{{ s.inserted }} rows}}" subFlows="3936497418027947776"/> and <ph id="1" equiv="ICU_1" disp="{s.orders, plural,
-                one {1 P2P order}
-                other {{{ s.orders }} P2P orders}
-
-              }" subFlows="1882066096054581984"/><ph id="2" equiv="ICU_2" disp="{s.files, plural, =1 {} other {&amp;ngsp;from {{ s.files }} files}
-              }" subFlows="4211225390480975547"/>.</source>
+        <source>Imported <ph id="0" equiv="ICU" disp="{s.inserted, plural, one {1 row} other {{{ s.inserted }} rows}}" subFlows="3936497418027947776"/> and <ph id="1" equiv="ICU_1" disp="{s.orders, plural, one {1 P2P order} other {{{ s.orders }} P2P orders}
+      }" subFlows="1882066096054581984"/><ph id="2" equiv="ICU_2" disp="{s.files, plural, =1 {} other {&amp;ngsp;from {{ s.files }} files}
+      }" subFlows="4211225390480975547"/>.</source>
         <target>Імпортовано <ph id="0" equiv="ICU" disp="{s.inserted, plural, one {1 row} other {{{ s.inserted }} rows}}" subFlows="3936497418027947776"/> і <ph id="1" equiv="ICU_1" disp="{s.orders, plural,
                 one {1 P2P order}
                 other {{{ s.orders }} P2P orders}
@@ -280,9 +286,18 @@
               }" subFlows="4211225390480975547"/>.</target>
       </segment>
     </unit>
+    <unit id="2724783851013931597">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:55,56</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {1 P2P order} other {<ph id="0" equiv="INTERPOLATION"/> P2P orders}}</source>
+        <target>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> P2P-ордер} few {<ph id="0" equiv="INTERPOLATION"/> P2P-ордери} many {<ph id="0" equiv="INTERPOLATION"/> P2P-ордерів} other {<ph id="0" equiv="INTERPOLATION"/> P2P-ордера}}</target>
+      </segment>
+    </unit>
     <unit id="2251623076486860302">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:170,172</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:62,63</note>
       </notes>
       <segment>
         <source>Already imported, skipped: <ph id="0" equiv="INTERPOLATION" disp="{{ s.duplicates }}"/>.</source>
@@ -291,14 +306,11 @@
     </unit>
     <unit id="5577911267970513809">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:174,181</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:65,69</note>
       </notes>
       <segment>
-        <source> <ph id="0" equiv="ICU" disp="{s.linked, plural,
-              one {Matched 1 P2P trade with its payment}
-              other {Matched {{ s.linked }} P2P trades with their payments}
-
-            }" subFlows="3847101407814564402"/>: no longer counted as income or spending. </source>
+        <source> <ph id="0" equiv="ICU" disp="{s.linked, plural, one {Matched 1 P2P trade with its payment} other {Matched
+    {{ s.linked }} P2P trades with their payments} }" subFlows="9082290036482457353"/>: no longer counted as income or spending. </source>
         <target><ph id="0" equiv="ICU" disp="{s.linked, plural,
               one {Matched 1 P2P trade with its payment}
               other {Matched {{ s.linked }} P2P trades with their payments}
@@ -306,49 +318,46 @@
             }" subFlows="3847101407814564402"/>: більше не рахуються як дохід чи витрати.</target>
       </segment>
     </unit>
-    <unit id="1820115147645144763">
+    <unit id="239598918300287514">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:174,176</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:65,66</note>
       </notes>
       <segment>
-        <source>{VAR_PLURAL, plural, one {Matched 1 P2P trade with its payment} other {Matched <ph id="0" equiv="INTERPOLATION"/> P2P trades with their payments}}</source>
+        <source>{VAR_PLURAL, plural, one {Matched 1 P2P trade with its payment} other {Matched
+    <ph id="0" equiv="INTERPOLATION"/> P2P trades with their payments}}</source>
         <target>{VAR_PLURAL, plural, one {Зіставлено <ph id="0" equiv="INTERPOLATION"/> P2P-угоду з оплатою} few {Зіставлено <ph id="0" equiv="INTERPOLATION"/> P2P-угоди з оплатами} many {Зіставлено <ph id="0" equiv="INTERPOLATION"/> P2P-угод з оплатами} other {Зіставлено <ph id="0" equiv="INTERPOLATION"/> P2P-угоди з оплатами}}</target>
       </segment>
     </unit>
     <unit id="840398629812689613">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:183,189</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:71,75</note>
       </notes>
       <segment>
-        <source> <ph id="0" equiv="ICU" disp="{s.transfers, plural,
-              one {Found 1 transfer}
-              other {Found {{ s.transfers }} transfers}
-            }" subFlows="7450703267654824662"/> between your own cards: marked as own transfers, not counted as spending or income. </source>
+        <source> <ph id="0" equiv="ICU" disp="{s.transfers, plural, one {Found 1 transfer} other {Found {{ s.transfers }}
+    transfers} }" subFlows="8473528638434789866"/> between your own cards: marked as own transfers, not counted as spending or income. </source>
         <target><ph id="0" equiv="ICU" disp="{s.transfers, plural,
               one {Found 1 transfer}
               other {Found {{ s.transfers }} transfers}
             }" subFlows="7450703267654824662"/> між вашими картками: позначено як власні перекази, не рахуються як витрати чи дохід.</target>
       </segment>
     </unit>
-    <unit id="305934081991001907">
+    <unit id="883024834723210541">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:183,185</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:71,72</note>
       </notes>
       <segment>
-        <source>{VAR_PLURAL, plural, one {Found 1 transfer} other {Found <ph id="0" equiv="INTERPOLATION"/> transfers}}</source>
+        <source>{VAR_PLURAL, plural, one {Found 1 transfer} other {Found <ph id="0" equiv="INTERPOLATION"/>
+    transfers}}</source>
         <target>{VAR_PLURAL, plural, one {Знайдено <ph id="0" equiv="INTERPOLATION"/> переказ} few {Знайдено <ph id="0" equiv="INTERPOLATION"/> перекази} many {Знайдено <ph id="0" equiv="INTERPOLATION"/> переказів} other {Знайдено <ph id="0" equiv="INTERPOLATION"/> переказу}}</target>
       </segment>
     </unit>
     <unit id="559436621770285565">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:193,200</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:77,81</note>
       </notes>
       <segment>
-        <source> <ph id="0" equiv="ICU" disp="{s.failed, plural,
-              one {1 file failed}
-              other {{{ s.failed }} files failed}
-
-            }" subFlows="7314116759092509517"/>: see below, then try again. </source>
+        <source> <ph id="0" equiv="ICU" disp="{s.failed, plural, one {1 file failed} other {{{ s.failed }} files failed}
+    }" subFlows="7314116759092509517"/>: see below, then try again. </source>
         <target><ph id="0" equiv="ICU" disp="{s.failed, plural,
               one {1 file failed}
               other {{{ s.failed }} files failed}
@@ -358,7 +367,7 @@
     </unit>
     <unit id="3782753868150894126">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:193,195</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:77,78</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, one {1 file failed} other {<ph id="0" equiv="INTERPOLATION"/> files failed}}</source>
@@ -367,7 +376,7 @@
     </unit>
     <unit id="8099505291331410299">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:201,202</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:82,83</note>
       </notes>
       <segment>
         <source>View transactions</source>
@@ -376,7 +385,7 @@
     </unit>
     <unit id="6131208566724563584">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:203</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:84,85</note>
       </notes>
       <segment>
         <source> Import more files </source>
@@ -385,7 +394,7 @@
     </unit>
     <unit id="8212177249756365917">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:229</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:108,109</note>
       </notes>
       <segment>
         <source> Remove </source>
@@ -394,7 +403,7 @@
     </unit>
     <unit id="2525769111231094291">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:235,236</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:114,115</note>
       </notes>
       <segment>
         <source>Reading…</source>
@@ -403,55 +412,63 @@
     </unit>
     <unit id="1506945197392896757">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:243,246</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:119,122</note>
       </notes>
       <segment>
-        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">New: <ph id="1" equiv="INTERPOLATION" disp="{{ p.newCount }}"/></pc> · already imported: <ph id="2" equiv="INTERPOLATION_1" disp="{{ p.duplicateCount }}"/> · errors: <ph id="3" equiv="INTERPOLATION_2" disp="{{ p.errors.length }}"/> </source>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">New: <ph id="1" equiv="INTERPOLATION" disp="{{ p.newCount }}"/></pc> · already imported: <ph id="2" equiv="INTERPOLATION_1" disp="{{
+      p.duplicateCount }}"/> · errors: <ph id="3" equiv="INTERPOLATION_2" disp="{{ p.errors.length }}"/> </source>
         <target><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Нових: <ph id="1" equiv="INTERPOLATION" disp="{{ p.newCount }}"/></pc> · уже імпортовано: <ph id="2" equiv="INTERPOLATION_1" disp="{{ p.duplicateCount }}"/> · помилок: <ph id="3" equiv="INTERPOLATION_2" disp="{{ p.errors.length }}"/></target>
       </segment>
     </unit>
     <unit id="5468062085744410185">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:251,255</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:126,129</note>
       </notes>
       <segment>
-        <source>✓ Saved <ph id="0" equiv="ICU" disp="{r.inserted, plural,
-                        one {1 order}
-                        other {{{ r.inserted }} orders}
-                      }" subFlows="6111174773892862645"/></source>
+        <source>✓ Saved <ph id="0" equiv="ICU" disp="{r.inserted, plural, one {1 order} other {{{ r.inserted }}
+        orders} }" subFlows="1856086452143521350"/></source>
         <target>✓ Збережено <ph id="0" equiv="ICU" disp="{r.inserted, plural,
                         one {1 order}
                         other {{{ r.inserted }} orders}
                       }" subFlows="6111174773892862645"/></target>
       </segment>
     </unit>
-    <unit id="1917297461636074944">
+    <unit id="7802140094618908323">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:251,253</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:126,127</note>
       </notes>
       <segment>
-        <source>{VAR_PLURAL, plural, one {1 order} other {<ph id="0" equiv="INTERPOLATION"/> orders}}</source>
+        <source>{VAR_PLURAL, plural, one {1 order} other {<ph id="0" equiv="INTERPOLATION"/>
+        orders}}</source>
         <target>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> ордер} few {<ph id="0" equiv="INTERPOLATION"/> ордери} many {<ph id="0" equiv="INTERPOLATION"/> ордерів} other {<ph id="0" equiv="INTERPOLATION"/> ордера}}</target>
       </segment>
     </unit>
     <unit id="2115936285586208207">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:258,263</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:131,134</note>
       </notes>
       <segment>
-        <source>✓ Imported <ph id="0" equiv="ICU" disp="{r.inserted, plural,
-                        one {1 row}
-                        other {{{ r.inserted }} rows}
-                      }" subFlows="3936497418027947776"/></source>
+        <source>✓ Imported <ph id="0" equiv="ICU" disp="{r.inserted, plural, one {1 row} other {{{ r.inserted }}
+        rows} }" subFlows="6533004032580152833"/></source>
         <target>✓ Імпортовано <ph id="0" equiv="ICU" disp="{r.inserted, plural,
                         one {1 row}
                         other {{{ r.inserted }} rows}
                       }" subFlows="3936497418027947776"/></target>
       </segment>
     </unit>
+    <unit id="1054506234339052216">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:131,132</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {1 row} other {<ph id="0" equiv="INTERPOLATION"/>
+        rows}}</source>
+        <target>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> рядок} few {<ph id="0" equiv="INTERPOLATION"/> рядки} many {<ph id="0" equiv="INTERPOLATION"/> рядків} other {<ph id="0" equiv="INTERPOLATION"/> рядка}}</target>
+      </segment>
+    </unit>
     <unit id="5100980345697760888">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:267,269</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:136,137</note>
       </notes>
       <segment>
         <source>· already there, skipped: <ph id="0" equiv="INTERPOLATION" disp="{{ r.duplicates }}"/></source>
@@ -460,7 +477,7 @@
     </unit>
     <unit id="6590667596375301707">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:273,274</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:139,140</note>
       </notes>
       <segment>
         <source>· P2P trades matched: <ph id="0" equiv="INTERPOLATION" disp="{{ r.linked }}"/></source>
@@ -469,7 +486,7 @@
     </unit>
     <unit id="8002349442713295173">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:278,279</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:141,142</note>
       </notes>
       <segment>
         <source>· own transfers found: <ph id="0" equiv="INTERPOLATION" disp="{{ r.transfers }}"/></source>
@@ -478,7 +495,7 @@
     </unit>
     <unit id="6145917267987421402">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:289,290</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:148,149</note>
       </notes>
       <segment>
         <source>Statement time zone</source>
@@ -487,7 +504,7 @@
     </unit>
     <unit id="712360888604855507">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:305,306</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:164,165</note>
       </notes>
       <segment>
         <source>The file says only the local time. Usually the zone of the device it was exported on; changing it reads the file again.</source>
@@ -496,7 +513,7 @@
     </unit>
     <unit id="7440347382465295082">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:315,316</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:171,173</note>
       </notes>
       <segment>
         <source>Line <ph id="0" equiv="INTERPOLATION" disp="{{ e.line }}"/>: <ph id="1" equiv="INTERPOLATION_1" disp="{{ e.reason }}"/></source>
@@ -505,31 +522,30 @@
     </unit>
     <unit id="8856905278208146821">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:323,327</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:177,180</note>
       </notes>
       <segment>
-        <source> <ph id="0" equiv="ICU" disp="{p.rows.length, plural,
-                      one {Show 1 row}
-                      other {Show {{ p.rows.length }} rows}
-                    }" subFlows="8566267425014133996"/> </source>
+        <source> <ph id="0" equiv="ICU" disp="{p.rows.length, plural, one {Show 1 row} other {Show {{ p.rows.length }}
+        rows} }" subFlows="7703953689232376551"/> </source>
         <target><ph id="0" equiv="ICU" disp="{p.rows.length, plural,
                       one {Show 1 row}
                       other {Show {{ p.rows.length }} rows}
                     }" subFlows="8566267425014133996"/></target>
       </segment>
     </unit>
-    <unit id="1000875404373469276">
+    <unit id="8597309090749881095">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:323,325</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:177,179</note>
       </notes>
       <segment>
-        <source>{VAR_PLURAL, plural, one {Show 1 row} other {Show <ph id="0" equiv="INTERPOLATION"/> rows}}</source>
+        <source>{VAR_PLURAL, plural, one {Show 1 row} other {Show <ph id="0" equiv="INTERPOLATION"/>
+        rows}}</source>
         <target>{VAR_PLURAL, plural, one {Показати <ph id="0" equiv="INTERPOLATION"/> рядок} few {Показати <ph id="0" equiv="INTERPOLATION"/> рядки} many {Показати <ph id="0" equiv="INTERPOLATION"/> рядків} other {Показати <ph id="0" equiv="INTERPOLATION"/> рядка}}</target>
       </segment>
     </unit>
     <unit id="3973931101896534797">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:332,333</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:184,185</note>
       </notes>
       <segment>
         <source>Date</source>
@@ -538,7 +554,7 @@
     </unit>
     <unit id="4902817035128594900">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:333,334</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:185,186</note>
       </notes>
       <segment>
         <source>Description</source>
@@ -547,9 +563,9 @@
     </unit>
     <unit id="1806667489382256324">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:334,335</note>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:130,131</note>
-        <note category="location">apps/web/src/app/features/transactions/transaction-editor.ts:35,36</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:186,187</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:64,65</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:6,7</note>
       </notes>
       <segment>
         <source>Category</source>
@@ -558,7 +574,7 @@
     </unit>
     <unit id="6533918067030990396">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:335,336</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:187,188</note>
       </notes>
       <segment>
         <source>Amount</source>
@@ -567,18 +583,28 @@
     </unit>
     <unit id="1642380279430963253">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:345,346</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:196,197</note>
       </notes>
       <segment>
         <source>already imported</source>
         <target>уже імпортовано</target>
       </segment>
     </unit>
+    <unit id="7004284841081398628">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:198,199</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.html:25,26</note>
+      </notes>
+      <segment>
+        <source>↩ returned</source>
+        <target>↩ повернено</target>
+      </segment>
+    </unit>
     <unit id="6933639870087123676">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:348,349</note>
-        <note category="location">apps/web/src/app/features/rules/rules-page.ts:166</note>
-        <note category="location">apps/web/src/app/features/transactions/transaction-list.ts:40</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:200,201</note>
+        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.ts:64</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.html:28</note>
       </notes>
       <segment>
         <source>own transfer</source>
@@ -587,25 +613,26 @@
     </unit>
     <unit id="3522005555380266524">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:358,359</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:209,210</note>
       </notes>
       <segment>
         <source>No payment found yet: import the statement it was paid from or into.</source>
         <target>Оплату ще не знайдено: імпортуйте виписку рахунку, з якого або на який платили.</target>
       </segment>
     </unit>
-    <unit id="5018127444508394939">
+    <unit id="8216698182739976752">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:390,391</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:240,244</note>
       </notes>
       <segment>
-        <source> The same operation in two files (one Wise statement exported twice, a conversion seen from both currencies) is imported once. </source>
+        <source> The same operation in two files (one Wise statement exported twice, a conversion seen from both currencies) is imported once.
+</source>
         <target>Та сама операція у двох файлах (одна виписка Wise, вивантажена двічі, або конвертація, видна з обох валют) імпортується один раз.</target>
       </segment>
     </unit>
     <unit id="4046367523862390009">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:402</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:252</note>
       </notes>
       <segment>
         <source>Importing…</source>
@@ -614,17 +641,12 @@
     </unit>
     <unit id="4645101101340830743">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:407,416</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:255,260</note>
       </notes>
       <segment>
-        <source>Import <ph id="0" equiv="ICU" disp="{counts.rows, plural,
-                one {1 new row}
-                other {{{ counts.rows }} new rows}
-
-              }" subFlows="8804913186466778362"/><ph id="1" equiv="ICU_1" disp="{counts.files, plural,
-                =1 {}
-                other {&amp;ngsp;from {{ counts.files }} files}
-              }" subFlows="4211225390480975547"/></source>
+        <source>Import <ph id="0" equiv="ICU" disp="{counts.rows, plural, one {1 new row} other {{{ counts.rows }} new
+      rows} }" subFlows="7843923182829794331"/><ph id="1" equiv="ICU_1" disp="{counts.files, plural, =1 {} other {&amp;ngsp;from {{ counts.files }}
+      files} }" subFlows="5255919876759517304"/></source>
         <target>Імпортувати <ph id="0" equiv="ICU" disp="{counts.rows, plural,
                 one {1 new row}
                 other {{{ counts.rows }} new rows}
@@ -635,18 +657,29 @@
               }" subFlows="4211225390480975547"/></target>
       </segment>
     </unit>
-    <unit id="7933543328860770750">
+    <unit id="5621181376443752423">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:407,409</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:255,256</note>
       </notes>
       <segment>
-        <source>{VAR_PLURAL, plural, one {1 new row} other {<ph id="0" equiv="INTERPOLATION"/> new rows}}</source>
+        <source>{VAR_PLURAL, plural, one {1 new row} other {<ph id="0" equiv="INTERPOLATION"/> new
+      rows}}</source>
         <target>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> новий рядок} few {<ph id="0" equiv="INTERPOLATION"/> нові рядки} many {<ph id="0" equiv="INTERPOLATION"/> нових рядків} other {<ph id="0" equiv="INTERPOLATION"/> нового рядка}}</target>
+      </segment>
+    </unit>
+    <unit id="4664367279417688750">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:256,257</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {} other {from <ph id="0" equiv="INTERPOLATION"/>
+      files}}</source>
+        <target>{VAR_PLURAL, plural, =1 {} one {з <ph id="0" equiv="INTERPOLATION"/> файлу} other {з <ph id="0" equiv="INTERPOLATION"/> файлів}}</target>
       </segment>
     </unit>
     <unit id="8700121026680200191">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:425</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:268</note>
       </notes>
       <segment>
         <source>Clear</source>
@@ -655,8 +688,8 @@
     </unit>
     <unit id="2159130950882492111">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:427</note>
-        <note category="location">apps/web/src/app/features/transactions/transaction-editor.ts:75,76</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:270</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:43,44</note>
       </notes>
       <segment>
         <source>Cancel</source>
@@ -665,7 +698,7 @@
     </unit>
     <unit id="3887890920756715817">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:679</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:160</note>
       </notes>
       <segment>
         <source>Up to <ph id="0" equiv="max" disp="MAX_IMPORT_FILES"/> files at once. Files left out: <ph id="1" equiv="count" disp="fresh.length - Math.max(room, 0)"/>.</source>
@@ -674,7 +707,7 @@
     </unit>
     <unit id="2657198585600435325">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:690</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:171</note>
       </notes>
       <segment>
         <source>The file is larger than 2 MB. Is it really a statement?</source>
@@ -683,16 +716,44 @@
     </unit>
     <unit id="4263022775042874305">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page.ts:782</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:263</note>
       </notes>
       <segment>
         <source>Remove <ph id="0" equiv="fileName" disp="name"/></source>
         <target>Прибрати <ph id="0" equiv="fileName" disp="name"/></target>
       </segment>
     </unit>
-    <unit id="5680798519867533405">
+    <unit id="6498794563087949956">
       <notes>
         <note category="location">apps/web/src/app/features/login/auth-error.ts:6</note>
+      </notes>
+      <segment>
+        <source>Confirm your email first: open the link we sent you.</source>
+        <target>Спершу підтвердіть email: відкрийте посилання з нашого листа.</target>
+      </segment>
+    </unit>
+    <unit id="807477603190281248">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:8</note>
+        <note category="location">apps/web/src/app/features/login/verify-email-page/verify-email-page.ts:35</note>
+      </notes>
+      <segment>
+        <source>This confirmation link is invalid or has expired. Ask for a new one below.</source>
+        <target>Це посилання для підтвердження недійсне або застаріло. Попросіть нове нижче.</target>
+      </segment>
+    </unit>
+    <unit id="3961108660426523130">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:10</note>
+      </notes>
+      <segment>
+        <source>Could not send the email. Please try again in a few minutes.</source>
+        <target>Не вдалося надіслати лист. Спробуйте ще раз за кілька хвилин.</target>
+      </segment>
+    </unit>
+    <unit id="5680798519867533405">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:12</note>
       </notes>
       <segment>
         <source>Wrong email or password.</source>
@@ -701,7 +762,7 @@
     </unit>
     <unit id="3880340964860451337">
       <notes>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:8</note>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:14</note>
       </notes>
       <segment>
         <source>Too many attempts. Wait a minute and try again.</source>
@@ -710,17 +771,82 @@
     </unit>
     <unit id="5207635742003539443">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:32,34</note>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:83</note>
+        <note category="location">apps/web/src/app/features/login/login-callback-page/login-callback-page.html:2,3</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:2,4</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:52</note>
       </notes>
       <segment>
         <source>Sign in</source>
         <target>Увійти</target>
       </segment>
     </unit>
+    <unit id="4939428286618017421">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page/login-callback-page.html:5,6</note>
+      </notes>
+      <segment>
+        <source>Back to sign in</source>
+        <target>Повернутися до входу</target>
+      </segment>
+    </unit>
+    <unit id="1041104936823929398">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page/login-callback-page.html:7,9</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:50</note>
+      </notes>
+      <segment>
+        <source>Signing in…</source>
+        <target>Входжу…</target>
+      </segment>
+    </unit>
+    <unit id="2319099628339158211">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page/login-callback-page.ts:10</note>
+      </notes>
+      <segment>
+        <source>Sign-in was cancelled.</source>
+        <target>Вхід скасовано.</target>
+      </segment>
+    </unit>
+    <unit id="5787939306500145100">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page/login-callback-page.ts:12</note>
+      </notes>
+      <segment>
+        <source>The sign-in took too long or was started in another tab. Please try again.</source>
+        <target>Вхід тривав задовго або його почали в іншій вкладці. Спробуйте ще раз.</target>
+      </segment>
+    </unit>
+    <unit id="8226373099661202063">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page/login-callback-page.ts:14</note>
+      </notes>
+      <segment>
+        <source>Your email is not verified with this provider. Verify it there, or sign up with email.</source>
+        <target>Ваш email не підтверджений у цього провайдера. Підтвердьте його там або зареєструйтеся через email.</target>
+      </segment>
+    </unit>
+    <unit id="7670747608742526629">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page/login-callback-page.ts:16</note>
+      </notes>
+      <segment>
+        <source>This account cannot sign in this way, or sign-up is closed for now.</source>
+        <target>Цей акаунт не може входити так, або реєстрацію тимчасово закрито.</target>
+      </segment>
+    </unit>
+    <unit id="8979260775372577057">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-callback-page/login-callback-page.ts:18</note>
+      </notes>
+      <segment>
+        <source>The sign-in did not work. Please try again.</source>
+        <target>Не вдалося увійти. Спробуйте ще раз.</target>
+      </segment>
+    </unit>
     <unit id="3077929230382340144">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:45,46</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:15,16</note>
       </notes>
       <segment>
         <source> Try the demo </source>
@@ -729,7 +855,7 @@
     </unit>
     <unit id="5105758211663462814">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:47,49</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:17,19</note>
       </notes>
       <segment>
         <source>Sample data, read-only. No account needed.</source>
@@ -738,7 +864,7 @@
     </unit>
     <unit id="6627551976444260400">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:51</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:21</note>
       </notes>
       <segment>
         <source>or</source>
@@ -747,7 +873,7 @@
     </unit>
     <unit id="4164393095721346125">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:58,60</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:25,27</note>
       </notes>
       <segment>
         <source>or with email</source>
@@ -756,8 +882,9 @@
     </unit>
     <unit id="4768749765465246664">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:62,63</note>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:43,44</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:29,30</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:14,15</note>
+        <note category="location">apps/web/src/app/features/login/resend-verification/resend-verification.html:3,4</note>
       </notes>
       <segment>
         <source>Email</source>
@@ -766,43 +893,79 @@
     </unit>
     <unit id="1431416938026210429">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:67,68</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:34,35</note>
       </notes>
       <segment>
         <source>Password</source>
         <target>Пароль</target>
       </segment>
     </unit>
-    <unit id="1041104936823929398">
+    <unit id="6021323126756650010">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:81</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:58,60</note>
       </notes>
       <segment>
-        <source>Signing in…</source>
-        <target>Входжу…</target>
-      </segment>
-    </unit>
-    <unit id="1881965531372592407">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:90,92</note>
-      </notes>
-      <segment>
-        <source> No account? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/register&quot;&gt;" dispEnd="&lt;/a&gt;">Create one</pc></source>
+        <source>No account? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/register&quot;&gt;" dispEnd="&lt;/a&gt;">Create one</pc></source>
         <target>Немає акаунта? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/register&quot;&gt;" dispEnd="&lt;/a&gt;">Створити</pc></target>
       </segment>
     </unit>
     <unit id="187562900679258892">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:121</note>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.ts:65</note>
       </notes>
       <segment>
         <source>Enter your email and password.</source>
         <target>Введіть email і пароль.</target>
       </segment>
     </unit>
+    <unit id="3655082891939518750">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/provider-link/provider-link.html:21</note>
+      </notes>
+      <segment>
+        <source>Continue with Google</source>
+        <target>Продовжити з Google</target>
+      </segment>
+    </unit>
+    <unit id="205893145549690950">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/provider-link/provider-link.html:29</note>
+      </notes>
+      <segment>
+        <source>Continue with GitHub</source>
+        <target>Продовжити з GitHub</target>
+      </segment>
+    </unit>
+    <unit id="1028776959024389098">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/provider-link/provider-link.html:37</note>
+      </notes>
+      <segment>
+        <source>Continue with LinkedIn</source>
+        <target>Продовжити з LinkedIn</target>
+      </segment>
+    </unit>
+    <unit id="608914549508618385">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:3,4</note>
+      </notes>
+      <segment>
+        <source>Check your email</source>
+        <target>Перевірте пошту</target>
+      </segment>
+    </unit>
+    <unit id="2917815362700057400">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:5,8</note>
+      </notes>
+      <segment>
+        <source> We sent a confirmation link to <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ email }}"/></pc>. Open it to finish creating your account. The link works for 24 hours. </source>
+        <target>Ми надіслали посилання для підтвердження на <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ email }}"/></pc>. Відкрийте його, щоб завершити створення акаунта. Посилання дійсне 24 години.</target>
+      </segment>
+    </unit>
     <unit id="2308975396733519902">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:36,37</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:10,12</note>
       </notes>
       <segment>
         <source>Create an account</source>
@@ -811,7 +974,7 @@
     </unit>
     <unit id="5527092667003634722">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:48,49</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:19,20</note>
       </notes>
       <segment>
         <source>Password (at least <ph id="0" equiv="INTERPOLATION" disp="{{ minLength }}"/> characters)</source>
@@ -820,7 +983,7 @@
     </unit>
     <unit id="5373727393387841282">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:57,58</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:28,29</note>
       </notes>
       <segment>
         <source>Repeat password</source>
@@ -829,7 +992,7 @@
     </unit>
     <unit id="5554949022015540852">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:71</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:42</note>
       </notes>
       <segment>
         <source>Creating…</source>
@@ -838,25 +1001,26 @@
     </unit>
     <unit id="5907476126990913307">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:73</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:44</note>
       </notes>
       <segment>
         <source>Create account</source>
         <target>Створити акаунт</target>
       </segment>
     </unit>
-    <unit id="2506216736628834936">
+    <unit id="5339760463276013127">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:79,81</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:50,52</note>
       </notes>
       <segment>
-        <source> Have an account? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot;&gt;" dispEnd="&lt;/a&gt;">Sign in</pc></source>
+        <source>Have an account? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot;&gt;" dispEnd="&lt;/a&gt;">Sign in</pc></source>
         <target>Уже маєте акаунт? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot;&gt;" dispEnd="&lt;/a&gt;">Увійти</pc></target>
       </segment>
     </unit>
     <unit id="8158750227986780185">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:106</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.ts:55</note>
+        <note category="location">apps/web/src/app/features/login/resend-verification/resend-verification.ts:30</note>
       </notes>
       <segment>
         <source>Enter a valid email.</source>
@@ -865,7 +1029,7 @@
     </unit>
     <unit id="6823004018653666124">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:109</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.ts:58</note>
       </notes>
       <segment>
         <source>The password needs at least <ph id="0" equiv="min" disp="MIN_PASSWORD_LENGTH"/> characters.</source>
@@ -874,25 +1038,73 @@
     </unit>
     <unit id="6729136776649548048">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:112</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.ts:61</note>
       </notes>
       <segment>
         <source>The passwords do not match.</source>
         <target>Паролі не збігаються.</target>
       </segment>
     </unit>
-    <unit id="6319735066614168243">
+    <unit id="5965887229307831909">
       <notes>
-        <note category="location">apps/web/src/app/features/rules/rules-page.ts:23,25</note>
+        <note category="location">apps/web/src/app/features/login/resend-verification/resend-verification.html:19,20</note>
       </notes>
       <segment>
-        <source> A rule applies to every transaction with exactly this description, now and in future imports. Create one from a transaction: ✎ → “Apply to all”. Deleting a rule keeps the transactions as they are. </source>
+        <source> Send the link again
+</source>
+        <target>Надіслати посилання ще раз</target>
+      </segment>
+    </unit>
+    <unit id="617048510371427168">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/resend-verification/resend-verification.html:23,25</note>
+      </notes>
+      <segment>
+        <source> Sent. Check your inbox and the spam folder.
+</source>
+        <target>Надіслано. Перевірте вхідні та папку «Спам».</target>
+      </segment>
+    </unit>
+    <unit id="5731669975084183658">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/verify-email-page/verify-email-page.html:2,3</note>
+      </notes>
+      <segment>
+        <source>Confirm your email</source>
+        <target>Підтвердіть email</target>
+      </segment>
+    </unit>
+    <unit id="3994102954737984347">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/verify-email-page/verify-email-page.html:6,7</note>
+      </notes>
+      <segment>
+        <source>Already confirmed? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot;&gt;" dispEnd="&lt;/a&gt;">Sign in</pc></source>
+        <target>Уже підтвердили? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot;&gt;" dispEnd="&lt;/a&gt;">Увійти</pc></target>
+      </segment>
+    </unit>
+    <unit id="672734126311150527">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/verify-email-page/verify-email-page.html:8,10</note>
+      </notes>
+      <segment>
+        <source>Confirming…</source>
+        <target>Підтверджуємо…</target>
+      </segment>
+    </unit>
+    <unit id="8157889169348057765">
+      <notes>
+        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:3,7</note>
+      </notes>
+      <segment>
+        <source> A rule applies to every transaction with exactly this description, now and in future imports. Create one from a transaction: ✎ → “Apply to all”. Deleting a rule keeps the transactions as they are.
+</source>
         <target>Правило діє для кожної транзакції з точно таким описом, зараз і в майбутніх імпортах. Створіть його з транзакції: ✎ → «Застосувати до всіх». Видалення правила не змінює транзакцій.</target>
       </segment>
     </unit>
     <unit id="8770609403360361144">
       <notes>
-        <note category="location">apps/web/src/app/features/rules/rules-page.ts:31</note>
+        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:10</note>
       </notes>
       <segment>
         <source>Could not load the rules.</source>
@@ -901,8 +1113,8 @@
     </unit>
     <unit id="6650633628037596693">
       <notes>
-        <note category="location">apps/web/src/app/features/rules/rules-page.ts:32,33</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page.ts:21,22</note>
+        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:11,12</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:6,7</note>
       </notes>
       <segment>
         <source>Try again</source>
@@ -911,8 +1123,8 @@
     </unit>
     <unit id="2369742814572661392">
       <notes>
-        <note category="location">apps/web/src/app/features/rules/rules-page.ts:36,37</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page.ts:73</note>
+        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:14,15</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:57</note>
       </notes>
       <segment>
         <source>Loading…</source>
@@ -921,7 +1133,7 @@
     </unit>
     <unit id="5987717440254867162">
       <notes>
-        <note category="location">apps/web/src/app/features/rules/rules-page.ts:41,42</note>
+        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:16,17</note>
       </notes>
       <segment>
         <source>No rules yet.</source>
@@ -930,7 +1142,7 @@
     </unit>
     <unit id="6660925946511264619">
       <notes>
-        <note category="location">apps/web/src/app/features/rules/rules-page.ts:54</note>
+        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:29,30</note>
       </notes>
       <segment>
         <source> Delete </source>
@@ -939,7 +1151,7 @@
     </unit>
     <unit id="3381704873961135451">
       <notes>
-        <note category="location">apps/web/src/app/features/rules/rules-page.ts:151</note>
+        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.ts:49</note>
       </notes>
       <segment>
         <source>Rule for “<ph id="0" equiv="description" disp="rule.description"/>” deleted.</source>
@@ -948,7 +1160,7 @@
     </unit>
     <unit id="4702377953383730659">
       <notes>
-        <note category="location">apps/web/src/app/features/rules/rules-page.ts:154</note>
+        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.ts:52</note>
       </notes>
       <segment>
         <source>Could not delete the rule.</source>
@@ -957,7 +1169,7 @@
     </unit>
     <unit id="5325688257448774648">
       <notes>
-        <note category="location">apps/web/src/app/features/rules/rules-page.ts:159</note>
+        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.ts:57</note>
       </notes>
       <segment>
         <source>Delete the rule for <ph id="0" equiv="description" disp="rule.description"/></source>
@@ -966,18 +1178,27 @@
     </unit>
     <unit id="5269877616047992907">
       <notes>
-        <note category="location">apps/web/src/app/features/rules/rules-page.ts:166</note>
+        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.ts:64</note>
       </notes>
       <segment>
         <source>spending</source>
         <target>витрата</target>
       </segment>
     </unit>
+    <unit id="1507949699959470925">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:3,4</note>
+      </notes>
+      <segment>
+        <source>Period</source>
+        <target>Період</target>
+      </segment>
+    </unit>
     <unit id="5403684285319082289">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:30</note>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:70,71</note>
-        <note category="description">Period preset</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:13,14</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:23</note>
+        <note category="description">Field label: one month</note>
       </notes>
       <segment>
         <source>Month</source>
@@ -986,54 +1207,18 @@
     </unit>
     <unit id="1464072562214937907">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:31</note>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:85,86</note>
-        <note category="description">Period preset</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:24,25</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:24</note>
+        <note category="description">Field label: one year</note>
       </notes>
       <segment>
         <source>Year</source>
         <target>Рік</target>
       </segment>
     </unit>
-    <unit id="5554592740021607017">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:32</note>
-      </notes>
-      <segment>
-        <source>Last 12 months</source>
-        <target>Останні 12 місяців</target>
-      </segment>
-    </unit>
-    <unit id="8248908745082706548">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:33</note>
-      </notes>
-      <segment>
-        <source>Custom range</source>
-        <target>Свій діапазон</target>
-      </segment>
-    </unit>
-    <unit id="6766102946271499187">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:34</note>
-      </notes>
-      <segment>
-        <source>All time</source>
-        <target>Увесь час</target>
-      </segment>
-    </unit>
-    <unit id="1507949699959470925">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:57,58</note>
-      </notes>
-      <segment>
-        <source>Period</source>
-        <target>Період</target>
-      </segment>
-    </unit>
     <unit id="5203279511751768967">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:100,101</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:38,39</note>
         <note category="description">First month of a range</note>
       </notes>
       <segment>
@@ -1043,7 +1228,7 @@
     </unit>
     <unit id="1640609344969975994">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:113,114</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:48,49</note>
         <note category="description">Last month of a range</note>
       </notes>
       <segment>
@@ -1053,7 +1238,7 @@
     </unit>
     <unit id="3393133458004181121">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:135,136</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:69,70</note>
       </notes>
       <segment>
         <source>All categories</source>
@@ -1062,7 +1247,7 @@
     </unit>
     <unit id="4580988005648117665">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:145,146</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:79,80</note>
       </notes>
       <segment>
         <source>Search</source>
@@ -1071,7 +1256,7 @@
     </unit>
     <unit id="7645306030873210877">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:148,149</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:82,83</note>
       </notes>
       <segment>
         <source>Merchant or description</source>
@@ -1080,7 +1265,7 @@
     </unit>
     <unit id="3998597663055219440">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:163</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:97</note>
       </notes>
       <segment>
         <source>Sources</source>
@@ -1089,16 +1274,43 @@
     </unit>
     <unit id="5478121364779850827">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar.ts:184,185</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:111,112</note>
       </notes>
       <segment>
         <source> Reset </source>
         <target>Скинути</target>
       </segment>
     </unit>
+    <unit id="5554592740021607017">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:25</note>
+      </notes>
+      <segment>
+        <source>Last 12 months</source>
+        <target>Останні 12 місяців</target>
+      </segment>
+    </unit>
+    <unit id="8248908745082706548">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:26</note>
+      </notes>
+      <segment>
+        <source>Custom range</source>
+        <target>Свій діапазон</target>
+      </segment>
+    </unit>
+    <unit id="6766102946271499187">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:27</note>
+      </notes>
+      <segment>
+        <source>All time</source>
+        <target>Увесь час</target>
+      </segment>
+    </unit>
     <unit id="5901651232151264423">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/spending-summary.ts:25,26</note>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:2,3</note>
       </notes>
       <segment>
         <source>Spent</source>
@@ -1107,7 +1319,7 @@
     </unit>
     <unit id="4030465404168738236">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/spending-summary.ts:27,28</note>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:4,5</note>
       </notes>
       <segment>
         <source>own transfers and income excluded</source>
@@ -1116,7 +1328,7 @@
     </unit>
     <unit id="334343876837453376">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/spending-summary.ts:30</note>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:7</note>
       </notes>
       <segment>
         <source>Spending by category</source>
@@ -1125,7 +1337,7 @@
     </unit>
     <unit id="2602620364429503470">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/spending-summary.ts:50,51</note>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:27,29</note>
       </notes>
       <segment>
         <source>No spending for this filter.</source>
@@ -1134,7 +1346,7 @@
     </unit>
     <unit id="472065183480969850">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/spending-summary.ts:55</note>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:32</note>
       </notes>
       <segment>
         <source>Spending per month</source>
@@ -1143,7 +1355,7 @@
     </unit>
     <unit id="1325841334422866995">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/spending-summary.ts:57,58</note>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:34,35</note>
       </notes>
       <segment>
         <source>Per month</source>
@@ -1152,7 +1364,7 @@
     </unit>
     <unit id="3356397341327301770">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/spending-summary.ts:58,59</note>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:35,37</note>
       </notes>
       <segment>
         <source>average <ph id="0" equiv="INTERPOLATION" disp="{{ averagePerMonth() | money }}"/></source>
@@ -1161,7 +1373,7 @@
     </unit>
     <unit id="6186200150763406001">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-editor.ts:54,55</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:22,23</note>
       </notes>
       <segment>
         <source>Own transfer — between my accounts, not spending</source>
@@ -1170,7 +1382,7 @@
     </unit>
     <unit id="4594745364218394844">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-editor.ts:65,66</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:33,35</note>
       </notes>
       <segment>
         <source>Apply to all <ph id="0" equiv="INTERPOLATION" disp="{{ sameCount() }}"/> with this description and to future imports</source>
@@ -1179,7 +1391,7 @@
     </unit>
     <unit id="8363474038923508316">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-editor.ts:69,70</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:37,38</note>
       </notes>
       <segment>
         <source>Apply to future imports with this description too</source>
@@ -1188,16 +1400,25 @@
     </unit>
     <unit id="3768927257183755959">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-editor.ts:74,75</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:42,43</note>
       </notes>
       <segment>
         <source>Save</source>
         <target>Зберегти</target>
       </segment>
     </unit>
+    <unit id="8059044199339388826">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.html:23,24</note>
+      </notes>
+      <segment>
+        <source>The payment came back: counted neither as spending nor as income</source>
+        <target>Платіж повернувся: не рахується ні у витратах, ні в доходах</target>
+      </segment>
+    </unit>
     <unit id="8723981669626234594">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-list.ts:91,93</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.html:74,76</note>
       </notes>
       <segment>
         <source>No transactions match the filter.</source>
@@ -1206,7 +1427,7 @@
     </unit>
     <unit id="5328147606762813871">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-list.ts:243</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.ts:40</note>
       </notes>
       <segment>
         <source>Edit <ph id="0" equiv="description" disp="t.description"/></source>
@@ -1215,16 +1436,17 @@
     </unit>
     <unit id="7086518600283085828">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page.ts:76,78</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:60,62</note>
       </notes>
       <segment>
-        <source>Show more (<ph id="0" equiv="INTERPOLATION" disp="{{ store.transactions().length }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ store.total() }}"/>)</source>
+        <source>Show more (<ph id="0" equiv="INTERPOLATION" disp="{{ store.transactions().length }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ store.total()
+        }}"/>)</source>
         <target>Показати ще (<ph id="0" equiv="INTERPOLATION" disp="{{ store.transactions().length }}"/> з <ph id="1" equiv="INTERPOLATION_1" disp="{{ store.total() }}"/>)</target>
       </segment>
     </unit>
     <unit id="811360202433185437">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page.ts:89,90</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:72,73</note>
       </notes>
       <segment>
         <source>Loading transactions</source>
@@ -1233,8 +1455,8 @@
     </unit>
     <unit id="2286446458214122738">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:153</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:207</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:154</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:208</note>
       </notes>
       <segment>
         <source>Could not load transactions.</source>
@@ -1243,7 +1465,7 @@
     </unit>
     <unit id="2088494297117718182">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:278</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:277</note>
       </notes>
       <segment>
         <source>Rule saved. Transactions updated: <ph id="0" equiv="count" disp="updated"/>.</source>
@@ -1252,7 +1474,7 @@
     </unit>
     <unit id="3319622416410005872">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:285</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:284</note>
       </notes>
       <segment>
         <source>Saved.</source>
@@ -1261,7 +1483,7 @@
     </unit>
     <unit id="2481369935758498391">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:302</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:301</note>
       </notes>
       <segment>
         <source>Could not save the change.</source>
@@ -1452,199 +1674,6 @@
       <segment>
         <source>Binance P2P order history</source>
         <target>Історія P2P-ордерів Binance</target>
-      </segment>
-    </unit>
-    <unit id="7004284841081398628">
-      <segment>
-        <source>↩ returned</source>
-        <target>↩ повернено</target>
-      </segment>
-    </unit>
-    <unit id="8059044199339388826">
-      <segment>
-        <source>The payment came back: counted neither as spending nor as income</source>
-        <target>Платіж повернувся: не рахується ні у витратах, ні в доходах</target>
-      </segment>
-    </unit>
-    <unit id="7992485296004220792">
-      <notes>
-        <note category="location">apps/web/src/app/app.routes.ts:23</note>
-      </notes>
-      <segment>
-        <source>Confirm your email · Ledger AI</source>
-        <target>Підтвердження email · Ledger AI</target>
-      </segment>
-    </unit>
-    <unit id="6498794563087949956">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:6</note>
-      </notes>
-      <segment>
-        <source>Confirm your email first: open the link we sent you.</source>
-        <target>Спершу підтвердіть email: відкрийте посилання з нашого листа.</target>
-      </segment>
-    </unit>
-    <unit id="807477603190281248">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:8</note>
-        <note category="location">apps/web/src/app/features/login/verify-email-page.ts:54</note>
-      </notes>
-      <segment>
-        <source>This confirmation link is invalid or has expired. Ask for a new one below.</source>
-        <target>Це посилання для підтвердження недійсне або застаріло. Попросіть нове нижче.</target>
-      </segment>
-    </unit>
-    <unit id="3961108660426523130">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:10</note>
-      </notes>
-      <segment>
-        <source>Could not send the email. Please try again in a few minutes.</source>
-        <target>Не вдалося надіслати лист. Спробуйте ще раз за кілька хвилин.</target>
-      </segment>
-    </unit>
-    <unit id="608914549508618385">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:38,39</note>
-      </notes>
-      <segment>
-        <source>Check your email</source>
-        <target>Перевірте пошту</target>
-      </segment>
-    </unit>
-    <unit id="2917815362700057400">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:40,42</note>
-      </notes>
-      <segment>
-        <source> We sent a confirmation link to <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ email }}"/></pc>. Open it to finish creating your account. The link works for 24 hours. </source>
-        <target>Ми надіслали посилання для підтвердження на <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ email }}"/></pc>. Відкрийте його, щоб завершити створення акаунта. Посилання дійсне 24 години.</target>
-      </segment>
-    </unit>
-    <unit id="450260543809240245">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/resend-verification.ts:40,41</note>
-      </notes>
-      <segment>
-        <source> Send the link again </source>
-        <target>Надіслати посилання ще раз</target>
-      </segment>
-    </unit>
-    <unit id="4334333953143595648">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/resend-verification.ts:45,46</note>
-      </notes>
-      <segment>
-        <source> Sent. Check your inbox and the spam folder. </source>
-        <target>Надіслано. Перевірте вхідні та папку «Спам».</target>
-      </segment>
-    </unit>
-    <unit id="5731669975084183658">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/verify-email-page.ts:27,28</note>
-      </notes>
-      <segment>
-        <source>Confirm your email</source>
-        <target>Підтвердіть email</target>
-      </segment>
-    </unit>
-    <unit id="2560657955037727385">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/verify-email-page.ts:32,34</note>
-      </notes>
-      <segment>
-        <source> Already confirmed? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot;&gt;" dispEnd="&lt;/a&gt;">Sign in</pc></source>
-        <target>Уже підтвердили? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot;&gt;" dispEnd="&lt;/a&gt;">Увійти</pc></target>
-      </segment>
-    </unit>
-    <unit id="672734126311150527">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/verify-email-page.ts:35,36</note>
-      </notes>
-      <segment>
-        <source>Confirming…</source>
-        <target>Підтверджуємо…</target>
-      </segment>
-    </unit>
-    <unit id="2319099628339158211">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:16</note>
-      </notes>
-      <segment>
-        <source>Sign-in was cancelled.</source>
-        <target>Вхід скасовано.</target>
-      </segment>
-    </unit>
-    <unit id="5787939306500145100">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:18</note>
-      </notes>
-      <segment>
-        <source>The sign-in took too long or was started in another tab. Please try again.</source>
-        <target>Вхід тривав задовго або його почали в іншій вкладці. Спробуйте ще раз.</target>
-      </segment>
-    </unit>
-    <unit id="8226373099661202063">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:20</note>
-      </notes>
-      <segment>
-        <source>Your email is not verified with this provider. Verify it there, or sign up with email.</source>
-        <target>Ваш email не підтверджений у цього провайдера. Підтвердьте його там або зареєструйтеся через email.</target>
-      </segment>
-    </unit>
-    <unit id="7670747608742526629">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:22</note>
-      </notes>
-      <segment>
-        <source>This account cannot sign in this way, or sign-up is closed for now.</source>
-        <target>Цей акаунт не може входити так, або реєстрацію тимчасово закрито.</target>
-      </segment>
-    </unit>
-    <unit id="8979260775372577057">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:24</note>
-      </notes>
-      <segment>
-        <source>The sign-in did not work. Please try again.</source>
-        <target>Не вдалося увійти. Спробуйте ще раз.</target>
-      </segment>
-    </unit>
-    <unit id="4939428286618017421">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/login-callback-page.ts:39,40</note>
-      </notes>
-      <segment>
-        <source>Back to sign in</source>
-        <target>Повернутися до входу</target>
-      </segment>
-    </unit>
-    <unit id="205893145549690950">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:70</note>
-      </notes>
-      <segment>
-        <source>Continue with GitHub</source>
-        <target>Продовжити з GitHub</target>
-      </segment>
-    </unit>
-    <unit id="1028776959024389098">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:73</note>
-      </notes>
-      <segment>
-        <source>Continue with LinkedIn</source>
-        <target>Продовжити з LinkedIn</target>
-      </segment>
-    </unit>
-    <unit id="3655082891939518750">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/provider-link.ts:34</note>
-      </notes>
-      <segment>
-        <source>Continue with Google</source>
-        <target>Продовжити з Google</target>
       </segment>
     </unit>
   </file>

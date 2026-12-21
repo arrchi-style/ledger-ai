@@ -1,0 +1,274 @@
+<h1 i18n>Import statements</h1>
+<p class="note" i18n>
+  Files are read in memory on the server and never stored. The bank is
+  recognized from each file. Rows that are already imported are skipped, so
+  importing the same file twice is safe.
+</p>
+
+<label
+  class="card drop"
+  [class.over]="dragOver()"
+  (dragover)="$event.preventDefault(); dragOver.set(true)"
+  (dragleave)="dragOver.set(false)"
+  (drop)="
+    $event.preventDefault();
+    dragOver.set(false);
+    add($event.dataTransfer?.files ?? null)
+  "
+>
+  <span i18n>Statements (CSV)</span>
+  <input
+    #fileInput
+    type="file"
+    accept=".csv,text/csv"
+    multiple
+    (change)="add($any($event.target).files)"
+    [disabled]="importing()"
+  />
+  <small i18n
+    >Pick or drop several files at once: Monobank, Wise (one file per currency),
+    Binance. Up to {{ maxFiles }}.</small
+  >
+</label>
+
+@if (error(); as message) {
+<p class="error" role="alert">{{ message }}</p>
+} @if (summary(); as s) {
+<div class="card" role="status">
+  <!-- "Imported 3 rows." / "… from 2 files.": rows unless only P2P orders came in -->
+  <p class="headline">
+    @if (s.orders === 0) {
+    <ng-container i18n
+      >Imported {s.inserted, plural, one {1 row} other {{{ s.inserted }} rows}
+      }{s.files, plural, =1 {} other {&ngsp;from {{ s.files }} files}
+      }.</ng-container
+    >
+    } @else if (s.inserted === 0) {
+    <ng-container i18n
+      >Imported {s.orders, plural, one {1 P2P order} other {{{ s.orders }} P2P
+      orders} }{s.files, plural, =1 {} other {&ngsp;from {{ s.files }} files}
+      }.</ng-container
+    >
+    } @else {
+    <ng-container i18n
+      >Imported {s.inserted, plural, one {1 row} other {{{ s.inserted }} rows}}
+      and {s.orders, plural, one {1 P2P order} other {{{ s.orders }} P2P orders}
+      }{s.files, plural, =1 {} other {&ngsp;from {{ s.files }} files}
+      }.</ng-container
+    >
+    }
+  </p>
+  @if (s.duplicates > 0) {
+  <p i18n>Already imported, skipped: {{ s.duplicates }}.</p>
+  } @if (s.linked > 0) {
+  <p i18n>
+    {s.linked, plural, one {Matched 1 P2P trade with its payment} other {Matched
+    {{ s.linked }} P2P trades with their payments} }: no longer counted as
+    income or spending.
+  </p>
+  } @if (s.transfers > 0) {
+  <p i18n>
+    {s.transfers, plural, one {Found 1 transfer} other {Found {{ s.transfers }}
+    transfers} } between your own cards: marked as own transfers, not counted as
+    spending or income.
+  </p>
+  } @if (s.failed > 0) {
+  <p class="error" i18n>
+    {s.failed, plural, one {1 file failed} other {{{ s.failed }} files failed}
+    }: see below, then try again.
+  </p>
+  }
+  <div class="actions">
+    <a routerLink="/transactions" i18n>View transactions</a>
+    <button type="button" class="secondary" (click)="reset()" i18n>
+      Import more files
+    </button>
+  </div>
+</div>
+} @if (items().length > 0) {
+<ul class="files">
+  @for (item of items(); track item.id) {
+  <li class="card" [attr.aria-label]="item.file.name">
+    <div class="file-head">
+      <div>
+        <strong class="name">{{ item.file.name }}</strong>
+        @if (previewOf(item); as p) {
+        <span class="source">{{ formatLabels[p.source] }}</span>
+        }
+      </div>
+      @if (item.state.kind !== 'imported') {
+      <button
+        type="button"
+        class="secondary small"
+        (click)="remove(item.id)"
+        [disabled]="importing()"
+        [attr.aria-label]="removeLabel(item.file.name)"
+        i18n
+      >
+        Remove
+      </button>
+      }
+    </div>
+
+    @if (item.state.kind === 'reading') {
+    <p class="muted" i18n>Reading…</p>
+    } @if (item.state.kind === 'unreadable') {
+    <p class="error" role="alert">{{ item.state.message }}</p>
+    } @if (previewOf(item); as p) {
+    <p class="counts" i18n>
+      <strong>New: {{ p.newCount }}</strong> · already imported: {{
+      p.duplicateCount }} · errors: {{ p.errors.length }}
+    </p>
+    @if (resultOf(item); as r) {
+    <p class="done">
+      @if (p.source === 'binance-p2p') {
+      <ng-container i18n
+        >✓ Saved {r.inserted, plural, one {1 order} other {{{ r.inserted }}
+        orders} }</ng-container
+      >
+      } @else {
+      <ng-container i18n
+        >✓ Imported {r.inserted, plural, one {1 row} other {{{ r.inserted }}
+        rows} }</ng-container
+      >
+      } @if (r.duplicates > 0) {
+      <ng-container i18n
+        >· already there, skipped: {{ r.duplicates }}</ng-container
+      >
+      } @if (r.linked) {
+      <ng-container i18n>· P2P trades matched: {{ r.linked }}</ng-container>
+      } @if (r.transfers) {
+      <ng-container i18n>· own transfers found: {{ r.transfers }}</ng-container>
+      }
+    </p>
+    } @if (importErrorOf(item); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+    } @if (needsTimeZone(item)) {
+    <label class="field zone">
+      <span i18n>Statement time zone</span>
+      <select
+        (change)="
+                  changeTimeZone(item.id, +$any($event.target).value)
+                "
+        [disabled]="importing() || item.state.kind !== 'ready'"
+        [attr.aria-describedby]="'zone-hint-' + item.id"
+      >
+        @for (m of offsetChoices; track m) {
+        <!-- [selected] per option: a [value] on the select runs before @for adds the options. -->
+        <option [value]="m" [selected]="m === item.utcOffset">
+          {{ offsetLabel(m) }}
+        </option>
+        }
+      </select>
+      <small [id]="'zone-hint-' + item.id" i18n
+        >The file says only the local time. Usually the zone of the device it
+        was exported on; changing it reads the file again.</small
+      >
+    </label>
+    } @if (p.errors.length > 0) {
+    <ul class="errors">
+      @for (e of p.errors; track e.line) {
+      <li i18n>Line {{ e.line }}: {{ e.reason }}</li>
+      }
+    </ul>
+    } @if (p.rows.length > 0) {
+    <details>
+      <summary i18n>
+        {p.rows.length, plural, one {Show 1 row} other {Show {{ p.rows.length }}
+        rows} }
+      </summary>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" i18n>Date</th>
+              <th scope="col" i18n>Description</th>
+              <th scope="col" i18n>Category</th>
+              <th scope="col" class="num" i18n>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of p.rows; track row.line) {
+            <tr [class.duplicate]="row.duplicate">
+              <td>{{ formatDate(row.bookedAt) }}</td>
+              <td>
+                {{ row.description }} @if (row.duplicate) {
+                <span class="badge" i18n>already imported</span>
+                } @if (row.returned) {
+                <span class="badge" i18n>↩ returned</span>
+                } @else if (row.isTransfer) {
+                <span class="badge" i18n>own transfer</span>
+                } @if (row.match) {
+                <span class="match"
+                  >↔ {{ sourceLabels[row.match.source] }} · {{
+                  formatDate(row.match.bookedAt) }} · {{ row.match.description
+                  }}</span
+                >
+                } @else if (row.match === null) {
+                <span class="match missing" i18n
+                  >No payment found yet: import the statement it was paid from
+                  or into.</span
+                >
+                }
+              </td>
+              <td>
+                {{ categories[row.category].icon }} {{
+                categoryLabels[row.category] }}
+              </td>
+              <td class="num">
+                {{ row.amountUahMinor | money }} @if (row.amount.currency !==
+                'UAH') {
+                <span class="original"
+                  >{{ row.amount.amountMinor | money: row.amount.currency
+                  }}</span
+                >
+                }
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </details>
+    } }
+  </li>
+  }
+</ul>
+
+@if (items().length > 1) {
+<p class="note" i18n>
+  The same operation in two files (one Wise statement exported twice, a
+  conversion seen from both currencies) is imported once.
+</p>
+}
+
+<div class="actions">
+  <button
+    type="button"
+    (click)="importAll()"
+    [disabled]="toImport().length === 0 || reading() || importing()"
+  >
+    @if (importing()) {
+    <ng-container i18n>Importing…</ng-container>
+    } @else { @let counts = importCounts();
+    <ng-container i18n
+      >Import {counts.rows, plural, one {1 new row} other {{{ counts.rows }} new
+      rows} }{counts.files, plural, =1 {} other {&ngsp;from {{ counts.files }}
+      files} }</ng-container
+    >
+    }
+  </button>
+  <button
+    type="button"
+    class="secondary"
+    (click)="reset()"
+    [disabled]="importing()"
+  >
+    @if (summary()) {
+    <ng-container i18n>Clear</ng-container>
+    } @else {
+    <ng-container i18n>Cancel</ng-container>
+    }
+  </button>
+</div>
+}

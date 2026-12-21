@@ -1,0 +1,27 @@
+@if (!email()) {
+<label class="field">
+  <span i18n>Email</span>
+  <input
+    type="email"
+    name="resendEmail"
+    autocomplete="email"
+    [(ngModel)]="typed"
+  />
+</label>
+}
+<button
+  type="button"
+  class="secondary"
+  (click)="resend()"
+  [disabled]="state() === 'sending'"
+  i18n
+>
+  Send the link again
+</button>
+@switch (state()) { @case ('sent') {
+<p class="hint" role="status" i18n>
+  Sent. Check your inbox and the spam folder.
+</p>
+} @case ('failed') {
+<p class="error" role="alert">{{ error() }}</p>
+} }

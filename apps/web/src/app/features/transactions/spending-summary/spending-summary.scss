@@ -1,0 +1,83 @@
+:host {
+  display: grid;
+  gap: 1rem;
+}
+.total {
+  display: grid;
+  gap: 0.15rem;
+}
+.label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+strong {
+  font-size: 1.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.hint {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+li,
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+  font-size: 0.9rem;
+}
+.row {
+  width: 100%;
+  margin: -0.3rem -0.4rem;
+  padding: 0.3rem 0.4rem;
+  box-sizing: content-box;
+  border: 0;
+  border-radius: 0.4rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.row:hover,
+.row.active {
+  background: var(--line);
+}
+.row:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.value {
+  font-variant-numeric: tabular-nums;
+}
+.bar {
+  grid-column: 1 / -1;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: var(--accent);
+  min-width: 2px;
+}
+.empty {
+  color: var(--muted);
+}
+.months {
+  display: grid;
+  gap: 0.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.months-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.month-bar {
+  background: var(--muted);
+}
