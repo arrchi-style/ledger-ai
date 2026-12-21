@@ -112,6 +112,25 @@ test.describe('on a phone', () => {
     await expect(drawer).toBeHidden();
   });
 
+  test.describe('with a touch screen', () => {
+    test.use({ hasTouch: true });
+
+    test('a tap on the backdrop closes it and goes no further', async ({
+      page,
+    }) => {
+      await signInAs(page, { email: EMAIL });
+      await page.goto('/transactions');
+      await page.getByRole('button', { name: 'Menu', exact: true }).tap();
+      const drawer = page.getByRole('dialog', { name: 'Menu' });
+      await expect(drawer).toBeVisible();
+
+      await page.touchscreen.tap(10, PHONE.height / 2);
+      await expect(drawer).toBeHidden();
+      await expect(page).toHaveURL(/\/transactions$/);
+      await expect.poll(() => bodyOverflow(page)).toBe('');
+    });
+  });
+
   test('the demo account gets no Import or Rules in the drawer', async ({
     page,
   }) => {

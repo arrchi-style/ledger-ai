@@ -145,6 +145,47 @@ describe('NavDrawer', () => {
     expect(dialog.open).toBe(false);
   });
 
+  describe('a tap on the backdrop (iPhone Safari sends no click for it)', () => {
+    const originalFromPoint = document.elementFromPoint;
+    afterEach(() => {
+      document.elementFromPoint = originalFromPoint;
+    });
+
+    /** A finger pressed on `down` and lifted over `under`; returns whether the click was stopped. */
+    function tap(
+      dialog: HTMLDialogElement,
+      down: Element,
+      under: Element | null,
+    ) {
+      document.elementFromPoint = () => under;
+      down.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      const end = new Event('touchend', { bubbles: true, cancelable: true });
+      Object.defineProperty(end, 'changedTouches', {
+        value: [{ clientX: 10, clientY: 10 }],
+      });
+      down.dispatchEvent(end);
+      return end.defaultPrevented;
+    }
+
+    it('closes, and stops the click that would land on the page beneath', async () => {
+      const { dialog, open, state, fixture } = await render();
+      await open();
+      expect(tap(dialog, dialog, dialog)).toBe(true);
+      await fixture.whenStable();
+      expect(state.open()).toBe(false);
+    });
+
+    it('stays open for a tap in the panel, or a press on the backdrop lifted over the panel', async () => {
+      const { dialog, open, state, fixture } = await render();
+      await open();
+      const panel = dialog.querySelector('.panel') as HTMLElement;
+      expect(tap(dialog, panel, panel)).toBe(false);
+      expect(tap(dialog, dialog, panel)).toBe(false);
+      await fixture.whenStable();
+      expect(state.open()).toBe(true);
+    });
+  });
+
   it('writes false back however the dialog closes (Esc, the browser, close())', async () => {
     const { dialog, open, state, fixture } = await render();
     await open();

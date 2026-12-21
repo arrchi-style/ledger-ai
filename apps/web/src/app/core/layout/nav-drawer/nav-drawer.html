@@ -7,6 +7,7 @@
   (close)="closed()"
   (pointerdown)="pressed($event)"
   (click)="clicked($event)"
+  (touchend)="tapped($event)"
   [class.dragging]="dragging()"
   [style.translate]="offset() ? offset() + 'px 0' : null"
 >

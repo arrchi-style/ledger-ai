@@ -132,6 +132,27 @@ export class NavDrawer {
     if (onBackdrop) this.close();
   }
 
+  /**
+   * A tap on the backdrop. iPhone Safari sends no click for it (the backdrop is not a link or a
+   * button), so a touch closes here: on a lift over the backdrop too, not a drag that ended on
+   * the panel. preventDefault stops the click the browser would make up afterwards, which would
+   * land on the page uncovered by then.
+   */
+  protected tapped(event: TouchEvent): void {
+    const dialog = event.currentTarget as HTMLElement;
+    const touch = event.changedTouches[0];
+    const pressed = this.pressedOnBackdrop;
+    this.pressedOnBackdrop = false;
+    if (!pressed || event.target !== dialog || !touch) return;
+    const under = this.document.elementFromPoint?.(
+      touch.clientX,
+      touch.clientY,
+    );
+    if (under !== dialog) return;
+    event.preventDefault();
+    this.close();
+  }
+
   private show(dialog: HTMLDialogElement): void {
     const active = this.document.activeElement;
     this.opener = active instanceof HTMLElement ? active : null;
