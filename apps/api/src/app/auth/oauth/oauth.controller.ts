@@ -19,6 +19,7 @@ import type { Request, Response } from 'express';
 import { EMAIL_OPTIONS, type EmailOptions } from '../../email/email.options';
 import { GLOBAL_PREFIX } from '../../../configure-app';
 import { AuthService } from '../auth.service';
+import { readCookie } from '../cookies';
 import { Public } from '../public.decorator';
 import { appLink } from '../verification-mail';
 import { OAuthProviders } from './oauth-providers';
@@ -127,14 +128,6 @@ export class OAuthController {
       path: `/${GLOBAL_PREFIX}/auth`,
     };
   }
-}
-
-function readCookie(header: string | undefined, name: string): string | null {
-  for (const part of (header ?? '').split(';')) {
-    const [key, ...value] = part.trim().split('=');
-    if (key === name) return decodeURIComponent(value.join('='));
-  }
-  return null;
 }
 
 /** Constant-time, and an empty saved state never matches. */
