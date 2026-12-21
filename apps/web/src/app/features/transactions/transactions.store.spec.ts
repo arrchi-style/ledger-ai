@@ -4,6 +4,7 @@ import {
   Paginated,
   RuleEffect,
   SaveRuleRequest,
+  FeedTransaction,
   SpendingSummary,
   Transaction,
   TransactionFilter,
@@ -29,9 +30,9 @@ class FakeRepository extends TransactionsRepository {
     [];
   readonly pagesAsked: { filter: TransactionFilter; page: number }[] = [];
   readonly summariesAsked: TransactionFilter[] = [];
-  readonly heldPages: Subject<Paginated<Transaction>>[] = [];
+  readonly heldPages: Subject<Paginated<FeedTransaction>>[] = [];
 
-  rows: readonly Transaction[] = [];
+  rows: readonly FeedTransaction[] = [];
   months_: readonly MonthKey[] = ['2026-11', '2026-10'];
   failUpdate = false;
   holdPages = false;
@@ -39,10 +40,10 @@ class FakeRepository extends TransactionsRepository {
   list(
     filter: TransactionFilter,
     page: number,
-  ): Observable<Paginated<Transaction>> {
+  ): Observable<Paginated<FeedTransaction>> {
     this.pagesAsked.push({ filter, page });
     if (this.holdPages) {
-      const held = new Subject<Paginated<Transaction>>();
+      const held = new Subject<Paginated<FeedTransaction>>();
       this.heldPages.push(held);
       return held;
     }
@@ -59,7 +60,7 @@ class FakeRepository extends TransactionsRepository {
     this.summariesAsked.push(filter);
     return of({
       period: filter.period,
-      currency: 'UAH',
+      currency: filter.displayCurrency,
       totalSpentMinor: 100,
       byCategory: [{ category: 'groceries', spentMinor: 100, count: 1 }],
       byMonth: [],
@@ -78,7 +79,9 @@ class FakeRepository extends TransactionsRepository {
     if (this.failUpdate) return throwError(() => new Error('500'));
     const row = this.rows.find((t) => t.id === id);
     if (!row) return throwError(() => new Error('404'));
-    return of({ ...row, ...change });
+    // As the server: PATCH answers with the plain transaction, no converted amount.
+    const { display: _display, ...saved } = row;
+    return of({ ...saved, ...change });
   }
 
   suggestMerchants(term: string): Observable<readonly string[]> {
@@ -167,7 +170,7 @@ describe('TransactionsStore suggestions', () => {
   });
 });
 
-const row = (id: string, description: string): Transaction => ({
+const row = (id: string, description: string): FeedTransaction => ({
   id,
   source: 'monobank',
   bookedAt: '2026-11-15T12:00:00.000Z',
@@ -177,6 +180,7 @@ const row = (id: string, description: string): Transaction => ({
   category: 'transfers',
   isTransfer: false,
   mcc: 4829,
+  display: { amountMinor: -10_000, currency: 'UAH' },
 });
 
 describe('TransactionsStore edits', () => {
@@ -216,7 +220,7 @@ describe('TransactionsStore edits', () => {
     store.loadMore(); // the third row is on page 2
   });
 
-  const byId = (id: string): Transaction => {
+  const byId = (id: string): FeedTransaction => {
     const found = store.transactions().find((t) => t.id === id);
     if (!found) throw new Error(`no row ${id}`);
     return found;
@@ -401,6 +405,73 @@ describe('TransactionsStore loading', () => {
       sources: [],
       category: 'all',
       query: '',
+      displayCurrency: 'UAH',
+    });
+  });
+});
+
+describe('TransactionsStore display currency', () => {
+  let store: InstanceType<typeof TransactionsStore>;
+  let repository: FakeRepository;
+
+  function create() {
+    repository = new FakeRepository();
+    repository.rows = [row('a', 'Shop')];
+    TestBed.configureTestingModule({
+      providers: [
+        TransactionsStore,
+        { provide: TransactionsRepository, useValue: repository },
+        { provide: RulesApi, useValue: {} },
+      ],
+    });
+    store = TestBed.inject(TransactionsStore);
+    TestBed.tick();
+  }
+
+  beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
+
+  it('reloads the feed and the summary in the chosen currency and remembers it', () => {
+    create();
+    store.updateFilter({ displayCurrency: 'USD' });
+    expect(repository.pagesAsked.at(-1)?.filter.displayCurrency).toBe('USD');
+    expect(repository.summariesAsked.at(-1)?.displayCurrency).toBe('USD');
+    expect(store.summaryCurrency()).toBe('USD');
+    expect(localStorage.getItem('la.display-currency')).toBe('USD');
+  });
+
+  it('opens in the currency chosen last time on this device', () => {
+    localStorage.setItem('la.display-currency', 'USD');
+    create();
+    expect(repository.pagesAsked[0].filter.displayCurrency).toBe('USD');
+  });
+
+  it('ignores a stored value it does not know', () => {
+    localStorage.setItem('la.display-currency', 'BTC');
+    create();
+    expect(store.filter().displayCurrency).toBe('UAH');
+  });
+
+  it('keeps the currency on reset', () => {
+    create();
+    store.updateFilter({ displayCurrency: 'USD', category: 'groceries' });
+    store.resetFilter();
+    expect(store.filter().displayCurrency).toBe('USD');
+  });
+
+  it('keeps the converted amount of an edited row', () => {
+    create();
+    const shown = { amountMinor: -250, currency: 'USD' } as const;
+    repository.rows = [{ ...row('a', 'Shop'), display: shown }];
+    store.updateFilter({ displayCurrency: 'USD' });
+    store.edit({
+      transaction: store.transactions()[0],
+      change: { category: 'groceries' },
+      applyToAll: false,
+    });
+    expect(store.transactions()[0]).toMatchObject({
+      category: 'groceries',
+      display: shown,
     });
   });
 });

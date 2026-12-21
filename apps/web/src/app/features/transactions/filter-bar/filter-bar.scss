@@ -22,6 +22,39 @@
 .field.grow {
   flex: 1 1 100%;
 }
+.field.currency {
+  flex: 0 0 auto;
+}
+.segments {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.segments > button {
+  font: inherit;
+  font-size: 0.95rem;
+  min-height: 2.75rem; // 44px touch target
+  padding: 0 0.8rem;
+  cursor: pointer;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+.segments > button + button {
+  border-left: 1px solid var(--line);
+}
+.segments > button.active {
+  background: var(--accent);
+  color: #fff;
+}
+.segments > button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+.segments > button.active:focus-visible {
+  outline-color: #fff;
+}
 @media (min-width: 640px) {
   .field.grow {
     flex-basis: 14rem;

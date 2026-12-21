@@ -1,10 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import type { Transaction } from '@ledger-ai/shared/models';
+import type { FeedTransaction } from '@ledger-ai/shared/models';
 import { TransactionEditor } from './transaction-editor';
 import type { TransactionEdit } from '../transactions.store';
 
-const transaction: Transaction = {
+const transaction: FeedTransaction = {
   id: 'a',
   source: 'monobank',
   bookedAt: '2026-11-15T12:00:00.000Z',
@@ -14,6 +14,7 @@ const transaction: Transaction = {
   category: 'transfers',
   isTransfer: false,
   mcc: 4829,
+  display: { amountMinor: -10_000, currency: 'UAH' },
 };
 
 @Component({

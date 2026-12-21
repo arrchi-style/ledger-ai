@@ -2,6 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 import {
   CATEGORIES,
   CategoryId,
+  DisplayCurrency,
   MonthKey,
   MonthSpent,
 } from '@ledger-ai/shared/models';
@@ -18,6 +19,8 @@ import { intlLocale } from '../../../shared/intl-locale';
 })
 export class SpendingSummary {
   readonly totalMinor = input.required<number>();
+  /** The currency of every amount here, as the server summed them. */
+  readonly currency = input<DisplayCurrency>('UAH');
   readonly byCategory = input.required<readonly CategorySpending[]>();
   /** Every month of the period, oldest first; a single month shows no breakdown. */
   readonly byMonth = input<readonly MonthSpent[]>([]);

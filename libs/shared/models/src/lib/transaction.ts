@@ -98,6 +98,8 @@ export interface TransactionFilter {
   readonly sources: readonly SourceId[];
   readonly category: CategoryId | 'all';
   readonly query: string;
+  /** Not which rows but how they are shown: amounts and sums in this currency. */
+  readonly displayCurrency: DisplayCurrency;
 }
 
 export function toMonthKey(isoDate: string): MonthKey {

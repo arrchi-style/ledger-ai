@@ -1,6 +1,6 @@
 <div class="total">
   <span class="label" i18n>Spent</span>
-  <strong>{{ totalMinor() | money }}</strong>
+  <strong>{{ totalMinor() | money: currency() }}</strong>
   <span class="hint" i18n>own transfers and income excluded</span>
 </div>
 
@@ -19,7 +19,7 @@
         >{{ categories[item.category].icon }} {{ categoryLabels[item.category]
         }}</span
       >
-      <span class="value">{{ item.totalMinor | money }}</span>
+      <span class="value">{{ item.totalMinor | money: currency() }}</span>
       <span class="bar" [style.width.%]="item.share * 100"></span>
     </button>
   </li>
@@ -32,13 +32,15 @@
 <section class="months" aria-label="Spending per month" i18n-aria-label>
   <div class="months-head">
     <span class="label" i18n>Per month</span>
-    <span class="hint" i18n>average {{ averagePerMonth() | money }}</span>
+    <span class="hint" i18n
+      >average {{ averagePerMonth() | money: currency() }}</span
+    >
   </div>
   <ul class="bars">
     @for (m of byMonth(); track m.month) {
     <li>
       <span class="name">{{ monthLabel(m.month) }}</span>
-      <span class="value">{{ m.spentMinor | money }}</span>
+      <span class="value">{{ m.spentMinor | money: currency() }}</span>
       <span
         class="bar month-bar"
         [style.width.%]="(m.spentMinor / maxPerMonth()) * 100"

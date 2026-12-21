@@ -1,12 +1,12 @@
 import {
   CategoryId,
   CategorySpent,
-  Transaction,
+  FeedTransaction,
 } from '@ledger-ai/shared/models';
 
 export interface CategorySpending {
   readonly category: CategoryId;
-  /** Positive amount spent, in kopecks. */
+  /** Positive amount spent, in minor units of the summary's currency. */
   readonly totalMinor: number;
   /** Share of the period's spending, 0..1. */
   readonly share: number;
@@ -14,7 +14,7 @@ export interface CategorySpending {
 
 export interface DayGroup {
   readonly day: string;
-  readonly transactions: readonly Transaction[];
+  readonly transactions: readonly FeedTransaction[];
 }
 
 /** The server's per-category totals (biggest first) with each one's share, for the bars. */
@@ -30,8 +30,10 @@ export function withShares(
 }
 
 /** Groups already-sorted transactions by calendar day, keeping the order. */
-export function groupByDay(transactions: readonly Transaction[]): DayGroup[] {
-  const groups: { day: string; transactions: Transaction[] }[] = [];
+export function groupByDay(
+  transactions: readonly FeedTransaction[],
+): DayGroup[] {
+  const groups: { day: string; transactions: FeedTransaction[] }[] = [];
   for (const t of transactions) {
     const day = t.bookedAt.slice(0, 10);
     const last = groups.at(-1);

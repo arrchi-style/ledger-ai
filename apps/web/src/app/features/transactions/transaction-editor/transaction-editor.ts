@@ -13,7 +13,7 @@ import {
   CATEGORIES,
   CATEGORY_IDS,
   type CategoryId,
-  type Transaction,
+  type FeedTransaction,
 } from '@ledger-ai/shared/models';
 import type { TransactionEdit } from '../transactions.store';
 import { CATEGORY_LABELS } from '../../../shared/labels';
@@ -28,7 +28,7 @@ import { CATEGORY_LABELS } from '../../../shared/labels';
   styleUrl: './transaction-editor.scss',
 })
 export class TransactionEditor {
-  readonly transaction = input.required<Transaction>();
+  readonly transaction = input.required<FeedTransaction>();
   /** How many transactions share this description, this one included (asked from the server). */
   readonly sameCount = input(1);
   readonly saved = output<TransactionEdit>();

@@ -23,6 +23,12 @@ describe('MoneyPipe', () => {
     );
   });
 
+  it('writes dollars as $ in both languages', () => {
+    expect(normalize(pipe.transform(-5_076, 'USD'))).toBe('-50,76 $');
+    TestBed.resetTestingModule();
+    expect(pipeFor('en').transform(-5_076, 'USD')).toBe('-$50.76');
+  });
+
   it('formats USDT, which is not an ISO currency', () => {
     expect(normalize(pipe.transform(5_420, 'USDT'))).toBe('54,20 USDT');
   });

@@ -453,7 +453,7 @@
     <unit id="1806667489382256324">
       <notes>
         <note category="location">apps/web/src/app/features/import/import-preview-table/import-preview-table.html:12,13</note>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:64,65</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:80,81</note>
         <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:6,7</note>
       </notes>
       <segment>
@@ -988,7 +988,7 @@
     <unit id="2369742814572661392">
       <notes>
         <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:14,15</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:57</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:58</note>
       </notes>
       <segment>
         <source>Loading…</source>
@@ -1053,7 +1053,7 @@
     <unit id="5403684285319082289">
       <notes>
         <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:13,14</note>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:23</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:33</note>
         <note category="description">Field label: one month</note>
       </notes>
       <segment>
@@ -1063,7 +1063,7 @@
     <unit id="1464072562214937907">
       <notes>
         <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:24,25</note>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:24</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:34</note>
         <note category="description">Field label: one year</note>
       </notes>
       <segment>
@@ -1088,9 +1088,17 @@
         <source>To</source>
       </segment>
     </unit>
+    <unit id="4327471061205783634">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:64,65</note>
+      </notes>
+      <segment>
+        <source>Currency</source>
+      </segment>
+    </unit>
     <unit id="3393133458004181121">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:69,70</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:85,86</note>
       </notes>
       <segment>
         <source>All categories</source>
@@ -1098,7 +1106,7 @@
     </unit>
     <unit id="4580988005648117665">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:79,80</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:95,96</note>
       </notes>
       <segment>
         <source>Search</source>
@@ -1106,7 +1114,7 @@
     </unit>
     <unit id="7645306030873210877">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:82,83</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:98,99</note>
       </notes>
       <segment>
         <source>Merchant or description</source>
@@ -1114,7 +1122,7 @@
     </unit>
     <unit id="3998597663055219440">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:97</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:113</note>
       </notes>
       <segment>
         <source>Sources</source>
@@ -1122,7 +1130,7 @@
     </unit>
     <unit id="5478121364779850827">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:111,112</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:127,128</note>
       </notes>
       <segment>
         <source> Reset </source>
@@ -1130,7 +1138,7 @@
     </unit>
     <unit id="5554592740021607017">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:25</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:35</note>
       </notes>
       <segment>
         <source>Last 12 months</source>
@@ -1138,7 +1146,7 @@
     </unit>
     <unit id="8248908745082706548">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:26</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:36</note>
       </notes>
       <segment>
         <source>Custom range</source>
@@ -1146,7 +1154,7 @@
     </unit>
     <unit id="6766102946271499187">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:27</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:37</note>
       </notes>
       <segment>
         <source>All time</source>
@@ -1202,10 +1210,10 @@
     </unit>
     <unit id="3356397341327301770">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:35,37</note>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:36,38</note>
       </notes>
       <segment>
-        <source>average <ph id="0" equiv="INTERPOLATION" disp="{{ averagePerMonth() | money }}"/></source>
+        <source>average <ph id="0" equiv="INTERPOLATION" disp="{{ averagePerMonth() | money: currency() }}"/></source>
       </segment>
     </unit>
     <unit id="6186200150763406001">
@@ -1250,7 +1258,7 @@
     </unit>
     <unit id="8723981669626234594">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.html:74,76</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.html:77,79</note>
       </notes>
       <segment>
         <source>No transactions match the filter.</source>
@@ -1266,7 +1274,7 @@
     </unit>
     <unit id="7086518600283085828">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:60,62</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:61,63</note>
       </notes>
       <segment>
         <source>Show more (<ph id="0" equiv="INTERPOLATION" disp="{{ store.transactions().length }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ store.total()
@@ -1275,7 +1283,7 @@
     </unit>
     <unit id="811360202433185437">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:72,73</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:73,74</note>
       </notes>
       <segment>
         <source>Loading transactions</source>
@@ -1283,8 +1291,8 @@
     </unit>
     <unit id="2286446458214122738">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:154</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:208</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:166</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:227</note>
       </notes>
       <segment>
         <source>Could not load transactions.</source>
@@ -1292,7 +1300,7 @@
     </unit>
     <unit id="2088494297117718182">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:277</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:296</note>
       </notes>
       <segment>
         <source>Rule saved. Transactions updated: <ph id="0" equiv="count" disp="updated"/>.</source>
@@ -1300,7 +1308,7 @@
     </unit>
     <unit id="3319622416410005872">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:284</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:307</note>
       </notes>
       <segment>
         <source>Saved.</source>
@@ -1308,7 +1316,7 @@
     </unit>
     <unit id="2481369935758498391">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:301</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:324</note>
       </notes>
       <segment>
         <source>Could not save the change.</source>

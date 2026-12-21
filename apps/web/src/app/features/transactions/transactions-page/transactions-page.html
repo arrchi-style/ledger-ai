@@ -21,6 +21,7 @@
   <la-spending-summary
     class="card"
     [totalMinor]="store.totalSpentMinor()"
+    [currency]="store.summaryCurrency()"
     [byCategory]="store.byCategory()"
     [byMonth]="store.byMonth()"
     [activeCategory]="store.filter().category"

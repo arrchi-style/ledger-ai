@@ -1,11 +1,11 @@
 import { computed, inject } from '@angular/core';
 import {
   applyRules,
+  FeedTransaction,
   MonthKey,
   RuleEffect,
   singleMonth,
   SpendingSummary,
-  Transaction,
   TransactionFilter,
 } from '@ledger-ai/shared/models';
 import {
@@ -34,6 +34,10 @@ import {
   timer,
 } from 'rxjs';
 import { RulesApi } from '../../core/data/rules-api';
+import {
+  rememberDisplayCurrency,
+  savedDisplayCurrency,
+} from './display-currency-storage';
 import { TransactionsRepository } from '../../core/data/transactions.repository';
 import { groupByDay, withShares } from './transaction-groups';
 
@@ -41,7 +45,7 @@ type LoadStatus = 'idle' | 'loading' | 'loaded' | 'error';
 
 /** A change from the row editor. */
 export interface TransactionEdit {
-  readonly transaction: Transaction;
+  readonly transaction: FeedTransaction;
   readonly change: RuleEffect;
   /** Save as a rule: every row with this description, now and in future imports. */
   readonly applyToAll: boolean;
@@ -49,7 +53,7 @@ export interface TransactionEdit {
 
 interface TransactionsState {
   /** The pages loaded so far for the current filter, newest first. */
-  readonly transactions: readonly Transaction[];
+  readonly transactions: readonly FeedTransaction[];
   /** How many rows match the filter in all. */
   readonly total: number;
   /** The last page loaded (pages count from 1). */
@@ -84,7 +88,13 @@ const initialState: TransactionsState = {
   error: null,
   refreshing: false,
   loadingMore: false,
-  filter: { period: null, sources: [], category: 'all', query: '' },
+  filter: {
+    period: null,
+    sources: [],
+    category: 'all',
+    query: '',
+    displayCurrency: 'UAH',
+  },
   suggestions: [],
   sameCount: null,
   editMessage: null,
@@ -108,6 +118,8 @@ export const TransactionsStore = signalStore(
     days: computed(() => groupByDay(transactions())),
     hasMore: computed(() => transactions().length < total()),
     totalSpentMinor: computed(() => summary()?.totalSpentMinor ?? 0),
+    /** The summary's own currency: its numbers and their symbol always come together. */
+    summaryCurrency: computed(() => summary()?.currency ?? 'UAH'),
     byCategory: computed(() => withShares(summary()?.byCategory ?? [])),
     byMonth: computed(() => summary()?.byMonth ?? []),
     isLoading: computed(() => status() === 'loading'),
@@ -173,6 +185,8 @@ export const TransactionsStore = signalStore(
 
       return {
         updateFilter(patch: Partial<TransactionFilter>): void {
+          if (patch.displayCurrency)
+            rememberDisplayCurrency(patch.displayCurrency);
           patchState(store, (state) => ({
             filter: { ...state.filter, ...patch },
           }));
@@ -180,7 +194,12 @@ export const TransactionsStore = signalStore(
         },
         resetFilter(): void {
           patchState(store, (state) => ({
-            filter: { ...initialState.filter, period: state.filter.period },
+            // Reset clears what narrows the rows; the period and the currency stay.
+            filter: {
+              ...initialState.filter,
+              period: state.filter.period,
+              displayCurrency: state.filter.displayCurrency,
+            },
           }));
           fetch(store.filter());
         },
@@ -269,18 +288,22 @@ export const TransactionsStore = signalStore(
                     .save({ description: transaction.description, ...change })
                     .pipe(
                       map(({ rule, updated }) => ({
-                        matches: (t: Transaction) =>
+                        matches: (t: FeedTransaction) =>
                           t.description === rule.description,
                         // The server's own logic: a returned payment keeps its flag.
-                        apply: (t: Transaction): Transaction =>
+                        apply: (t: FeedTransaction): FeedTransaction =>
                           applyRules(t, new Map([[rule.description, rule]])),
                         text: $localize`Rule saved. Transactions updated: ${updated}:count:.`,
                       })),
                     )
                 : repository.update(transaction.id, change).pipe(
                     map((saved) => ({
-                      matches: (t: Transaction) => t.id === saved.id,
-                      apply: (): Transaction => saved,
+                      matches: (t: FeedTransaction) => t.id === saved.id,
+                      // An edit never changes the amount: the row keeps its converted one.
+                      apply: (t: FeedTransaction): FeedTransaction => ({
+                        ...saved,
+                        display: t.display,
+                      }),
                       text: $localize`Saved.`,
                     })),
                   )
@@ -337,6 +360,11 @@ export const TransactionsStore = signalStore(
   ),
   withHooks({
     onInit(store) {
+      const displayCurrency = savedDisplayCurrency();
+      if (displayCurrency)
+        patchState(store, (state) => ({
+          filter: { ...state.filter, displayCurrency },
+        }));
       store.load();
       // rxMethod accepts a signal: it re-runs on every change of the query and
       // unsubscribes when the store (i.e. the page) is destroyed.

@@ -17,7 +17,13 @@ function formatterFor(locale: string, currency: CurrencyCode): Formatter {
     try {
       // Any ISO 4217 code works here: UAH, USD, IDR...
       formatter = {
-        format: new Intl.NumberFormat(locale, { style: 'currency', currency }),
+        format: new Intl.NumberFormat(locale, {
+          style: 'currency',
+          currency,
+          // Dollars are what the ₴ / $ toggle shows: "$" in both languages, where the plain
+          // symbol would be "US$" (en-GB) or "USD" (uk). Other dollars keep their code.
+          currencyDisplay: currency === 'USD' ? 'narrowSymbol' : 'symbol',
+        }),
         suffix: '',
       };
     } catch {

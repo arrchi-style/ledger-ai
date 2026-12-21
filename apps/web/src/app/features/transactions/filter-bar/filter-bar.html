@@ -60,6 +60,22 @@
   </label>
   } }
 
+  <div class="field currency" role="group" aria-labelledby="currency-label">
+    <span id="currency-label" i18n>Currency</span>
+    <div class="segments">
+      @for (c of displayCurrencies; track c.id) {
+      <button
+        type="button"
+        [class.active]="c.id === filter().displayCurrency"
+        [attr.aria-pressed]="c.id === filter().displayCurrency"
+        (click)="chooseCurrency(c.id)"
+      >
+        {{ c.label }}
+      </button>
+      }
+    </div>
+  </div>
+
   <label class="field">
     <span i18n>Category</span>
     <select

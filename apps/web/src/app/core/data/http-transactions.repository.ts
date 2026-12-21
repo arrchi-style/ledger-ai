@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import type {
+  FeedTransaction,
   MonthKey,
   Paginated,
   RuleEffect,
@@ -24,6 +25,9 @@ export function filterParams(
     ...(filter.sources.length > 0 && { sources: filter.sources.join(',') }),
     ...(filter.category !== 'all' && { category: filter.category }),
     ...(query && { query }),
+    ...(filter.displayCurrency !== 'UAH' && {
+      displayCurrency: filter.displayCurrency,
+    }),
   };
 }
 
@@ -35,8 +39,8 @@ export class HttpTransactionsRepository extends TransactionsRepository {
   list(
     filter: TransactionFilter,
     page: number,
-  ): Observable<Paginated<Transaction>> {
-    return this.http.get<Paginated<Transaction>>('/api/transactions', {
+  ): Observable<Paginated<FeedTransaction>> {
+    return this.http.get<Paginated<FeedTransaction>>('/api/transactions', {
       params: { ...filterParams(filter), page, limit: PAGE_SIZE },
     });
   }

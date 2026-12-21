@@ -1,7 +1,7 @@
-import { Transaction } from '@ledger-ai/shared/models';
+import { FeedTransaction } from '@ledger-ai/shared/models';
 import { groupByDay, withShares } from './transaction-groups';
 
-function tx(overrides: Partial<Transaction>): Transaction {
+function tx(overrides: Partial<FeedTransaction>): FeedTransaction {
   return {
     id: overrides.id ?? Math.random().toString(36),
     source: 'monobank',
@@ -12,6 +12,7 @@ function tx(overrides: Partial<Transaction>): Transaction {
     category: 'groceries',
     isTransfer: false,
     mcc: null,
+    display: { amountMinor: -10_000, currency: 'UAH' },
     ...overrides,
   };
 }

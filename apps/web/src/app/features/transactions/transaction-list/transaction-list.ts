@@ -1,5 +1,5 @@
 import { Component, input, output, signal } from '@angular/core';
-import { CATEGORIES, Transaction } from '@ledger-ai/shared/models';
+import { CATEGORIES, FeedTransaction } from '@ledger-ai/shared/models';
 import { MoneyPipe } from '../../../shared/money.pipe';
 import { TransactionEditor } from '../transaction-editor/transaction-editor';
 import type { TransactionEdit } from '../transactions.store';
@@ -36,11 +36,11 @@ export class TransactionList {
     month: 'short',
   });
 
-  protected editLabel(t: Transaction): string {
+  protected editLabel(t: FeedTransaction): string {
     return $localize`Edit ${t.description}:description:`;
   }
 
-  protected toggle(t: Transaction): void {
+  protected toggle(t: FeedTransaction): void {
     const opening = this.editingId() !== t.id;
     this.editingId.set(opening ? t.id : null);
     this.editing.emit(opening ? t.description : null);

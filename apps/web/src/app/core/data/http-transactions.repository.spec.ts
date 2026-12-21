@@ -16,6 +16,7 @@ const noFilter: TransactionFilter = {
   sources: [],
   category: 'all',
   query: '',
+  displayCurrency: 'UAH',
 };
 
 describe('filterParams', () => {
@@ -30,6 +31,7 @@ describe('filterParams', () => {
         sources: ['monobank', 'wise'],
         category: 'restaurants',
         query: '  warung ',
+        displayCurrency: 'USD',
       }),
     ).toEqual({
       from: '2025-01',
@@ -37,6 +39,7 @@ describe('filterParams', () => {
       sources: 'monobank,wise',
       category: 'restaurants',
       query: 'warung',
+      displayCurrency: 'USD',
     });
   });
 });

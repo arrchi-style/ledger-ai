@@ -1,4 +1,5 @@
 import type {
+  FeedTransaction,
   MonthKey,
   Paginated,
   RuleEffect,
@@ -22,7 +23,7 @@ export abstract class TransactionsRepository {
   abstract list(
     filter: TransactionFilter,
     page: number,
-  ): Observable<Paginated<Transaction>>;
+  ): Observable<Paginated<FeedTransaction>>;
 
   /** Real spending for the same filter: total, per category, per month. */
   abstract summary(filter: TransactionFilter): Observable<SpendingSummary>;

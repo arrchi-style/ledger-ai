@@ -4,9 +4,26 @@ import {
   monthsOf,
   toMonthKey,
   type CategoryId,
+  type DisplayCurrency,
+  type FeedTransaction,
   type MonthKey,
   type Transaction,
 } from '@ledger-ai/shared/models';
+
+/** One rate for every day: the per-day conversion is the API's job, tested there. */
+const MOCK_UAH_PER_USD = 40;
+
+function displayCurrencyOf(params: URLSearchParams): DisplayCurrency {
+  return params.get('displayCurrency') === 'USD' ? 'USD' : 'UAH';
+}
+
+/** A row's amount in the display currency: dollars stay exact, the rest at the mock rate. */
+function shownOf(t: Transaction, currency: DisplayCurrency): number {
+  if (currency === 'UAH') return t.amountUahMinor;
+  if (t.amount.currency === 'USD' || t.amount.currency === 'USDT')
+    return t.amount.amountMinor;
+  return Math.round(t.amountUahMinor / MOCK_UAH_PER_USD);
+}
 
 /** The API's filter, applied to the demo rows: period, sources, category, text. */
 function filterOf(params: URLSearchParams): (t: Transaction) => boolean {
@@ -28,17 +45,18 @@ function filterOf(params: URLSearchParams): (t: Transaction) => boolean {
 
 /** What GET /transactions/summary answers: real spending only, every month of the period. */
 function summaryOf(rows: readonly Transaction[], params: URLSearchParams) {
+  const currency = displayCurrencyOf(params);
   const spending = rows.filter((t) => t.amountUahMinor < 0 && !t.isTransfer);
   const byCategory = new Map<CategoryId, { spent: number; count: number }>();
   const byMonth = new Map<MonthKey, number>();
   for (const t of spending) {
     const c = byCategory.get(t.category) ?? { spent: 0, count: 0 };
     byCategory.set(t.category, {
-      spent: c.spent - t.amountUahMinor,
+      spent: c.spent - shownOf(t, currency),
       count: c.count + 1,
     });
     const month = toMonthKey(t.bookedAt);
-    byMonth.set(month, (byMonth.get(month) ?? 0) - t.amountUahMinor);
+    byMonth.set(month, (byMonth.get(month) ?? 0) - shownOf(t, currency));
   }
   const from = params.get('from') as MonthKey | null;
   const to = params.get('to') as MonthKey | null;
@@ -53,7 +71,7 @@ function summaryOf(rows: readonly Transaction[], params: URLSearchParams) {
     .sort((a, b) => b.spentMinor - a.spentMinor);
   return {
     period,
-    currency: 'UAH',
+    currency,
     totalSpentMinor: categories.reduce((s, c) => s + c.spentMinor, 0),
     byCategory: categories,
     byMonth: months.map((month) => ({
@@ -189,10 +207,13 @@ export async function mockApi(
       const page = Number(url.searchParams.get('page') ?? 1);
       const limit = Number(url.searchParams.get('limit') ?? 50);
       const matching = transactions.filter(filterOf(url.searchParams));
-      const items: Transaction[] = matching.slice(
-        (page - 1) * limit,
-        page * limit,
-      );
+      const currency = displayCurrencyOf(url.searchParams);
+      const items: FeedTransaction[] = matching
+        .slice((page - 1) * limit, page * limit)
+        .map((t) => ({
+          ...t,
+          display: { amountMinor: shownOf(t, currency), currency },
+        }));
       return route.fulfill({
         json: { items, total: matching.length, page, limit },
       });

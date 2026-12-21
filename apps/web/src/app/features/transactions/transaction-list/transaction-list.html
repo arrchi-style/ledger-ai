@@ -30,21 +30,24 @@
         </span>
       </span>
       <span class="amounts">
-        @if (t.amount.currency !== 'UAH') {
-        <!-- One currency for every row; the original charge is a tooltip on hover and on
-                   keyboard focus, tied to the amount by aria-describedby for screen readers. -->
+        @if (t.amount.currency !== t.display.currency) {
+        <!-- One currency for every row (₴ or $, at the booking day's rate); the original charge
+                   is a tooltip on hover and on keyboard focus, tied to the amount by
+                   aria-describedby for screen readers. -->
         <span
-          class="uah has-original"
+          class="shown has-original"
           tabindex="0"
           [attr.aria-describedby]="'original-' + t.id"
         >
-          {{ t.amountUahMinor | money }}
+          {{ t.display.amountMinor | money: t.display.currency }}
         </span>
         <span class="original" role="tooltip" [id]="'original-' + t.id">
           {{ t.amount.amountMinor | money: t.amount.currency }}
         </span>
         } @else {
-        <span class="uah">{{ t.amountUahMinor | money }}</span>
+        <span class="shown"
+          >{{ t.display.amountMinor | money: t.display.currency }}</span
+        >
         }
       </span>
       @if (editable()) {

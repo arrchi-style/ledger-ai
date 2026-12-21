@@ -1250,6 +1250,15 @@
         <target>По</target>
       </segment>
     </unit>
+    <unit id="4327471061205783634">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:64,65</note>
+      </notes>
+      <segment>
+        <source>Currency</source>
+        <target>Валюта</target>
+      </segment>
+    </unit>
     <unit id="3393133458004181121">
       <notes>
         <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:69,70</note>
@@ -1381,8 +1390,8 @@
         <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:35,37</note>
       </notes>
       <segment>
-        <source>average <ph id="0" equiv="INTERPOLATION" disp="{{ averagePerMonth() | money }}"/></source>
-        <target>у середньому <ph id="0" equiv="INTERPOLATION" disp="{{ averagePerMonth() | money }}"/></target>
+        <source>average <ph id="0" equiv="INTERPOLATION" disp="{{ averagePerMonth() | money: currency() }}"/></source>
+        <target>у середньому <ph id="0" equiv="INTERPOLATION" disp="{{ averagePerMonth() | money: currency() }}"/></target>
       </segment>
     </unit>
     <unit id="6186200150763406001">

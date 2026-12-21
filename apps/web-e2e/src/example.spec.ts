@@ -26,6 +26,25 @@ test.describe('signed in', () => {
     await expect(page.getByText('Silpo')).toHaveCount(0);
   });
 
+  test('shows amounts in dollars and keeps the choice after a reload', async ({
+    page,
+  }) => {
+    await page.goto('/transactions');
+    const currency = page.getByRole('group', { name: 'Currency' });
+    const dollars = currency.getByRole('button', { name: '$ USD' });
+
+    await expect(page.getByText(/^\$[\d,]+\.\d\d$/)).toHaveCount(0);
+    await dollars.click();
+    await expect(dollars).toHaveAttribute('aria-pressed', 'true');
+    // The total and the category sums are in dollars now.
+    await expect(page.getByText(/^\$[\d,]+\.\d\d$/).first()).toBeVisible();
+
+    await page.reload();
+    await expect(dollars).toHaveAttribute('aria-pressed', 'true');
+    await currency.getByRole('button', { name: '₴ UAH' }).click();
+    await expect(page.getByText(/^\$[\d,]+\.\d\d$/)).toHaveCount(0);
+  });
+
   test('a category in the spending summary filters by it, a second click clears it', async ({
     page,
   }) => {

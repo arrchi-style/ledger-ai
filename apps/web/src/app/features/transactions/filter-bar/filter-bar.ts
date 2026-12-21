@@ -3,6 +3,7 @@ import {
   CATEGORIES,
   CATEGORY_IDS,
   CategoryId,
+  DisplayCurrency,
   last12Months,
   MonthKey,
   Period,
@@ -16,6 +17,15 @@ import {
 } from '@ledger-ai/shared/models';
 import { CATEGORY_LABELS, SOURCE_LABELS } from '../../../shared/labels';
 import { intlLocale } from '../../../shared/intl-locale';
+
+/** Symbol and code: the symbol is quick to scan, the code is what a screen reader can say. */
+const DISPLAY_CURRENCY_OPTIONS: readonly {
+  id: DisplayCurrency;
+  label: string;
+}[] = [
+  { id: 'UAH', label: '₴ UAH' },
+  { id: 'USD', label: '$ USD' },
+];
 
 export type PeriodMode = 'month' | 'year' | 'last12' | 'custom' | 'all';
 
@@ -55,6 +65,7 @@ export class FilterBar {
   readonly resetFilters = output<void>();
 
   protected readonly periodModes = PERIOD_MODES;
+  protected readonly displayCurrencies = DISPLAY_CURRENCY_OPTIONS;
   protected readonly singleMonth = singleMonth;
   protected readonly yearPeriod = yearPeriod;
   /** The preset picked here; until then, the one the current period is. */
@@ -79,6 +90,11 @@ export class FilterBar {
     month: 'long',
     year: 'numeric',
   });
+
+  protected chooseCurrency(currency: DisplayCurrency): void {
+    if (currency !== this.filter().displayCurrency)
+      this.filterChange.emit({ displayCurrency: currency });
+  }
 
   protected isSelected(source: SourceId): boolean {
     return this.filter().sources.includes(source);
