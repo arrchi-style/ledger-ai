@@ -40,6 +40,7 @@ export class InMemoryUsersRepository extends UsersRepository {
       passwordHash: user.passwordHash ?? null,
       googleSub: user.googleSub ?? null,
       isDemo: false,
+      emailVerifiedAt: user.emailVerifiedAt ?? null,
     };
     this.users.push(created);
     return created;
@@ -49,11 +50,23 @@ export class InMemoryUsersRepository extends UsersRepository {
     this.users = this.users.map((u) => (u.id === id ? { ...u, locale } : u));
   }
 
-  async linkGoogle(id: string, sub: string): Promise<User> {
+  linkGoogle(id: string, sub: string): Promise<User> {
+    return this.update(id, { googleSub: sub });
+  }
+
+  markEmailVerified(id: string): Promise<User> {
+    return this.update(id, { emailVerifiedAt: new Date() });
+  }
+
+  setPasswordHash(id: string, passwordHash: string | null): Promise<User> {
+    return this.update(id, { passwordHash });
+  }
+
+  private async update(id: string, changes: Partial<User>): Promise<User> {
     const user = await this.findById(id);
     if (!user) throw new Error('No such user');
-    const linked = { ...user, googleSub: sub };
-    this.users = this.users.map((u) => (u.id === id ? linked : u));
-    return linked;
+    const updated = { ...user, ...changes };
+    this.users = this.users.map((u) => (u.id === id ? updated : u));
+    return updated;
   }
 }

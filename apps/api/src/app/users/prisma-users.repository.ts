@@ -11,6 +11,7 @@ const columns = {
   passwordHash: true,
   googleSub: true,
   isDemo: true,
+  emailVerifiedAt: true,
   locale: true,
 } as const;
 
@@ -72,6 +73,22 @@ export class PrismaUsersRepository extends UsersRepository {
   linkGoogle(id: string, googleSub: string): Promise<User> {
     return this.prisma.user
       .update({ where: { id }, data: { googleSub }, select: columns })
+      .then(toUser);
+  }
+
+  markEmailVerified(id: string): Promise<User> {
+    return this.prisma.user
+      .update({
+        where: { id },
+        data: { emailVerifiedAt: new Date() },
+        select: columns,
+      })
+      .then(toUser);
+  }
+
+  setPasswordHash(id: string, passwordHash: string | null): Promise<User> {
+    return this.prisma.user
+      .update({ where: { id }, data: { passwordHash }, select: columns })
       .then(toUser);
   }
 

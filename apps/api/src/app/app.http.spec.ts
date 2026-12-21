@@ -6,6 +6,7 @@ import request from 'supertest';
 import { buildDemoTransactions } from '@ledger-ai/shared/models';
 import { AUTH_OPTIONS } from './auth/auth.options';
 import { AuthModule } from './auth/auth.module';
+import { EmailSender, type EmailMessage } from './email/email-sender';
 import { ExchangeRatesRepository } from './exchange-rates/exchange-rates.repository';
 import { InMemoryExchangeRatesRepository } from './exchange-rates/in-memory-exchange-rates.repository';
 import { RateSource } from './exchange-rates/rate-source';
@@ -27,11 +28,13 @@ import { UsersRepository } from './users/users.repository';
  */
 describe('API (HTTP, in-memory storage)', () => {
   let app: INestApplication;
+  let sent: EmailMessage[];
   const statement = readFileSync(
     join(__dirname, 'imports/parsers/fixtures/monobank-en.csv'),
   );
 
   beforeEach(async () => {
+    sent = [];
     const moduleRef = await Test.createTestingModule({
       imports: [AuthModule, TransactionsModule, ImportsModule],
     })
@@ -44,6 +47,7 @@ describe('API (HTTP, in-memory storage)', () => {
             passwordHash: null,
             googleSub: null,
             isDemo: true,
+            emailVerifiedAt: new Date(),
           },
         ]),
       )
@@ -62,9 +66,12 @@ describe('API (HTTP, in-memory storage)', () => {
       .useValue(new FakeRateSource())
       .overrideProvider(AUTH_OPTIONS)
       .useValue({
-        allowedEmails: ['alice@test.local', 'bob@test.local'],
+        registration: 'open',
         googleClientId: null,
+        emailTokenSecret: 'email-secret',
       })
+      .overrideProvider(EmailSender)
+      .useValue({ send: async (m: EmailMessage) => void sent.push(m) })
       .compile();
     app = moduleRef.createNestApplication();
     app.useGlobalPipes(
@@ -82,12 +89,22 @@ describe('API (HTTP, in-memory storage)', () => {
   const http = () => request(app.getHttpServer());
   const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
 
+  /** The form, then the link from the mail: what a person does to get an account. */
   async function register(email: string): Promise<string> {
     const res = await http()
       .post('/auth/register')
       .send({ email, password: 'long enough pw' })
-      .expect(201);
-    return res.body.accessToken;
+      .expect(202);
+    expect(res.body).toEqual({ status: 'verification-sent' });
+    const token = sent
+      .filter((m) => m.to === email)
+      .at(-1)
+      ?.text.match(/verify-email#token=(\S+)/)?.[1];
+    const verified = await http()
+      .post('/auth/verify-email')
+      .send({ token })
+      .expect(200);
+    return verified.body.accessToken;
   }
 
   const upload = (path: string, token: string) =>
@@ -281,11 +298,32 @@ describe('API (HTTP, in-memory storage)', () => {
       .expect(403);
   });
 
-  it('refuses sign-up for an email that is not invited', async () => {
+  it('signs no one in before the email is confirmed, and says why with a code', async () => {
     await http()
       .post('/auth/register')
-      .send({ email: 'stranger@test.local', password: 'long enough pw' })
+      .send({
+        email: 'carol@test.local',
+        password: 'long enough pw',
+        locale: 'uk',
+      })
+      .expect(202);
+    expect(sent.at(-1)?.text).toContain('/uk/verify-email#token=');
+
+    const login = await http()
+      .post('/auth/login')
+      .send({ email: 'carol@test.local', password: 'long enough pw' })
       .expect(403);
+    expect(login.body.code).toBe('email-not-verified');
+
+    await http()
+      .post('/auth/resend-verification')
+      .send({ email: 'carol@test.local' })
+      .expect(204);
+    const bad = await http()
+      .post('/auth/verify-email')
+      .send({ token: 'forged' })
+      .expect(400);
+    expect(bad.body.code).toBe('invalid-verification-link');
   });
 
   it('rejects a short password with 400', async () => {

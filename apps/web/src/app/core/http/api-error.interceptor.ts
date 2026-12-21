@@ -7,6 +7,8 @@ export class ApiError extends Error {
     readonly status: number,
     message: string,
     readonly url: string | null,
+    /** A machine-readable reason some endpoints add (`email-not-verified`), for the UI to act on. */
+    readonly code: string | null = null,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -38,12 +40,17 @@ function serverMessage(error: HttpErrorResponse): string | null {
   return typeof message === 'string' ? message : null;
 }
 
+function serverCode(error: HttpErrorResponse): string | null {
+  const code: unknown = error.error?.code;
+  return typeof code === 'string' ? code : null;
+}
+
 function messageFor(error: HttpErrorResponse): string {
   if (error.status === 0)
     return $localize`No connection to the server. Check your internet and try again.`;
   if (error.status === 401)
     return $localize`Your session has expired. Please sign in again.`;
-  // A 403 from this API says why ("The demo is read-only", "Sign-up is by invitation only"):
+  // A 403 from this API says why ("The demo is read-only", "Sign-up is closed for now"):
   // keep that reason, fall back to a generic text only when there is none.
   if (error.status === 403)
     return serverMessage(error) ?? $localize`You do not have access to this.`;
@@ -70,7 +77,12 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) =>
     catchError((error: unknown) =>
       throwError(() =>
         error instanceof HttpErrorResponse
-          ? new ApiError(error.status, messageFor(error), error.url)
+          ? new ApiError(
+              error.status,
+              messageFor(error),
+              error.url,
+              serverCode(error),
+            )
           : error,
       ),
     ),

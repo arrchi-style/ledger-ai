@@ -41,21 +41,23 @@ enum Category {
 
 /// A person with their own transactions. Signs in with a password, Google, or both.
 model User {
-  id           String            @id @default(uuid()) @db.Uuid
+  id              String            @id @default(uuid()) @db.Uuid
   /// Stored lowercased: "Me@Gmail.com" and "me@gmail.com" are one account.
-  email        String            @unique
+  email           String            @unique
   /// scrypt hash (salt and parameters inside). Null for Google-only accounts.
-  passwordHash String?           @map("password_hash")
+  passwordHash    String?           @map("password_hash")
   /// Google's stable user id (`sub`): emails can change, this cannot.
-  googleSub    String?           @unique @map("google_sub")
+  googleSub       String?           @unique @map("google_sub")
   /// The public showcase account: read-only, signs in without a password.
-  isDemo       Boolean           @default(false) @map("is_demo")
+  isDemo          Boolean           @default(false) @map("is_demo")
   /// The web app's language, 'en' or 'uk' (a CHECK in the migration); null: not picked yet.
-  locale       String?
-  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
-  transactions Transaction[]
-  rules        TransactionRule[]
-  p2pOrders    P2pOrder[]
+  locale          String?
+  /// When the email was proven (confirmation link or a provider's verified email); null: not yet.
+  emailVerifiedAt DateTime?         @map("email_verified_at") @db.Timestamptz(3)
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  transactions    Transaction[]
+  rules           TransactionRule[]
+  p2pOrders       P2pOrder[]
 
   @@map("users")
 }

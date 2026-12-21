@@ -1,24 +1,37 @@
+import { createHmac } from 'node:crypto';
+
 /** Auth settings from the environment, injected so tests can set them without touching env. */
 export interface AuthOptions {
   /**
-   * Who may create an account: lowercased emails, or ['*'] for anyone. Empty = nobody.
-   * Signing in to an existing account is never limited by this.
+   * Anyone may sign up ('open'). 'closed' is the emergency switch (spam, abuse): no new
+   * accounts, while existing ones keep signing in.
    */
-  readonly allowedEmails: readonly string[];
+  readonly registration: 'open' | 'closed';
   /** OAuth client id from Google Cloud Console; null turns Google sign-in off. */
   readonly googleClientId: string | null;
+  /**
+   * Signs email confirmation links. A key of its own, so such a link can never be used as an
+   * access token, which the guard checks with the JWT secret.
+   */
+  readonly emailTokenSecret: string;
 }
 
 export const AUTH_OPTIONS = Symbol('AUTH_OPTIONS');
 
 export function authOptionsFromEnv(
+  jwtSecret: string,
   env: NodeJS.ProcessEnv = process.env,
 ): AuthOptions {
+  const registration = env['REGISTRATION']?.trim() || 'open';
+  if (registration !== 'open' && registration !== 'closed')
+    throw new Error(
+      `REGISTRATION must be open or closed (got "${registration}")`,
+    );
   return {
-    allowedEmails: (env['ALLOWED_EMAILS'] ?? '')
-      .split(',')
-      .map((e) => e.trim().toLowerCase())
-      .filter(Boolean),
+    registration,
     googleClientId: env['GOOGLE_CLIENT_ID']?.trim() || null,
+    emailTokenSecret: createHmac('sha256', jwtSecret)
+      .update('verify-email')
+      .digest('base64url'),
   };
 }

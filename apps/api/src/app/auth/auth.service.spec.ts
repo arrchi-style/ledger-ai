@@ -1,10 +1,13 @@
 import {
-  ConflictException,
+  BadRequestException,
   ForbiddenException,
   NotFoundException,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { EmailSender, type EmailMessage } from '../email/email-sender';
+import type { EmailOptions } from '../email/email.options';
 import { InMemoryUsersRepository } from '../users/in-memory-users.repository';
 import { DEMO_USER_ID, type User } from '../users/user';
 import type { AuthOptions } from './auth.options';
@@ -22,6 +25,7 @@ const demo: User = {
   passwordHash: null,
   googleSub: null,
   isDemo: true,
+  emailVerifiedAt: new Date(),
 };
 
 /** Google stand-in: the "token" is just the identity to return. */
@@ -31,68 +35,173 @@ const fakeGoogle: GoogleTokenVerifier = {
 const googleToken = (sub: string, email: string) =>
   JSON.stringify({ sub, email });
 
+/** Keeps what would have been sent. */
+class Outbox extends EmailSender {
+  readonly sent: EmailMessage[] = [];
+  failing = false;
+
+  async send(message: EmailMessage): Promise<void> {
+    if (this.failing) throw new Error('provider down');
+    this.sent.push(message);
+  }
+
+  /** The token from the newest confirmation link to `to`. */
+  linkToken(to: string): string {
+    const mail = this.sent.filter((m) => m.to === to).at(-1);
+    const token = mail?.text.match(/verify-email#token=(\S+)/)?.[1];
+    if (!token) throw new Error(`No confirmation link to ${to}`);
+    return token;
+  }
+}
+
+const emailOptions: EmailOptions = {
+  provider: 'console',
+  resendApiKey: null,
+  from: null,
+  appUrl: 'https://ledger.example',
+};
+const PW = 'long enough pw';
+
 describe('AuthService', () => {
   let users: InMemoryUsersRepository;
+  let outbox: Outbox;
 
   const make = (options: Partial<AuthOptions> = {}) =>
-    new AuthService(jwt, users, fakeGoogle, {
-      allowedEmails: ['me@example.com'],
-      googleClientId: 'client-id',
-      ...options,
-    });
+    new AuthService(
+      jwt,
+      users,
+      fakeGoogle,
+      outbox,
+      {
+        registration: 'open',
+        googleClientId: 'client-id',
+        emailTokenSecret: 'email-secret',
+        ...options,
+      },
+      emailOptions,
+    );
   const claims = async (p: Promise<{ accessToken: string }>) =>
     jwt.verifyAsync<JwtPayload>((await p).accessToken);
+  /** Sign-up all the way: the form, then the link from the mail. */
+  const signUp = async (auth: AuthService, email: string, pw = PW) => {
+    await auth.register(email, pw);
+    return claims(
+      auth.verifyEmail(outbox.linkToken(email.trim().toLowerCase())),
+    );
+  };
 
   beforeEach(() => {
     users = new InMemoryUsersRepository([demo]);
+    outbox = new Outbox();
   });
 
-  describe('register + login', () => {
-    it('registers an invited email (any case) and signs in with the password', async () => {
+  describe('register + confirm + login', () => {
+    it('mails a link, which confirms the email and signs in; the password works after', async () => {
       const auth = make();
-      const registered = await claims(
-        auth.register(' Me@Example.com ', 'long enough pw'),
+      await auth.register(' Me@Example.com ', PW, 'uk');
+
+      const [mail] = outbox.sent;
+      expect(mail.to).toBe('me@example.com');
+      expect(mail.subject).toBe('Підтвердіть email для Ledger AI');
+      expect(mail.text).toContain(
+        'https://ledger.example/uk/verify-email#token=',
       );
-      expect(registered).toMatchObject({
-        email: 'me@example.com',
-        demo: false,
+
+      const confirmed = await claims(
+        auth.verifyEmail(outbox.linkToken('me@example.com')),
+      );
+      expect(confirmed).toMatchObject({ email: 'me@example.com', demo: false });
+      const signedIn = await claims(auth.login('ME@example.com', PW));
+      expect(signedIn.sub).toBe(confirmed.sub);
+    });
+
+    it('refuses the password until the email is confirmed, telling why only after the password matched', async () => {
+      const auth = make();
+      await auth.register('me@example.com', PW);
+
+      await expect(auth.login('me@example.com', PW)).rejects.toThrow(
+        ForbiddenException,
+      );
+      await expect(auth.login('me@example.com', PW)).rejects.toMatchObject({
+        response: { code: 'email-not-verified' },
       });
-
-      const signedIn = await claims(
-        auth.login('ME@example.com', 'long enough pw'),
-      );
-      expect(signedIn.sub).toBe(registered.sub);
-    });
-
-    it('refuses sign-up for an email that is not invited', async () => {
       await expect(
-        make().register('stranger@example.com', 'long enough pw'),
-      ).rejects.toThrow(ForbiddenException);
+        auth.login('me@example.com', 'wrong password'),
+      ).rejects.toThrow(UnauthorizedException);
     });
 
-    it('lets anyone sign up when the list is *', async () => {
-      await expect(
-        make({ allowedEmails: ['*'] }).register(
-          'stranger@example.com',
-          'long enough pw',
-        ),
-      ).resolves.toHaveProperty('accessToken');
-    });
-
-    it('refuses a second account for the same email', async () => {
+    it('lets a confirmation link be opened twice', async () => {
       const auth = make();
-      await auth.register('me@example.com', 'long enough pw');
+      const first = await signUp(auth, 'me@example.com');
+      const again = await claims(
+        auth.verifyEmail(outbox.linkToken('me@example.com')),
+      );
+      expect(again.sub).toBe(first.sub);
+    });
+
+    it('answers a sign-up for a registered email the same, and mails the owner a sign-in link instead', async () => {
+      const auth = make();
+      await signUp(auth, 'me@example.com');
+
       await expect(
         auth.register('me@example.com', 'another password'),
-      ).rejects.toThrow(ConflictException);
+      ).resolves.toBeUndefined();
+
+      const last = outbox.sent.at(-1);
+      expect(last?.subject).toBe('You already have a Ledger AI account');
+      expect(last?.text).toContain('https://ledger.example/login');
+      // The old password still works, the new one does not.
+      await expect(auth.login('me@example.com', PW)).resolves.toBeTruthy();
+      await expect(
+        auth.login('me@example.com', 'another password'),
+      ).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('keeps the latest password of an unconfirmed sign-up and voids the older links', async () => {
+      const auth = make();
+      await auth.register('me@example.com', 'first password');
+      const oldLink = outbox.linkToken('me@example.com');
+      await auth.register('me@example.com', 'second password');
+
+      await expect(auth.verifyEmail(oldLink)).rejects.toMatchObject({
+        response: { code: 'invalid-verification-link' },
+      });
+      await auth.verifyEmail(outbox.linkToken('me@example.com'));
+      await expect(
+        auth.login('me@example.com', 'second password'),
+      ).resolves.toBeTruthy();
+      await expect(
+        auth.login('me@example.com', 'first password'),
+      ).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('sends nothing for the demo email, and answers the same', async () => {
+      await expect(
+        make().register('demo@ledger.local', PW),
+      ).resolves.toBeUndefined();
+      expect(outbox.sent).toEqual([]);
+    });
+
+    it('refuses sign-up when registration is closed', async () => {
+      await expect(
+        make({ registration: 'closed' }).register('me@example.com', PW),
+      ).rejects.toThrow(ForbiddenException);
+      expect(outbox.sent).toEqual([]);
+    });
+
+    it('says so when the mail cannot be sent', async () => {
+      outbox.failing = true;
+      await expect(make().register('me@example.com', PW)).rejects.toThrow(
+        ServiceUnavailableException,
+      );
     });
 
     it('gives the same answer for a wrong password, an unknown email and a passwordless account', async () => {
       const auth = make();
-      await auth.register('me@example.com', 'long enough pw');
+      await signUp(auth, 'me@example.com');
       for (const [email, password] of [
         ['me@example.com', 'wrong password'],
-        ['nobody@example.com', 'long enough pw'],
+        ['nobody@example.com', PW],
         ['demo@ledger.local', ''],
       ]) {
         await expect(auth.login(email, password)).rejects.toThrow(
@@ -102,11 +211,69 @@ describe('AuthService', () => {
     });
   });
 
+  describe('confirmation links', () => {
+    const invalid = { response: { code: 'invalid-verification-link' } };
+
+    it('refuses garbage, an expired link and one signed with another key', async () => {
+      const auth = make();
+      await auth.register('me@example.com', PW);
+      const { sub } = jwt.decode<{ sub: string }>(
+        outbox.linkToken('me@example.com'),
+      );
+      const forged = (secret: string, expiresIn: number) =>
+        jwt.signAsync(
+          { sub, email: 'me@example.com', purpose: 'verify-email', pwd: 'x' },
+          { secret, expiresIn },
+        );
+
+      await expect(auth.verifyEmail('not-a-token')).rejects.toMatchObject(
+        invalid,
+      );
+      await expect(
+        auth.verifyEmail(await forged('email-secret', -10)),
+      ).rejects.toThrow(BadRequestException);
+      await expect(
+        auth.verifyEmail(await forged('test-secret', 3600)),
+      ).rejects.toMatchObject(invalid);
+    });
+
+    it('never accepts an access token as a link', async () => {
+      const auth = make();
+      const { accessToken } = await auth.loginDemo();
+      await expect(auth.verifyEmail(accessToken)).rejects.toMatchObject(
+        invalid,
+      );
+    });
+
+    it('resends only to an account waiting for confirmation, answering the same for any email', async () => {
+      const auth = make();
+      await auth.register('pending@example.com', PW);
+      await signUp(auth, 'done@example.com');
+      const before = outbox.sent.length;
+
+      await auth.resendVerification('pending@example.com', 'en');
+      await auth.resendVerification('done@example.com');
+      await auth.resendVerification('nobody@example.com');
+      await auth.resendVerification('demo@ledger.local');
+
+      expect(outbox.sent.slice(before).map((m) => m.to)).toEqual([
+        'pending@example.com',
+      ]);
+      outbox.failing = true;
+      await expect(
+        auth.resendVerification('pending@example.com'),
+      ).resolves.toBeUndefined();
+    });
+  });
+
   describe('Google', () => {
-    it('creates an account for an invited Google user and finds it by sub next time', async () => {
+    it('creates a confirmed account and finds it by sub next time', async () => {
       const auth = make();
       const first = await claims(
         auth.loginWithGoogle(googleToken('g-1', 'me@example.com')),
+      );
+      expect((await users.findById(first.sub))?.emailVerifiedAt).toBeInstanceOf(
+        Date,
       );
       // Email changed on Google's side: still the same account, matched by sub.
       const again = await claims(
@@ -115,32 +282,48 @@ describe('AuthService', () => {
       expect(again.sub).toBe(first.sub);
     });
 
-    it('links Google to an existing password account with the same email', async () => {
+    it('links Google to a confirmed password account with the same email, keeping the password', async () => {
       const auth = make();
-      const byPassword = await claims(
-        auth.register('me@example.com', 'long enough pw'),
-      );
+      const byPassword = await signUp(auth, 'me@example.com');
       const byGoogle = await claims(
         auth.loginWithGoogle(googleToken('g-1', 'Me@Example.com')),
       );
       expect(byGoogle.sub).toBe(byPassword.sub);
-      // The password still works too.
-      await expect(
-        auth.login('me@example.com', 'long enough pw'),
-      ).resolves.toBeTruthy();
+      await expect(auth.login('me@example.com', PW)).resolves.toBeTruthy();
     });
 
-    it('refuses a Google user who is not invited', async () => {
+    it('takes over an unconfirmed sign-up for its email and drops the password a stranger may have set', async () => {
+      const auth = make();
+      await auth.register('me@example.com', "a stranger's password");
+
+      const byGoogle = await claims(
+        auth.loginWithGoogle(googleToken('g-1', 'me@example.com')),
+      );
+
+      const user = await users.findById(byGoogle.sub);
+      expect(user).toMatchObject({ passwordHash: null, googleSub: 'g-1' });
+      expect(user?.emailVerifiedAt).toBeInstanceOf(Date);
       await expect(
-        make().loginWithGoogle(googleToken('g-2', 'stranger@example.com')),
+        auth.login('me@example.com', "a stranger's password"),
+      ).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('creates no new account when registration is closed, but existing ones still sign in', async () => {
+      const open = make();
+      await open.loginWithGoogle(googleToken('g-1', 'me@example.com'));
+      const closed = make({ registration: 'closed' });
+
+      await expect(
+        closed.loginWithGoogle(googleToken('g-2', 'stranger@example.com')),
       ).rejects.toThrow(ForbiddenException);
+      await expect(
+        closed.loginWithGoogle(googleToken('g-1', 'me@example.com')),
+      ).resolves.toHaveProperty('accessToken');
     });
 
     it('never signs anyone into the demo account through Google', async () => {
       await expect(
-        make({ allowedEmails: ['*'] }).loginWithGoogle(
-          googleToken('g-3', 'demo@ledger.local'),
-        ),
+        make().loginWithGoogle(googleToken('g-3', 'demo@ledger.local')),
       ).rejects.toThrow(ForbiddenException);
     });
 
@@ -170,14 +353,10 @@ describe('AuthService', () => {
   it('describes what the sign-in page should show', () => {
     expect(make().config()).toEqual({
       googleClientId: 'client-id',
-      registration: 'invite-only',
-    });
-    expect(
-      make({ allowedEmails: ['*'], googleClientId: null }).config(),
-    ).toEqual({
-      googleClientId: null,
       registration: 'open',
     });
-    expect(make({ allowedEmails: [] }).config().registration).toBe('closed');
+    expect(
+      make({ registration: 'closed', googleClientId: null }).config(),
+    ).toEqual({ googleClientId: null, registration: 'closed' });
   });
 });

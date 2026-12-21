@@ -28,3 +28,23 @@ describe('PrismaUsersRepository locale', () => {
     ).rejects.toThrow();
   });
 });
+
+describe('PrismaUsersRepository email confirmation', () => {
+  beforeEach(() => prisma.$executeRaw`TRUNCATE users CASCADE`);
+
+  it('starts unconfirmed, then confirms and drops a password', async () => {
+    const users = new PrismaUsersRepository(prisma);
+    const carol = await users.create({
+      email: 'carol@test.local',
+      passwordHash: 'hash',
+    });
+    expect(carol.emailVerifiedAt).toBeNull();
+
+    expect(
+      (await users.markEmailVerified(carol.id)).emailVerifiedAt,
+    ).toBeInstanceOf(Date);
+    expect(
+      (await users.setPasswordHash(carol.id, null)).passwordHash,
+    ).toBeNull();
+  });
+});

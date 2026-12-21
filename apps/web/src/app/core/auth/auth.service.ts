@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { isLocale } from '@ledger-ai/shared/models';
+import { isLocale, type Locale } from '@ledger-ai/shared/models';
 import { map, Observable, tap } from 'rxjs';
 import { LocaleService } from '../locale/locale.service';
 
@@ -35,7 +35,7 @@ export function tokenExpiresAt(token: string): number | null {
 /** What the sign-in page should offer (GET /api/auth/config). */
 export interface AuthConfig {
   readonly googleClientId: string | null;
-  readonly registration: 'open' | 'invite-only' | 'closed';
+  readonly registration: 'open' | 'closed';
 }
 
 type TokenResponse = { accessToken: string };
@@ -82,10 +82,31 @@ export class AuthService {
     );
   }
 
+  /** Signs no one in: the API mails a confirmation link (the answer is the same for any email). */
   register(email: string, password: string): Observable<void> {
+    return this.http
+      .post<unknown>('/api/auth/register', {
+        email,
+        password,
+        locale: this.mailLocale(),
+      })
+      .pipe(map(() => undefined));
+  }
+
+  /** The token from the link in the confirmation mail; signs in once the email is confirmed. */
+  verifyEmail(token: string): Observable<void> {
     return this.signIn(
-      this.http.post<TokenResponse>('/api/auth/register', { email, password }),
+      this.http.post<TokenResponse>('/api/auth/verify-email', { token }),
     );
+  }
+
+  resendVerification(email: string): Observable<void> {
+    return this.http
+      .post<void>('/api/auth/resend-verification', {
+        email,
+        locale: this.mailLocale(),
+      })
+      .pipe(map(() => undefined));
   }
 
   /** `credential` is the ID token Google Identity Services hands to the page. */
@@ -111,6 +132,11 @@ export class AuthService {
     void this.router.navigate(['/login'], {
       queryParams: { returnUrl: this.router.url, expired: true },
     });
+  }
+
+  /** Mails go out in the language of this page, so the link opens the same bundle. */
+  private mailLocale(): Locale {
+    return this.locale.current ?? 'en';
   }
 
   private signIn(request: Observable<TokenResponse>): Observable<void> {

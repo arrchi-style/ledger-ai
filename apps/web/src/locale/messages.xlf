@@ -68,9 +68,17 @@
         <source>Create an account · Ledger AI</source>
       </segment>
     </unit>
+    <unit id="7992485296004220792">
+      <notes>
+        <note category="location">apps/web/src/app/app.routes.ts:23</note>
+      </notes>
+      <segment>
+        <source>Confirm your email · Ledger AI</source>
+      </segment>
+    </unit>
     <unit id="2479033809078827588">
       <notes>
-        <note category="location">apps/web/src/app/app.routes.ts:22</note>
+        <note category="location">apps/web/src/app/app.routes.ts:31</note>
       </notes>
       <segment>
         <source>Transactions · Ledger AI</source>
@@ -78,7 +86,7 @@
     </unit>
     <unit id="1178708492362135612">
       <notes>
-        <note category="location">apps/web/src/app/app.routes.ts:31</note>
+        <note category="location">apps/web/src/app/app.routes.ts:40</note>
       </notes>
       <segment>
         <source>Import · Ledger AI</source>
@@ -86,7 +94,7 @@
     </unit>
     <unit id="9153936896475395853">
       <notes>
-        <note category="location">apps/web/src/app/app.routes.ts:38</note>
+        <note category="location">apps/web/src/app/app.routes.ts:47</note>
       </notes>
       <segment>
         <source>Rules · Ledger AI</source>
@@ -94,7 +102,7 @@
     </unit>
     <unit id="6966245984615994947">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:43</note>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:50</note>
       </notes>
       <segment>
         <source>No connection to the server. Check your internet and try again.</source>
@@ -102,8 +110,8 @@
     </unit>
     <unit id="3239589020047044075">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:45</note>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:35,36</note>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:52</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:37,38</note>
       </notes>
       <segment>
         <source>Your session has expired. Please sign in again.</source>
@@ -111,7 +119,7 @@
     </unit>
     <unit id="9105107101531551303">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:49</note>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:56</note>
       </notes>
       <segment>
         <source>You do not have access to this.</source>
@@ -119,7 +127,7 @@
     </unit>
     <unit id="4288887368676845936">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:50</note>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:57</note>
       </notes>
       <segment>
         <source>Not found.</source>
@@ -127,7 +135,7 @@
     </unit>
     <unit id="3388034117814017188">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:52</note>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:59</note>
       </notes>
       <segment>
         <source>The server is having trouble. Please try again later.</source>
@@ -135,9 +143,9 @@
     </unit>
     <unit id="460799937634193265">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:53</note>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:60</note>
         <note category="location">apps/web/src/app/features/import/import-page.ts:830</note>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:9</note>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:15</note>
       </notes>
       <segment>
         <source>Something went wrong.</source>
@@ -582,9 +590,34 @@
         <source>Remove <ph id="0" equiv="fileName" disp="name"/></source>
       </segment>
     </unit>
-    <unit id="5680798519867533405">
+    <unit id="6498794563087949956">
       <notes>
         <note category="location">apps/web/src/app/features/login/auth-error.ts:6</note>
+      </notes>
+      <segment>
+        <source>Confirm your email first: open the link we sent you.</source>
+      </segment>
+    </unit>
+    <unit id="807477603190281248">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:8</note>
+        <note category="location">apps/web/src/app/features/login/verify-email-page.ts:54</note>
+      </notes>
+      <segment>
+        <source>This confirmation link is invalid or has expired. Ask for a new one below.</source>
+      </segment>
+    </unit>
+    <unit id="3961108660426523130">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:10</note>
+      </notes>
+      <segment>
+        <source>Could not send the email. Please try again in a few minutes.</source>
+      </segment>
+    </unit>
+    <unit id="5680798519867533405">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:12</note>
       </notes>
       <segment>
         <source>Wrong email or password.</source>
@@ -592,7 +625,7 @@
     </unit>
     <unit id="3880340964860451337">
       <notes>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:8</note>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:14</note>
       </notes>
       <segment>
         <source>Too many attempts. Wait a minute and try again.</source>
@@ -608,8 +641,8 @@
     </unit>
     <unit id="5207635742003539443">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:32,34</note>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:83</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:34,36</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:88</note>
       </notes>
       <segment>
         <source>Sign in</source>
@@ -617,7 +650,7 @@
     </unit>
     <unit id="3077929230382340144">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:45,46</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:47,48</note>
       </notes>
       <segment>
         <source> Try the demo </source>
@@ -625,7 +658,7 @@
     </unit>
     <unit id="5105758211663462814">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:47,49</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:49,51</note>
       </notes>
       <segment>
         <source>Sample data, read-only. No account needed.</source>
@@ -633,7 +666,7 @@
     </unit>
     <unit id="6627551976444260400">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:51</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:53</note>
       </notes>
       <segment>
         <source>or</source>
@@ -641,7 +674,7 @@
     </unit>
     <unit id="4164393095721346125">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:58,60</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:60,62</note>
       </notes>
       <segment>
         <source>or with email</source>
@@ -649,8 +682,9 @@
     </unit>
     <unit id="4768749765465246664">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:62,63</note>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:43,44</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:64,65</note>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:49,50</note>
+        <note category="location">apps/web/src/app/features/login/resend-verification.ts:24,25</note>
       </notes>
       <segment>
         <source>Email</source>
@@ -658,7 +692,7 @@
     </unit>
     <unit id="1431416938026210429">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:67,68</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:69,70</note>
       </notes>
       <segment>
         <source>Password</source>
@@ -666,7 +700,7 @@
     </unit>
     <unit id="1041104936823929398">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:81</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:86</note>
       </notes>
       <segment>
         <source>Signing in…</source>
@@ -674,7 +708,7 @@
     </unit>
     <unit id="1881965531372592407">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:90,92</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:95,97</note>
       </notes>
       <segment>
         <source> No account? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/register&quot;&gt;" dispEnd="&lt;/a&gt;">Create one</pc></source>
@@ -682,31 +716,39 @@
     </unit>
     <unit id="187562900679258892">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:121</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:128</note>
       </notes>
       <segment>
         <source>Enter your email and password.</source>
       </segment>
     </unit>
+    <unit id="608914549508618385">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:38,39</note>
+      </notes>
+      <segment>
+        <source>Check your email</source>
+      </segment>
+    </unit>
+    <unit id="2917815362700057400">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:40,42</note>
+      </notes>
+      <segment>
+        <source> We sent a confirmation link to <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ email }}"/></pc>. Open it to finish creating your account. The link works for 24 hours. </source>
+      </segment>
+    </unit>
     <unit id="2308975396733519902">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:36,37</note>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:45,47</note>
       </notes>
       <segment>
         <source>Create an account</source>
       </segment>
     </unit>
-    <unit id="2492691350851391386">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:38,39</note>
-      </notes>
-      <segment>
-        <source> Sign-up is by invitation: use the email you were invited with. </source>
-      </segment>
-    </unit>
     <unit id="5527092667003634722">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:48,49</note>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:54,55</note>
       </notes>
       <segment>
         <source>Password (at least <ph id="0" equiv="INTERPOLATION" disp="{{ minLength }}"/> characters)</source>
@@ -714,7 +756,7 @@
     </unit>
     <unit id="5373727393387841282">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:57,58</note>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:63,64</note>
       </notes>
       <segment>
         <source>Repeat password</source>
@@ -722,7 +764,7 @@
     </unit>
     <unit id="5554949022015540852">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:71</note>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:77</note>
       </notes>
       <segment>
         <source>Creating…</source>
@@ -730,7 +772,7 @@
     </unit>
     <unit id="5907476126990913307">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:73</note>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:79</note>
       </notes>
       <segment>
         <source>Create account</source>
@@ -738,7 +780,7 @@
     </unit>
     <unit id="2506216736628834936">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:79,81</note>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:86,88</note>
       </notes>
       <segment>
         <source> Have an account? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot;&gt;" dispEnd="&lt;/a&gt;">Sign in</pc></source>
@@ -746,7 +788,8 @@
     </unit>
     <unit id="8158750227986780185">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:106</note>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:114</note>
+        <note category="location">apps/web/src/app/features/login/resend-verification.ts:67</note>
       </notes>
       <segment>
         <source>Enter a valid email.</source>
@@ -754,7 +797,7 @@
     </unit>
     <unit id="6823004018653666124">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:109</note>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:117</note>
       </notes>
       <segment>
         <source>The password needs at least <ph id="0" equiv="min" disp="MIN_PASSWORD_LENGTH"/> characters.</source>
@@ -762,10 +805,50 @@
     </unit>
     <unit id="6729136776649548048">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:112</note>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:120</note>
       </notes>
       <segment>
         <source>The passwords do not match.</source>
+      </segment>
+    </unit>
+    <unit id="450260543809240245">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/resend-verification.ts:40,41</note>
+      </notes>
+      <segment>
+        <source> Send the link again </source>
+      </segment>
+    </unit>
+    <unit id="4334333953143595648">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/resend-verification.ts:45,46</note>
+      </notes>
+      <segment>
+        <source> Sent. Check your inbox and the spam folder. </source>
+      </segment>
+    </unit>
+    <unit id="5731669975084183658">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/verify-email-page.ts:27,28</note>
+      </notes>
+      <segment>
+        <source>Confirm your email</source>
+      </segment>
+    </unit>
+    <unit id="2560657955037727385">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/verify-email-page.ts:32,34</note>
+      </notes>
+      <segment>
+        <source> Already confirmed? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot;&gt;" dispEnd="&lt;/a&gt;">Sign in</pc></source>
+      </segment>
+    </unit>
+    <unit id="672734126311150527">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/verify-email-page.ts:35,36</note>
+      </notes>
+      <segment>
+        <source>Confirming…</source>
       </segment>
     </unit>
     <unit id="6319735066614168243">

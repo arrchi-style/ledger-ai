@@ -14,7 +14,9 @@ import { CurrentUser } from './current-user.decorator';
 import { GoogleLoginDto } from './dto/google-login.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { ResendVerificationDto } from './dto/resend-verification.dto';
 import { UpdateMeDto } from './dto/update-me.dto';
+import { VerifyEmailDto } from './dto/verify-email.dto';
 import type { JwtPayload } from './jwt-auth.guard';
 import { Public } from './public.decorator';
 
@@ -36,11 +38,30 @@ export class AuthController {
     return this.auth.config();
   }
 
+  /** 202: nothing is signed in yet, a confirmation mail is on its way. */
   @Public()
   @Post('register')
   @Throttle(AUTH_LIMIT)
-  register(@Body() { email, password }: RegisterDto) {
-    return this.auth.register(email, password);
+  @HttpCode(HttpStatus.ACCEPTED)
+  async register(@Body() { email, password, locale }: RegisterDto) {
+    await this.auth.register(email, password, locale);
+    return { status: 'verification-sent' as const };
+  }
+
+  @Public()
+  @Post('verify-email')
+  @Throttle(AUTH_LIMIT)
+  @HttpCode(HttpStatus.OK)
+  verifyEmail(@Body() { token }: VerifyEmailDto) {
+    return this.auth.verifyEmail(token);
+  }
+
+  @Public()
+  @Post('resend-verification')
+  @Throttle(AUTH_LIMIT)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async resendVerification(@Body() { email, locale }: ResendVerificationDto) {
+    await this.auth.resendVerification(email, locale);
   }
 
   @Public()

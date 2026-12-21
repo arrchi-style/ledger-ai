@@ -28,8 +28,8 @@ All your spending from every bank, card and cash in one place: import monthly st
   never creates duplicates.
 - **Corrections that stick.** Re-categorize a row or mark it as an own transfer; "apply to all"
   saves a rule used for every matching row now and in future imports.
-- **Accounts and a demo.** Sign-up by invitation; anyone can try a read-only demo with generated
-  data.
+- **Accounts and a demo.** Anyone can sign up with an email (confirmed by a link) or Google;
+  anyone can try a read-only demo with generated data.
 - **Ukrainian and English.** The first visit opens in the browser's language; the switch in the
   header remembers the choice on the device and in the account, so another device opens in it
   too. Dates, money and category names follow the language.
@@ -92,7 +92,7 @@ SQL for the chosen filter, so years of history never travel to the browser.
 ### What is deliberately not in this repository
 
 The code is public; what protects a deployment is kept out of it: secrets and keys, deployment
-hosts and settings, the list of invited accounts, and any real financial data. Statements used
+hosts and settings, and any real financial data. Statements used
 for development live outside the repository and never reach it, its tests or its history.
 
 ## Stack
@@ -128,8 +128,14 @@ npx nx e2e web-e2e -- --project=chromium
 
 - **Demo** (`Try the demo` on the sign-in page): the seeded sample data, read-only. Every request
   that is not a GET gets 403, so visitors can look around but not upload anything.
-- **Your own account**: sign-up is by invitation. Put the emails in `ALLOWED_EMAILS` in `.env`
-  (`*` = anyone), then **Create one** on the sign-in page, or sign in with Google.
+- **Your own account**: **Create one** on the sign-in page, or sign in with Google. Sign-up is open
+  to anyone; `REGISTRATION=closed` stops new accounts while existing ones keep signing in.
+- **Email confirmation**: a password account cannot sign in until its email is confirmed by the
+  link mailed to it (valid 24 h; "Send the link again" on the sign-in and sign-up pages).
+  Locally, with `EMAIL_PROVIDER=console` (the default), nothing is sent: the mail and its link
+  are in the API log. To try real delivery, set `EMAIL_PROVIDER=resend`, a `RESEND_API_KEY` and
+  `MAIL_FROM=onboarding@resend.dev`, and sign up with the email of your Resend account (until a
+  domain is verified there, Resend delivers only to it).
 - **Google sign-in** (optional): in [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
   create an OAuth client ID of type _Web application_, add `http://localhost:4200` (and later the
   production URL) to _Authorized JavaScript origins_, and put the client id in `GOOGLE_CLIENT_ID`.
@@ -183,7 +189,10 @@ the repository:
 | --------------------------------------- | -------------------------------------------------------------------- |
 | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Added by the Neon integration                                        |
 | `JWT_SECRET`                            | Long random value; the API refuses to start in production without it |
-| `ALLOWED_EMAILS`                        | Who may create an account                                            |
+| `EMAIL_PROVIDER`                        | `resend` (the API refuses to start with `console` in production)     |
+| `RESEND_API_KEY`, `MAIL_FROM`           | Resend key and sender (`Ledger AI <noreply@domain>`, domain verified) |
+| `APP_URL`                               | The site's URL, for links in emails                                  |
+| `REGISTRATION`                          | Optional: `closed` stops new sign-ups                                |
 | `GOOGLE_CLIENT_ID`                      | Optional, for Google sign-in                                         |
 
 ## Design notes
@@ -198,6 +207,16 @@ the repository:
 - **Passwords**: scrypt (N=2^17, r=8, p=1) with a per-password salt, constant-time comparison,
   and a dummy hash for unknown emails so response time does not reveal who has an account.
   Sign-in routes are rate-limited (10 per minute per IP).
+- **Email confirmation against account pre-hijacking.** With open sign-up, anyone could register
+  someone else's email with a password; since a Google sign-in links to the account with the same
+  email, the real owner would later land in the stranger's account. So a password account works
+  only after the link mailed to it is opened, and a provider sign-in on an unconfirmed account
+  drops its password before linking. The link is a JWT signed with a key derived from
+  `JWT_SECRET` (never usable as an access token), bound to the current password so a later
+  sign-up voids older links, and carried in the URL fragment, which never reaches a server log.
+  Sign-up answers the same whether the email is new or taken; the owner gets a "you already have
+  an account" mail instead. Mail goes through an `EmailSender` interface (console or Resend,
+  picked by `EMAIL_PROVIDER` and checked at startup), so another provider is one more class.
 - **Statement files are never stored.** Uploads stay in memory for one request, errors name only
   line numbers, and the server logs no row content.
 - **Own transfers are not spending.** A top-up from Wise to Monobank shows up in both statements;
@@ -318,13 +337,12 @@ the repository:
 - **Who is signed in.** The header shows the account (name from Google, otherwise the email) with
   a small menu: Rules, Sign out. Needed once there are several accounts on one deploy.
 - **A shared rate limit.** The limits live in the memory of each function instance, so on
-  Vercel they are approximate. Enough for an invite-only app (scrypt makes each password guess
-  expensive anyway); a shared store (Redis) would make them exact.
+  Vercel they are approximate (scrypt makes each password guess expensive anyway). With open
+  sign-up, a shared store (Redis) would make them exact, and a CAPTCHA on sign-up would stop bots.
 - **Error messages from the API in Ukrainian.** The client's own messages are translated, but the
   text the API writes (an unknown statement format, a validation error) is still English. Next:
   the API returns an error code, the client turns it into text in its language.
-- **Access for friends, later a monthly subscription.** Today `ALLOWED_EMAILS` invites people by
-  hand. Next: invite links created in the app, then a paid plan (Stripe Checkout + webhooks, a
+- **A monthly subscription.** Sign-up is open; next, a paid plan (Stripe Checkout + webhooks, a
   `subscriptions` table with the period end; an expired plan turns the account read-only, data is
   never deleted). Needs terms, a privacy policy and a support address before taking money.
 - **Family budget.** A _household_ that users join by invitation (a link or an email, accepted by

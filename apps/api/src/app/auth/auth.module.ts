@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { EmailModule } from '../email/email.module';
 import { UsersModule } from '../users/users.module';
 import { AUTH_OPTIONS, authOptionsFromEnv } from './auth.options';
 import { AuthController } from './auth.controller';
@@ -26,6 +27,7 @@ function jwtSecret(): string {
 @Module({
   imports: [
     UsersModule,
+    EmailModule,
     JwtModule.register({
       // Symmetric HS256: the same secret signs and verifies.
       secret: jwtSecret(),
@@ -37,7 +39,10 @@ function jwtSecret(): string {
   controllers: [AuthController],
   providers: [
     AuthService,
-    { provide: AUTH_OPTIONS, useFactory: authOptionsFromEnv },
+    {
+      provide: AUTH_OPTIONS,
+      useFactory: () => authOptionsFromEnv(jwtSecret()),
+    },
     { provide: GoogleTokenVerifier, useClass: GoogleAuthLibraryVerifier },
     // Global guards with DI (unlike app.useGlobalGuards). Rate limit first, then the JWT.
     { provide: APP_GUARD, useClass: ThrottlerGuard },

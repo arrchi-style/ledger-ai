@@ -85,7 +85,7 @@ describe('LoginPage', () => {
 
     const open = await render({
       googleClientId: 'id.apps.googleusercontent.com',
-      registration: 'invite-only',
+      registration: 'open',
     });
     expect(open.el.querySelector('la-google-sign-in')).not.toBeNull();
     expect(open.el.querySelector('a[href="/register"]')).not.toBeNull();
@@ -117,5 +117,38 @@ describe('LoginPage', () => {
     expect(el.querySelector('[role=alert]')?.textContent).toContain(
       'Too many attempts',
     );
+  });
+
+  it('offers a new confirmation link when the password matched but the email is not confirmed', async () => {
+    const { fixture, el } = await render({
+      googleClientId: null,
+      registration: 'open',
+    });
+    for (const [name, value] of [
+      ['email', 'me@example.com'],
+      ['password', 'long enough pw'],
+    ]) {
+      const input = el.querySelector(
+        `input[formcontrolname=${name}]`,
+      ) as HTMLInputElement;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    }
+    button(el, 'Sign in').click();
+    backend
+      .expectOne('/api/auth/login')
+      .flush(
+        { code: 'email-not-verified', message: 'Confirm your email first' },
+        { status: 403, statusText: 'Forbidden' },
+      );
+    await fixture.whenStable();
+
+    expect(el.querySelector('[role=alert]')?.textContent).toContain(
+      'Confirm your email first',
+    );
+    button(el, 'Send the link again').click();
+    expect(
+      backend.expectOne('/api/auth/resend-verification').request.body,
+    ).toEqual({ email: 'me@example.com', locale: 'en' });
   });
 });

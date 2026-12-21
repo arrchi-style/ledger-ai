@@ -16,6 +16,9 @@ export abstract class UsersRepository {
   /** The unique index decides on duplicates, so two parallel sign-ups cannot both win. */
   abstract create(user: NewUser): Promise<User>;
   abstract linkGoogle(id: string, sub: string): Promise<User>;
+  abstract markEmailVerified(id: string): Promise<User>;
+  /** Null removes the password (an unconfirmed one, replaced by a provider sign-in). */
+  abstract setPasswordHash(id: string, hash: string | null): Promise<User>;
   abstract findDemo(): Promise<User | null>;
   abstract setLocale(id: string, locale: Locale): Promise<void>;
 }

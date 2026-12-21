@@ -4,8 +4,7 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
-import { fakeJwt } from '../../../testing/fake-jwt';
+import { provideRouter } from '@angular/router';
 import { apiErrorInterceptor } from '../../core/http/api-error.interceptor';
 import { RegisterPage } from './register-page';
 
@@ -58,30 +57,58 @@ describe('RegisterPage', () => {
     backend.expectNone('/api/auth/register');
   });
 
-  it('creates the account and goes to Import', async () => {
-    const navigate = vi
-      .spyOn(TestBed.inject(Router), 'navigateByUrl')
-      .mockResolvedValue(true);
+  it('sends the form, signs no one in, and asks to check the inbox with a way to resend', async () => {
     await fill('me@example.com', 'long enough pw');
     const req = backend.expectOne('/api/auth/register');
     expect(req.request.body).toEqual({
       email: 'me@example.com',
       password: 'long enough pw',
+      locale: 'en',
     });
-    req.flush({ accessToken: fakeJwt() });
+    req.flush(
+      { status: 'verification-sent' },
+      { status: 202, statusText: 'Accepted' },
+    );
     await whenStable();
-    expect(navigate).toHaveBeenCalledWith('/import');
+
+    expect(sessionStorage.length).toBe(0);
+    expect(el.querySelector('h1')?.textContent).toContain('Check your email');
+    expect(el.textContent).toContain('me@example.com');
+
+    const resend = Array.from(el.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Send the link again'),
+    ) as HTMLButtonElement;
+    resend.click();
+    const again = backend.expectOne('/api/auth/resend-verification');
+    expect(again.request.body).toEqual({
+      email: 'me@example.com',
+      locale: 'en',
+    });
+    again.flush(null, { status: 204, statusText: 'No Content' });
+    await whenStable();
+    expect(
+      el.querySelector('[role=status]:last-of-type')?.textContent,
+    ).toContain('Sent.');
   });
 
-  it('shows why the API refused, e.g. not invited', async () => {
+  it('shows why the API refused, e.g. registration closed', async () => {
     await fill('stranger@example.com', 'long enough pw');
     backend
       .expectOne('/api/auth/register')
       .flush(
-        { message: 'Sign-up is by invitation only. Try the demo instead.' },
+        { message: 'Sign-up is closed for now. Try the demo instead.' },
         { status: 403, statusText: 'Forbidden' },
       );
     await whenStable();
-    expect(alert()).toContain('invitation only');
+    expect(alert()).toContain('closed for now');
+  });
+
+  it('says so when the email could not be sent', async () => {
+    await fill('me@example.com', 'long enough pw');
+    backend
+      .expectOne('/api/auth/register')
+      .flush({ message: 'x' }, { status: 503, statusText: 'Unavailable' });
+    await whenStable();
+    expect(alert()).toContain('Could not send the email');
   });
 });

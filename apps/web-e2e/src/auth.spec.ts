@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { USER_EMAIL, USER_PASSWORD, mockApi, signIn } from './support/mock-api';
+import {
+  USER_EMAIL,
+  USER_PASSWORD,
+  VERIFY_TOKEN,
+  mockApi,
+  signIn,
+} from './support/mock-api';
 
 test('sends a guest to sign in and back to the page they asked for', async ({
   page,
@@ -47,7 +53,9 @@ test('the demo opens with one click, read-only, without Import', async ({
   await expect(page).toHaveURL(/\/transactions$/);
 });
 
-test('a new user signs up and starts at Import', async ({ page }) => {
+test('a new user signs up, confirms the email from the link, and starts at Import', async ({
+  page,
+}) => {
   await mockApi(page);
   await page.goto('/login');
   await page.getByRole('link', { name: 'Create one' }).click();
@@ -61,6 +69,24 @@ test('a new user signs up and starts at Import', async ({ page }) => {
   await page.getByLabel('Repeat password').fill(USER_PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();
 
+  await expect(
+    page.getByRole('heading', { name: 'Check your email' }),
+  ).toBeVisible();
+  await expect(page.getByText(USER_EMAIL)).toBeVisible();
+
+  // The link from the mail.
+  await page.goto(`/verify-email#token=${VERIFY_TOKEN}`);
   await expect(page).toHaveURL(/\/import$/);
   await expect(page.getByRole('link', { name: 'Import' })).toBeVisible();
+});
+
+test('an expired confirmation link offers a new one', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/verify-email#token=expired');
+
+  await expect(page.getByRole('alert')).toContainText('invalid or has expired');
+  await expect(page).toHaveURL(/\/verify-email$/); // the token is gone from the address bar
+  await page.getByLabel('Email').fill(USER_EMAIL);
+  await page.getByRole('button', { name: 'Send the link again' }).click();
+  await expect(page.getByRole('status')).toContainText('Sent.');
 });

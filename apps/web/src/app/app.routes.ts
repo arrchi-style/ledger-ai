@@ -18,6 +18,15 @@ export const appRoutes: Route[] = [
       import('./features/login/register-page').then((m) => m.RegisterPage),
   },
   {
+    // No guard: the link from the mail works whether or not someone is signed in on this device.
+    path: 'verify-email',
+    title: $localize`Confirm your email · Ledger AI`,
+    loadComponent: () =>
+      import('./features/login/verify-email-page').then(
+        (m) => m.VerifyEmailPage,
+      ),
+  },
+  {
     path: 'transactions',
     title: $localize`Transactions · Ledger AI`,
     canActivate: [authGuard],

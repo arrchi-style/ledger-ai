@@ -13,9 +13,11 @@ import {
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, Observable, of } from 'rxjs';
+import { ApiError } from '../../core/http/api-error.interceptor';
 import { AuthService } from '../../core/auth/auth.service';
 import { authErrorMessage } from './auth-error';
 import { GoogleSignIn } from './google-sign-in';
+import { ResendVerification } from './resend-verification';
 
 /** Only a path inside this app: `?returnUrl=https://evil.example` must not redirect away. */
 export function safeReturnUrl(url: string | undefined): string {
@@ -24,7 +26,7 @@ export function safeReturnUrl(url: string | undefined): string {
 
 @Component({
   selector: 'la-login-page',
-  imports: [ReactiveFormsModule, RouterLink, GoogleSignIn],
+  imports: [ReactiveFormsModule, RouterLink, GoogleSignIn, ResendVerification],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'auth-page' },
   template: `
@@ -75,6 +77,9 @@ export function safeReturnUrl(url: string | undefined): string {
         @if (error(); as message) {
           <p class="error" role="alert">{{ message }}</p>
         }
+        @if (unconfirmed(); as email) {
+          <la-resend-verification [email]="email" />
+        }
 
         <button type="submit" class="primary" [disabled]="pending()">
           @if (pending()) {
@@ -110,6 +115,8 @@ export class LoginPage {
   );
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
+  /** The email whose password matched but which is not confirmed yet: offer a new link. */
+  protected readonly unconfirmed = signal<string | null>(null);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     email: ['', [Validators.required, Validators.email]],
@@ -122,7 +129,7 @@ export class LoginPage {
       return;
     }
     const { email, password } = this.form.getRawValue();
-    this.run(this.auth.login(email, password));
+    this.run(this.auth.login(email, password), undefined, email);
   }
 
   protected google(credential: string): void {
@@ -134,9 +141,10 @@ export class LoginPage {
     this.run(this.auth.loginDemo(), '/transactions');
   }
 
-  private run(signIn: Observable<void>, target?: string): void {
+  private run(signIn: Observable<void>, target?: string, email?: string): void {
     this.pending.set(true);
     this.error.set(null);
+    this.unconfirmed.set(null);
     signIn.subscribe({
       next: () =>
         void this.router.navigateByUrl(
@@ -145,6 +153,8 @@ export class LoginPage {
       error: (e: unknown) => {
         this.pending.set(false);
         this.error.set(authErrorMessage(e));
+        if (e instanceof ApiError && e.code === 'email-not-verified')
+          this.unconfirmed.set(email ?? null);
       },
     });
   }

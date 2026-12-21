@@ -71,6 +71,8 @@ function summaryOf(rows: readonly Transaction[], params: URLSearchParams) {
 export const USER_EMAIL = 'me@example.com';
 export const USER_PASSWORD = 'long enough pw';
 const TOKEN_KEY = 'la.accessToken';
+/** The token in the confirmation link the mock "mails" after sign-up. */
+export const VERIFY_TOKEN = 'mock-verify-token';
 
 /** Unsigned JWT: the client only reads `exp`, it never checks signatures. */
 export function fakeJwt(
@@ -123,7 +125,7 @@ export async function mockApi(
 
     if (url.pathname === '/api/auth/config') {
       return route.fulfill({
-        json: { googleClientId: null, registration: 'invite-only' },
+        json: { googleClientId: null, registration: 'open' },
       });
     }
 
@@ -133,8 +135,36 @@ export async function mockApi(
       });
     }
 
+    // Sign-up mails a link and signs no one in; the link's token is VERIFY_TOKEN here.
     if (url.pathname === '/api/auth/register' && request.method() === 'POST') {
-      return route.fulfill({ status: 201, json: { accessToken: fakeJwt() } });
+      return route.fulfill({
+        status: 202,
+        json: { status: 'verification-sent' },
+      });
+    }
+
+    if (
+      url.pathname === '/api/auth/verify-email' &&
+      request.method() === 'POST'
+    ) {
+      const { token } = request.postDataJSON() as { token: string };
+      return token === VERIFY_TOKEN
+        ? route.fulfill({ json: { accessToken: fakeJwt() } })
+        : route.fulfill({
+            status: 400,
+            json: {
+              statusCode: 400,
+              code: 'invalid-verification-link',
+              message: 'This confirmation link is invalid or has expired.',
+            },
+          });
+    }
+
+    if (
+      url.pathname === '/api/auth/resend-verification' &&
+      request.method() === 'POST'
+    ) {
+      return route.fulfill({ status: 204 });
     }
 
     if (url.pathname === '/api/auth/me' && request.method() === 'PATCH') {

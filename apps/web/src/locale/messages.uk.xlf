@@ -800,15 +800,6 @@
         <target>Створення акаунта</target>
       </segment>
     </unit>
-    <unit id="2492691350851391386">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/register-page.ts:38,39</note>
-      </notes>
-      <segment>
-        <source> Sign-up is by invitation: use the email you were invited with. </source>
-        <target>Реєстрація за запрошенням: вкажіть email, на який вас запросили.</target>
-      </segment>
-    </unit>
     <unit id="5527092667003634722">
       <notes>
         <note category="location">apps/web/src/app/features/login/register-page.ts:48,49</note>
@@ -1464,6 +1455,106 @@
       <segment>
         <source>The payment came back: counted neither as spending nor as income</source>
         <target>Платіж повернувся: не рахується ні у витратах, ні в доходах</target>
+      </segment>
+    </unit>
+    <unit id="7992485296004220792">
+      <notes>
+        <note category="location">apps/web/src/app/app.routes.ts:23</note>
+      </notes>
+      <segment>
+        <source>Confirm your email · Ledger AI</source>
+        <target>Підтвердження email · Ledger AI</target>
+      </segment>
+    </unit>
+    <unit id="6498794563087949956">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:6</note>
+      </notes>
+      <segment>
+        <source>Confirm your email first: open the link we sent you.</source>
+        <target>Спершу підтвердіть email: відкрийте посилання з нашого листа.</target>
+      </segment>
+    </unit>
+    <unit id="807477603190281248">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:8</note>
+        <note category="location">apps/web/src/app/features/login/verify-email-page.ts:54</note>
+      </notes>
+      <segment>
+        <source>This confirmation link is invalid or has expired. Ask for a new one below.</source>
+        <target>Це посилання для підтвердження недійсне або застаріло. Попросіть нове нижче.</target>
+      </segment>
+    </unit>
+    <unit id="3961108660426523130">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:10</note>
+      </notes>
+      <segment>
+        <source>Could not send the email. Please try again in a few minutes.</source>
+        <target>Не вдалося надіслати лист. Спробуйте ще раз за кілька хвилин.</target>
+      </segment>
+    </unit>
+    <unit id="608914549508618385">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:38,39</note>
+      </notes>
+      <segment>
+        <source>Check your email</source>
+        <target>Перевірте пошту</target>
+      </segment>
+    </unit>
+    <unit id="2917815362700057400">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page.ts:40,42</note>
+      </notes>
+      <segment>
+        <source> We sent a confirmation link to <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ email }}"/></pc>. Open it to finish creating your account. The link works for 24 hours. </source>
+        <target>Ми надіслали посилання для підтвердження на <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ email }}"/></pc>. Відкрийте його, щоб завершити створення акаунта. Посилання дійсне 24 години.</target>
+      </segment>
+    </unit>
+    <unit id="450260543809240245">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/resend-verification.ts:40,41</note>
+      </notes>
+      <segment>
+        <source> Send the link again </source>
+        <target>Надіслати посилання ще раз</target>
+      </segment>
+    </unit>
+    <unit id="4334333953143595648">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/resend-verification.ts:45,46</note>
+      </notes>
+      <segment>
+        <source> Sent. Check your inbox and the spam folder. </source>
+        <target>Надіслано. Перевірте вхідні та папку «Спам».</target>
+      </segment>
+    </unit>
+    <unit id="5731669975084183658">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/verify-email-page.ts:27,28</note>
+      </notes>
+      <segment>
+        <source>Confirm your email</source>
+        <target>Підтвердіть email</target>
+      </segment>
+    </unit>
+    <unit id="2560657955037727385">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/verify-email-page.ts:32,34</note>
+      </notes>
+      <segment>
+        <source> Already confirmed? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot;&gt;" dispEnd="&lt;/a&gt;">Sign in</pc></source>
+        <target>Уже підтвердили? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot;&gt;" dispEnd="&lt;/a&gt;">Увійти</pc></target>
+      </segment>
+    </unit>
+    <unit id="672734126311150527">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/verify-email-page.ts:35,36</note>
+      </notes>
+      <segment>
+        <source>Confirming…</source>
+        <target>Підтверджуємо…</target>
       </segment>
     </unit>
   </file>

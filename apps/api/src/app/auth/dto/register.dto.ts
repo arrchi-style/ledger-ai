@@ -1,5 +1,13 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { LOCALES, type Locale } from '@ledger-ai/shared/models';
+import {
+  IsEmail,
+  IsIn,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 export const MIN_PASSWORD_LENGTH = 10;
 
@@ -14,4 +22,10 @@ export class RegisterDto {
   @MinLength(MIN_PASSWORD_LENGTH)
   @MaxLength(200)
   password!: string;
+
+  /** The language of the confirmation mail; English when absent. */
+  @ApiPropertyOptional({ enum: LOCALES })
+  @IsOptional()
+  @IsIn(LOCALES)
+  locale?: Locale;
 }
