@@ -34,13 +34,12 @@ export function tokenExpiresAt(token: string): number | null {
 
 /** What the sign-in page should offer (GET /api/auth/config). */
 export interface AuthConfig {
-  readonly googleClientId: string | null;
   readonly registration: 'open' | 'closed';
-  /** Redirect sign-ins this deploy offers (GitHub, LinkedIn). */
+  /** Sign-in providers this deploy offers (Google, GitHub, LinkedIn), in button order. */
   readonly oauthProviders?: readonly OAuthProviderName[];
 }
 
-export type OAuthProviderName = 'github' | 'linkedin';
+export type OAuthProviderName = 'google' | 'github' | 'linkedin';
 
 type TokenResponse = { accessToken: string };
 
@@ -111,13 +110,6 @@ export class AuthService {
         locale: this.mailLocale(),
       })
       .pipe(map(() => undefined));
-  }
-
-  /** `credential` is the ID token Google Identity Services hands to the page. */
-  loginWithGoogle(credential: string): Observable<void> {
-    return this.signIn(
-      this.http.post<TokenResponse>('/api/auth/google', { credential }),
-    );
   }
 
   /** Where a provider sign-in starts: a full page redirect through the API, not an XHR. */

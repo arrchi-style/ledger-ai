@@ -7,13 +7,13 @@ export interface AuthOptions {
    * accounts, while existing ones keep signing in.
    */
   readonly registration: 'open' | 'closed';
-  /** OAuth client id from Google Cloud Console; null turns Google sign-in off. */
-  readonly googleClientId: string | null;
   /**
    * Signs email confirmation links. A key of its own, so such a link can never be used as an
    * access token, which the guard checks with the JWT secret.
    */
   readonly emailTokenSecret: string;
+  /** Google Cloud OAuth client (Web application); null turns Google sign-in off. */
+  readonly google: OAuthClient | null;
   /** GitHub OAuth App credentials; null turns GitHub sign-in off. */
   readonly github: OAuthClient | null;
   /** LinkedIn app credentials (Sign In with LinkedIn using OpenID Connect); null turns it off. */
@@ -38,9 +38,9 @@ export function authOptionsFromEnv(
     );
   return {
     registration,
+    google: oauthClient(env, 'GOOGLE'),
     github: oauthClient(env, 'GITHUB'),
     linkedin: oauthClient(env, 'LINKEDIN'),
-    googleClientId: env['GOOGLE_CLIENT_ID']?.trim() || null,
     emailTokenSecret: createHmac('sha256', jwtSecret)
       .update('verify-email')
       .digest('base64url'),

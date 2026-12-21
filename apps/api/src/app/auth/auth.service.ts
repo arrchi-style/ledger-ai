@@ -16,13 +16,11 @@ import { EMAIL_OPTIONS, type EmailOptions } from '../email/email.options';
 import { normalizeEmail, type OAuthProvider, type User } from '../users/user';
 import { UserExistsError, UsersRepository } from '../users/users.repository';
 import { AUTH_OPTIONS, type AuthOptions } from './auth.options';
-import { GoogleTokenVerifier } from './google-token-verifier';
 import { JwtPayload } from './jwt-auth.guard';
 import { DUMMY_HASH, hashPassword, verifyPassword } from './password';
 import { alreadyRegisteredMail, verifyEmailMail } from './verification-mail';
 
 export interface AuthConfig {
-  readonly googleClientId: string | null;
   /** Whether the sign-up form is worth showing. */
   readonly registration: 'open' | 'closed';
 }
@@ -58,8 +56,8 @@ const passwordFingerprint = (hash: string | null) =>
     .slice(0, 16);
 
 /**
- * Accounts: email + password, sign-in providers (Google; GitHub and LinkedIn share the same
- * path), and the read-only demo. Every way in ends in the same
+ * Accounts: email + password, sign-in providers (Google, GitHub, LinkedIn), and the read-only
+ * demo. Every way in ends in the same
  * short-lived JWT, so the rest of the API does not care how the user signed in.
  *
  * A password account counts only once its email is confirmed by a link sent there. Otherwise
@@ -73,15 +71,13 @@ export class AuthService {
   constructor(
     private readonly jwt: JwtService,
     private readonly users: UsersRepository,
-    private readonly google: GoogleTokenVerifier,
     private readonly email: EmailSender,
     @Inject(AUTH_OPTIONS) private readonly options: AuthOptions,
     @Inject(EMAIL_OPTIONS) private readonly emailOptions: EmailOptions,
   ) {}
 
   config(): AuthConfig {
-    const { registration, googleClientId } = this.options;
-    return { googleClientId, registration };
+    return { registration: this.options.registration };
   }
 
   /**
@@ -179,20 +175,6 @@ export class AuthService {
         ),
       );
     return this.issue(user);
-  }
-
-  async loginWithGoogle(credential: string): Promise<Tokens> {
-    const clientId = this.options.googleClientId;
-    if (!clientId)
-      throw new NotFoundException('Google sign-in is not configured');
-    // The verifier refuses a token whose email Google has not verified.
-    const { sub, email } = await this.google.verify(credential, clientId);
-    return this.loginWithIdentity({
-      provider: 'google',
-      subject: sub,
-      email,
-      emailVerified: true,
-    });
   }
 
   /**

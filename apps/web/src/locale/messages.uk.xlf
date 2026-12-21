@@ -690,15 +690,6 @@
         <target>Забагато спроб. Зачекайте хвилину й спробуйте знову.</target>
       </segment>
     </unit>
-    <unit id="6155173900826328617">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/google-sign-in.ts:40</note>
-      </notes>
-      <segment>
-        <source>Could not load Google sign-in.</source>
-        <target>Не вдалося завантажити вхід через Google.</target>
-      </segment>
-    </unit>
     <unit id="5207635742003539443">
       <notes>
         <note category="location">apps/web/src/app/features/login/login-page.ts:32,34</note>
@@ -1627,6 +1618,15 @@
       <segment>
         <source>Continue with LinkedIn</source>
         <target>Продовжити з LinkedIn</target>
+      </segment>
+    </unit>
+    <unit id="3655082891939518750">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/provider-link.ts:34</note>
+      </notes>
+      <segment>
+        <source>Continue with Google</source>
+        <target>Продовжити з Google</target>
       </segment>
     </unit>
   </file>

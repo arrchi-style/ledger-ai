@@ -12,10 +12,6 @@ import { InMemoryUsersRepository } from '../users/in-memory-users.repository';
 import { DEMO_USER_ID, type User } from '../users/user';
 import type { AuthOptions } from './auth.options';
 import { AuthService } from './auth.service';
-import type {
-  GoogleIdentity,
-  GoogleTokenVerifier,
-} from './google-token-verifier';
 import type { JwtPayload } from './jwt-auth.guard';
 
 const jwt = new JwtService({ secret: 'test-secret' });
@@ -27,12 +23,13 @@ const demo: User = {
   emailVerifiedAt: new Date(),
 };
 
-/** Google stand-in: the "token" is just the identity to return. */
-const fakeGoogle: GoogleTokenVerifier = {
-  verify: async (token: string): Promise<GoogleIdentity> => JSON.parse(token),
-};
-const googleToken = (sub: string, email: string) =>
-  JSON.stringify({ sub, email });
+/** What Google's userinfo says after a sign-in: a verified email. */
+const google = (subject: string, email: string) => ({
+  provider: 'google' as const,
+  subject,
+  email,
+  emailVerified: true,
+});
 
 /** Keeps what would have been sent. */
 class Outbox extends EmailSender {
@@ -69,11 +66,10 @@ describe('AuthService', () => {
     new AuthService(
       jwt,
       users,
-      fakeGoogle,
       outbox,
       {
         registration: 'open',
-        googleClientId: 'client-id',
+        google: null,
         emailTokenSecret: 'email-secret',
         github: null,
         linkedin: null,
@@ -271,14 +267,14 @@ describe('AuthService', () => {
     it('creates a confirmed account and finds it by sub next time', async () => {
       const auth = make();
       const first = await claims(
-        auth.loginWithGoogle(googleToken('g-1', 'me@example.com')),
+        auth.loginWithIdentity(google('g-1', 'me@example.com')),
       );
       expect((await users.findById(first.sub))?.emailVerifiedAt).toBeInstanceOf(
         Date,
       );
       // Email changed on Google's side: still the same account, matched by sub.
       const again = await claims(
-        auth.loginWithGoogle(googleToken('g-1', 'new@example.com')),
+        auth.loginWithIdentity(google('g-1', 'new@example.com')),
       );
       expect(again.sub).toBe(first.sub);
     });
@@ -287,7 +283,7 @@ describe('AuthService', () => {
       const auth = make();
       const byPassword = await signUp(auth, 'me@example.com');
       const byGoogle = await claims(
-        auth.loginWithGoogle(googleToken('g-1', 'Me@Example.com')),
+        auth.loginWithIdentity(google('g-1', 'Me@Example.com')),
       );
       expect(byGoogle.sub).toBe(byPassword.sub);
       await expect(auth.login('me@example.com', PW)).resolves.toBeTruthy();
@@ -298,7 +294,7 @@ describe('AuthService', () => {
       await auth.register('me@example.com', "a stranger's password");
 
       const byGoogle = await claims(
-        auth.loginWithGoogle(googleToken('g-1', 'me@example.com')),
+        auth.loginWithIdentity(google('g-1', 'me@example.com')),
       );
 
       const user = await users.findById(byGoogle.sub);
@@ -312,29 +308,21 @@ describe('AuthService', () => {
 
     it('creates no new account when registration is closed, but existing ones still sign in', async () => {
       const open = make();
-      await open.loginWithGoogle(googleToken('g-1', 'me@example.com'));
+      await open.loginWithIdentity(google('g-1', 'me@example.com'));
       const closed = make({ registration: 'closed' });
 
       await expect(
-        closed.loginWithGoogle(googleToken('g-2', 'stranger@example.com')),
+        closed.loginWithIdentity(google('g-2', 'stranger@example.com')),
       ).rejects.toThrow(ForbiddenException);
       await expect(
-        closed.loginWithGoogle(googleToken('g-1', 'me@example.com')),
+        closed.loginWithIdentity(google('g-1', 'me@example.com')),
       ).resolves.toHaveProperty('accessToken');
     });
 
     it('never signs anyone into the demo account through Google', async () => {
       await expect(
-        make().loginWithGoogle(googleToken('g-3', 'demo@ledger.local')),
+        make().loginWithIdentity(google('g-3', 'demo@ledger.local')),
       ).rejects.toThrow(ForbiddenException);
-    });
-
-    it('is off without a client id', async () => {
-      await expect(
-        make({ googleClientId: null }).loginWithGoogle(
-          googleToken('g-1', 'me@example.com'),
-        ),
-      ).rejects.toThrow(NotFoundException);
     });
   });
 
@@ -349,7 +337,7 @@ describe('AuthService', () => {
     it('links several providers to one account through the shared email', async () => {
       const auth = make();
       const byGoogle = await claims(
-        auth.loginWithGoogle(googleToken('g-1', 'me@example.com')),
+        auth.loginWithIdentity(google('g-1', 'me@example.com')),
       );
       const byGithub = await claims(
         auth.loginWithIdentity(github('12345', 'ME@example.com')),
@@ -361,7 +349,7 @@ describe('AuthService', () => {
     it('keys accounts by provider and id: the same id at another provider is someone else', async () => {
       const auth = make();
       const a = await claims(
-        auth.loginWithGoogle(googleToken('42', 'a@example.com')),
+        auth.loginWithIdentity(google('42', 'a@example.com')),
       );
       const b = await claims(
         auth.loginWithIdentity(github('42', 'b@example.com')),
@@ -410,12 +398,9 @@ describe('AuthService', () => {
   });
 
   it('describes what the sign-in page should show', () => {
-    expect(make().config()).toEqual({
-      googleClientId: 'client-id',
-      registration: 'open',
+    expect(make().config()).toEqual({ registration: 'open' });
+    expect(make({ registration: 'closed' }).config()).toEqual({
+      registration: 'closed',
     });
-    expect(
-      make({ registration: 'closed', googleClientId: null }).config(),
-    ).toEqual({ googleClientId: null, registration: 'closed' });
   });
 });

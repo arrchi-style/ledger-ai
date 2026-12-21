@@ -57,7 +57,6 @@ describe('LoginPage', () => {
 
   it('signs into the demo with one click and opens the feed', async () => {
     const { fixture, el } = await render({
-      googleClientId: null,
       registration: 'closed',
     });
     const navigate = vi
@@ -74,26 +73,17 @@ describe('LoginPage', () => {
     expect(navigate).toHaveBeenCalledWith('/transactions');
   });
 
-  it('shows Google and sign-up only when the API offers them', async () => {
-    const closed = await render({
-      googleClientId: null,
-      registration: 'closed',
-    });
-    expect(closed.el.querySelector('la-google-sign-in')).toBeNull();
+  it('shows sign-up only when registration is open', async () => {
+    const closed = await render({ registration: 'closed' });
     expect(closed.el.querySelector('a[href="/register"]')).toBeNull();
     TestBed.resetTestingModule();
 
-    const open = await render({
-      googleClientId: 'id.apps.googleusercontent.com',
-      registration: 'open',
-    });
-    expect(open.el.querySelector('la-google-sign-in')).not.toBeNull();
+    const open = await render({ registration: 'open' });
     expect(open.el.querySelector('a[href="/register"]')).not.toBeNull();
   });
 
   it('explains a rate limit instead of a generic error', async () => {
     const { fixture, el } = await render({
-      googleClientId: null,
       registration: 'closed',
     });
     const set = (name: string, value: string) => {
@@ -121,7 +111,6 @@ describe('LoginPage', () => {
 
   it('offers a new confirmation link when the password matched but the email is not confirmed', async () => {
     const { fixture, el } = await render({
-      googleClientId: null,
       registration: 'open',
     });
     for (const [name, value] of [
@@ -153,22 +142,26 @@ describe('LoginPage', () => {
   });
 
   it('offers the redirect providers the API lists, as links through the API', async () => {
-    const none = await render({ googleClientId: null, registration: 'open' });
+    const none = await render({ registration: 'open' });
     expect(none.el.querySelector('a[href^="/api/auth/"]')).toBeNull();
     TestBed.resetTestingModule();
 
     const { el } = await render({
-      googleClientId: null,
       registration: 'open',
-      oauthProviders: ['github', 'linkedin'],
+      oauthProviders: ['google', 'github', 'linkedin'],
     });
     const links = [
       ...el.querySelectorAll<HTMLAnchorElement>('a[href^="/api/auth/"]'),
     ].map((a) => [a.textContent?.trim(), a.getAttribute('href')]);
     expect(links).toEqual([
+      ['Continue with Google', '/api/auth/google/start?locale=en'],
       ['Continue with GitHub', '/api/auth/github/start?locale=en'],
       ['Continue with LinkedIn', '/api/auth/linkedin/start?locale=en'],
     ]);
     expect(el.textContent).toContain('or');
+    // Our own buttons: no Google script or iframe on the page.
+    expect(
+      document.querySelector('script[src*="accounts.google.com"]'),
+    ).toBeNull();
   });
 });

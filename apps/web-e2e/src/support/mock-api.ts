@@ -126,9 +126,8 @@ export async function mockApi(
     if (url.pathname === '/api/auth/config') {
       return route.fulfill({
         json: {
-          googleClientId: null,
           registration: 'open',
-          oauthProviders: ['github'],
+          oauthProviders: ['google', 'github'],
         },
       });
     }

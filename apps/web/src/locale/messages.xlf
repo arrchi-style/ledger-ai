@@ -632,14 +632,6 @@
         <source>Too many attempts. Wait a minute and try again.</source>
       </segment>
     </unit>
-    <unit id="6155173900826328617">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/google-sign-in.ts:40</note>
-      </notes>
-      <segment>
-        <source>Could not load Google sign-in.</source>
-      </segment>
-    </unit>
     <unit id="2319099628339158211">
       <notes>
         <note category="location">apps/web/src/app/features/login/login-callback-page.ts:16</note>
@@ -684,7 +676,7 @@
       <notes>
         <note category="location">apps/web/src/app/features/login/login-callback-page.ts:36,37</note>
         <note category="location">apps/web/src/app/features/login/login-page.ts:38,40</note>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:107</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:90</note>
       </notes>
       <segment>
         <source>Sign in</source>
@@ -701,7 +693,7 @@
     <unit id="1041104936823929398">
       <notes>
         <note category="location">apps/web/src/app/features/login/login-callback-page.ts:41,42</note>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:105</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:88</note>
       </notes>
       <segment>
         <source>Signing in…</source>
@@ -731,25 +723,9 @@
         <source>or</source>
       </segment>
     </unit>
-    <unit id="205893145549690950">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:70</note>
-      </notes>
-      <segment>
-        <source>Continue with GitHub</source>
-      </segment>
-    </unit>
-    <unit id="1028776959024389098">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:73</note>
-      </notes>
-      <segment>
-        <source>Continue with LinkedIn</source>
-      </segment>
-    </unit>
     <unit id="4164393095721346125">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:79,81</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:62,64</note>
       </notes>
       <segment>
         <source>or with email</source>
@@ -757,7 +733,7 @@
     </unit>
     <unit id="4768749765465246664">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:83,84</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:66,67</note>
         <note category="location">apps/web/src/app/features/login/register-page.ts:49,50</note>
         <note category="location">apps/web/src/app/features/login/resend-verification.ts:24,25</note>
       </notes>
@@ -767,7 +743,7 @@
     </unit>
     <unit id="1431416938026210429">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:88,89</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:71,72</note>
       </notes>
       <segment>
         <source>Password</source>
@@ -775,7 +751,7 @@
     </unit>
     <unit id="1881965531372592407">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:114,116</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:97,99</note>
       </notes>
       <segment>
         <source> No account? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/register&quot;&gt;" dispEnd="&lt;/a&gt;">Create one</pc></source>
@@ -783,10 +759,34 @@
     </unit>
     <unit id="187562900679258892">
       <notes>
-        <note category="location">apps/web/src/app/features/login/login-page.ts:154</note>
+        <note category="location">apps/web/src/app/features/login/login-page.ts:137</note>
       </notes>
       <segment>
         <source>Enter your email and password.</source>
+      </segment>
+    </unit>
+    <unit id="3655082891939518750">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/provider-link.ts:34</note>
+      </notes>
+      <segment>
+        <source>Continue with Google</source>
+      </segment>
+    </unit>
+    <unit id="205893145549690950">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/provider-link.ts:43</note>
+      </notes>
+      <segment>
+        <source>Continue with GitHub</source>
+      </segment>
+    </unit>
+    <unit id="1028776959024389098">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/provider-link.ts:52</note>
+      </notes>
+      <segment>
+        <source>Continue with LinkedIn</source>
       </segment>
     </unit>
     <unit id="608914549508618385">

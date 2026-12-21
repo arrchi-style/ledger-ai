@@ -13,10 +13,6 @@ import { OAuthController } from './oauth/oauth.controller';
 import { OAuthProviders } from './oauth/oauth-providers';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
-import {
-  GoogleAuthLibraryVerifier,
-  GoogleTokenVerifier,
-} from './google-token-verifier';
 import { JwtAuthGuard } from './jwt-auth.guard';
 
 const DEV_SECRET = 'dev-only-secret-change-me';
@@ -54,7 +50,6 @@ function jwtSecret(): string {
       inject: [AUTH_OPTIONS],
       useFactory: (options: AuthOptions) => OAuthProviders.fromOptions(options),
     },
-    { provide: GoogleTokenVerifier, useClass: GoogleAuthLibraryVerifier },
     // Global guards with DI (unlike app.useGlobalGuards). Rate limit first, then the JWT.
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },

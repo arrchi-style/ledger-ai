@@ -11,7 +11,6 @@ import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { CurrentUser } from './current-user.decorator';
-import { GoogleLoginDto } from './dto/google-login.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
@@ -39,7 +38,7 @@ export class AuthController {
   @Public()
   @Get('config')
   config() {
-    // The redirect providers (GitHub, LinkedIn) that have credentials on this deploy.
+    // The sign-in providers (Google, GitHub, LinkedIn) that have credentials on this deploy.
     return { ...this.auth.config(), oauthProviders: this.providers.names() };
   }
 
@@ -75,14 +74,6 @@ export class AuthController {
   @HttpCode(HttpStatus.OK) // login creates no resource → 200, not 201
   login(@Body() { email, password }: LoginDto) {
     return this.auth.login(email, password);
-  }
-
-  @Public()
-  @Post('google')
-  @Throttle(AUTH_LIMIT)
-  @HttpCode(HttpStatus.OK)
-  google(@Body() { credential }: GoogleLoginDto) {
-    return this.auth.loginWithGoogle(credential);
   }
 
   @Public()

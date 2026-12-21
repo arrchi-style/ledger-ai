@@ -1,23 +1,37 @@
 import { authOptionsFromEnv } from './auth.options';
 
 describe('authOptionsFromEnv', () => {
-  it('opens registration by default and turns Google off without a client id', () => {
+  it('opens registration by default and turns every provider off without credentials', () => {
     expect(authOptionsFromEnv('jwt-secret', {})).toMatchObject({
       registration: 'open',
-      googleClientId: null,
+      google: null,
+      github: null,
+      linkedin: null,
     });
   });
 
-  it('reads the emergency switch and the Google client id', () => {
+  it('reads the emergency switch', () => {
     expect(
-      authOptionsFromEnv('jwt-secret', {
-        REGISTRATION: ' closed ',
+      authOptionsFromEnv('jwt-secret', { REGISTRATION: ' closed ' })
+        .registration,
+    ).toBe('closed');
+  });
+
+  it('turns Google on with both credentials, and refuses the client id alone (the old setup)', () => {
+    expect(
+      authOptionsFromEnv('s', {
+        GOOGLE_CLIENT_ID: 'id.apps.googleusercontent.com',
+        GOOGLE_CLIENT_SECRET: 'secret',
+      }).google,
+    ).toEqual({
+      clientId: 'id.apps.googleusercontent.com',
+      clientSecret: 'secret',
+    });
+    expect(() =>
+      authOptionsFromEnv('s', {
         GOOGLE_CLIENT_ID: 'id.apps.googleusercontent.com',
       }),
-    ).toMatchObject({
-      registration: 'closed',
-      googleClientId: 'id.apps.googleusercontent.com',
-    });
+    ).toThrow(/GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be set together/);
   });
 
   it('refuses an unknown registration mode', () => {

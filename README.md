@@ -98,12 +98,12 @@ for development live outside the repository and never reach it, its tests or its
 
 ## Stack
 
-| Layer    | Tech                                                                                                                        |
-| -------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Monorepo | Nx — `apps/web`, `apps/api`, `libs/shared/models` (types shared by frontend and backend)                                    |
-| Web      | Angular 22 (zoneless, signals, standalone, `@defer`), NgRx SignalStore, installable PWA (planned)                           |
-| API      | NestJS 12, class-validator, Swagger, JWT, PostgreSQL 18 + Prisma 7 (planned: Redis, Google OAuth, LLM provider abstraction) |
-| Tests    | Vitest (unit + integration on Postgres), Playwright (e2e)                                                                   |
+| Layer    | Tech                                                                                                          |
+| -------- | ------------------------------------------------------------------------------------------------------------- |
+| Monorepo | Nx — `apps/web`, `apps/api`, `libs/shared/models` (types shared by frontend and backend)                      |
+| Web      | Angular 22 (zoneless, signals, standalone, `@defer`), NgRx SignalStore, installable PWA (planned)             |
+| API      | NestJS 12, class-validator, Swagger, JWT, PostgreSQL 18 + Prisma 7 (planned: Redis, LLM provider abstraction) |
+| Tests    | Vitest (unit + integration on Postgres), Playwright (e2e)                                                     |
 
 ## Run locally
 
@@ -129,7 +129,7 @@ npx nx e2e web-e2e -- --project=chromium
 
 - **Demo** (`Try the demo` on the sign-in page): the seeded sample data, read-only. Every request
   that is not a GET gets 403, so visitors can look around but not upload anything.
-- **Your own account**: **Create one** on the sign-in page, or sign in with Google. Sign-up is open
+- **Your own account**: **Create one** on the sign-in page, or sign in with a provider. Sign-up is open
   to anyone; `REGISTRATION=closed` stops new accounts while existing ones keep signing in.
 - **GitHub sign-in** (optional): create an OAuth App (GitHub → Settings → Developer settings →
   OAuth Apps, not a GitHub App) with the redirect URIs
@@ -150,11 +150,12 @@ npx nx e2e web-e2e -- --project=chromium
   are in the API log. To try real delivery, set `EMAIL_PROVIDER=resend`, a `RESEND_API_KEY` and
   `MAIL_FROM=onboarding@resend.dev`, and sign up with the email of your Resend account (until a
   domain is verified there, Resend delivers only to it).
-- **Google sign-in** (optional): in [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
-  create an OAuth client ID of type _Web application_, add `http://localhost:4200` (and later the
-  production URL) to _Authorized JavaScript origins_, and put the client id in `GOOGLE_CLIENT_ID`.
-  No client secret is needed: the browser gets an ID token from Google and the API verifies it.
-  A Google sign-in with the same email as a password account opens that same account.
+- **Google sign-in** (optional): in a Google Cloud project of its own, set up the consent screen
+  (External; while it is in _Testing_, only the listed test users can sign in), then create an
+  OAuth client of type _Web application_ with the _Authorized redirect URIs_
+  `http://localhost:4200/api/auth/google/callback` and `<APP_URL>/api/auth/google/callback`. Its
+  client id and secret go in `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`. A Google sign-in with
+  the same email as an existing account opens that same account.
 - Set a long random `JWT_SECRET` (`openssl rand -base64 32`). In production the API refuses to
   start without one.
 
@@ -209,7 +210,7 @@ the repository:
 | `REGISTRATION`                                 | Optional: `closed` stops new sign-ups                                 |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`     | Optional, for GitHub sign-in                                          |
 | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | Optional, for LinkedIn sign-in                                        |
-| `GOOGLE_CLIENT_ID`                             | Optional, for Google sign-in                                          |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`     | Optional, for Google sign-in                                          |
 
 ## Design notes
 
@@ -224,7 +225,7 @@ the repository:
   and a dummy hash for unknown emails so response time does not reveal who has an account.
   Sign-in routes are rate-limited (10 per minute per IP).
 - **Email confirmation against account pre-hijacking.** With open sign-up, anyone could register
-  someone else's email with a password; since a Google sign-in links to the account with the same
+  someone else's email with a password; since a provider sign-in links to the account with the same
   email, the real owner would later land in the stranger's account. So a password account works
   only after the link mailed to it is opened, and a provider sign-in on an unconfirmed account
   drops its password before linking. The link is a JWT signed with a key derived from
@@ -237,13 +238,16 @@ the repository:
   provider's stable account id, never the email (it can change there); one user can link several
   providers. Every provider goes through one method: the linked account if there is one, else
   the account with the same email (only if the provider verified it), else a new account.
-- **Redirect sign-in (GitHub, LinkedIn).** The authorization code flow runs on the server, so the client
-  secret never reaches the browser: `/api/auth/github/start` sets a random `state` in an
-  httpOnly, SameSite=Lax cookie and redirects to GitHub; the callback checks that state in
+- **Redirect sign-in (Google, GitHub, LinkedIn).** The authorization code flow runs on the server, so the client
+  secret never reaches the browser: `/api/auth/<provider>/start` sets a random `state` in an
+  httpOnly, SameSite=Lax cookie and redirects to the provider; the callback checks that state in
   constant time (a forged callback cannot sign a visitor into someone else's account), trades the
-  code for GitHub's numeric id and a verified email, and redirects to `/login/callback#token=…`.
+  code for the provider's account id and a verified email, and redirects to
+  `/login/callback#token=…`.
   The token travels in the fragment, which never reaches a server or a log, and the page takes it
-  out of the address bar at once.
+  out of the address bar at once. Every button is our own: no provider script or iframe on the
+  sign-in page (Google used to be its Identity Services button; its `sub` is the same, so accounts
+  linked then keep working).
 - **Statement files are never stored.** Uploads stay in memory for one request, errors name only
   line numbers, and the server logs no row content.
 - **Own transfers are not spending.** A top-up from Wise to Monobank shows up in both statements;
@@ -258,7 +262,7 @@ the repository:
 - **Auth on both sides.** The API guards every route with a JWT (`@Public()` opts out); the web
   guard only redirects to the login page, which is UX, not security. A 401 from the API ends the
   session and returns the user to where they were after signing in. The access token lives in
-  sessionStorage for now; the plan is memory + an httpOnly refresh cookie with Google sign-in.
+  sessionStorage for now; the plan is memory + an httpOnly refresh cookie.
 - **E2E without a backend.** Playwright mocks the API in the browser (`page.route`), so the web
   suite runs anywhere; the API is covered by its own unit and Postgres integration tests.
 - **Repository behind the service.** `TransactionsService` holds business rules and depends on the

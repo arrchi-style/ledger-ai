@@ -1,11 +1,12 @@
 import type { AuthOptions } from '../auth.options';
 import { GithubProvider } from './github.provider';
+import { GoogleProvider } from './google.provider';
 import { LinkedinProvider } from './linkedin.provider';
 import { OAuthProviders } from './oauth-providers';
 
 const base: AuthOptions = {
   registration: 'open',
-  googleClientId: null,
+  google: null,
   emailTokenSecret: 'x',
   github: null,
   linkedin: null,
@@ -15,14 +16,18 @@ const client = { clientId: 'id', clientSecret: 'secret' };
 describe('OAuthProviders', () => {
   it('has only the providers with credentials', () => {
     expect(OAuthProviders.fromOptions(base).names()).toEqual([]);
-    const both = OAuthProviders.fromOptions({
+    const all = OAuthProviders.fromOptions({
       ...base,
+      google: client,
       github: client,
       linkedin: client,
     });
-    expect(both.names()).toEqual(['github', 'linkedin']);
-    expect(both.get('github')).toBeInstanceOf(GithubProvider);
-    expect(both.get('linkedin')).toBeInstanceOf(LinkedinProvider);
-    expect(both.get('google')).toBeNull(); // Google signs in with an ID token, not a redirect
+    expect(all.names()).toEqual(['google', 'github', 'linkedin']); // button order
+    expect(all.get('google')).toBeInstanceOf(GoogleProvider);
+    expect(all.get('github')).toBeInstanceOf(GithubProvider);
+    expect(all.get('linkedin')).toBeInstanceOf(LinkedinProvider);
+    expect(
+      OAuthProviders.fromOptions({ ...base, github: client }).get('google'),
+    ).toBeNull();
   });
 });

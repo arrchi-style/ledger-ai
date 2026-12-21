@@ -20,7 +20,7 @@ import {
   type OAuthProviderName,
 } from '../../core/auth/auth.service';
 import { authErrorMessage } from './auth-error';
-import { GoogleSignIn } from './google-sign-in';
+import { ProviderLink } from './provider-link';
 import { ResendVerification } from './resend-verification';
 
 /** Only a path inside this app: `?returnUrl=https://evil.example` must not redirect away. */
@@ -30,7 +30,7 @@ export function safeReturnUrl(url: string | undefined): string {
 
 @Component({
   selector: 'la-login-page',
-  imports: [ReactiveFormsModule, RouterLink, GoogleSignIn, ResendVerification],
+  imports: [ReactiveFormsModule, RouterLink, ProviderLink, ResendVerification],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'auth-page' },
   template: `
@@ -52,28 +52,11 @@ export function safeReturnUrl(url: string | undefined): string {
       </button>
       <p class="hint" i18n>Sample data, read-only. No account needed.</p>
 
-      @if (config()?.googleClientId || providers().length) {
+      @if (providers().length) {
         <div class="divider" i18n>or</div>
       }
-      @if (config()?.googleClientId; as clientId) {
-        <la-google-sign-in
-          [clientId]="clientId"
-          (credential)="google($event)"
-          (failed)="error.set($event)"
-        />
-      }
-
       @for (provider of providers(); track provider) {
-        <a class="secondary" [href]="startUrl(provider)">
-          @switch (provider) {
-            @case ('github') {
-              <ng-container i18n>Continue with GitHub</ng-container>
-            }
-            @case ('linkedin') {
-              <ng-container i18n>Continue with LinkedIn</ng-container>
-            }
-          }
-        </a>
+        <la-provider-link [provider]="provider" [href]="startUrl(provider)" />
       }
 
       <div class="divider" i18n>or with email</div>
@@ -156,10 +139,6 @@ export class LoginPage {
     }
     const { email, password } = this.form.getRawValue();
     this.run(this.auth.login(email, password), undefined, email);
-  }
-
-  protected google(credential: string): void {
-    this.run(this.auth.loginWithGoogle(credential));
   }
 
   protected tryDemo(): void {

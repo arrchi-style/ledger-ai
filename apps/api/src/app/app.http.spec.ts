@@ -66,7 +66,7 @@ describe('API (HTTP, in-memory storage)', () => {
       .overrideProvider(AUTH_OPTIONS)
       .useValue({
         registration: 'open',
-        googleClientId: null,
+        google: null,
         emailTokenSecret: 'email-secret',
         github: null,
         linkedin: null,
