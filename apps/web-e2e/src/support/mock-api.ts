@@ -231,7 +231,7 @@ export async function mockApi(
 
     if (url.pathname === '/api/auth/account') {
       return route.fulfill({
-        json: { email: USER_EMAIL, hasPassword: true },
+        json: { email: USER_EMAIL, hasPassword: true, hasProvider: false },
       });
     }
 

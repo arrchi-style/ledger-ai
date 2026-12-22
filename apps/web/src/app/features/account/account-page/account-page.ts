@@ -6,10 +6,15 @@ import {
   Validators,
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { AuthService } from '../../../core/auth/auth.service';
+import { AuthService, type AccountInfo } from '../../../core/auth/auth.service';
 import { ApiError } from '../../../core/http/api-error.interceptor';
 
-type Account = { readonly email: string; readonly hasPassword: boolean };
+/** What the confirmation field takes. */
+type Proof = 'password' | 'email' | 'either';
+type Account = AccountInfo & { readonly proof: Proof };
+
+const proofFor = (a: AccountInfo): Proof =>
+  !a.hasPassword ? 'email' : a.hasProvider ? 'either' : 'password';
 
 /**
  * Who is signed in, the privacy notice, and deleting the account. Deleting asks for proof once
@@ -43,7 +48,8 @@ export class AccountPage {
   protected load(): void {
     this.loadFailed.set(false);
     this.auth.account().subscribe({
-      next: (account) => this.account.set(account),
+      next: (account) =>
+        this.account.set({ ...account, proof: proofFor(account) }),
       error: () => this.loadFailed.set(true),
     });
   }
@@ -67,7 +73,11 @@ export class AccountPage {
     this.error.set('');
     this.auth
       .deleteAccount(
-        account.hasPassword ? { password: value } : { email: value },
+        account.proof === 'password'
+          ? { password: value }
+          : account.proof === 'email'
+            ? { email: value }
+            : { password: value, email: value },
       )
       .subscribe({
         error: (e: unknown) => {
@@ -79,9 +89,11 @@ export class AccountPage {
 
   private messageFor(e: unknown, account: Account): string {
     if (e instanceof ApiError && e.code === 'wrong-confirmation')
-      return account.hasPassword
+      return account.proof === 'password'
         ? $localize`The password does not match.`
-        : $localize`The email does not match.`;
+        : account.proof === 'email'
+          ? $localize`The email does not match.`
+          : $localize`Neither the password nor the email matches.`;
     if (e instanceof ApiError && e.status === 429)
       return $localize`Too many attempts. Wait a minute and try again.`;
     return e instanceof ApiError ? e.message : $localize`Something went wrong.`;

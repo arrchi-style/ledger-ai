@@ -25,4 +25,6 @@ export abstract class UsersRepository {
   abstract setName(id: string, name: string): Promise<User>;
   /** Removes the user and, through ON DELETE CASCADE, every row that belongs to them. */
   abstract delete(id: string): Promise<void>;
+  /** Whether a sign-in provider (Google, GitHub, LinkedIn) is linked to the user. */
+  abstract hasOAuth(id: string): Promise<boolean>;
 }

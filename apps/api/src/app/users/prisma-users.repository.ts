@@ -107,6 +107,10 @@ export class PrismaUsersRepository extends UsersRepository {
       .then(toUser);
   }
 
+  async hasOAuth(userId: string): Promise<boolean> {
+    return (await this.prisma.oAuthAccount.count({ where: { userId } })) > 0;
+  }
+
   async delete(id: string): Promise<void> {
     // deleteMany: a user already gone (a second tab) is not an error.
     await this.prisma.user.deleteMany({ where: { id, isDemo: false } });

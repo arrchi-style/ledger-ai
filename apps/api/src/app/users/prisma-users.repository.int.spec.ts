@@ -183,6 +183,9 @@ describe('PrismaUsersRepository delete', () => {
     await seed(erin.id, '1');
     await seed(frank.id, '2');
 
+    expect(await users.hasOAuth(erin.id)).toBe(true);
+    expect(await users.hasOAuth(frank.id)).toBe(false);
+
     await users.delete(erin.id);
 
     const where = { where: { userId: erin.id } };

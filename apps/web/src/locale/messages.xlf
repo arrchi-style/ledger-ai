@@ -144,7 +144,7 @@
     <unit id="460799937634193265">
       <notes>
         <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:60</note>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:81</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:99</note>
         <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:218</note>
         <note category="location">apps/web/src/app/features/login/auth-error.ts:15</note>
       </notes>
@@ -320,9 +320,17 @@
         <source>Your password, to confirm</source>
       </segment>
     </unit>
+    <unit id="92007481823261978">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:42,44</note>
+      </notes>
+      <segment>
+        <source>Your password, or your email (<ph id="0" equiv="INTERPOLATION" disp="{{ account.email }}"/>) if you sign in with Google, GitHub or LinkedIn</source>
+      </segment>
+    </unit>
     <unit id="5839207041206256529">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:41,42</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:53,54</note>
       </notes>
       <segment>
         <source>Type your email (<ph id="0" equiv="INTERPOLATION" disp="{{ account.email }}"/>) to confirm</source>
@@ -330,7 +338,7 @@
     </unit>
     <unit id="7652811378040044470">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:60</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:72</note>
       </notes>
       <segment>
         <source>Deleting…</source>
@@ -338,7 +346,7 @@
     </unit>
     <unit id="2408588634448517735">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:62</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:74</note>
       </notes>
       <segment>
         <source>Delete my account and data</source>
@@ -346,7 +354,7 @@
     </unit>
     <unit id="2330577642930707695">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:66,67</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:78,79</note>
       </notes>
       <segment>
         <source> Cancel </source>
@@ -354,7 +362,7 @@
     </unit>
     <unit id="2369742814572661392">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:73,75</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:85,87</note>
         <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:14,15</note>
         <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:61</note>
       </notes>
@@ -364,7 +372,7 @@
     </unit>
     <unit id="5840888229836183528">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:77</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:93</note>
       </notes>
       <segment>
         <source>The password does not match.</source>
@@ -372,15 +380,23 @@
     </unit>
     <unit id="6954272322758156568">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:78</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:95</note>
       </notes>
       <segment>
         <source>The email does not match.</source>
       </segment>
     </unit>
+    <unit id="8337453203455827485">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:96</note>
+      </notes>
+      <segment>
+        <source>Neither the password nor the email matches.</source>
+      </segment>
+    </unit>
     <unit id="3880340964860451337">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:80</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:98</note>
         <note category="location">apps/web/src/app/features/login/auth-error.ts:14</note>
       </notes>
       <segment>

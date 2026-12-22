@@ -376,7 +376,11 @@ describe('API (HTTP, in-memory storage)', () => {
 
     expect(
       (await http().get('/auth/account').set(bearer(token)).expect(200)).body,
-    ).toEqual({ email: 'erin@test.local', hasPassword: true });
+    ).toEqual({
+      email: 'erin@test.local',
+      hasPassword: true,
+      hasProvider: false,
+    });
     const wrong = await http()
       .delete('/auth/me')
       .set(bearer(token))

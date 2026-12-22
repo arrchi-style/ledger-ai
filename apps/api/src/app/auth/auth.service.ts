@@ -259,19 +259,29 @@ export class AuthService {
     return this.users.setLocale(userId, locale);
   }
 
-  /** What the account page needs: which proof deleting the account asks for. */
-  async account(
-    userId: string,
-  ): Promise<{ email: string; hasPassword: boolean }> {
+  /**
+   * What the account page needs to ask for: the password, the email, or either (an account with a
+   * password and a provider: its owner signs in with Google and may not remember the password).
+   */
+  async account(userId: string): Promise<{
+    email: string;
+    hasPassword: boolean;
+    hasProvider: boolean;
+  }> {
     const user = await this.users.findById(userId);
     if (!user) throw new UnauthorizedException();
-    return { email: user.email, hasPassword: user.passwordHash !== null };
+    return {
+      email: user.email,
+      hasPassword: user.passwordHash !== null,
+      hasProvider: await this.users.hasOAuth(user.id),
+    };
   }
 
   /**
    * Erases the account and all its data (transactions, rules, P2P orders, sign-in links,
-   * sessions) for good. The person proves it is them once more: the password when the account
-   * has one, else the account's email typed by hand, so a forgotten open tab cannot do it.
+   * sessions) for good. The person confirms once more, so a stray click cannot do it: with the
+   * password, or with the account's email typed by hand when the account has no password or a
+   * sign-in provider is linked (someone who signs in with Google need not remember a password).
    */
   async deleteAccount(
     userId: string,
@@ -280,17 +290,27 @@ export class AuthService {
     const user = await this.users.findById(userId);
     if (!user) return;
     if (user.isDemo) throw new ForbiddenException('The demo cannot be deleted');
-    const confirmed = user.passwordHash
-      ? await verifyPassword(confirm.password ?? '', user.passwordHash)
-      : normalizeEmail(confirm.email ?? '') === user.email;
-    if (!confirmed)
+    const emailAllowed =
+      !user.passwordHash || (await this.users.hasOAuth(user.id));
+    const byEmail =
+      emailAllowed &&
+      confirm.email !== undefined &&
+      normalizeEmail(confirm.email) === user.email;
+    const byPassword =
+      !byEmail &&
+      !!user.passwordHash &&
+      confirm.password !== undefined &&
+      (await verifyPassword(confirm.password, user.passwordHash));
+    if (!byEmail && !byPassword)
       throw new ForbiddenException(
         errorBody(
           403,
           'wrong-confirmation',
-          user.passwordHash
-            ? 'The password does not match.'
-            : 'The email does not match.',
+          !user.passwordHash
+            ? 'The email does not match.'
+            : emailAllowed
+              ? 'Neither the password nor the email matches.'
+              : 'The password does not match.',
         ),
       );
     await this.users.delete(user.id);

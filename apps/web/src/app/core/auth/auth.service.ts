@@ -54,6 +54,14 @@ export interface AuthConfig {
   readonly oauthProviders?: readonly OAuthProviderName[];
 }
 
+/** GET /api/auth/account: what deleting the account asks for. */
+export interface AccountInfo {
+  readonly email: string;
+  readonly hasPassword: boolean;
+  /** Google, GitHub or LinkedIn is linked: the email confirms too. */
+  readonly hasProvider: boolean;
+}
+
 export type OAuthProviderName = 'google' | 'github' | 'linkedin';
 
 type TokenResponse = { accessToken: string };
@@ -191,10 +199,8 @@ export class AuthService {
   }
 
   /** The account page: which proof deleting the account asks for. */
-  account(): Observable<{ email: string; hasPassword: boolean }> {
-    return this.http.get<{ email: string; hasPassword: boolean }>(
-      '/api/auth/account',
-    );
+  account(): Observable<AccountInfo> {
+    return this.http.get<AccountInfo>('/api/auth/account');
   }
 
   /**

@@ -522,7 +522,34 @@ describe('AuthService', () => {
       expect(await auth.account(sub)).toEqual({
         email: 'me@example.com',
         hasPassword: true,
+        hasProvider: false,
       });
+    });
+
+    it('takes the email instead of the password once a provider is linked', async () => {
+      const auth = make();
+      const { sub } = await signUp(auth, 'me@example.com');
+      // A password account without a provider: the email is not enough.
+      await expect(
+        auth.deleteAccount(sub, { email: 'me@example.com' }),
+      ).rejects.toThrow(ForbiddenException);
+
+      await auth.loginWithIdentity(google('g-1', 'me@example.com'));
+      expect(await auth.account(sub)).toMatchObject({
+        hasPassword: true,
+        hasProvider: true,
+      });
+      await expect(
+        auth.deleteAccount(sub, {
+          password: 'wrong one',
+          email: 'other@example.com',
+        }),
+      ).rejects.toMatchObject({ response: { code: 'wrong-confirmation' } });
+      await auth.deleteAccount(sub, {
+        password: 'me@example.com',
+        email: 'me@example.com',
+      });
+      expect(await users.findById(sub)).toBeNull();
     });
 
     it('refuses the demo', async () => {

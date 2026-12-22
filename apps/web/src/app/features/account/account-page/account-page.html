@@ -27,9 +27,21 @@
   </button>
   } @else {
   <form [formGroup]="form" (ngSubmit)="delete()">
-    @if (account.hasPassword) {
+    @if (account.proof === 'password') {
     <label class="field">
       <span i18n>Your password, to confirm</span>
+      <input
+        type="password"
+        formControlName="proof"
+        autocomplete="current-password"
+      />
+    </label>
+    } @else if (account.proof === 'either') {
+    <label class="field">
+      <span i18n
+        >Your password, or your email ({{ account.email }}) if you sign in with
+        Google, GitHub or LinkedIn</span
+      >
       <input
         type="password"
         formControlName="proof"

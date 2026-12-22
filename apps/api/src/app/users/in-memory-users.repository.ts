@@ -69,6 +69,10 @@ export class InMemoryUsersRepository extends UsersRepository {
     return this.update(id, { name });
   }
 
+  async hasOAuth(id: string): Promise<boolean> {
+    return [...this.links.values()].includes(id);
+  }
+
   async delete(id: string): Promise<void> {
     this.users = this.users.filter((u) => u.id !== id);
     for (const [link, userId] of this.links)
