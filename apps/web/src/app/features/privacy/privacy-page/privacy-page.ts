@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 
 /** Where a person writes about their data: the one address the notice gives. */
-export const PRIVACY_CONTACT = 'TODO@example.com';
+export const PRIVACY_CONTACT = 'pavlechko777@gmail.com';
 
 /**
  * The privacy notice: what is stored, why, where, who processes it, for how long, and how to
