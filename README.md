@@ -207,7 +207,9 @@ with nothing leaving your machine:
 
 1. Install [Ollama](https://ollama.com) and keep it running (it idles in the background and loads a
    model into memory only while answering, then unloads it after a few minutes).
-2. `ollama pull qwen3.5:4b` (about 3 GB; any model with structured output support works).
+2. `ollama pull qwen3.5:4b` (about 4 GB; any model with structured output support works). On an M1 Pro it
+   scored 31/34 on the eval below, with no wrong suggestion: about 14 s per 34 names warm, plus
+   about 6 s to load the model on the first request.
 3. In `.env`: `AI_PROVIDER=ollama` (optional: `AI_MODEL=<model>`, `OLLAMA_URL`, default
    `http://127.0.0.1:11434`).
 4. Check how well the model does on synthetic merchant names:

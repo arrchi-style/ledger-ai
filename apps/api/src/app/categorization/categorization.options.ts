@@ -14,7 +14,7 @@ export interface CategorizationOptions {
 export const CATEGORIZATION_OPTIONS = Symbol('CATEGORIZATION_OPTIONS');
 
 /**
- * About 3 GB, so it fits a 16 GB laptop next to the app; a 4B model is enough to pick one of
+ * About 4 GB in memory, so it fits a 16 GB laptop next to the app; a 4B model is enough to pick one of
  * eleven labels when the output is constrained to them. The eval (tools/) compares others.
  */
 const DEFAULT_OLLAMA_MODEL = 'qwen3.5:4b';
