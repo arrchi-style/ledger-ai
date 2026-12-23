@@ -1,5 +1,6 @@
 import {
-  addMonths,
+  DEFAULT_TIME_ZONE,
+  periodRangeIn,
   type CategoryId,
   type CategorySpent,
   type DisplayCurrency,
@@ -20,6 +21,8 @@ export interface TransactionQuery {
   userId: string;
   /** Absent = all time. */
   period?: Period;
+  /** The IANA zone whose calendar months `period` and the month sums use. Absent = UTC. */
+  timeZone?: string;
   /** Empty array = all sources. */
   sources: readonly SourceId[];
   category: CategoryId | 'all';
@@ -114,10 +117,10 @@ export abstract class TransactionsRepository {
   abstract spendingByCategory(
     query: TransactionQuery,
   ): Promise<CategoryTotal[]>;
-  /** Real spending per calendar month (UTC), oldest first: only months that have some. */
+  /** Real spending per calendar month in `timeZone`, oldest first: only months that have some. */
   abstract spendingByMonth(query: TransactionQuery): Promise<MonthSpent[]>;
   /** Months with at least one row, newest first: what the period picker offers. */
-  abstract months(userId: string): Promise<MonthKey[]>;
+  abstract months(userId: string, timeZone?: string): Promise<MonthKey[]>;
   /** Rows with exactly this description: what "apply to all" would change. */
   abstract countByDescription(
     userId: string,
@@ -165,8 +168,10 @@ export abstract class TransactionsRepository {
   abstract deleteRule(userId: string, id: string): Promise<boolean>;
 }
 
-/** [first moment of `from`, first moment of the month after `to`) in UTC. */
-export function periodRange(period: Period): { gte: Date; lt: Date } {
-  const start = (month: MonthKey) => new Date(`${month}-01T00:00:00.000Z`);
-  return { gte: start(period.from), lt: start(addMonths(period.to, 1)) };
+/** [first moment of `from`, first moment of the month after `to`) in the zone. */
+export function periodRange(
+  period: Period,
+  timeZone: string = DEFAULT_TIME_ZONE,
+): { gte: Date; lt: Date } {
+  return periodRangeIn(period, timeZone);
 }

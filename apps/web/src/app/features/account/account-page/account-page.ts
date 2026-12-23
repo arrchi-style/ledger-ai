@@ -8,6 +8,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { AuthService, type AccountInfo } from '../../../core/auth/auth.service';
 import { ApiError } from '../../../core/http/api-error.interceptor';
+import { TimeZoneSetting } from '../time-zone-setting/time-zone-setting';
 
 /** What the confirmation field takes. */
 type Proof = 'password' | 'email' | 'either';
@@ -24,7 +25,7 @@ const proofFor = (a: AccountInfo): Proof =>
   selector: 'la-account-page',
   templateUrl: './account-page.html',
   styleUrl: './account-page.scss',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, TimeZoneSetting],
 })
 export class AccountPage {
   private readonly auth = inject(AuthService);

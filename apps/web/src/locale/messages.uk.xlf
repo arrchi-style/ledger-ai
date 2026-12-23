@@ -2764,5 +2764,44 @@
         <target>НБУ не публікує курс для <ph id="0" equiv="currency" disp="params.currency ?? &apos;&apos;"/></target>
       </segment>
     </unit>
+    <unit id="4872987153696118205">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:1,2</note>
+        <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:7,8</note>
+      </notes>
+      <segment>
+        <source>Time zone</source>
+        <target>Часовий пояс</target>
+      </segment>
+    </unit>
+    <unit id="878554028316078461">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:3,6</note>
+      </notes>
+      <segment>
+        <source> Months and days in the summary begin at midnight in this zone, on every device.
+</source>
+        <target> Місяці й дні в стрічці та підсумках починаються опівночі в цьому поясі, на всіх пристроях.
+</target>
+      </segment>
+    </unit>
+    <unit id="4448306386575363319">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:27,28</note>
+      </notes>
+      <segment>
+        <source>Could not save the time zone. Try again.</source>
+        <target>Не вдалося зберегти часовий пояс. Спробуйте ще раз.</target>
+      </segment>
+    </unit>
+    <unit id="5626206575809542834">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:29,30</note>
+      </notes>
+      <segment>
+        <source>This device is in <ph id="0" equiv="INTERPOLATION" disp="{{ device }}"/>.</source>
+        <target>Цей пристрій зараз у поясі <ph id="0" equiv="INTERPOLATION" disp="{{ device }}"/>.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

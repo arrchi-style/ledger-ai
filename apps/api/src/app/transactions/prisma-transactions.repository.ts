@@ -15,6 +15,7 @@ import {
   type Transaction as TransactionRow,
   type TransactionRule as RuleRow,
 } from '../../generated/prisma/client';
+import { DEFAULT_TIME_ZONE } from '@ledger-ai/shared/models';
 import { codesPricedAs } from '../exchange-rates/priced-as';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -38,7 +39,7 @@ const likeLiteral = (term: string) => term.replace(/[\\%_]/g, (c) => `\\${c}`);
 function whereOf(q: TransactionQuery): Prisma.TransactionWhereInput {
   return {
     userId: q.userId,
-    ...(q.period && { bookedAt: periodRange(q.period) }),
+    ...(q.period && { bookedAt: periodRange(q.period, q.timeZone) }),
     ...(q.sources.length > 0 && { source: { in: [...q.sources] } }),
     ...(q.category !== 'all' && { category: q.category }),
     // ILIKE '%term%': fine for one user's data; at scale a pg_trgm index would back it.
@@ -60,7 +61,7 @@ function whereOf(q: TransactionQuery): Prisma.TransactionWhereInput {
 function sqlWhereOf(q: TransactionQuery): Prisma.Sql {
   const conditions: Prisma.Sql[] = [Prisma.sql`user_id = ${q.userId}::uuid`];
   if (q.period) {
-    const { gte, lt } = periodRange(q.period);
+    const { gte, lt } = periodRange(q.period, q.timeZone);
     conditions.push(Prisma.sql`booked_at >= ${gte} AND booked_at < ${lt}`);
   }
   if (q.sources.length > 0)
@@ -110,8 +111,13 @@ function displayAmountOf(currency: DisplayCurrency): {
   };
 }
 
-/** A month as text, in UTC like every other month boundary in the app. */
-const MONTH_OF_ROW = Prisma.sql`to_char(booked_at AT TIME ZONE 'UTC', 'YYYY-MM')`;
+/**
+ * A row's month as text, in the user's zone: the same boundaries as `periodRange`. `booked_at`
+ * is timestamptz, so AT TIME ZONE gives the wall-clock time there. The zone is a bound
+ * parameter, checked against the IANA list before it gets here.
+ */
+const monthOfRow = (timeZone: string = DEFAULT_TIME_ZONE) =>
+  Prisma.sql`to_char(booked_at AT TIME ZONE ${timeZone}, 'YYYY-MM')`;
 
 /**
  * BIGINT column → JS number. The domain keeps `number`: JSON has no bigint, and every real
@@ -338,7 +344,7 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
     const rows = await this.prisma.$queryRaw<
       { month: string; total: bigint }[]
     >`
-      SELECT ${MONTH_OF_ROW} AS month, SUM(${amount})::bigint AS total
+      SELECT ${monthOfRow(q.timeZone)} AS month, SUM(${amount})::bigint AS total
       FROM transactions t ${join}
       WHERE ${sqlWhereOf(q)} AND t.is_transfer = false AND t.amount_uah_minor < 0
       GROUP BY 1
@@ -349,9 +355,9 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
     }));
   }
 
-  async months(userId: string): Promise<MonthKey[]> {
+  async months(userId: string, timeZone?: string): Promise<MonthKey[]> {
     const rows = await this.prisma.$queryRaw<{ month: string }[]>`
-      SELECT DISTINCT ${MONTH_OF_ROW} AS month
+      SELECT DISTINCT ${monthOfRow(timeZone)} AS month
       FROM transactions
       WHERE user_id = ${userId}::uuid
       ORDER BY 1 DESC`;

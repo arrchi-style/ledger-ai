@@ -1,4 +1,11 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import {
   CATEGORIES,
   CATEGORY_IDS,
@@ -10,12 +17,13 @@ import {
   SOURCE_IDS,
   SOURCES,
   SourceId,
-  toMonthKey,
+  monthKeyIn,
   TransactionFilter,
   yearPeriod,
 } from '@ledger-ai/shared/models';
 import { CATEGORY_LABELS, SOURCE_LABELS } from '../../../shared/labels';
 import { intlLocale } from '../../../shared/intl-locale';
+import { TimeZoneService } from '../../../core/time-zone/time-zone.service';
 
 /** Symbol and code: the symbol is quick to scan, the code is what a screen reader can say. */
 const DISPLAY_CURRENCY_OPTIONS: readonly {
@@ -34,8 +42,6 @@ const PERIOD_MODES: readonly { id: PeriodMode; label: string }[] = [
   { id: 'custom', label: $localize`Custom range` },
   { id: 'all', label: $localize`All time` },
 ];
-
-const thisMonth = (): MonthKey => toMonthKey(new Date().toISOString());
 
 /** Which preset a period is, to show the right controls for it. */
 export function modeOf(period: Period | null): PeriodMode {
@@ -57,6 +63,7 @@ export class FilterBar {
   readonly suggestions = input<readonly string[]>([]);
 
   readonly filterChange = output<Partial<TransactionFilter>>();
+  private readonly timeZone = inject(TimeZoneService);
   readonly resetFilters = output<void>();
 
   protected readonly periodModes = PERIOD_MODES;
@@ -109,7 +116,10 @@ export class FilterBar {
   protected choose(mode: PeriodMode): void {
     this.chosenMode.set(mode);
     const current = this.filter().period;
-    const latest = current?.to ?? this.months()[0] ?? thisMonth();
+    const latest =
+      current?.to ??
+      this.months()[0] ??
+      monthKeyIn(new Date(), this.timeZone.current());
     const periods: Record<PeriodMode, Period | null> = {
       // A year or a range may end in a month with nothing in it yet.
       month: singleMonth(this.months().find((m) => m <= latest) ?? latest),

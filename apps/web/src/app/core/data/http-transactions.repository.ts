@@ -10,6 +10,7 @@ import type {
   TransactionFilter,
 } from '@ledger-ai/shared/models';
 import { map, Observable } from 'rxjs';
+import { TimeZoneService } from '../time-zone/time-zone.service';
 import { TransactionsRepository } from './transactions.repository';
 
 /** Rows per "Show more". */
@@ -18,10 +19,12 @@ export const PAGE_SIZE = 100;
 /** The filter as query parameters; empty parts are left out. */
 export function filterParams(
   filter: TransactionFilter,
+  timeZone: string,
 ): Record<string, string> {
   const query = filter.query.trim();
   return {
     ...(filter.period && { from: filter.period.from, to: filter.period.to }),
+    tz: timeZone,
     ...(filter.sources.length > 0 && { sources: filter.sources.join(',') }),
     ...(filter.category !== 'all' && { category: filter.category }),
     ...(query && { query }),
@@ -35,24 +38,31 @@ export function filterParams(
 @Service({ autoProvided: false })
 export class HttpTransactionsRepository extends TransactionsRepository {
   private readonly http = inject(HttpClient);
+  private readonly timeZone = inject(TimeZoneService);
 
   list(
     filter: TransactionFilter,
     page: number,
   ): Observable<Paginated<FeedTransaction>> {
     return this.http.get<Paginated<FeedTransaction>>('/api/transactions', {
-      params: { ...filterParams(filter), page, limit: PAGE_SIZE },
+      params: {
+        ...filterParams(filter, this.timeZone.current()),
+        page,
+        limit: PAGE_SIZE,
+      },
     });
   }
 
   summary(filter: TransactionFilter): Observable<SpendingSummary> {
     return this.http.get<SpendingSummary>('/api/transactions/summary', {
-      params: filterParams(filter),
+      params: filterParams(filter, this.timeZone.current()),
     });
   }
 
   months(): Observable<readonly MonthKey[]> {
-    return this.http.get<MonthKey[]>('/api/transactions/months');
+    return this.http.get<MonthKey[]>('/api/transactions/months', {
+      params: { tz: this.timeZone.current() },
+    });
   }
 
   countByDescription(description: string): Observable<number> {

@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import {
   apiErrorBody,
+  DEFAULT_TIME_ZONE,
   DEMO_RATE_TO_UAH,
   monthsOf,
   singleMonth,
@@ -116,8 +117,8 @@ export class TransactionsService {
   }
 
   /** Months that have data, newest first: the choices of the period picker. */
-  months(userId: string): Promise<MonthKey[]> {
-    return this.repository.months(userId);
+  months(userId: string, timeZone?: string): Promise<MonthKey[]> {
+    return this.repository.months(userId, timeZone ?? DEFAULT_TIME_ZONE);
   }
 
   async countByDescription(
@@ -133,6 +134,7 @@ export class TransactionsService {
     return {
       userId,
       period: periodOf(q),
+      timeZone: q.tz ?? DEFAULT_TIME_ZONE,
       sources: q.sources,
       category: q.category,
       query: q.query,

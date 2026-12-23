@@ -187,6 +187,38 @@ describe('API (HTTP, in-memory storage)', () => {
       .expect(403);
   });
 
+  it('saves the time zone, the next token carries it, and the summary cuts months there', async () => {
+    const payload = (token: string) =>
+      JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString());
+    const first = await register('tz@test.local');
+    expect(payload(first).tz).toBeUndefined();
+
+    await http()
+      .patch('/auth/me')
+      .set(bearer(first))
+      .send({ timeZone: 'Mars/Olympus' })
+      .expect(400);
+    await http()
+      .patch('/auth/me')
+      .set(bearer(first))
+      .send({ timeZone: 'Asia/Makassar' })
+      .expect(204);
+    const { body } = await http()
+      .post('/auth/login')
+      .send({ email: 'tz@test.local', password: 'long enough pw' })
+      .expect(200);
+    expect(payload(body.accessToken).tz).toBe('Asia/Makassar');
+
+    await http()
+      .get('/transactions/summary?month=2026-12&tz=Mars/Olympus')
+      .set(bearer(body.accessToken))
+      .expect(400);
+    await http()
+      .get('/transactions/months?tz=Asia/Makassar')
+      .set(bearer(body.accessToken))
+      .expect(200);
+  });
+
   it('serves the period picker, a period summary and the description count', async () => {
     const { body } = await http().post('/auth/demo').expect(200);
     const demo = bearer(body.accessToken);

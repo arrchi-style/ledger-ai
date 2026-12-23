@@ -338,6 +338,10 @@ export class AuthService {
     return this.users.setLocale(userId, locale);
   }
 
+  setTimeZone(userId: string, timeZone: string): Promise<void> {
+    return this.users.setTimeZone(userId, timeZone);
+  }
+
   /**
    * What the account page needs to ask for: the password, the email, or either (an account with a
    * password and a provider: its owner signs in with Google and may not remember the password).
@@ -469,6 +473,7 @@ export class AuthService {
       email: user.email,
       demo: user.isDemo,
       ...(user.locale ? { locale: user.locale } : {}),
+      ...(user.timeZone ? { tz: user.timeZone } : {}),
       ...(user.name ? { name: user.name } : {}),
     };
     return this.jwt.signAsync(payload);

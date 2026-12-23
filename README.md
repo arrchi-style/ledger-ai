@@ -43,6 +43,10 @@ All your spending from every bank, card and cash in one place: import monthly st
 - **Ukrainian and English.** The first visit opens in the browser's language; the switch in the
   header remembers the choice on the device and in the account, so another device opens in it
   too. Dates, money and category names follow the language.
+- **Months in your own time zone.** A month in the summary and a day in the feed begin at
+  midnight where the user lives: a purchase at 00:30 on the 1st in Bali counts in the new month,
+  not in the previous one as it would in UTC. The zone is saved in the account (the browser's on
+  the first sign-in, changeable on **Account**), so every device shows the same totals.
 - **On the phone like an app.** An "Install app" link in the header puts Ledger AI on the home
   screen: in Chrome and Edge it opens the browser's install dialog, on an iPhone (where Safari has
   none) it shows the two taps (Share → Add to Home Screen); once installed it is gone. The app
@@ -106,6 +110,14 @@ SQL for the chosen filter, so years of history never travel to the browser.
   already inlined, so nothing is looked up at runtime and a missing translation fails the build.
   Plurals are ICU messages, because Ukrainian has three forms (1 рядок, 2 рядки, 5 рядків). The
   bundle is picked before the app starts, so the page never flashes in the other language.
+- **Month boundaries in the user's zone, in SQL and in TypeScript alike.** Times are stored as
+  UTC instants (`timestamptz`); the zone only decides where a month is cut. The client sends the
+  account's IANA zone (`tz=Asia/Makassar`, validated against the IANA list) with the feed, the
+  summary and the period picker. A period becomes the instants from midnight of the 1st there,
+  found through `Intl` (the offset read twice, so a DST switch inside the month is right), which
+  keeps the range on the `booked_at` index; the month of each row for the per-month sums is
+  `to_char(booked_at AT TIME ZONE $tz, 'YYYY-MM')`, the zone a bound parameter. The same
+  contract tests run on the in-memory repository and on Postgres, so both cut months alike.
 - **The API says why, the client says it in its language.** An error the user may see carries
   a `code` (`demo-read-only`, `format-columns-missing`, …) and, where needed, `params` (the
   format a file resembles, the missing columns, a line number) next to an English `message`
@@ -474,8 +486,6 @@ merchant → category cache in Postgres.
 - **Two views of the feed.** The current list grouped by day stays the default; a second view shows
   a chart of spending: cumulative spending through the month against the budget line, and a
   breakdown by category. A toggle switches between them, and both use the same filters.
-- **Month boundaries in the user's time zone.** Months are UTC ranges today, so a purchase at
-  00:30 Kyiv time on the 1st counts in the previous month. A time zone setting would fix that.
 - **A monthly subscription.** Sign-up is open; next, a paid plan (Stripe Checkout + webhooks, a
   `subscriptions` table with the period end; an expired plan turns the account read-only, data is
   never deleted). Needs terms, a privacy policy and a support address before taking money.
