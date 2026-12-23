@@ -15,6 +15,10 @@ import type { ProviderIdentity } from '../auth.service';
 import { OAuthCodeProvider, OAuthError } from './oauth-provider';
 import { OAuthProviders } from './oauth-providers';
 import { STATE_COOKIE } from './oauth.controller';
+import {
+  InMemoryRateLimitStore,
+  RateLimitStore,
+} from '../../rate-limit/rate-limit.store';
 
 const APP_URL = 'https://ledger.example';
 
@@ -44,6 +48,8 @@ describe('OAuth redirects (HTTP)', () => {
   async function boot(options: Partial<AuthOptions> = {}) {
     users = new InMemoryUsersRepository();
     const moduleRef = await Test.createTestingModule({ imports: [AuthModule] })
+      .overrideProvider(RateLimitStore)
+      .useValue(new InMemoryRateLimitStore())
       .overrideProvider(UsersRepository)
       .useValue(users)
       .overrideProvider(SessionsRepository)

@@ -13,19 +13,27 @@ import { P2pOrdersRepository } from '../p2p/p2p-orders.repository';
 import { InMemoryTransactionsRepository } from '../transactions/in-memory-transactions.repository';
 import { TransactionsRepository } from '../transactions/transactions.repository';
 import { ImportsModule } from './imports.module';
+import {
+  InMemoryRateLimitStore,
+  RateLimitStore,
+} from '../rate-limit/rate-limit.store';
 
 // HTTP level: multipart parsing, the size limit and validation are configuration, so they are
 // tested through a real request. No auth guard here: that is AuthModule's job and its tests.
 describe('ImportsController (HTTP)', () => {
   let app: INestApplication;
+  let limits: InMemoryRateLimitStore;
   const fixture = readFileSync(
     join(__dirname, 'parsers/fixtures/monobank-en.csv'),
   );
 
   beforeEach(async () => {
+    limits = new InMemoryRateLimitStore();
     const moduleRef = await Test.createTestingModule({
       imports: [ImportsModule],
     })
+      .overrideProvider(RateLimitStore)
+      .useValue(limits)
       .overrideProvider(TransactionsRepository)
       .useValue(new InMemoryTransactionsRepository())
       // No database and no network in a unit test.
@@ -142,6 +150,15 @@ describe('ImportsController (HTTP)', () => {
         }).expect(400);
       },
     );
+  });
+
+  it('answers 429 with Retry-After past 60 imports a minute for one user', async () => {
+    // Both this window and the next: the request may land just past the minute boundary.
+    for (const at of [Date.now(), Date.now() + 60_000])
+      for (let i = 0; i < 60; i++)
+        await limits.hit('imports:alice', 60_000, new Date(at));
+    const res = await upload('/imports/preview', fixture).expect(429);
+    expect(Number(res.headers['retry-after'])).toBeGreaterThan(0);
   });
 
   it('stops a file over the limit with 413', async () => {

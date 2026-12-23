@@ -16,6 +16,7 @@ import {
   ApiOkResponse,
   ApiPayloadTooLargeResponse,
   ApiTags,
+  ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { IMPORT_FORMATS, MAX_IMPORT_BYTES } from '@ledger-ai/shared/models';
@@ -23,6 +24,7 @@ import { ImportSourceDto } from './dto/import-source.dto';
 import { ImportsService } from './imports.service';
 import { CurrentUser } from '../auth/current-user.decorator';
 import type { JwtPayload } from '../auth/jwt-auth.guard';
+import { RateLimit } from '../rate-limit/rate-limit.guard';
 
 /** The parts of a multer file used here (avoids a dependency on @types/multer). */
 interface UploadedStatement {
@@ -51,6 +53,10 @@ const multipartBody = {
 @ApiBearerAuth()
 @ApiUnauthorizedResponse({ description: 'Missing or invalid JWT' })
 @ApiPayloadTooLargeResponse({ description: 'File larger than 2 MB' })
+// Each file is a preview and a commit: 60 a minute is 30 files, more than the page sends, and
+// keeps one account from keeping the database busy with heavy imports. Shared by every instance.
+@RateLimit({ name: 'imports', limit: 60, windowMs: 60_000, by: 'user' })
+@ApiTooManyRequestsResponse({ description: 'More than 60 imports a minute' })
 @Controller('imports')
 export class ImportsController {
   constructor(private readonly imports: ImportsService) {}

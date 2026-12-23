@@ -12,7 +12,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
+import { RateLimit } from '../../rate-limit/rate-limit.guard';
 import { isLocale, type Locale } from '@ledger-ai/shared/models';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import type { Request, Response } from 'express';
@@ -27,7 +27,8 @@ import { OAuthProviders } from './oauth-providers';
 /** Holds the state (and the page's language) between the redirect out and the callback. */
 export const STATE_COOKIE = 'la_oauth_state';
 const STATE_TTL_SECONDS = 600;
-const AUTH_LIMIT = { default: { limit: 10, ttl: 60_000 } };
+const authLimit = (name: string) =>
+  RateLimit({ name, limit: 10, windowMs: 60_000, by: 'ip' });
 
 /** What the web app's callback page is told when the sign-in did not work. */
 export type OAuthErrorCode =
@@ -52,7 +53,7 @@ export class OAuthController {
 
   @Public()
   @Get(':provider/start')
-  @Throttle(AUTH_LIMIT)
+  @authLimit('oauth-start')
   start(
     @Param('provider') name: string,
     @Query('locale') localeParam: string | undefined,
@@ -72,7 +73,7 @@ export class OAuthController {
 
   @Public()
   @Get(':provider/callback')
-  @Throttle(AUTH_LIMIT)
+  @authLimit('oauth-callback')
   async callback(
     @Param('provider') name: string,
     @Query() query: Record<string, string | undefined>,
