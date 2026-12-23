@@ -6,6 +6,8 @@ export function authErrorMessage(e: unknown): string {
     return $localize`Confirm your email first: open the link we sent you.`;
   if (e instanceof ApiError && e.code === 'invalid-verification-link')
     return $localize`This confirmation link is invalid or has expired. Ask for a new one below.`;
+  if (e instanceof ApiError && e.code === 'invalid-reset-link')
+    return $localize`This reset link is invalid, expired or already used. Ask for a new one.`;
   if (e instanceof ApiError && e.code === 'captcha-failed')
     return $localize`The robot check did not pass. Wait for it to finish and try again.`;
   if (e instanceof ApiError && e.code === 'captcha-unavailable')

@@ -53,4 +53,8 @@ export class PrismaSessionsRepository extends SessionsRepository {
       where: { userId, expiresAt: { lte: now } },
     });
   }
+
+  async deleteAllForUser(userId: string): Promise<void> {
+    await this.prisma.session.deleteMany({ where: { userId } });
+  }
 }

@@ -34,4 +34,6 @@ export abstract class SessionsRepository {
   abstract delete(id: string): Promise<void>;
   /** Housekeeping on each sign-in, so a user's forgotten devices do not pile up. */
   abstract deleteExpired(userId: string, now: Date): Promise<void>;
+  /** Every device of the user, e.g. after a password reset. */
+  abstract deleteAllForUser(userId: string): Promise<void>;
 }

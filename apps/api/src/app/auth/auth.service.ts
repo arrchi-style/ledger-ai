@@ -19,7 +19,11 @@ import { AUTH_OPTIONS, type AuthOptions } from './auth.options';
 import { JwtPayload } from './jwt-auth.guard';
 import { DUMMY_HASH, hashPassword, verifyPassword } from './password';
 import { SessionsService } from './sessions/sessions.service';
-import { alreadyRegisteredMail, verifyEmailMail } from './verification-mail';
+import {
+  alreadyRegisteredMail,
+  resetPasswordMail,
+  verifyEmailMail,
+} from './verification-mail';
 
 export interface AuthConfig {
   /** Whether the sign-up form is worth showing. */
@@ -46,7 +50,10 @@ export interface ProviderIdentity {
 
 /** Codes the web app turns into its own text and actions (a resend button). */
 export type AuthErrorCode =
-  'email-not-verified' | 'invalid-verification-link' | 'wrong-confirmation';
+  | 'email-not-verified'
+  | 'invalid-verification-link'
+  | 'invalid-reset-link'
+  | 'wrong-confirmation';
 
 const VERIFY_PURPOSE = 'verify-email';
 interface VerifyEmailClaims {
@@ -54,6 +61,15 @@ interface VerifyEmailClaims {
   email: string;
   purpose: typeof VERIFY_PURPOSE;
   /** Which password the link confirms: a later sign-up with the same email voids older links. */
+  pwd: string;
+}
+
+const RESET_PURPOSE = 'reset-password';
+interface ResetPasswordClaims {
+  sub: string;
+  email: string;
+  purpose: typeof RESET_PURPOSE;
+  /** The password the link replaces: once it changes, the link is spent (single use). */
   pwd: string;
 }
 
@@ -164,6 +180,75 @@ export class AuthService {
     if (claims.pwd !== passwordFingerprint(user.passwordHash))
       throw invalidLink();
     return this.issue(await this.users.markEmailVerified(user.id));
+  }
+
+  /**
+   * Mails a link to set a new password. Always answers the same, so it does not tell which emails
+   * have an account; an account that only signs in with a provider gets a link too, and the new
+   * password becomes a second way in.
+   */
+  async requestPasswordReset(
+    email: string,
+    locale: Locale = 'en',
+  ): Promise<void> {
+    const user = await this.users.findByEmail(normalizeEmail(email));
+    if (!user || user.isDemo) return;
+    const claims: ResetPasswordClaims = {
+      sub: user.id,
+      email: user.email,
+      purpose: RESET_PURPOSE,
+      pwd: passwordFingerprint(user.passwordHash),
+    };
+    try {
+      const token = await this.jwt.signAsync(claims, {
+        secret: this.options.emailTokenSecret,
+        expiresIn: '1h',
+      });
+      await this.email.send(
+        resetPasswordMail(user.email, locale, this.emailOptions.appUrl, token),
+      );
+    } catch (e) {
+      // An error here would tell that the account exists: log it, answer as usual.
+      this.logger.error(`Could not send a password reset: ${String(e)}`);
+    }
+  }
+
+  /**
+   * The link from the reset mail: sets the new password, signs out every other device (whoever
+   * knew the old password is out), and signs in here. Opening the link proves the mailbox, so an
+   * account still waiting for confirmation counts as confirmed.
+   */
+  async resetPassword(token: string, password: string): Promise<Tokens> {
+    let claims: ResetPasswordClaims;
+    try {
+      claims = await this.jwt.verifyAsync<ResetPasswordClaims>(token, {
+        secret: this.options.emailTokenSecret,
+      });
+    } catch {
+      throw invalidResetLink();
+    }
+    // A confirmation link is signed with the same key: the purpose keeps the two apart.
+    const user =
+      claims.purpose === RESET_PURPOSE
+        ? await this.users.findById(claims.sub)
+        : null;
+    if (
+      !user ||
+      user.isDemo ||
+      user.email !== claims.email ||
+      claims.pwd !== passwordFingerprint(user.passwordHash)
+    )
+      throw invalidResetLink();
+
+    let updated = await this.users.setPasswordHash(
+      user.id,
+      await hashPassword(password),
+    );
+    if (!updated.emailVerifiedAt)
+      updated = await this.users.markEmailVerified(user.id);
+    await this.sessions.endAll(user.id);
+    this.logger.log('Password reset');
+    return this.issue(updated);
   }
 
   async login(email: string, password: string): Promise<Tokens> {
@@ -396,6 +481,15 @@ export class AuthService {
 function errorBody(statusCode: number, code: AuthErrorCode, message: string) {
   return { statusCode, code, message };
 }
+
+const invalidResetLink = () =>
+  new BadRequestException(
+    errorBody(
+      400,
+      'invalid-reset-link',
+      'This reset link is invalid, expired or already used. Ask for a new one.',
+    ),
+  );
 
 const invalidLink = () =>
   new BadRequestException(

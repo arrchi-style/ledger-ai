@@ -156,6 +156,27 @@ export class AuthService {
       .pipe(map(() => undefined));
   }
 
+  /** Mails a reset link if the email has an account; the answer is the same either way. */
+  forgotPassword(email: string, captchaToken?: string): Observable<void> {
+    return this.http
+      .post<void>('/api/auth/forgot-password', {
+        email,
+        locale: this.mailLocale(),
+        ...(captchaToken ? { captchaToken } : {}),
+      })
+      .pipe(map(() => undefined));
+  }
+
+  /** The token from the reset mail and the new password; signs in. */
+  resetPassword(token: string, password: string): Observable<void> {
+    return this.signIn(
+      this.http.post<TokenResponse>('/api/auth/reset-password', {
+        token,
+        password,
+      }),
+    );
+  }
+
   /** Where a provider sign-in starts: a full page redirect through the API, not an XHR. */
   providerStartUrl(provider: OAuthProviderName): string {
     return `/api/auth/${provider}/start?locale=${this.mailLocale()}`;

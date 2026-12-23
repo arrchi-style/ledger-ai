@@ -25,9 +25,11 @@ import {
 } from './cookies';
 import { CurrentUser } from './current-user.decorator';
 import { DeleteAccountDto } from './dto/delete-account.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { UpdateMeDto } from './dto/update-me.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
 import type { JwtPayload } from './jwt-auth.guard';
@@ -108,6 +110,30 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async resendVerification(@Body() { email, locale }: ResendVerificationDto) {
     await this.auth.resendVerification(email, locale);
+  }
+
+  /** 204 whether or not the email has an account: the mailbox owner learns, nobody else. */
+  @Public()
+  @Post('forgot-password')
+  @authLimit('forgot-password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async forgotPassword(
+    @Body() { email, locale, captchaToken }: ForgotPasswordDto,
+    @Req() req: Request,
+  ) {
+    await this.captcha.verify(captchaToken, req.ip);
+    await this.auth.requestPasswordReset(email, locale);
+  }
+
+  @Public()
+  @Post('reset-password')
+  @authLimit('reset-password')
+  @HttpCode(HttpStatus.OK)
+  async resetPassword(
+    @Body() { token, password }: ResetPasswordDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<AccessToken> {
+    return this.signedIn(res, await this.auth.resetPassword(token, password));
   }
 
   @Public()

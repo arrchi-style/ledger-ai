@@ -2304,5 +2304,150 @@
         <target> Не вдалося завантажити перевірку на робота. Вимкніть блокувальник для цього сайту або перезавантажте сторінку. </target>
       </segment>
     </unit>
+    <unit id="2445945551799740904">
+      <notes>
+        <note category="location">apps/web/src/app/app.routes.ts:33</note>
+      </notes>
+      <segment>
+        <source>Reset your password · Ledger AI</source>
+        <target>Скидання пароля · Ledger AI</target>
+      </segment>
+    </unit>
+    <unit id="3516528164635194542">
+      <notes>
+        <note category="location">apps/web/src/app/app.routes.ts:43</note>
+      </notes>
+      <segment>
+        <source>Set a new password · Ledger AI</source>
+        <target>Новий пароль · Ledger AI</target>
+      </segment>
+    </unit>
+    <unit id="7046328496103515765">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:10</note>
+      </notes>
+      <segment>
+        <source>This reset link is invalid, expired or already used. Ask for a new one.</source>
+        <target>Це посилання для скидання недійсне, прострочене або вже використане. Попросіть нове.</target>
+      </segment>
+    </unit>
+    <unit id="4371680625121499898">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/forgot-password-page/forgot-password-page.html:2,3</note>
+      </notes>
+      <segment>
+        <source>Reset your password</source>
+        <target>Скидання пароля</target>
+      </segment>
+    </unit>
+    <unit id="51618730889143021">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/forgot-password-page/forgot-password-page.html:5,8</note>
+      </notes>
+      <segment>
+        <source> If <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ email }}"/></pc> has an account, we sent it a link to set a new password. The link works for 1 hour. </source>
+        <target> Якщо для <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ email }}"/></pc> є акаунт, ми надіслали на нього посилання, щоб задати новий пароль. Посилання дійсне 1 годину. </target>
+      </segment>
+    </unit>
+    <unit id="1418658711440612862">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/forgot-password-page/forgot-password-page.html:10,12</note>
+      </notes>
+      <segment>
+        <source> Enter the email of your account, and we will send you a link to set a new password. </source>
+        <target> Введіть email свого акаунта, і ми надішлемо посилання, щоб задати новий пароль. </target>
+      </segment>
+    </unit>
+    <unit id="7606672167560356784">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/forgot-password-page/forgot-password-page.html:28</note>
+      </notes>
+      <segment>
+        <source>Sending…</source>
+        <target>Надсилаємо…</target>
+      </segment>
+    </unit>
+    <unit id="6789358318059319982">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/forgot-password-page/forgot-password-page.html:30</note>
+      </notes>
+      <segment>
+        <source>Send the link</source>
+        <target>Надіслати посилання</target>
+      </segment>
+    </unit>
+    <unit id="2532811326320828372">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/forgot-password-page/forgot-password-page.html:36,38</note>
+        <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:46,48</note>
+      </notes>
+      <segment>
+        <source>Remembered it? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot;&gt;" dispEnd="&lt;/a&gt;">Sign in</pc></source>
+        <target>Згадали? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot;&gt;" dispEnd="&lt;/a&gt;">Увійти</pc></target>
+      </segment>
+    </unit>
+    <unit id="2012659005494284050">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:46,47</note>
+      </notes>
+      <segment>
+        <source>Forgot your password?</source>
+        <target>Забули пароль?</target>
+      </segment>
+    </unit>
+    <unit id="8282309360961339523">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:2,3</note>
+      </notes>
+      <segment>
+        <source>Set a new password</source>
+        <target>Новий пароль</target>
+      </segment>
+    </unit>
+    <unit id="2443855373515009305">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:5,7</note>
+      </notes>
+      <segment>
+        <source> This reset link is invalid, expired or already used. </source>
+        <target> Це посилання для скидання недійсне, прострочене або вже використане. </target>
+      </segment>
+    </unit>
+    <unit id="3415771777569828475">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:8,10</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/forgot-password&quot;&gt;" dispEnd="&lt;/a&gt;">Ask for a new link</pc></source>
+        <target><pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/forgot-password&quot;&gt;" dispEnd="&lt;/a&gt;">Попросити нове посилання</pc></target>
+      </segment>
+    </unit>
+    <unit id="2233240514842266175">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:13,14</note>
+      </notes>
+      <segment>
+        <source>New password (at least <ph id="0" equiv="INTERPOLATION" disp="{{ minLength }}"/> characters)</source>
+        <target>Новий пароль (щонайменше <ph id="0" equiv="INTERPOLATION" disp="{{ minLength }}"/> символів)</target>
+      </segment>
+    </unit>
+    <unit id="5741530050853271289">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:34,36</note>
+      </notes>
+      <segment>
+        <source>You will be signed out on your other devices.</source>
+        <target>На інших пристроях ви вийдете з акаунта.</target>
+      </segment>
+    </unit>
+    <unit id="2934190278400693218">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:40</note>
+      </notes>
+      <segment>
+        <source>Save and sign in</source>
+        <target>Зберегти й увійти</target>
+      </segment>
+    </unit>
   </file>
 </xliff>
