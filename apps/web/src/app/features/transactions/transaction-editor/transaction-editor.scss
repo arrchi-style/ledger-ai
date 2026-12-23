@@ -16,8 +16,12 @@ label {
 }
 select {
   font: inherit;
-  padding: 0.35rem;
+  color: var(--ink);
+  padding: 0.35rem 2rem 0.35rem 0.5rem; // right: room for the chevron from styles.scss
   max-width: 20rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background-color: var(--surface);
 }
 .actions {
   display: flex;

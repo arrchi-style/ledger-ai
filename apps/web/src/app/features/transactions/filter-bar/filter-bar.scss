@@ -68,7 +68,11 @@ input {
   padding: 0.5rem 0.6rem;
   border: 1px solid var(--line);
   border-radius: 0.5rem;
-  background: var(--surface);
+  // background-color, not background: the shorthand would wipe out the global chevron.
+  background-color: var(--surface);
+}
+select {
+  padding-right: 2rem; // room for the chevron from styles.scss
 }
 .chips {
   display: flex;
@@ -103,14 +107,14 @@ input {
   flex: 1 1 0;
   min-width: 0;
 }
-// Next to a year, the month: its name needs about twice the room of four digits.
-.pair > select + select {
-  flex-grow: 1.8;
+// Next to a month, the year keeps just the room for four digits and the chevron.
+.pair > select:has(+ select) {
+  flex: 0 0 5.75rem;
 }
 // Wide enough for both steppers and a long month name ("листопад", "September").
 .field.pick {
-  flex-basis: 18rem;
-  min-width: min(18rem, 100%);
+  flex-basis: 20rem;
+  min-width: min(20rem, 100%);
 }
 .step {
   font: inherit;
