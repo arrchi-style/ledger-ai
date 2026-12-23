@@ -48,7 +48,7 @@ describe('GeminiCategorySuggester', () => {
       responseMimeType: 'application/json',
       responseJsonSchema: CATEGORY_SUGGESTIONS_SCHEMA,
       temperature: 0,
-      thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
     });
   });
 

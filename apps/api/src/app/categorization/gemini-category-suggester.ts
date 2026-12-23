@@ -45,8 +45,9 @@ export class GeminiCategorySuggester extends LlmCategorySuggester {
           responseMimeType: 'application/json',
           responseJsonSchema: prompt.schema,
           temperature: 0,
-          // Picking a label needs next to no reasoning, and thinking tokens are billed output.
-          thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+          // Picking a label needs little reasoning, and thinking tokens are billed output. LOW,
+          // not MINIMAL: the Flash models answer MINIMAL with HTTP 400 (checked live).
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           maxOutputTokens: HOSTED_MAX_OUTPUT_TOKENS,
         },
       });
