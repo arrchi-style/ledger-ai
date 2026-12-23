@@ -237,6 +237,41 @@ the repository:
 | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | Optional, for LinkedIn sign-in                                        |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`     | Optional, for Google sign-in                                          |
 
+## Scaling
+
+The API keeps no state between requests, so Vercel scales it out: each concurrent import gets a
+function instance of its own. What could give way first, and what is done about it:
+
+- **Writes per import.** Rows go in with one `INSERT … ON CONFLICT DO NOTHING`; own transfers and
+  P2P payments are marked with one `UPDATE … WHERE id IN (…)`, not a round trip per row.
+- **Rate limits across instances.** Sign-in (10/min per IP) and imports (60/min per user, preview
+  and commit together) are counted in Postgres (`rate_limits`, one atomic upsert per hit), so they
+  hold however many instances run. The generous global limit (300/min per IP) stays in memory: a
+  database write on every request would cost more than it protects.
+- **NBU outside the user's request.** A daily Vercel Cron (`/api/cron/daily`) caches today's rates
+  and backfills the history to 2015, so an import seldom waits for NBU or fails when it is down.
+- **Limits by design.** 2 MB per file, parsed in memory; 60 s per request; 3 database connections
+  per instance, through Neon's pooler.
+
+**Load test** (`tools/load/`, synthetic Monobank statements only): 30 users at once, each importing
+20 half-year files (~205 KB, ~2 300 rows each, 5 years of history), preview then commit, against
+one local API process and a local Postgres:
+
+|                           | before (per-row UPDATEs) | after (one UPDATE)   |
+| ------------------------- | ------------------------ | -------------------- |
+| commit p50 / p95 / max    | 15.3 / 33.3 / 37.3 s     | 12.9 / 22.0 / 22.9 s |
+| errors                    | 0 of 1 200               | 0 of 1 200           |
+| one user, 20 files in all | 26.4 s                   | 19.1 s               |
+
+1.4 million rows went in per run. Throughput was the same (1.6 files/s): one Node process on one
+core was the limit, which Vercel removes by running an instance per request; the latencies above
+are that queue, not the database. The "before" run used a database already holding the "after"
+run's rows, so it had slightly harder conditions. Not measured yet: the same test against a Neon
+branch through a preview deployment, the real ceiling of the database.
+
+Next, for the AI features: a job queue for LLM calls (batched, in the background) and a shared
+merchant → category cache in Postgres.
+
 ## Design notes
 
 - **Money in minor units.** Amounts are integers in kopecks/cents, never floats.
@@ -248,7 +283,8 @@ the repository:
   a missing one (404). Row hashes are unique per user. A contract test runs this against Postgres.
 - **Passwords**: scrypt (N=2^17, r=8, p=1) with a per-password salt, constant-time comparison,
   and a dummy hash for unknown emails so response time does not reveal who has an account.
-  Sign-in routes are rate-limited (10 per minute per IP).
+  Sign-in routes are rate-limited (10 per minute per IP), counted in Postgres so the limit holds
+  across every function instance.
 - **Email confirmation against account pre-hijacking.** With open sign-up, anyone could register
   someone else's email with a password; since a provider sign-in links to the account with the same
   email, the real owner would later land in the stranger's account. So a password account works
@@ -404,9 +440,8 @@ the repository:
   breakdown by category. A toggle switches between them, and both use the same filters.
 - **Month boundaries in the user's time zone.** Months are UTC ranges today, so a purchase at
   00:30 Kyiv time on the 1st counts in the previous month. A time zone setting would fix that.
-- **A shared rate limit.** The limits live in the memory of each function instance, so on
-  Vercel they are approximate (scrypt makes each password guess expensive anyway). With open
-  sign-up, a shared store (Redis) would make them exact, and a CAPTCHA on sign-up would stop bots.
+- **A CAPTCHA on sign-up.** The strict rate limits are shared by every function instance now
+  (counted in Postgres), but with open sign-up a CAPTCHA would also stop bots spread over many IPs.
 - **Error messages from the API in Ukrainian.** The client's own messages are translated, but the
   text the API writes (an unknown statement format, a validation error) is still English. Next:
   the API returns an error code, the client turns it into text in its language.
