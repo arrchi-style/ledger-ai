@@ -46,6 +46,10 @@ button.small {
 select {
   font: inherit;
   color: var(--ink);
+  padding: 0.35rem 2rem 0.35rem 0.5rem; // right: room for the chevron from styles.scss
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background-color: var(--surface);
 }
 .done {
   color: var(--positive);

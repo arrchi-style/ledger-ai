@@ -40,6 +40,30 @@ button {
   font: inherit;
 }
 
+/*
+ * The native select arrow sits flush against the right edge, and padding does not move it.
+ * Our own chevron, drawn in the text colour, keeps the gap and follows the dark theme.
+ */
+select {
+  appearance: none;
+  padding-right: 2rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    right 1.05rem center,
+    right 0.75rem center;
+  background-size: 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+}
+/* Forced colours drop background images: give the native arrow back. */
+@media (forced-colors: active) {
+  select {
+    appearance: auto;
+    background-image: none;
+  }
+}
+
 /* Sign-in and sign-up cards (two pages, one look). */
 .auth-page {
   display: grid;
