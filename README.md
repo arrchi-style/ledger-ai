@@ -174,6 +174,8 @@ npx nx e2e web-e2e -- --project=chromium
   are in the API log. To try real delivery, set `EMAIL_PROVIDER=resend`, a `RESEND_API_KEY` and
   `MAIL_FROM=onboarding@resend.dev`, and sign up with the email of your Resend account (until a
   domain is verified there, Resend delivers only to it).
+- **Forgot your password?** on the sign-in page mails a link (valid 1 h, works once) to set a new
+  one; it signs in and signs out every other device. Behind the same CAPTCHA as sign-up.
 - **Google sign-in** (optional): in a Google Cloud project of its own, set up the consent screen
   (External; while it is in _Testing_, only the listed test users can sign in), then create an
   OAuth client of type _Web application_ with the _Authorized redirect URIs_
@@ -291,6 +293,15 @@ merchant → category cache in Postgres.
   and a dummy hash for unknown emails so response time does not reveal who has an account.
   Sign-in routes are rate-limited (10 per minute per IP), counted in Postgres so the limit holds
   across every function instance.
+- **Password reset without new tables.** The link is a short-lived JWT (1 h) holding a
+  fingerprint of the current password hash, signed with the email-link key and a `purpose` claim
+  (a confirmation link is never a reset link, nor the other way round). Setting the password
+  changes the hash, so the link is spent after one use, with nothing stored. The reset ends every
+  session (whoever knew the old password is out; an access token already issued lives out its
+  15 minutes) and confirms the email, since opening the link proves the mailbox.
+  `POST /auth/forgot-password` answers 204 for any email, so it tells nobody which emails exist;
+  an account that signs in only with a provider gets a link too, and the password becomes a
+  second way in.
 - **A CAPTCHA on sign-up, checked on the server.** The rate limit counts per IP; bots spread over
   many IPs pass it, so sign-up also needs a Cloudflare Turnstile token. The widget alone proves
   nothing (a bot posts to the API directly): `POST /auth/register` sends the token, the secret and

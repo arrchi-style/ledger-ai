@@ -69,6 +69,23 @@ const ALREADY_REGISTERED: Record<Locale, Texts> = {
   },
 };
 
+const RESET_PASSWORD: Record<Locale, Texts> = {
+  en: {
+    subject: 'Reset your Ledger AI password',
+    lead: 'Open this link to set a new password for your Ledger AI account. The link works for 1 hour and only once.',
+    button: 'Set a new password',
+    footer:
+      'If you did not ask for this, ignore this email: your password stays as it is.',
+  },
+  uk: {
+    subject: 'Скидання пароля Ledger AI',
+    lead: 'Відкрийте це посилання, щоб задати новий пароль для акаунта Ledger AI. Посилання дійсне 1 годину і лише один раз.',
+    button: 'Задати новий пароль',
+    footer:
+      'Якщо ви цього не просили, просто проігноруйте лист: пароль лишиться як був.',
+  },
+};
+
 export function verifyEmailMail(
   to: string,
   locale: Locale,
@@ -90,4 +107,15 @@ export function alreadyRegisteredMail(
     appLink(appUrl, locale, '/login'),
     ALREADY_REGISTERED[locale],
   );
+}
+
+export function resetPasswordMail(
+  to: string,
+  locale: Locale,
+  appUrl: string,
+  token: string,
+): EmailMessage {
+  // In the fragment, as for confirmation: never sent to a server, never in a log.
+  const link = appLink(appUrl, locale, `/reset-password#token=${token}`);
+  return message(to, link, RESET_PASSWORD[locale]);
 }

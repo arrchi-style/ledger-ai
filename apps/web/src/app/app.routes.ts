@@ -29,6 +29,24 @@ export const appRoutes: Route[] = [
       ),
   },
   {
+    path: 'forgot-password',
+    title: $localize`Reset your password · Ledger AI`,
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/login/forgot-password-page/forgot-password-page').then(
+        (m) => m.ForgotPasswordPage,
+      ),
+  },
+  {
+    // No guard: the link works whether or not someone is signed in on this device.
+    path: 'reset-password',
+    title: $localize`Set a new password · Ledger AI`,
+    loadComponent: () =>
+      import('./features/login/reset-password-page/reset-password-page').then(
+        (m) => m.ResetPasswordPage,
+      ),
+  },
+  {
     // No guard: the link from the mail works whether or not someone is signed in on this device.
     path: 'verify-email',
     title: $localize`Confirm your email · Ledger AI`,

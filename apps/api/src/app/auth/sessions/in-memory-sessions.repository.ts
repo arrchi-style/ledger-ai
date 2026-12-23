@@ -46,4 +46,9 @@ export class InMemorySessionsRepository extends SessionsRepository {
       if (session.userId === userId && session.expiresAt <= now)
         this.sessions.delete(id);
   }
+
+  async deleteAllForUser(userId: string): Promise<void> {
+    for (const [id, session] of this.sessions)
+      if (session.userId === userId) this.sessions.delete(id);
+  }
 }

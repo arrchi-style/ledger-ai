@@ -93,6 +93,11 @@ export class SessionsService {
     )
       await this.sessions.delete(session.id);
   }
+
+  /** Signs the user out everywhere: every refresh token stops working at once. */
+  async endAll(userId: string): Promise<void> {
+    await this.sessions.deleteAllForUser(userId);
+  }
 }
 
 function newSecret(): string {
