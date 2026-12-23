@@ -1,0 +1,63 @@
+@if (status()?.enabled) {
+<section
+  class="card"
+  aria-labelledby="ai-suggestions-title"
+  [attr.aria-busy]="phase() === 'loading'"
+>
+  <h2 id="ai-suggestions-title" i18n>AI category suggestions</h2>
+  <p class="intro" i18n>
+    For the most frequent names still in “Other”. Only the names go to {{
+    providerName() }}, never amounts or dates. Nothing changes until you accept
+    a suggestion; then it becomes a rule. AI can be wrong.
+  </p>
+
+  <!-- while loading, only the status line below speaks: one live region, read once -->
+  @if (phase() !== 'loading' && items().length === 0) {
+  <button type="button" class="ask" (click)="ask()" i18n>
+    Suggest categories
+  </button>
+  } @else if (items().length > 0) {
+  <ul>
+    @for (item of items(); track item.description) {
+    <li>
+      <span class="description">{{ item.description }}</span>
+      <select
+        [attr.aria-label]="categoryLabel(item)"
+        [disabled]="item.saving"
+        (change)="choose(item, $any($event.target).value)"
+      >
+        @for (id of categoryIds; track id) {
+        <option [value]="id" [selected]="id === item.category">
+          {{ categories[id].icon }} {{ categoryLabels[id] }}
+        </option>
+        }
+      </select>
+      <button
+        type="button"
+        class="accept"
+        [attr.aria-label]="acceptLabel(item)"
+        [disabled]="item.saving"
+        (click)="accept(item)"
+        i18n
+      >
+        Accept
+      </button>
+      <button
+        type="button"
+        [attr.aria-label]="skipLabel(item)"
+        [disabled]="item.saving"
+        (click)="skip(item)"
+        i18n
+      >
+        Skip
+      </button>
+    </li>
+    }
+  </ul>
+  }
+
+  <p class="status" [class.error-text]="message()?.error" role="status">
+    {{ statusText() }}
+  </p>
+</section>
+}

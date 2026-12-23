@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { AuthService } from '../../../core/auth/auth.service';
 import { BusyIndicator } from '../../../shared/busy-indicator/busy-indicator';
+import { CategorySuggestions } from '../category-suggestions/category-suggestions';
 import { FilterBar } from '../filter-bar/filter-bar';
 import { SpendingSummary } from '../spending-summary/spending-summary';
 import { TransactionList } from '../transaction-list/transaction-list';
@@ -10,7 +11,13 @@ import { TransactionsStore } from '../transactions.store';
   selector: 'la-transactions-page',
   templateUrl: './transactions-page.html',
   styleUrl: './transactions-page.scss',
-  imports: [BusyIndicator, FilterBar, SpendingSummary, TransactionList],
+  imports: [
+    BusyIndicator,
+    CategorySuggestions,
+    FilterBar,
+    SpendingSummary,
+    TransactionList,
+  ],
   // Component-level provider: one store per page instance, destroyed with the page.
   providers: [TransactionsStore],
 })

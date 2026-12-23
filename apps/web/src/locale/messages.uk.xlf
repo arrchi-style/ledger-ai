@@ -2268,5 +2268,133 @@
         <target>Місяць кінця</target>
       </segment>
     </unit>
+    <unit id="7614333602868862053">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:3,4</note>
+      </notes>
+      <segment>
+        <source>AI category suggestions</source>
+        <target>AI-підказки категорій</target>
+      </segment>
+    </unit>
+    <unit id="1320387357281018243">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:5,10</note>
+      </notes>
+      <segment>
+        <source> For the most frequent names still in “Other”. Only the names go to <ph id="0" equiv="INTERPOLATION" disp="{{
+    providerName() }}"/>, never amounts or dates. Nothing changes until you accept a suggestion; then it becomes a rule. AI can be wrong. </source>
+        <target> Для найчастіших назв, які ще в «Іншому». До <ph id="0" equiv="INTERPOLATION" disp="{{
+    providerName() }}"/> потрапляють лише назви, без сум і дат. Нічого не зміниться, доки ви не приймете підказку; тоді вона стане правилом. AI може помилятися. </target>
+      </segment>
+    </unit>
+    <unit id="8634853154827618010">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:16,17</note>
+      </notes>
+      <segment>
+        <source> Suggest categories </source>
+        <target> Підказати категорії </target>
+      </segment>
+    </unit>
+    <unit id="439130533561834924">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:42,43</note>
+      </notes>
+      <segment>
+        <source> Accept </source>
+        <target> Прийняти </target>
+      </segment>
+    </unit>
+    <unit id="4170719254013309689">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:51,52</note>
+      </notes>
+      <segment>
+        <source> Skip </source>
+        <target> Пропустити </target>
+      </segment>
+    </unit>
+    <unit id="4689855412163652961">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:90</note>
+      </notes>
+      <segment>
+        <source>No suggestions: the AI was not sure about any name, or nothing is left in “Other”.</source>
+        <target>Підказок немає: AI не впевнений у жодній назві, або в «Іншому» нічого не лишилось.</target>
+      </segment>
+    </unit>
+    <unit id="1754073044803335031">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:113</note>
+      </notes>
+      <segment>
+        <source>Rule saved for “<ph id="0" equiv="description" disp="item.description"/>”. Transactions updated: <ph id="1" equiv="count" disp="updated"/>.</source>
+        <target>Правило для «<ph id="0" equiv="description" disp="item.description"/>» збережено. Оновлено транзакцій: <ph id="1" equiv="count" disp="updated"/>.</target>
+      </segment>
+    </unit>
+    <unit id="8750557983288984487">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:121</note>
+      </notes>
+      <segment>
+        <source>Could not save the rule.</source>
+        <target>Не вдалося зберегти правило.</target>
+      </segment>
+    </unit>
+    <unit id="8668830285014519461">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:134</note>
+      </notes>
+      <segment>
+        <source>Category for <ph id="0" equiv="description" disp="item.description"/></source>
+        <target>Категорія для <ph id="0" equiv="description" disp="item.description"/></target>
+      </segment>
+    </unit>
+    <unit id="2027461219520500478">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:138</note>
+      </notes>
+      <segment>
+        <source>Accept the category for <ph id="0" equiv="description" disp="item.description"/></source>
+        <target>Прийняти категорію для <ph id="0" equiv="description" disp="item.description"/></target>
+      </segment>
+    </unit>
+    <unit id="5552714170136131235">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:142</note>
+      </notes>
+      <segment>
+        <source>Skip <ph id="0" equiv="description" disp="item.description"/></source>
+        <target>Пропустити <ph id="0" equiv="description" disp="item.description"/></target>
+      </segment>
+    </unit>
+    <unit id="8166681049367894773">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:166</note>
+      </notes>
+      <segment>
+        <source>Today&apos;s AI suggestions are used up. Try again tomorrow.</source>
+        <target>AI-підказки на сьогодні вичерпано. Спробуйте завтра.</target>
+      </segment>
+    </unit>
+    <unit id="3173804531696308611">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:168</note>
+      </notes>
+      <segment>
+        <source>AI suggestions are temporarily unavailable. Try again later.</source>
+        <target>AI-підказки тимчасово недоступні. Спробуйте пізніше.</target>
+      </segment>
+    </unit>
+    <unit id="2613969897727530441">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:60</note>
+      </notes>
+      <segment>
+        <source>Asking the AI… this can take a few seconds.</source>
+        <target>Питаємо AI… це може тривати кілька секунд.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

@@ -7,6 +7,7 @@ import {
   singleMonth,
   SpendingSummary,
   TransactionFilter,
+  type TransactionRule,
 } from '@ledger-ai/shared/models';
 import {
   patchState,
@@ -285,6 +286,19 @@ export const TransactionsStore = signalStore(
             ),
           ),
         ),
+        /**
+         * A rule saved elsewhere on the page (an AI suggestion the user confirmed): the server
+         * already changed the rows, so do the same to the loaded ones and refresh the sums.
+         */
+        ruleSaved(rule: TransactionRule): void {
+          const rules = new Map([[rule.description, rule]]);
+          patchState(store, (state) => ({
+            transactions: state.transactions.map((t) =>
+              t.description === rule.description ? applyRules(t, rules) : t,
+            ),
+          }));
+          refreshSummary();
+        },
         /**
          * Saves an edit. concatMap: two quick edits are sent in order, never in parallel, so the
          * later one is the one that sticks. The server's answer replaces the local rows: no

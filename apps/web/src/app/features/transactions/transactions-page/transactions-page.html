@@ -16,6 +16,11 @@
   (resetFilters)="store.resetFilter()"
 />
 
+<!-- the demo is read-only: it could not save a rule, and must not spend the shared AI quota -->
+@if (!auth.isDemo()) {
+<la-category-suggestions (ruleSaved)="store.ruleSaved($event)" />
+}
+
 <div class="layout">
   <!-- the breakdown is secondary on a phone: load its code when the browser is idle -->
   @defer (on idle) {

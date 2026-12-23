@@ -127,6 +127,11 @@ interface MockOptions {
    * 401, and so does every refresh but the first (the one on start).
    */
   sessionExpired?: boolean;
+  /**
+   * AI category suggestions: on, answering with two suggestions (`ok`), refusing with our daily
+   * limit (`limit`, 429) or with the provider down (`unavailable`, 503). Unset: the feature is off.
+   */
+  ai?: 'ok' | 'limit' | 'unavailable';
 }
 
 export async function mockApi(
@@ -315,6 +320,29 @@ export async function mockApi(
             (t) => t.description === body.description,
           ).length,
         },
+      });
+    }
+
+    if (url.pathname === '/api/categorization/status' && options.ai) {
+      return route.fulfill({ json: { enabled: true, provider: 'groq' } });
+    }
+
+    if (url.pathname === '/api/categorization/suggestions' && options.ai) {
+      if (options.ai === 'limit')
+        return route.fulfill({
+          status: 429,
+          json: { message: 'Daily limit', statusCode: 429 },
+        });
+      if (options.ai === 'unavailable')
+        return route.fulfill({
+          status: 503,
+          json: { message: 'Unavailable', statusCode: 503 },
+        });
+      return route.fulfill({
+        json: [
+          { description: 'Haircut', category: 'beauty' },
+          { description: 'Christmas market', category: 'shopping' },
+        ],
       });
     }
 

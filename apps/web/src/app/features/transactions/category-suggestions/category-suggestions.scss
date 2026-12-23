@@ -1,0 +1,72 @@
+.card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.intro {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.ask {
+  justify-self: start;
+}
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+li {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0;
+}
+li + li {
+  border-top: 1px solid var(--line);
+}
+.description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+select {
+  font: inherit;
+  color: var(--ink);
+  padding: 0.3rem 2rem 0.3rem 0.5rem; // right: room for the chevron from styles.scss
+  max-width: 14rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background-color: var(--surface);
+}
+.accept {
+  color: var(--accent);
+}
+/* on a phone the name gets its own line, the controls go under it */
+@media (max-width: 560px) {
+  li {
+    grid-template-columns: 1fr auto auto;
+  }
+  .description {
+    grid-column: 1 / -1;
+  }
+}
+.status {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.status:empty {
+  display: none;
+}
+.error-text {
+  color: var(--negative);
+}
