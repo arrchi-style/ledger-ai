@@ -203,12 +203,10 @@ export class ImportsService {
     const pairs = pairOwnTransfers(candidates).filter(
       (p) => isFresh.has(p.out.id) || isFresh.has(p.in.id),
     );
-    for (const { out, in: into } of pairs)
-      for (const id of [out.id, into.id])
-        await this.repository.update(userId, id, {
-          isTransfer: true,
-          category: 'transfers',
-        });
+    await this.repository.markTransfers(
+      userId,
+      pairs.flatMap((p) => [p.out.id, p.in.id]),
+    );
     return pairs.length;
   }
 

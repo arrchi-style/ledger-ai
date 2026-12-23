@@ -285,6 +285,16 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
     await this.prisma.transaction.deleteMany({ where: { id, userId } });
   }
 
+  async markTransfers(userId: string, ids: readonly string[]): Promise<number> {
+    if (ids.length === 0) return 0;
+    // One UPDATE ... WHERE id IN (...) instead of a round trip per row.
+    const { count } = await this.prisma.transaction.updateMany({
+      where: { userId, id: { in: [...ids] } },
+      data: { isTransfer: true, category: 'transfers' },
+    });
+    return count;
+  }
+
   async suggestMerchants(
     userId: string,
     term: string,
