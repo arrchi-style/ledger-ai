@@ -168,11 +168,20 @@ describe('apiErrorInterceptor', () => {
           {
             code: 'nothing-to-import',
             message: 'English',
-            params: { line: 7 },
+            params: {
+              firstError: {
+                line: 7,
+                code: 'column-count',
+                reason: 'English',
+                params: { expected: 10, got: 3 },
+              },
+            },
           },
           422,
         ).message,
-      ).toContain('line 7');
+      ).toBe(
+        'Nothing to import: no row could be read. Line 7: expected 10 columns, found 3',
+      );
     });
 
     it('prefers the code to the status: a 503 with a code says what is down', () => {

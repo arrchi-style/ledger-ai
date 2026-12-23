@@ -1,3 +1,6 @@
+import type { ImportLineError } from '@ledger-ai/shared/models';
+import { importLineErrorText } from '../../../core/http/api-error-text';
+import { intlLocale } from '../../../shared/intl-locale';
 import { Component, computed, input, output } from '@angular/core';
 import { FORMAT_LABELS } from '../../../shared/labels';
 import { Spinner } from '../../../shared/spinner/spinner';
@@ -38,6 +41,10 @@ export class ImportFileCard {
   protected readonly formatLabels = FORMAT_LABELS;
   protected readonly offsetChoices = utcOffsetChoices(deviceUtcOffset());
   protected readonly offsetLabel = utcOffsetLabel;
+  private readonly locale = intlLocale();
+  protected lineErrorText(e: ImportLineError): string {
+    return importLineErrorText(e, this.locale);
+  }
 
   protected readonly preview = computed(() => previewOf(this.item()));
   protected readonly result = computed(() => resultOf(this.item()));

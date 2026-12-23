@@ -79,7 +79,11 @@ describe('ExchangeRatesService', () => {
       },
       usd('2026-11-14T10:00:00.000Z', -100),
     ]);
-    expect(result[0]).toEqual({ ok: false, reason: 'NBU has no rate for BTC' });
+    expect(result[0]).toEqual({
+      ok: false,
+      code: 'nbu-no-rate',
+      params: { currency: 'BTC' },
+    });
     expect(result[1].ok).toBe(true);
   });
 
@@ -89,7 +93,8 @@ describe('ExchangeRatesService', () => {
     ]);
     expect(result).toEqual({
       ok: false,
-      reason: 'no NBU rate published for 2026-12-20 yet',
+      code: 'nbu-rate-not-published',
+      params: { day: '2026-12-20' },
     });
     await service.toUah([usd('2026-12-20T10:00:00.000Z', -100)]);
     expect(source.asked).toEqual(['2026-12-20', '2026-12-20']);

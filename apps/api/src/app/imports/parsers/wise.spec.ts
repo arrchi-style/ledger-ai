@@ -277,11 +277,15 @@ describe('parseWiseCsv', () => {
       ),
     );
     expect(errors).toEqual([
-      { line: 2, reason: 'invalid date' },
-      { line: 3, reason: 'invalid amount' },
-      { line: 4, reason: 'invalid TransferWise ID' },
-      { line: 5, reason: 'invalid fee' },
-      { line: 6, reason: 'invalid currency' },
+      { line: 2, code: 'invalid-date', reason: 'invalid date' },
+      { line: 3, code: 'invalid-amount', reason: 'invalid amount' },
+      {
+        line: 4,
+        code: 'invalid-transfer-id',
+        reason: 'invalid TransferWise ID',
+      },
+      { line: 5, code: 'invalid-fee', reason: 'invalid fee' },
+      { line: 6, code: 'invalid-currency', reason: 'invalid currency' },
     ]);
     expect(rows).toHaveLength(1);
   });
@@ -289,10 +293,17 @@ describe('parseWiseCsv', () => {
   it('refuses a file that is not a Wise statement', () => {
     expect(parseWiseCsv(fixture('monobank-en.csv'))).toEqual({
       rows: [],
-      errors: [{ line: 1, reason: 'not a Wise statement header' }],
+      errors: [
+        {
+          line: 1,
+          code: 'not-a-header',
+          params: { format: 'wise' },
+          reason: 'not a Wise statement header',
+        },
+      ],
     });
     expect(parseWiseCsv('').errors).toEqual([
-      { line: 1, reason: 'empty file' },
+      { line: 1, code: 'empty-file', reason: 'empty file' },
     ]);
   });
 });

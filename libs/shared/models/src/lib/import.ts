@@ -56,13 +56,54 @@ export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
  */
 export const MAX_IMPORT_FILES = 20;
 
+/** Why a line could not be read, for the client to say in its language. */
+export const IMPORT_LINE_ERROR_CODES = [
+  'empty-file',
+  'not-a-header',
+  'invalid-card-currency',
+  'column-count',
+  'invalid-date',
+  'invalid-amount',
+  'invalid-currency',
+  'invalid-balance',
+  'invalid-fee',
+  'invalid-mcc',
+  'invalid-transfer-id',
+  'invalid-order-number',
+  'duplicate-order-number',
+  'invalid-coin',
+  'invalid-asset',
+  'invalid-fiat-currency',
+  'unsupported-operation',
+  'unsupported-order-type',
+  'amount-too-small',
+  'nbu-rate-not-published',
+  'nbu-no-rate',
+] as const;
+export type ImportLineErrorCode = (typeof IMPORT_LINE_ERROR_CODES)[number];
+
+/** Details some codes carry. */
+export interface ImportLineErrorParams {
+  /** `not-a-header`: the format the header was checked against. */
+  readonly format?: ImportFormat;
+  /** `column-count`: columns in the header and in this line. */
+  readonly expected?: number;
+  readonly got?: number;
+  /** `nbu-rate-not-published`: the Kyiv booking day, YYYY-MM-DD. */
+  readonly day?: string;
+  /** `nbu-no-rate`: the currency NBU does not quote (a code, not free text). */
+  readonly currency?: string;
+}
+
 /**
- * A line that could not be read. Only the line number and a reason, never values from the
- * file: errors are shown in the UI and may end up in logs.
+ * A line that could not be read. Only the line number and a reason, never free text from the
+ * file: errors are shown in the UI and may end up in logs. `reason` is the code in English.
  */
 export interface ImportLineError {
   readonly line: number;
+  readonly code: ImportLineErrorCode;
   readonly reason: string;
+  readonly params?: ImportLineErrorParams;
 }
 
 export interface ImportPreviewRow {

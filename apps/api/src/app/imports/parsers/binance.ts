@@ -1,3 +1,8 @@
+import type {
+  ImportLineErrorCode,
+  ImportLineErrorParams,
+} from '@ledger-ai/shared/models';
+import { lineError } from './line-error';
 import type { CategoryId, ImportOptions } from '@ledger-ai/shared/models';
 import { parseCsv } from './csv';
 import { toMinorRounded } from './decimal';
@@ -124,17 +129,12 @@ export function parseBinanceCsv(
   { utcOffsetMinutes = 0 }: ImportOptions = {},
 ): ParseResult {
   const [header, ...records] = parseCsv(text);
-  if (!header) return { rows: [], errors: [{ line: 1, reason: 'empty file' }] };
+  if (!header) return { rows: [], errors: [lineError(1, 'empty-file')] };
   const c = findColumns(header.fields);
   if (!c)
     return {
       rows: [],
-      errors: [
-        {
-          line: header.line,
-          reason: 'not a Binance transaction history header',
-        },
-      ],
+      errors: [lineError(header.line, 'not-a-header', { format: 'binance' })],
     };
 
   const rows: ParsedRow[] = [];
@@ -144,35 +144,39 @@ export function parseBinanceCsv(
   const seen = new Map<string, number>();
 
   for (const { line, fields } of records) {
-    const fail = (reason: string) => errors.push({ line, reason });
+    const fail = (code: ImportLineErrorCode, params?: ImportLineErrorParams) =>
+      errors.push(lineError(line, code, params));
     if (fields.length !== header.fields.length) {
-      fail(`expected ${header.fields.length} columns, got ${fields.length}`);
+      fail('column-count', {
+        expected: header.fields.length,
+        got: fields.length,
+      });
       continue;
     }
     const operation = fields[c.operation].trim();
     if (INTERNAL.has(operation)) continue;
     const meaning = OPERATIONS[operation];
     if (!meaning) {
-      fail('unsupported Binance operation');
+      fail('unsupported-operation');
       continue;
     }
     const bookedAt = binanceTimeToUtcIso(fields[c.time], utcOffsetMinutes);
     if (!bookedAt) {
-      fail('invalid date');
+      fail('invalid-date');
       continue;
     }
     const coin = fields[c.coin].trim();
     if (!/^[A-Z0-9]{2,10}$/.test(coin)) {
-      fail('invalid coin');
+      fail('invalid-coin');
       continue;
     }
     const amountMinor = toMinorRounded(fields[c.change]);
     if (amountMinor === undefined) {
-      fail('invalid amount');
+      fail('invalid-amount');
       continue;
     }
     if (amountMinor === 0) {
-      fail('amount below 0.01');
+      fail('amount-too-small');
       continue;
     }
 

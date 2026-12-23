@@ -5,6 +5,7 @@ import {
   type ApiErrorParams,
 } from '@ledger-ai/shared/models';
 import { catchError, retry, throwError, timer } from 'rxjs';
+import { intlLocale } from '../../shared/intl-locale';
 import { apiErrorText } from './api-error-text';
 
 /** An HTTP failure turned into something the UI can show as is. */
@@ -59,11 +60,11 @@ function serverParams(error: HttpErrorResponse): ApiErrorParams {
     : {};
 }
 
-function messageFor(error: HttpErrorResponse): string {
+function messageFor(error: HttpErrorResponse, locale: string): string {
   // The API's reason, in the app's language. Before the status: a 503 with a code
   // (the robot check is down) says more than "the server is having trouble".
   const code = serverCode(error);
-  if (code) return apiErrorText(code, serverParams(error));
+  if (code) return apiErrorText(code, serverParams(error), locale);
   if (error.status === 0)
     return $localize`No connection to the server. Check your internet and try again.`;
   if (error.status === 401)
@@ -82,8 +83,9 @@ function messageFor(error: HttpErrorResponse): string {
  * then converts any HttpErrorResponse into an ApiError.
  * Callers still decide what to show: the interceptor never swallows an error.
  */
-export const apiErrorInterceptor: HttpInterceptorFn = (req, next) =>
-  next(req).pipe(
+export const apiErrorInterceptor: HttpInterceptorFn = (req, next) => {
+  const locale = intlLocale(); // here, in the injection context
+  return next(req).pipe(
     retry({
       count: RETRYABLE_METHODS.has(req.method) ? MAX_RETRIES : 0,
       delay: (error, attempt) =>
@@ -96,7 +98,7 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) =>
         error instanceof HttpErrorResponse
           ? new ApiError(
               error.status,
-              messageFor(error),
+              messageFor(error, locale),
               error.url,
               serverCode(error),
             )
@@ -104,3 +106,4 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) =>
       ),
     ),
   );
+};

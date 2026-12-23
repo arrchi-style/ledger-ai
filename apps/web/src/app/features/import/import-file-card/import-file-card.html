@@ -82,7 +82,7 @@
 } @if (p.errors.length > 0) {
 <ul class="errors">
   @for (e of p.errors; track e.line) {
-  <li i18n>Line {{ e.line }}: {{ e.reason }}</li>
+  <li i18n>Line {{ e.line }}: {{ lineErrorText(e) }}</li>
   }
 </ul>
 } @if (p.rows.length > 0) {

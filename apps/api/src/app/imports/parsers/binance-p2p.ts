@@ -1,3 +1,8 @@
+import type {
+  ImportLineErrorCode,
+  ImportLineErrorParams,
+} from '@ledger-ai/shared/models';
+import { lineError } from './line-error';
 import type { ImportOptions, Money } from '@ledger-ai/shared/models';
 import { binanceTimeToUtcIso } from './binance';
 import { parseCsv } from './csv';
@@ -84,7 +89,7 @@ export function parseBinanceP2pCsv(
     return {
       orders: [],
       skipped: 0,
-      errors: [{ line: 1, reason: 'empty file' }],
+      errors: [lineError(1, 'empty-file')],
     };
   const c = findColumns(header.fields);
   if (!c)
@@ -92,7 +97,7 @@ export function parseBinanceP2pCsv(
       orders: [],
       skipped: 0,
       errors: [
-        { line: header.line, reason: 'not a Binance P2P order history header' },
+        lineError(header.line, 'not-a-header', { format: 'binance-p2p' }),
       ],
     };
 
@@ -102,9 +107,13 @@ export function parseBinanceP2pCsv(
   let skipped = 0;
 
   for (const { line, fields } of records) {
-    const fail = (reason: string) => errors.push({ line, reason });
+    const fail = (code: ImportLineErrorCode, params?: ImportLineErrorParams) =>
+      errors.push(lineError(line, code, params));
     if (fields.length !== header.fields.length) {
-      fail(`expected ${header.fields.length} columns, got ${fields.length}`);
+      fail('column-count', {
+        expected: header.fields.length,
+        got: fields.length,
+      });
       continue;
     }
     if (fields[c.status].trim() !== COMPLETED) {
@@ -113,32 +122,32 @@ export function parseBinanceP2pCsv(
     }
     const orderNo = fields[c.orderNo].trim();
     if (!/^\d{6,30}$/.test(orderNo)) {
-      fail('invalid order number');
+      fail('invalid-order-number');
       continue;
     }
     if (seen.has(orderNo)) {
-      fail('order number repeats an earlier line');
+      fail('duplicate-order-number');
       continue;
     }
     const type = fields[c.type].trim().toLowerCase();
     if (type !== 'buy' && type !== 'sell') {
-      fail('unsupported order type');
+      fail('unsupported-order-type');
       continue;
     }
     const asset = fields[c.asset].trim();
     if (!/^[A-Z0-9]{2,10}$/.test(asset)) {
-      fail('invalid asset');
+      fail('invalid-asset');
       continue;
     }
     const fiat = fields[c.fiat].trim();
     if (!/^[A-Z]{3}$/.test(fiat)) {
-      fail('invalid fiat currency');
+      fail('invalid-fiat-currency');
       continue;
     }
     const total = toMinorRounded(fields[c.total]);
     const quantity = toMinorRounded(fields[c.quantity]);
     if (!total || total < 0 || !quantity || quantity < 0) {
-      fail('invalid amount');
+      fail('invalid-amount');
       continue;
     }
     const orderedAt = binanceTimeToUtcIso(
@@ -146,7 +155,7 @@ export function parseBinanceP2pCsv(
       utcOffsetMinutes,
     );
     if (!orderedAt) {
-      fail('invalid date');
+      fail('invalid-date');
       continue;
     }
     seen.add(orderNo);

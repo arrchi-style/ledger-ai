@@ -1,3 +1,8 @@
+import type {
+  ImportLineErrorCode,
+  ImportLineErrorParams,
+} from '@ledger-ai/shared/models';
+import { lineError } from './line-error';
 import type { CategoryId } from '@ledger-ai/shared/models';
 import { isCurrencyCode, type ImportOptions } from '@ledger-ai/shared/models';
 import { parseCsv } from './csv';
@@ -144,12 +149,12 @@ function readRows(
   errors: ParseError[];
 } {
   const [header, ...records] = parseCsv(text);
-  if (!header) return { raw: [], errors: [{ line: 1, reason: 'empty file' }] };
+  if (!header) return { raw: [], errors: [lineError(1, 'empty-file')] };
   const c = findColumns(header.fields);
   if (!c)
     return {
       raw: [],
-      errors: [{ line: header.line, reason: 'not a Wise statement header' }],
+      errors: [lineError(header.line, 'not-a-header', { format: 'wise' })],
     };
 
   const raw: RawRow[] = [];
@@ -159,14 +164,18 @@ function readRows(
     return index === undefined ? '' : fields[index].trim();
   };
   for (const { line, fields } of records) {
-    const fail = (reason: string) => errors.push({ line, reason });
+    const fail = (code: ImportLineErrorCode, params?: ImportLineErrorParams) =>
+      errors.push(lineError(line, code, params));
     if (fields.length !== header.fields.length) {
-      fail(`expected ${header.fields.length} columns, got ${fields.length}`);
+      fail('column-count', {
+        expected: header.fields.length,
+        got: fields.length,
+      });
       continue;
     }
     const id = field(fields, 'id');
     if (!/^[A-Z0-9_-]{1,64}$/.test(id)) {
-      fail('invalid TransferWise ID');
+      fail('invalid-transfer-id');
       continue;
     }
     const bookedAt = wiseTimeToUtcIso(
@@ -174,27 +183,27 @@ function readRows(
       utcOffsetMinutes,
     );
     if (!bookedAt) {
-      fail('invalid date');
+      fail('invalid-date');
       continue;
     }
     const amountMinor = toMinor(field(fields, 'amount'));
     if (amountMinor == null || amountMinor === 0) {
-      fail('invalid amount');
+      fail('invalid-amount');
       continue;
     }
     const currency = field(fields, 'currency');
     if (!isCurrencyCode(currency)) {
-      fail('invalid currency');
+      fail('invalid-currency');
       continue;
     }
     const balanceMinor = toMinor(field(fields, 'balance'));
     if (balanceMinor == null) {
-      fail('invalid balance');
+      fail('invalid-balance');
       continue;
     }
     const fee = toMinor(field(fields, 'fees'));
     if (fee === undefined || (fee !== null && fee < 0)) {
-      fail('invalid fee');
+      fail('invalid-fee');
       continue;
     }
     // A card payment names the shop in Merchant; Description then reads "Card transaction of…".

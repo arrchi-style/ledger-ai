@@ -1,4 +1,8 @@
-import type { ApiErrorCode, ApiErrorParams } from '@ledger-ai/shared/models';
+import type {
+  ApiErrorCode,
+  ApiErrorParams,
+  ImportLineError,
+} from '@ledger-ai/shared/models';
 import { FORMAT_LABELS } from '../../shared/labels';
 
 /** The bank in "… may have changed its export format": a name, the same in every language. */
@@ -16,6 +20,8 @@ const BANK = {
 export function apiErrorText(
   code: ApiErrorCode,
   params: ApiErrorParams = {},
+  /** For dates inside the text (see intlLocale). */
+  locale = 'en-GB',
 ): string {
   switch (code) {
     case 'email-not-verified':
@@ -46,10 +52,13 @@ export function apiErrorText(
       return $localize`Could not tell which bank this file is from.`;
     case 'format-columns-missing':
       return columnsMissing(params);
-    case 'nothing-to-import':
-      return params.line === undefined
-        ? $localize`Nothing to import: the file has no rows that could be read.`
-        : $localize`Nothing to import: no row could be read (the first problem is on line ${params.line}:line:).`;
+    case 'nothing-to-import': {
+      const first = params.firstError;
+      if (!first)
+        return $localize`Nothing to import: the file has no rows that could be read.`;
+      const why = importLineErrorText(first, locale);
+      return $localize`Nothing to import: no row could be read. Line ${first.line}:line:: ${why}:reason:`;
+    }
     case 'only-cash-deletable':
       return $localize`Only cash transactions can be deleted.`;
     case 'rule-changes-nothing':
@@ -64,4 +73,76 @@ function columnsMissing({ format, columns = [] }: ApiErrorParams): string {
   const label = FORMAT_LABELS[format];
   const bank = BANK[format];
   return $localize`This looks like a ${label}:format:, but expected columns are missing: ${list}:columns:. ${bank}:bank: may have changed its export format.`;
+}
+
+/**
+ * Why one line of a statement could not be read, in the app's language. Like apiErrorText, a
+ * `switch` over the shared union, so a new code without a text fails the build.
+ */
+export function importLineErrorText(
+  { code, params = {} }: ImportLineError,
+  locale = 'en-GB',
+): string {
+  switch (code) {
+    case 'empty-file':
+      return $localize`the file is empty`;
+    case 'not-a-header': {
+      const label = params.format ? FORMAT_LABELS[params.format] : null;
+      return label
+        ? $localize`the first line is not the header of a ${label}:format:`
+        : $localize`the first line is not a statement header`;
+    }
+    case 'invalid-card-currency':
+      return $localize`the card currency in the header is not recognized`;
+    case 'column-count':
+      return $localize`expected ${params.expected}:expected: columns, found ${params.got}:got:`;
+    case 'invalid-date':
+      return $localize`invalid date`;
+    case 'invalid-amount':
+      return $localize`invalid amount`;
+    case 'invalid-currency':
+      return $localize`invalid currency`;
+    case 'invalid-balance':
+      return $localize`invalid balance`;
+    case 'invalid-fee':
+      return $localize`invalid fee`;
+    case 'invalid-mcc':
+      return $localize`invalid MCC (merchant category code)`;
+    case 'invalid-transfer-id':
+      return $localize`invalid Wise transaction ID`;
+    case 'invalid-order-number':
+      return $localize`invalid order number`;
+    case 'duplicate-order-number':
+      return $localize`the order number repeats an earlier line`;
+    case 'invalid-coin':
+      return $localize`invalid coin`;
+    case 'invalid-asset':
+      return $localize`invalid asset`;
+    case 'invalid-fiat-currency':
+      return $localize`invalid fiat currency`;
+    case 'unsupported-operation':
+      return $localize`this Binance operation is not supported`;
+    case 'unsupported-order-type':
+      return $localize`this order type is not supported`;
+    case 'amount-too-small':
+      return $localize`the amount is below 0.01`;
+    case 'nbu-rate-not-published': {
+      const day = params.day ? formatDay(params.day, locale) : '';
+      return $localize`the NBU has not published the rate for ${day}:day: yet, try again later`;
+    }
+    case 'nbu-no-rate':
+      return $localize`the NBU publishes no rate for ${params.currency ?? ''}:currency:`;
+  }
+}
+
+/** A Kyiv calendar day (YYYY-MM-DD) as the language writes it: "20 Dec 2026", "20 груд. 2026 р.". */
+function formatDay(day: string, locale: string): string {
+  const date = new Date(`${day}T12:00:00Z`);
+  if (Number.isNaN(date.getTime())) return day;
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
 }

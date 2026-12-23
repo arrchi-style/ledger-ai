@@ -37,7 +37,12 @@ export interface ToConvert {
 
 export type UahConversion =
   | { readonly ok: true; readonly amountUahMinor: number }
-  | { readonly ok: false; readonly reason: string };
+  | {
+      readonly ok: false;
+      /** A line error code: the import shows it next to the row's line. */
+      readonly code: 'nbu-rate-not-published' | 'nbu-no-rate';
+      readonly params: { readonly day: string } | { readonly currency: string };
+    };
 
 /**
  * UAH amounts at the official NBU rate of each transaction's booking day (Kyiv date).
@@ -76,11 +81,15 @@ export class ExchangeRatesService {
       const day = bookingDay(bookedAt);
       const dayRates = rates.get(day);
       if (!dayRates)
-        return { ok: false, reason: `no NBU rate published for ${day} yet` };
+        return { ok: false, code: 'nbu-rate-not-published', params: { day } };
       const code = pricedAs(amount.currency);
       const rate = dayRates.get(code);
       if (!rate)
-        return { ok: false, reason: `NBU has no rate for ${amount.currency}` };
+        return {
+          ok: false,
+          code: 'nbu-no-rate',
+          params: { currency: amount.currency },
+        };
       return { ok: true, amountUahMinor: toUahMinor(amount.amountMinor, rate) };
     });
   }

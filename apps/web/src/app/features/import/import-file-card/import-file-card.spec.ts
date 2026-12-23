@@ -6,7 +6,7 @@ import { ImportFileCard } from './import-file-card';
 const preview = (source: ImportPreview['source']): ImportPreview => ({
   source,
   rows: [],
-  errors: [{ line: 4, reason: 'invalid date' }],
+  errors: [{ line: 4, code: 'invalid-date', reason: 'invalid date' }],
   newCount: 2,
   duplicateCount: 1,
 });

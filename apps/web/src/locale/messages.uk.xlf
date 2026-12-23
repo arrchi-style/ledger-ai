@@ -2521,15 +2521,6 @@
         <target>Немає чого імпортувати: у файлі немає рядків, які вдалося прочитати.</target>
       </segment>
     </unit>
-    <unit id="7387057146020577158">
-      <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:52</note>
-      </notes>
-      <segment>
-        <source>Nothing to import: no row could be read (the first problem is on line <ph id="0" equiv="line" disp="params.line"/>).</source>
-        <target>Немає чого імпортувати: жоден рядок не вдалося прочитати (перша проблема в рядку <ph id="0" equiv="line" disp="params.line"/>).</target>
-      </segment>
-    </unit>
     <unit id="8479014636185227525">
       <notes>
         <note category="location">apps/web/src/app/core/http/api-error-text.ts:54</note>
@@ -2564,6 +2555,213 @@
       <segment>
         <source>This looks like a <ph id="0" equiv="format" disp="label"/>, but expected columns are missing: <ph id="1" equiv="columns" disp="list"/>. <ph id="2" equiv="bank" disp="bank"/> may have changed its export format.</source>
         <target>Файл схожий на формат «<ph id="0" equiv="format" disp="label"/>», але бракує очікуваних колонок: <ph id="1" equiv="columns" disp="list"/>. Можливо, <ph id="2" equiv="bank" disp="bank"/> змінив формат експорту.</target>
+      </segment>
+    </unit>
+    <unit id="4878236082697416657">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:60</note>
+      </notes>
+      <segment>
+        <source>Nothing to import: no row could be read. Line <ph id="0" equiv="line" disp="first.line"/>: <ph id="1" equiv="reason" disp="why"/></source>
+        <target>Немає чого імпортувати: жоден рядок не вдалося прочитати. Рядок <ph id="0" equiv="line" disp="first.line"/>: <ph id="1" equiv="reason" disp="why"/></target>
+      </segment>
+    </unit>
+    <unit id="4707915241000108410">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:88</note>
+      </notes>
+      <segment>
+        <source>the file is empty</source>
+        <target>файл порожній</target>
+      </segment>
+    </unit>
+    <unit id="3307441963686616256">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:92</note>
+      </notes>
+      <segment>
+        <source>the first line is not the header of a <ph id="0" equiv="format" disp="label"/></source>
+        <target>перший рядок не є заголовком формату «<ph id="0" equiv="format" disp="label"/>»</target>
+      </segment>
+    </unit>
+    <unit id="1849227320082659358">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:93</note>
+      </notes>
+      <segment>
+        <source>the first line is not a statement header</source>
+        <target>перший рядок не є заголовком виписки</target>
+      </segment>
+    </unit>
+    <unit id="6514521287884273795">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:96</note>
+      </notes>
+      <segment>
+        <source>the card currency in the header is not recognized</source>
+        <target>не вдалося розпізнати валюту картки в заголовку</target>
+      </segment>
+    </unit>
+    <unit id="7273480076766186033">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:98</note>
+      </notes>
+      <segment>
+        <source>expected <ph id="0" equiv="expected" disp="params.expected"/> columns, found <ph id="1" equiv="got" disp="params.got"/></source>
+        <target>очікувалося колонок: <ph id="0" equiv="expected" disp="params.expected"/>, а знайдено: <ph id="1" equiv="got" disp="params.got"/></target>
+      </segment>
+    </unit>
+    <unit id="1169943106272110466">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:100</note>
+      </notes>
+      <segment>
+        <source>invalid date</source>
+        <target>неправильна дата</target>
+      </segment>
+    </unit>
+    <unit id="6269642714055302522">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:102</note>
+      </notes>
+      <segment>
+        <source>invalid amount</source>
+        <target>неправильна сума</target>
+      </segment>
+    </unit>
+    <unit id="7632171848729724165">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:104</note>
+      </notes>
+      <segment>
+        <source>invalid currency</source>
+        <target>неправильна валюта</target>
+      </segment>
+    </unit>
+    <unit id="7742484202088406551">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:106</note>
+      </notes>
+      <segment>
+        <source>invalid balance</source>
+        <target>неправильний залишок</target>
+      </segment>
+    </unit>
+    <unit id="2911767896363679501">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:108</note>
+      </notes>
+      <segment>
+        <source>invalid fee</source>
+        <target>неправильна комісія</target>
+      </segment>
+    </unit>
+    <unit id="2355509188234087380">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:110</note>
+      </notes>
+      <segment>
+        <source>invalid MCC (merchant category code)</source>
+        <target>неправильний MCC (код категорії продавця)</target>
+      </segment>
+    </unit>
+    <unit id="6504080319320231027">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:112</note>
+      </notes>
+      <segment>
+        <source>invalid Wise transaction ID</source>
+        <target>неправильний ID транзакції Wise</target>
+      </segment>
+    </unit>
+    <unit id="6865869679392565407">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:114</note>
+      </notes>
+      <segment>
+        <source>invalid order number</source>
+        <target>неправильний номер ордера</target>
+      </segment>
+    </unit>
+    <unit id="8880255837998635309">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:116</note>
+      </notes>
+      <segment>
+        <source>the order number repeats an earlier line</source>
+        <target>номер ордера повторює попередній рядок</target>
+      </segment>
+    </unit>
+    <unit id="3359827043943488837">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:118</note>
+      </notes>
+      <segment>
+        <source>invalid coin</source>
+        <target>неправильна монета</target>
+      </segment>
+    </unit>
+    <unit id="1205601547084171423">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:120</note>
+      </notes>
+      <segment>
+        <source>invalid asset</source>
+        <target>неправильний актив</target>
+      </segment>
+    </unit>
+    <unit id="5224056936389240953">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:122</note>
+      </notes>
+      <segment>
+        <source>invalid fiat currency</source>
+        <target>неправильна фіатна валюта</target>
+      </segment>
+    </unit>
+    <unit id="1133774910798489787">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:124</note>
+      </notes>
+      <segment>
+        <source>this Binance operation is not supported</source>
+        <target>ця операція Binance не підтримується</target>
+      </segment>
+    </unit>
+    <unit id="4800789833963115247">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:126</note>
+      </notes>
+      <segment>
+        <source>this order type is not supported</source>
+        <target>цей тип ордера не підтримується</target>
+      </segment>
+    </unit>
+    <unit id="1733879680014387888">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:128</note>
+      </notes>
+      <segment>
+        <source>the amount is below 0.01</source>
+        <target>сума менша за 0.01</target>
+      </segment>
+    </unit>
+    <unit id="6754124996695646849">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:131</note>
+      </notes>
+      <segment>
+        <source>the NBU has not published the rate for <ph id="0" equiv="day" disp="day"/> yet, try again later</source>
+        <target>НБУ ще не опублікував курс на <ph id="0" equiv="day" disp="day"/>, спробуйте пізніше</target>
+      </segment>
+    </unit>
+    <unit id="2044421837064450593">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:134</note>
+      </notes>
+      <segment>
+        <source>the NBU publishes no rate for <ph id="0" equiv="currency" disp="params.currency ?? &apos;&apos;"/></source>
+        <target>НБУ не публікує курс для <ph id="0" equiv="currency" disp="params.currency ?? &apos;&apos;"/></target>
       </segment>
     </unit>
   </file>

@@ -1,4 +1,4 @@
-import type { ImportFormat } from './import';
+import type { ImportFormat, ImportLineError } from './import';
 
 /**
  * Why a request failed, for the client to turn into text in its own language. The English
@@ -34,8 +34,8 @@ export interface ApiErrorParams {
   readonly format?: ImportFormat;
   /** `format-columns-missing`: the expected columns that are not there. */
   readonly columns?: readonly string[];
-  /** `nothing-to-import`: the first line that could not be read. */
-  readonly line?: number;
+  /** `nothing-to-import`: the first line that could not be read, and why. */
+  readonly firstError?: ImportLineError;
 }
 
 /** The body of an error response that carries a code. */
