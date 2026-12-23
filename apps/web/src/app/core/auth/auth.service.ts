@@ -52,6 +52,8 @@ export interface AuthConfig {
   readonly registration: 'open' | 'closed';
   /** Sign-in providers this deploy offers (Google, GitHub, LinkedIn), in button order. */
   readonly oauthProviders?: readonly OAuthProviderName[];
+  /** Cloudflare Turnstile site key when sign-up needs a CAPTCHA token; null or absent: none. */
+  readonly captchaSiteKey?: string | null;
 }
 
 /** GET /api/auth/account: what deleting the account asks for. */
@@ -123,12 +125,17 @@ export class AuthService {
   }
 
   /** Signs no one in: the API mails a confirmation link (the answer is the same for any email). */
-  register(email: string, password: string): Observable<void> {
+  register(
+    email: string,
+    password: string,
+    captchaToken?: string,
+  ): Observable<void> {
     return this.http
       .post<unknown>('/api/auth/register', {
         email,
         password,
         locale: this.mailLocale(),
+        ...(captchaToken ? { captchaToken } : {}),
       })
       .pipe(map(() => undefined));
   }

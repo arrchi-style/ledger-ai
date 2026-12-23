@@ -146,7 +146,7 @@
         <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:60</note>
         <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:99</note>
         <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:218</note>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:15</note>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:19</note>
       </notes>
       <segment>
         <source>Something went wrong.</source>
@@ -397,7 +397,7 @@
     <unit id="3880340964860451337">
       <notes>
         <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:98</note>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:14</note>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:18</note>
       </notes>
       <segment>
         <source>Too many attempts. Wait a minute and try again.</source>
@@ -888,9 +888,25 @@
         <source>This confirmation link is invalid or has expired. Ask for a new one below.</source>
       </segment>
     </unit>
-    <unit id="3961108660426523130">
+    <unit id="1889720852638738646">
       <notes>
         <note category="location">apps/web/src/app/features/login/auth-error.ts:10</note>
+      </notes>
+      <segment>
+        <source>The robot check did not pass. Wait for it to finish and try again.</source>
+      </segment>
+    </unit>
+    <unit id="623266851963795309">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:12</note>
+      </notes>
+      <segment>
+        <source>Could not run the robot check. Please try again in a minute.</source>
+      </segment>
+    </unit>
+    <unit id="3961108660426523130">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:14</note>
       </notes>
       <segment>
         <source>Could not send the email. Please try again in a few minutes.</source>
@@ -898,7 +914,7 @@
     </unit>
     <unit id="5680798519867533405">
       <notes>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:12</note>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:16</note>
       </notes>
       <segment>
         <source>Wrong email or password.</source>
@@ -1120,7 +1136,7 @@
     </unit>
     <unit id="4419660187332612257">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:41,45</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:43,47</note>
       </notes>
       <segment>
         <source> Your statements stay yours: no ads, no selling, no tracking. Read the <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/privacy&quot;&gt;" dispEnd="&lt;/a&gt;">privacy notice</pc>. </source>
@@ -1128,7 +1144,7 @@
     </unit>
     <unit id="5554949022015540852">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:47</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:49</note>
       </notes>
       <segment>
         <source>Creating…</source>
@@ -1136,7 +1152,7 @@
     </unit>
     <unit id="5907476126990913307">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:49</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:51</note>
       </notes>
       <segment>
         <source>Create account</source>
@@ -1144,7 +1160,7 @@
     </unit>
     <unit id="5339760463276013127">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:55,57</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.html:57,59</note>
       </notes>
       <segment>
         <source>Have an account? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot;&gt;" dispEnd="&lt;/a&gt;">Sign in</pc></source>
@@ -1152,7 +1168,7 @@
     </unit>
     <unit id="8158750227986780185">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page/register-page.ts:55</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.ts:69</note>
         <note category="location">apps/web/src/app/features/login/resend-verification/resend-verification.ts:30</note>
       </notes>
       <segment>
@@ -1161,7 +1177,7 @@
     </unit>
     <unit id="6823004018653666124">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page/register-page.ts:58</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.ts:72</note>
       </notes>
       <segment>
         <source>The password needs at least <ph id="0" equiv="min" disp="MIN_PASSWORD_LENGTH"/> characters.</source>
@@ -1169,10 +1185,18 @@
     </unit>
     <unit id="6729136776649548048">
       <notes>
-        <note category="location">apps/web/src/app/features/login/register-page/register-page.ts:61</note>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.ts:75</note>
       </notes>
       <segment>
         <source>The passwords do not match.</source>
+      </segment>
+    </unit>
+    <unit id="177719801544966338">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.ts:79</note>
+      </notes>
+      <segment>
+        <source>Wait for the robot check below to finish, then try again.</source>
       </segment>
     </unit>
     <unit id="5965887229307831909">
@@ -1191,6 +1215,14 @@
       <segment>
         <source> Sent. Check your inbox and the spam folder.
 </source>
+      </segment>
+    </unit>
+    <unit id="7255195268636228473">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/turnstile/turnstile.ts:25,26</note>
+      </notes>
+      <segment>
+        <source> Could not load the robot check. Turn off a blocker for this site or reload the page. </source>
       </segment>
     </unit>
     <unit id="5731669975084183658">

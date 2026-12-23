@@ -7,6 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { apiErrorInterceptor } from '../../../core/http/api-error.interceptor';
+import type { TurnstileApi } from '../turnstile/turnstile-loader';
 import { RegisterPage } from './register-page';
 
 describe('RegisterPage', () => {
@@ -14,7 +15,8 @@ describe('RegisterPage', () => {
   let el: HTMLElement;
   let whenStable: () => Promise<unknown>;
 
-  beforeEach(async () => {
+  /** Opens the page; it asks GET /api/auth/config first. */
+  async function open(config: object = { registration: 'open' }) {
     localStorage.clear();
     sessionStorage.clear();
     TestBed.configureTestingModule({
@@ -28,8 +30,11 @@ describe('RegisterPage', () => {
     const fixture = TestBed.createComponent(RegisterPage);
     el = fixture.nativeElement;
     whenStable = () => fixture.whenStable();
+    backend.expectOne('/api/auth/config').flush(config);
     await whenStable();
-  });
+  }
+
+  beforeEach(() => open());
 
   afterEach(() => backend.verify());
 
@@ -112,5 +117,65 @@ describe('RegisterPage', () => {
       .flush({ message: 'x' }, { status: 503, statusText: 'Unavailable' });
     await whenStable();
     expect(alert()).toContain('Could not send the email');
+  });
+  describe('with a CAPTCHA', () => {
+    type RenderOptions = Parameters<TurnstileApi['render']>[1];
+    let rendered: RenderOptions | undefined;
+    let resets: number;
+    const win = window as Window & { turnstile?: TurnstileApi };
+
+    beforeEach(async () => {
+      TestBed.resetTestingModule();
+      backend.verify();
+      rendered = undefined;
+      resets = 0;
+      // Stands in for Cloudflare's script, so no network and no real widget.
+      win.turnstile = {
+        render: (_box, options) => {
+          rendered = options;
+          return 'widget-1';
+        },
+        reset: () => resets++,
+        remove: () => undefined,
+      };
+      await open({ registration: 'open', captchaSiteKey: 'site-key' });
+    });
+
+    afterEach(() => delete win.turnstile);
+
+    it('renders the widget in the app language and waits for its token', async () => {
+      expect(rendered).toMatchObject({ sitekey: 'site-key', language: 'en' });
+      await fill('me@example.com', 'long enough pw');
+      expect(alert()).toContain('robot check');
+      backend.expectNone('/api/auth/register');
+    });
+
+    it('sends the token with the form', async () => {
+      rendered?.callback('tok-1');
+      await fill('me@example.com', 'long enough pw');
+      const req = backend.expectOne('/api/auth/register');
+      expect(req.request.body).toMatchObject({ captchaToken: 'tok-1' });
+      req.flush({ status: 'verification-sent' });
+      await whenStable();
+      expect(el.querySelector('h1')?.textContent).toContain('Check your email');
+    });
+
+    it('asks for a new check after a refusal: a token works once', async () => {
+      rendered?.callback('tok-1');
+      await fill('me@example.com', 'long enough pw');
+      backend
+        .expectOne('/api/auth/register')
+        .flush(
+          { code: 'captcha-failed', message: 'x' },
+          { status: 400, statusText: 'Bad Request' },
+        );
+      await whenStable();
+      expect(alert()).toContain('robot check did not pass');
+      expect(resets).toBe(1);
+
+      await fill('me@example.com', 'long enough pw');
+      expect(alert()).toContain('Wait for the robot check');
+      backend.expectNone('/api/auth/register');
+    });
   });
 });

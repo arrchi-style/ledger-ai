@@ -16,6 +16,7 @@ import type { Request, Response } from 'express';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { EMAIL_OPTIONS, type EmailOptions } from '../email/email.options';
 import { AuthService, type Tokens } from './auth.service';
+import { CaptchaService } from './captcha/captcha.service';
 import {
   clearRefreshCookieOptions,
   readCookie,
@@ -58,6 +59,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly providers: OAuthProviders,
+    private readonly captcha: CaptchaService,
     @Inject(EMAIL_OPTIONS) private readonly options: EmailOptions,
   ) {}
 
@@ -66,7 +68,12 @@ export class AuthController {
   @Get('config')
   config() {
     // The sign-in providers (Google, GitHub, LinkedIn) that have credentials on this deploy.
-    return { ...this.auth.config(), oauthProviders: this.providers.names() };
+    // and the Turnstile site key when sign-up is behind a CAPTCHA.
+    return {
+      ...this.auth.config(),
+      oauthProviders: this.providers.names(),
+      captchaSiteKey: this.captcha.siteKey,
+    };
   }
 
   /** 202: nothing is signed in yet, a confirmation mail is on its way. */
@@ -74,7 +81,12 @@ export class AuthController {
   @Post('register')
   @authLimit('register')
   @HttpCode(HttpStatus.ACCEPTED)
-  async register(@Body() { email, password, locale }: RegisterDto) {
+  async register(
+    @Body() { email, password, locale, captchaToken }: RegisterDto,
+    @Req() req: Request,
+  ) {
+    // Before any hashing or mail: a bot's request costs no scrypt and sends nothing.
+    await this.captcha.verify(captchaToken, req.ip);
     await this.auth.register(email, password, locale);
     return { status: 'verification-sent' as const };
   }

@@ -10,6 +10,11 @@ import {
   authOptionsFromEnv,
   type AuthOptions,
 } from './auth.options';
+import {
+  CAPTCHA_OPTIONS,
+  captchaOptionsFromEnv,
+} from './captcha/captcha.options';
+import { CAPTCHA_FETCH, CaptchaService } from './captcha/captcha.service';
 import { OAuthController } from './oauth/oauth.controller';
 import { OAuthProviders } from './oauth/oauth-providers';
 import { AuthController } from './auth.controller';
@@ -53,6 +58,9 @@ function jwtSecret(): string {
       provide: AUTH_OPTIONS,
       useFactory: () => authOptionsFromEnv(jwtSecret()),
     },
+    CaptchaService,
+    { provide: CAPTCHA_OPTIONS, useFactory: () => captchaOptionsFromEnv() },
+    { provide: CAPTCHA_FETCH, useValue: fetch },
     {
       provide: OAuthProviders,
       inject: [AUTH_OPTIONS],
