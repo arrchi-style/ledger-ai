@@ -73,17 +73,13 @@ export class P2pMatcher {
     if (unlinked.length === 0) return 0;
     const taken = await this.orders.linkedTransactionIds(userId);
     const found = await this.findPayments(userId, unlinked, taken);
-    let linked = 0;
-    for (const [orderNo, payment] of found) {
+    const linked: string[] = [];
+    for (const [orderNo, payment] of found)
       // The link first: the unique index settles two imports racing for the same payment, and
-      // only the payment that was really linked is changed.
-      if (!(await this.orders.link(userId, orderNo, payment.id))) continue;
-      await this.transactions.update(userId, payment.id, {
-        isTransfer: true,
-        category: 'transfers',
-      });
-      linked++;
-    }
-    return linked;
+      // only the payments that were really linked are changed (in one write, below).
+      if (await this.orders.link(userId, orderNo, payment.id))
+        linked.push(payment.id);
+    await this.transactions.markTransfers(userId, linked);
+    return linked.length;
   }
 }

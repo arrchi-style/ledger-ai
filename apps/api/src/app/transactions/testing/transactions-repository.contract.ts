@@ -21,6 +21,7 @@ function asUser(repo: TransactionsRepository, userId: string) {
       patch: Parameters<TransactionsRepository['update']>[2],
     ) => repo.update(userId, id, patch),
     delete: (id: string) => repo.delete(userId, id),
+    markTransfers: (ids: readonly string[]) => repo.markTransfers(userId, ids),
     suggestMerchants: (term: string, limit: number) =>
       repo.suggestMerchants(userId, term, limit),
     spendingByCategory: (q: Partial<Omit<TransactionQuery, 'userId'>> = {}) =>
@@ -512,6 +513,30 @@ export function transactionsRepositoryContract(
         });
         expect(found.map((t) => t.importHash)).toEqual(['a', null, 'b']);
         expect(found[1].id).toBe(cash.id);
+      });
+    });
+
+    describe('markTransfers', () => {
+      it('marks the given rows as own transfers in one call and leaves the rest', async () => {
+        const a = await repo.create(tx({ description: 'To white card' }));
+        const b = await repo.create(tx({ description: 'From black card' }));
+        const untouched = await repo.create(tx({ description: 'Silpo' }));
+
+        await expect(repo.markTransfers([a.id, b.id])).resolves.toBe(2);
+
+        for (const id of [a.id, b.id])
+          await expect(repo.findById(id)).resolves.toMatchObject({
+            isTransfer: true,
+            category: 'transfers',
+          });
+        await expect(repo.findById(untouched.id)).resolves.toEqual(untouched);
+      });
+
+      it("does nothing for an empty list, unknown ids or another user's rows", async () => {
+        const mine = await repo.create(tx());
+        await expect(repo.markTransfers([])).resolves.toBe(0);
+        await expect(other.markTransfers([mine.id])).resolves.toBe(0);
+        await expect(repo.findById(mine.id)).resolves.toEqual(mine);
       });
     });
 

@@ -146,6 +146,24 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
     return updated;
   }
 
+  async markTransfers(userId: string, ids: readonly string[]): Promise<number> {
+    const wanted = new Set(ids);
+    let count = 0;
+    this.rows = this.rows.map((r) => {
+      if (r.userId !== userId || !wanted.has(r.transaction.id)) return r;
+      count++;
+      return {
+        ...r,
+        transaction: {
+          ...r.transaction,
+          isTransfer: true,
+          category: 'transfers' as const,
+        },
+      };
+    });
+    return count;
+  }
+
   async delete(userId: string, id: string): Promise<void> {
     // Like Postgres: a deleted row's hash no longer blocks re-importing it.
     this.rows = this.rows.filter(
