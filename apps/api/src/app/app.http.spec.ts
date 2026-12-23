@@ -22,6 +22,10 @@ import { SessionsRepository } from './auth/sessions/sessions.repository';
 import { InMemoryUsersRepository } from './users/in-memory-users.repository';
 import { DEMO_USER_ID } from './users/user';
 import { UsersRepository } from './users/users.repository';
+import {
+  InMemoryRateLimitStore,
+  RateLimitStore,
+} from './rate-limit/rate-limit.store';
 
 /**
  * The whole request path (global guards, validation, controllers, services) with in-memory
@@ -40,6 +44,8 @@ describe('API (HTTP, in-memory storage)', () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AuthModule, TransactionsModule, ImportsModule],
     })
+      .overrideProvider(RateLimitStore)
+      .useValue(new InMemoryRateLimitStore())
       .overrideProvider(UsersRepository)
       .useValue(
         new InMemoryUsersRepository([

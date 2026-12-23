@@ -13,7 +13,6 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { EMAIL_OPTIONS, type EmailOptions } from '../email/email.options';
 import { AuthService, type Tokens } from './auth.service';
@@ -33,14 +32,22 @@ import { VerifyEmailDto } from './dto/verify-email.dto';
 import type { JwtPayload } from './jwt-auth.guard';
 import { OAuthProviders } from './oauth/oauth-providers';
 import { Public } from './public.decorator';
+import { RateLimit } from '../rate-limit/rate-limit.guard';
 
 /**
  * Sign-in endpoints are the brute-force target: 10 attempts per minute per IP on top of the
  * global limit, and scrypt makes each attempt cost ~300 ms of CPU anyway.
  */
-const AUTH_LIMIT = { default: { limit: 10, ttl: 60_000 } };
+// Counted in Postgres, so the limit holds across every function instance.
+const authLimit = (name: string) =>
+  RateLimit({ name, limit: 10, windowMs: 60_000, by: 'ip' });
 /** Each app launch and each expired access token refreshes; a guess at 256 bits gets nowhere. */
-const REFRESH_LIMIT = { default: { limit: 30, ttl: 60_000 } };
+const refreshLimit = RateLimit({
+  name: 'refresh',
+  limit: 30,
+  windowMs: 60_000,
+  by: 'ip',
+});
 
 /** The body the web app gets: the refresh token goes into the httpOnly cookie, never here. */
 type AccessToken = { accessToken: string };
@@ -65,7 +72,7 @@ export class AuthController {
   /** 202: nothing is signed in yet, a confirmation mail is on its way. */
   @Public()
   @Post('register')
-  @Throttle(AUTH_LIMIT)
+  @authLimit('register')
   @HttpCode(HttpStatus.ACCEPTED)
   async register(@Body() { email, password, locale }: RegisterDto) {
     await this.auth.register(email, password, locale);
@@ -74,7 +81,7 @@ export class AuthController {
 
   @Public()
   @Post('verify-email')
-  @Throttle(AUTH_LIMIT)
+  @authLimit('verify-email')
   @HttpCode(HttpStatus.OK)
   async verifyEmail(
     @Body() { token }: VerifyEmailDto,
@@ -85,7 +92,7 @@ export class AuthController {
 
   @Public()
   @Post('resend-verification')
-  @Throttle(AUTH_LIMIT)
+  @authLimit('resend-verification')
   @HttpCode(HttpStatus.NO_CONTENT)
   async resendVerification(@Body() { email, locale }: ResendVerificationDto) {
     await this.auth.resendVerification(email, locale);
@@ -93,7 +100,7 @@ export class AuthController {
 
   @Public()
   @Post('login')
-  @Throttle(AUTH_LIMIT)
+  @authLimit('login')
   @HttpCode(HttpStatus.OK) // login creates no resource → 200, not 201
   async login(
     @Body() { email, password }: LoginDto,
@@ -115,7 +122,7 @@ export class AuthController {
    */
   @Public()
   @Post('refresh')
-  @Throttle(REFRESH_LIMIT)
+  @refreshLimit
   @HttpCode(HttpStatus.OK)
   async refresh(
     @Req() req: Request,
@@ -184,7 +191,7 @@ export class AuthController {
    */
   @ApiBearerAuth()
   @Delete('me')
-  @Throttle(AUTH_LIMIT)
+  @authLimit('delete-account')
   @HttpCode(HttpStatus.NO_CONTENT)
   async deleteMe(
     @CurrentUser() user: JwtPayload,

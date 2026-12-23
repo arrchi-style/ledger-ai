@@ -197,3 +197,15 @@ model Session {
   @@index([userId])
   @@map("sessions")
 }
+
+/// Hits per fixed window for the strict rate limits (sign-in by IP, imports by user), shared by
+/// every function instance: the in-memory throttler only sees its own instance's requests.
+/// Not user data: the key is "<limit>:<ip or user id>". Windows older than a day are deleted daily.
+model RateLimit {
+  key         String
+  windowStart DateTime @map("window_start") @db.Timestamptz(3)
+  count       Int
+
+  @@id([key, windowStart])
+  @@map("rate_limits")
+}

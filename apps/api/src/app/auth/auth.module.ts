@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { RateLimitModule } from '../rate-limit/rate-limit.module';
 import { EmailModule } from '../email/email.module';
 import { UsersModule } from '../users/users.module';
 import {
@@ -38,8 +39,10 @@ function jwtSecret(): string {
       secret: jwtSecret(),
       signOptions: { expiresIn: '15m' }, // short-lived access token
     }),
-    // A generous global limit (per IP): 300 requests a minute. Auth routes are stricter.
+    // A generous global limit per IP, in each instance's memory (no database write per request).
+    // The strict ones (sign-in, imports) are shared: @RateLimit, counted in Postgres.
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
+    RateLimitModule,
   ],
   controllers: [AuthController, OAuthController],
   providers: [

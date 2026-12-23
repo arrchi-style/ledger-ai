@@ -97,7 +97,10 @@ export abstract class TransactionsRepository {
    * Marks these rows of this user as own transfers (category "transfers") in one write.
    * Ids of other users or of no row are ignored. Returns how many rows were changed.
    */
-  abstract markTransfers(userId: string, ids: readonly string[]): Promise<number>;
+  abstract markTransfers(
+    userId: string,
+    ids: readonly string[],
+  ): Promise<number>;
   /** Distinct descriptions containing the term (case-insensitive), alphabetical. */
   abstract suggestMerchants(
     userId: string,
