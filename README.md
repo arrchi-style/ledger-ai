@@ -200,6 +200,22 @@ npx nx e2e web-e2e -- --project=chromium
    **Apply to all** to save it as a rule: every row with that exact description changes now, and
    later imports get it too (the preview shows it). Rules are listed, and deleted, under **Rules**.
 
+### AI category suggestions (optional)
+
+Off by default (`AI_PROVIDER=none`): the app works without any model. To try it locally for free,
+with nothing leaving your machine:
+
+1. Install [Ollama](https://ollama.com) and keep it running (it idles in the background and loads a
+   model into memory only while answering, then unloads it after a few minutes).
+2. `ollama pull qwen3.5:4b` (about 3 GB; any model with structured output support works).
+3. In `.env`: `AI_PROVIDER=ollama` (optional: `AI_MODEL=<model>`, `OLLAMA_URL`, default
+   `http://127.0.0.1:11434`).
+4. Check how well the model does on synthetic merchant names:
+   `AI_PROVIDER=ollama npx tsx --tsconfig tsconfig.base.json tools/categorization-eval.ts`.
+
+`AI_PROVIDER=fake` answers by keyword without any model (tests, the demo). Production refuses
+`ollama` and `fake`: there is no Ollama server next to a serverless function.
+
 ### Translations
 
 - `npm start` runs the English app. For Ukrainian: `npx nx serve web --configuration=development-uk`.
