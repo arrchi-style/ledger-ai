@@ -32,3 +32,10 @@ export interface CategorySuggestion {
   readonly description: string;
   readonly category: SuggestibleCategoryId;
 }
+
+/** Whether the server can suggest categories, and who answers: the privacy page names them. */
+export interface CategorizationStatus {
+  readonly enabled: boolean;
+  /** groq, gemini, ollama or fake; null when the feature is off. */
+  readonly provider: string | null;
+}

@@ -1,7 +1,12 @@
 import { GoogleGenAI } from '@google/genai';
 import { Module } from '@nestjs/common';
+import { RateLimitModule } from '../rate-limit/rate-limit.module';
+import { TransactionsModule } from '../transactions/transactions.module';
+import { AiUsageStore } from './ai-usage.store';
 import Groq from 'groq-sdk';
 import { CategorySuggester } from './category-suggester';
+import { CategorizationController } from './categorization.controller';
+import { CategorizationService } from './categorization.service';
 import {
   CATEGORIZATION_OPTIONS,
   categorizationOptionsFromEnv,
@@ -13,6 +18,7 @@ import { GeminiCategorySuggester } from './gemini-category-suggester';
 import { GroqCategorySuggester } from './groq-category-suggester';
 import { HOSTED_MAX_RETRIES, HOSTED_TIMEOUT_MS } from './hosted-request';
 import { OllamaCategorySuggester } from './ollama-category-suggester';
+import { PrismaAiUsageStore } from './prisma-ai-usage.store';
 
 /**
  * Picks the implementation; the options were validated when they were read. The only place
@@ -56,7 +62,12 @@ export function createCategorySuggester(
 }
 
 @Module({
+  // Transactions: the user's descriptions in "other"; rate limits: the daily budgets.
+  imports: [TransactionsModule, RateLimitModule],
+  controllers: [CategorizationController],
   providers: [
+    CategorizationService,
+    { provide: AiUsageStore, useClass: PrismaAiUsageStore },
     {
       provide: CATEGORIZATION_OPTIONS,
       useFactory: () => categorizationOptionsFromEnv(),
