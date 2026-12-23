@@ -24,6 +24,7 @@ import {
 import { parseMonobankCsv } from './parsers/monobank';
 import type { ParseError, ParsedRow, ParseResult } from './parsers/parsed-row';
 import { detect } from './parsers/detect-source';
+import { lineError } from './parsers/line-error';
 import { rowHash } from './parsers/row-hash';
 import { parseBinanceCsv } from './parsers/binance';
 import { parseBinanceP2pCsv, type P2pOrder } from './parsers/binance-p2p';
@@ -242,7 +243,7 @@ export class ImportsService {
     orders.forEach((o, i) => {
       const conversion = uah[i];
       if (!conversion.ok) {
-        lineErrors.push({ line: o.line, reason: conversion.reason });
+        lineErrors.push(lineError(o.line, conversion.code, conversion.params));
         return;
       }
       const payment = linked[i] ?? found.get(o.orderNo) ?? null;
@@ -347,7 +348,7 @@ export class ImportsService {
       const conversion = uah.get(r);
       let amountUahMinor = r.amountUahMinor;
       if (conversion?.ok === false) {
-        errors.push({ line: r.line, reason: conversion.reason });
+        errors.push(lineError(r.line, conversion.code, conversion.params));
         continue;
       }
       if (conversion?.ok) amountUahMinor = conversion.amountUahMinor;
@@ -380,7 +381,7 @@ function nothingToImport(
       422,
       'nothing-to-import',
       why ? `Nothing to import: ${why}` : 'Nothing to import',
-      first && { line: first.line },
+      first && { firstError: first },
     ),
   );
 }

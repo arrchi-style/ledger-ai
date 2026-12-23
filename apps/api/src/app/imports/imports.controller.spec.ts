@@ -158,7 +158,7 @@ describe('ImportsController (HTTP)', () => {
     ).expect(422);
     expect(body).toMatchObject({
       code: 'nothing-to-import',
-      params: { line: 2 },
+      params: { firstError: { line: 2, code: 'column-count' } },
     });
   });
 

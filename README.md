@@ -112,6 +112,10 @@ SQL for the chosen filter, so years of history never travel to the browser.
   for logs and curl. The codes are one union in the shared library; the client turns each into
   text with a `switch`, so a code added to the API without a translation fails the build. A
   code from a newer API that this build does not know falls back to the English message.
+  Statement lines that cannot be read work the same way: each carries a code (`invalid-date`,
+  `column-count` with the counts, `nbu-rate-not-published` with the day, which the client writes
+  as a date in its language). Only form validation messages from the API stay English: the
+  forms check the same rules before sending, so a user does not see them.
 - **Installable, but financial data is never cached.** A web app manifest plus Angular's service
   worker (`ngsw-config.json`): the app shell (HTML, JS, CSS, icons) is cached, so it starts
   offline and instantly; there are no `dataGroups`, so every `/api` request goes to the network
@@ -472,10 +476,6 @@ merchant → category cache in Postgres.
   breakdown by category. A toggle switches between them, and both use the same filters.
 - **Month boundaries in the user's time zone.** Months are UTC ranges today, so a purchase at
   00:30 Kyiv time on the 1st counts in the previous month. A time zone setting would fix that.
-- **Import line errors in Ukrainian.** Errors of a whole request already come as codes the
-  client translates (see Design notes); the reasons next to single lines of a statement
-  ("line 5: invalid date") and form validation messages are still English. Next: a code per line
-  reason, the same way.
 - **A monthly subscription.** Sign-up is open; next, a paid plan (Stripe Checkout + webhooks, a
   `subscriptions` table with the period end; an expired plan turns the account read-only, data is
   never deleted). Needs terms, a privacy policy and a support address before taking money.

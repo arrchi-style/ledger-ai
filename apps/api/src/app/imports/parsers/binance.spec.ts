@@ -113,10 +113,14 @@ describe('parseBinanceCsv', () => {
       ].join('\r\n'),
     );
     expect(errors).toEqual([
-      { line: 2, reason: 'unsupported Binance operation' },
-      { line: 3, reason: 'invalid date' },
-      { line: 4, reason: 'invalid amount' },
-      { line: 5, reason: 'amount below 0.01' },
+      {
+        line: 2,
+        code: 'unsupported-operation',
+        reason: 'unsupported Binance operation',
+      },
+      { line: 3, code: 'invalid-date', reason: 'invalid date' },
+      { line: 4, code: 'invalid-amount', reason: 'invalid amount' },
+      { line: 5, code: 'amount-too-small', reason: 'amount below 0.01' },
     ]);
     expect(rows).toHaveLength(1);
   });
@@ -130,7 +134,12 @@ describe('parseBinanceCsv', () => {
 
   it('refuses a file that is not a Binance statement', () => {
     expect(parseBinanceCsv('a,b\n1,2').errors).toEqual([
-      { line: 1, reason: 'not a Binance transaction history header' },
+      {
+        line: 1,
+        code: 'not-a-header',
+        params: { format: 'binance' },
+        reason: 'not a Binance transaction history header',
+      },
     ]);
   });
 });
