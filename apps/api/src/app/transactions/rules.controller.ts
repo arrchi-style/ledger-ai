@@ -20,7 +20,11 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import type { SaveRuleResult, TransactionRule } from '@ledger-ai/shared/models';
+import {
+  apiErrorBody,
+  type SaveRuleResult,
+  type TransactionRule,
+} from '@ledger-ai/shared/models';
 import { CurrentUser } from '../auth/current-user.decorator';
 import type { JwtPayload } from '../auth/jwt-auth.guard';
 import { SaveRuleDto } from './dto/save-rule.dto';
@@ -56,7 +60,11 @@ export class RulesController {
   ): Promise<SaveRuleResult> {
     if (category === undefined && isTransfer === undefined) {
       throw new BadRequestException(
-        'A rule must set a category, the own-transfer flag, or both',
+        apiErrorBody(
+          400,
+          'rule-changes-nothing',
+          'A rule must set a category, the own-transfer flag, or both',
+        ),
       );
     }
     return this.repository.saveRule(user.sub, description, {

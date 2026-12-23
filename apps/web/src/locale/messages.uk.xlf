@@ -2449,5 +2449,122 @@
         <target>Зберегти й увійти</target>
       </segment>
     </unit>
+    <unit id="155637592833255655">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:28</note>
+      </notes>
+      <segment>
+        <source>The confirmation does not match.</source>
+        <target>Підтвердження не збігається.</target>
+      </segment>
+    </unit>
+    <unit id="5725691271714280215">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:30</note>
+      </notes>
+      <segment>
+        <source>Sign-up is closed for now. Try the demo instead.</source>
+        <target>Реєстрацію поки закрито. Спробуйте демо.</target>
+      </segment>
+    </unit>
+    <unit id="5299872944018392655">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:36</note>
+      </notes>
+      <segment>
+        <source>The demo is read-only. Sign up to import your own statements.</source>
+        <target>Демо лише для перегляду. Зареєструйтеся, щоб імпортувати власні виписки.</target>
+      </segment>
+    </unit>
+    <unit id="7048363553831110307">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:40</note>
+      </notes>
+      <segment>
+        <source>This file is not a CSV text file. Export the statement as CSV and try again.</source>
+        <target>Це не текстовий CSV-файл. Експортуйте виписку у форматі CSV і спробуйте ще раз.</target>
+      </segment>
+    </unit>
+    <unit id="2386463610615609540">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:42</note>
+      </notes>
+      <segment>
+        <source>The file is empty.</source>
+        <target>Файл порожній.</target>
+      </segment>
+    </unit>
+    <unit id="7054525718178076736">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:44</note>
+      </notes>
+      <segment>
+        <source>Unknown file format. CSV exports from Monobank, Wise and Binance (transaction history, P2P orders) are supported.</source>
+        <target>Невідомий формат файлу. Підтримуються CSV-експорти з Monobank, Wise і Binance (історія транзакцій, P2P-ордери).</target>
+      </segment>
+    </unit>
+    <unit id="813535528690404180">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:46</note>
+      </notes>
+      <segment>
+        <source>Could not tell which bank this file is from.</source>
+        <target>Не вдалося визначити, з якого банку цей файл.</target>
+      </segment>
+    </unit>
+    <unit id="7747029773495287672">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:51</note>
+      </notes>
+      <segment>
+        <source>Nothing to import: the file has no rows that could be read.</source>
+        <target>Немає чого імпортувати: у файлі немає рядків, які вдалося прочитати.</target>
+      </segment>
+    </unit>
+    <unit id="7387057146020577158">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:52</note>
+      </notes>
+      <segment>
+        <source>Nothing to import: no row could be read (the first problem is on line <ph id="0" equiv="line" disp="params.line"/>).</source>
+        <target>Немає чого імпортувати: жоден рядок не вдалося прочитати (перша проблема в рядку <ph id="0" equiv="line" disp="params.line"/>).</target>
+      </segment>
+    </unit>
+    <unit id="8479014636185227525">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:54</note>
+      </notes>
+      <segment>
+        <source>Only cash transactions can be deleted.</source>
+        <target>Видаляти можна лише операції з готівкою.</target>
+      </segment>
+    </unit>
+    <unit id="227556849839174816">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:56</note>
+      </notes>
+      <segment>
+        <source>A rule must set a category, mark an own transfer, or both.</source>
+        <target>Правило має задати категорію, позначити власний переказ або і те, і інше.</target>
+      </segment>
+    </unit>
+    <unit id="3046794299250859740">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:63</note>
+      </notes>
+      <segment>
+        <source>Some expected columns are missing: <ph id="0" equiv="columns" disp="list"/>.</source>
+        <target>Бракує очікуваних колонок: <ph id="0" equiv="columns" disp="list"/>.</target>
+      </segment>
+    </unit>
+    <unit id="6101507360908623109">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:66</note>
+      </notes>
+      <segment>
+        <source>This looks like a <ph id="0" equiv="format" disp="label"/>, but expected columns are missing: <ph id="1" equiv="columns" disp="list"/>. <ph id="2" equiv="bank" disp="bank"/> may have changed its export format.</source>
+        <target>Файл схожий на формат «<ph id="0" equiv="format" disp="label"/>», але бракує очікуваних колонок: <ph id="1" equiv="columns" disp="list"/>. Можливо, <ph id="2" equiv="bank" disp="bank"/> змінив формат експорту.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

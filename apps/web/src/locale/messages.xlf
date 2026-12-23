@@ -116,9 +116,164 @@
         <source>Privacy · Ledger AI</source>
       </segment>
     </unit>
+    <unit id="6498794563087949956">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:22</note>
+      </notes>
+      <segment>
+        <source>Confirm your email first: open the link we sent you.</source>
+      </segment>
+    </unit>
+    <unit id="807477603190281248">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:24</note>
+        <note category="location">apps/web/src/app/features/login/verify-email-page/verify-email-page.ts:35</note>
+      </notes>
+      <segment>
+        <source>This confirmation link is invalid or has expired. Ask for a new one below.</source>
+      </segment>
+    </unit>
+    <unit id="7046328496103515765">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:26</note>
+      </notes>
+      <segment>
+        <source>This reset link is invalid, expired or already used. Ask for a new one.</source>
+      </segment>
+    </unit>
+    <unit id="155637592833255655">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:28</note>
+      </notes>
+      <segment>
+        <source>The confirmation does not match.</source>
+      </segment>
+    </unit>
+    <unit id="5725691271714280215">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:30</note>
+      </notes>
+      <segment>
+        <source>Sign-up is closed for now. Try the demo instead.</source>
+      </segment>
+    </unit>
+    <unit id="1889720852638738646">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:32</note>
+      </notes>
+      <segment>
+        <source>The robot check did not pass. Wait for it to finish and try again.</source>
+      </segment>
+    </unit>
+    <unit id="623266851963795309">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:34</note>
+      </notes>
+      <segment>
+        <source>Could not run the robot check. Please try again in a minute.</source>
+      </segment>
+    </unit>
+    <unit id="5299872944018392655">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:36</note>
+      </notes>
+      <segment>
+        <source>The demo is read-only. Sign up to import your own statements.</source>
+      </segment>
+    </unit>
+    <unit id="3880340964860451337">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:38</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:98</note>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:14</note>
+      </notes>
+      <segment>
+        <source>Too many attempts. Wait a minute and try again.</source>
+      </segment>
+    </unit>
+    <unit id="7048363553831110307">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:40</note>
+      </notes>
+      <segment>
+        <source>This file is not a CSV text file. Export the statement as CSV and try again.</source>
+      </segment>
+    </unit>
+    <unit id="2386463610615609540">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:42</note>
+      </notes>
+      <segment>
+        <source>The file is empty.</source>
+      </segment>
+    </unit>
+    <unit id="7054525718178076736">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:44</note>
+      </notes>
+      <segment>
+        <source>Unknown file format. CSV exports from Monobank, Wise and Binance (transaction history, P2P orders) are supported.</source>
+      </segment>
+    </unit>
+    <unit id="813535528690404180">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:46</note>
+      </notes>
+      <segment>
+        <source>Could not tell which bank this file is from.</source>
+      </segment>
+    </unit>
+    <unit id="7747029773495287672">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:51</note>
+      </notes>
+      <segment>
+        <source>Nothing to import: the file has no rows that could be read.</source>
+      </segment>
+    </unit>
+    <unit id="7387057146020577158">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:52</note>
+      </notes>
+      <segment>
+        <source>Nothing to import: no row could be read (the first problem is on line <ph id="0" equiv="line" disp="params.line"/>).</source>
+      </segment>
+    </unit>
+    <unit id="8479014636185227525">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:54</note>
+      </notes>
+      <segment>
+        <source>Only cash transactions can be deleted.</source>
+      </segment>
+    </unit>
+    <unit id="227556849839174816">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:56</note>
+      </notes>
+      <segment>
+        <source>A rule must set a category, mark an own transfer, or both.</source>
+      </segment>
+    </unit>
+    <unit id="3046794299250859740">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:63</note>
+      </notes>
+      <segment>
+        <source>Some expected columns are missing: <ph id="0" equiv="columns" disp="list"/>.</source>
+      </segment>
+    </unit>
+    <unit id="6101507360908623109">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:66</note>
+      </notes>
+      <segment>
+        <source>This looks like a <ph id="0" equiv="format" disp="label"/>, but expected columns are missing: <ph id="1" equiv="columns" disp="list"/>. <ph id="2" equiv="bank" disp="bank"/> may have changed its export format.</source>
+      </segment>
+    </unit>
     <unit id="6966245984615994947">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:50</note>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:68</note>
       </notes>
       <segment>
         <source>No connection to the server. Check your internet and try again.</source>
@@ -126,7 +281,7 @@
     </unit>
     <unit id="3239589020047044075">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:52</note>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:70</note>
         <note category="location">apps/web/src/app/features/login/login-page/login-page.html:9,12</note>
       </notes>
       <segment>
@@ -135,7 +290,7 @@
     </unit>
     <unit id="9105107101531551303">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:56</note>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:73</note>
       </notes>
       <segment>
         <source>You do not have access to this.</source>
@@ -143,7 +298,7 @@
     </unit>
     <unit id="4288887368676845936">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:57</note>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:74</note>
       </notes>
       <segment>
         <source>Not found.</source>
@@ -151,7 +306,7 @@
     </unit>
     <unit id="3388034117814017188">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:59</note>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:76</note>
       </notes>
       <segment>
         <source>The server is having trouble. Please try again later.</source>
@@ -159,10 +314,10 @@
     </unit>
     <unit id="460799937634193265">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:60</note>
+        <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:77</note>
         <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:99</note>
         <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:218</note>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:21</note>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:8</note>
       </notes>
       <segment>
         <source>Something went wrong.</source>
@@ -408,15 +563,6 @@
       </notes>
       <segment>
         <source>Neither the password nor the email matches.</source>
-      </segment>
-    </unit>
-    <unit id="3880340964860451337">
-      <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:98</note>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:20</note>
-      </notes>
-      <segment>
-        <source>Too many attempts. Wait a minute and try again.</source>
       </segment>
     </unit>
     <unit id="8212177249756365917">
@@ -887,50 +1033,9 @@
         <source> Import more files </source>
       </segment>
     </unit>
-    <unit id="6498794563087949956">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:6</note>
-      </notes>
-      <segment>
-        <source>Confirm your email first: open the link we sent you.</source>
-      </segment>
-    </unit>
-    <unit id="807477603190281248">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:8</note>
-        <note category="location">apps/web/src/app/features/login/verify-email-page/verify-email-page.ts:35</note>
-      </notes>
-      <segment>
-        <source>This confirmation link is invalid or has expired. Ask for a new one below.</source>
-      </segment>
-    </unit>
-    <unit id="7046328496103515765">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:10</note>
-      </notes>
-      <segment>
-        <source>This reset link is invalid, expired or already used. Ask for a new one.</source>
-      </segment>
-    </unit>
-    <unit id="1889720852638738646">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:12</note>
-      </notes>
-      <segment>
-        <source>The robot check did not pass. Wait for it to finish and try again.</source>
-      </segment>
-    </unit>
-    <unit id="623266851963795309">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:14</note>
-      </notes>
-      <segment>
-        <source>Could not run the robot check. Please try again in a minute.</source>
-      </segment>
-    </unit>
     <unit id="3961108660426523130">
       <notes>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:16</note>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:11</note>
       </notes>
       <segment>
         <source>Could not send the email. Please try again in a few minutes.</source>
@@ -938,7 +1043,7 @@
     </unit>
     <unit id="5680798519867533405">
       <notes>
-        <note category="location">apps/web/src/app/features/login/auth-error.ts:18</note>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:12</note>
       </notes>
       <segment>
         <source>Wrong email or password.</source>

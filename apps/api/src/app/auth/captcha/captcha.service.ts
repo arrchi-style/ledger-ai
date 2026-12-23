@@ -1,3 +1,4 @@
+import { apiErrorBody } from '@ledger-ai/shared/models';
 import {
   BadRequestException,
   Inject,
@@ -11,8 +12,6 @@ export const SITEVERIFY_URL =
   'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
 /** Codes the web app turns into its own text. */
-export type CaptchaErrorCode = 'captcha-failed' | 'captcha-unavailable';
-
 /** Injected so tests answer for Cloudflare. */
 export const CAPTCHA_FETCH = Symbol('CAPTCHA_FETCH');
 
@@ -62,11 +61,13 @@ export class CaptchaService {
     } catch (e) {
       // Fail closed: an unchecked sign-up is what the CAPTCHA is there to stop.
       this.logger.warn(`Turnstile siteverify failed: ${String(e)}`);
-      throw new ServiceUnavailableException({
-        statusCode: 503,
-        code: 'captcha-unavailable' satisfies CaptchaErrorCode,
-        message: 'Could not check the CAPTCHA. Please try again.',
-      });
+      throw new ServiceUnavailableException(
+        apiErrorBody(
+          503,
+          'captcha-unavailable',
+          'Could not check the CAPTCHA. Please try again.',
+        ),
+      );
     }
     if (!result.success) {
       // Only Cloudflare's codes (e.g. timeout-or-duplicate), never the token or the email.
@@ -79,8 +80,10 @@ export class CaptchaService {
 }
 
 const failed = () =>
-  new BadRequestException({
-    statusCode: 400,
-    code: 'captcha-failed' satisfies CaptchaErrorCode,
-    message: 'The CAPTCHA check failed. Please try again.',
-  });
+  new BadRequestException(
+    apiErrorBody(
+      400,
+      'captcha-failed',
+      'The CAPTCHA check failed. Please try again.',
+    ),
+  );

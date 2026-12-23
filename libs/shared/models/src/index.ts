@@ -7,3 +7,4 @@ export * from './lib/paginated';
 export * from './lib/import';
 export * from './lib/rule';
 export * from './lib/locale';
+export * from './lib/api-error';

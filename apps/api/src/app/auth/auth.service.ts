@@ -1,4 +1,4 @@
-import type { Locale } from '@ledger-ai/shared/models';
+import { apiErrorBody, type Locale } from '@ledger-ai/shared/models';
 import {
   BadRequestException,
   ForbiddenException,
@@ -49,12 +49,6 @@ export interface ProviderIdentity {
 }
 
 /** Codes the web app turns into its own text and actions (a resend button). */
-export type AuthErrorCode =
-  | 'email-not-verified'
-  | 'invalid-verification-link'
-  | 'invalid-reset-link'
-  | 'wrong-confirmation';
-
 const VERIFY_PURPOSE = 'verify-email';
 interface VerifyEmailClaims {
   sub: string;
@@ -264,7 +258,7 @@ export class AuthService {
     // Only after the password matched, so this tells nothing to someone guessing.
     if (!user.emailVerifiedAt)
       throw new ForbiddenException(
-        errorBody(
+        apiErrorBody(
           403,
           'email-not-verified',
           'Confirm your email first: open the link we sent you.',
@@ -388,7 +382,7 @@ export class AuthService {
       (await verifyPassword(confirm.password, user.passwordHash));
     if (!byEmail && !byPassword)
       throw new ForbiddenException(
-        errorBody(
+        apiErrorBody(
           403,
           'wrong-confirmation',
           !user.passwordHash
@@ -428,7 +422,11 @@ export class AuthService {
   private assertRegistrationOpen(): void {
     if (this.options.registration === 'closed')
       throw new ForbiddenException(
-        'Sign-up is closed for now. Try the demo instead.',
+        apiErrorBody(
+          403,
+          'registration-closed',
+          'Sign-up is closed for now. Try the demo instead.',
+        ),
       );
   }
 
@@ -477,14 +475,9 @@ export class AuthService {
   }
 }
 
-/** Nest sends an object passed to an exception as the response body, as is. */
-function errorBody(statusCode: number, code: AuthErrorCode, message: string) {
-  return { statusCode, code, message };
-}
-
 const invalidResetLink = () =>
   new BadRequestException(
-    errorBody(
+    apiErrorBody(
       400,
       'invalid-reset-link',
       'This reset link is invalid, expired or already used. Ask for a new one.',
@@ -493,7 +486,7 @@ const invalidResetLink = () =>
 
 const invalidLink = () =>
   new BadRequestException(
-    errorBody(
+    apiErrorBody(
       400,
       'invalid-verification-link',
       'This confirmation link is invalid or has expired. Ask for a new one.',
