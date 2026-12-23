@@ -1,24 +1,48 @@
-export const AI_PROVIDERS = ['none', 'fake', 'ollama'] as const;
+export const AI_PROVIDERS = [
+  'none',
+  'fake',
+  'ollama',
+  'groq',
+  'gemini',
+] as const;
 export type AiProvider = (typeof AI_PROVIDERS)[number];
 
-/** AI suggestion settings from the environment, checked once at startup. */
-export interface CategorizationOptions {
-  /** none: the feature is off (the default), so a deploy without AI settings still starts. */
-  readonly provider: AiProvider;
-  /** The model the provider runs. Null for none and fake. */
-  readonly model: string | null;
-  /** Where the Ollama server listens. Null unless the provider is ollama. */
-  readonly ollamaUrl: string | null;
-}
+/**
+ * AI suggestion settings from the environment, checked once at startup. One shape per provider,
+ * so a provider's own settings are always there when it is picked (no "may be null" checks).
+ */
+export type CategorizationOptions =
+  /** The feature is off (the default), so a deploy without AI settings still starts. */
+  | { readonly provider: 'none' }
+  | { readonly provider: 'fake' }
+  | {
+      readonly provider: 'ollama';
+      readonly model: string;
+      /** Where the Ollama server listens. */
+      readonly ollamaUrl: string;
+    }
+  | {
+      readonly provider: 'groq' | 'gemini';
+      readonly model: string;
+      readonly apiKey: string;
+    };
 
 export const CATEGORIZATION_OPTIONS = Symbol('CATEGORIZATION_OPTIONS');
 
 /**
- * About 4 GB in memory, so it fits a 16 GB laptop next to the app; a 4B model is enough to pick one of
- * eleven labels when the output is constrained to them. The eval (tools/) compares others.
+ * Defaults per provider, each picked for "free and good enough to choose one of eleven labels":
+ * - Ollama: about 4 GB in memory, so it fits a 16 GB laptop next to the app.
+ * - Groq: the smaller open-weights GPT, with strict structured output on Groq's free plan.
+ * - Gemini: a Flash model, free of charge without a billing account.
+ * The eval (tools/categorization-eval.ts) compares others.
  */
-const DEFAULT_OLLAMA_MODEL = 'qwen3.5:4b';
+const DEFAULT_MODEL: Readonly<Record<'ollama' | 'groq' | 'gemini', string>> = {
+  ollama: 'qwen3.5:4b',
+  groq: 'openai/gpt-oss-20b',
+  gemini: 'gemini-3.8-flash',
+};
 const DEFAULT_OLLAMA_URL = 'http://127.0.0.1:11434';
+const API_KEY_VARIABLE = { groq: 'GROQ_API_KEY', gemini: 'GEMINI_API_KEY' };
 
 /** Throws on a setting that would only fail on the first click: better a failed deploy. */
 export function categorizationOptionsFromEnv(
@@ -38,13 +62,13 @@ export function categorizationOptionsFromEnv(
         provider === 'fake'
           ? 'every user would get made-up suggestions'
           : 'there is no Ollama server next to a serverless function'
-      }. Use a hosted provider, or none.`,
+      }. Use groq, gemini or none.`,
     );
 
   switch (provider) {
     case 'none':
     case 'fake':
-      return { provider, model: null, ollamaUrl: null };
+      return { provider };
     case 'ollama': {
       const ollamaUrl = (value('OLLAMA_URL') ?? DEFAULT_OLLAMA_URL).replace(
         /\/+$/,
@@ -56,8 +80,19 @@ export function categorizationOptionsFromEnv(
         );
       return {
         provider,
-        model: value('AI_MODEL') ?? DEFAULT_OLLAMA_MODEL,
+        model: value('AI_MODEL') ?? DEFAULT_MODEL.ollama,
         ollamaUrl,
+      };
+    }
+    case 'groq':
+    case 'gemini': {
+      const variable = API_KEY_VARIABLE[provider];
+      const apiKey = value(variable);
+      if (!apiKey) throw new Error(`AI_PROVIDER=${provider} needs ${variable}`);
+      return {
+        provider,
+        model: value('AI_MODEL') ?? DEFAULT_MODEL[provider],
+        apiKey,
       };
     }
   }

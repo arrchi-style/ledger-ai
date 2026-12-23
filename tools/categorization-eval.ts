@@ -75,7 +75,7 @@ async function main(): Promise<void> {
       );
   }
   console.log(
-    `${options.provider} ${options.model ?? ''}: ${right}/${CASES.length} right ` +
+    `${options.provider} ${'model' in options ? options.model : ''}: ${right}/${CASES.length} right ` +
       `(${Math.round((right / CASES.length) * 100)}%), ${ms} ms for one request`,
   );
 }

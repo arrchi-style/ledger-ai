@@ -215,8 +215,18 @@ with nothing leaving your machine:
 4. Check how well the model does on synthetic merchant names:
    `AI_PROVIDER=ollama npx tsx --tsconfig tsconfig.base.json tools/categorization-eval.ts`.
 
-`AI_PROVIDER=fake` answers by keyword without any model (tests, the demo). Production refuses
-`ollama` and `fake`: there is no Ollama server next to a serverless function.
+Hosted providers, both on free tiers with no card (switch with `AI_PROVIDER`, the rest of the
+app does not change):
+
+| `AI_PROVIDER` | Key (`.env`)                                                                              | Default model        | Notes                                                                                                                      |
+| ------------- | ----------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `groq`        | `GROQ_API_KEY` from [console.groq.com/keys](https://console.groq.com/keys)                | `openai/gpt-oss-20b` | Strict structured output; inputs not retained by default; free plan about 100 requests a day                               |
+| `gemini`      | `GEMINI_API_KEY` from [AI Studio](https://aistudio.google.com/apikey), no billing account | `gemini-3.8-flash`   | Free-tier prompts may be used by Google to improve its products; users in the EEA, UK or Switzerland require the paid tier |
+
+When the free quota runs out (HTTP 429), or the provider times out, the feature answers "temporarily
+unavailable" instead of failing the page. `AI_PROVIDER=fake` answers by keyword without any model
+(tests, the demo). Production refuses `ollama` and `fake`: there is no Ollama server next to a
+serverless function.
 
 ### Translations
 
