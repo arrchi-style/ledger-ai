@@ -4,6 +4,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import {
+  apiErrorBody,
   applyRules,
   type ImportFormat,
   type ImportOptions,
@@ -116,11 +117,7 @@ export class ImportsService {
     if (format === 'binance-p2p') return this.commitP2p(userId, text, options);
     const { source, rows, errors } = await this.parse(format, text, options);
     if (rows.length === 0) {
-      throw new UnprocessableEntityException(
-        errors[0]
-          ? `Nothing to import: ${errors[0].reason}`
-          : 'Nothing to import',
-      );
+      throw nothingToImport(errors);
     }
     const [rules, before] = await Promise.all([
       this.rulesOf(userId),
@@ -284,11 +281,7 @@ export class ImportsService {
   ): Promise<ImportResult> {
     const { orders, errors } = this.parseP2p(text, options);
     if (orders.length === 0)
-      throw new UnprocessableEntityException(
-        errors[0]
-          ? `Nothing to import: ${errors[0].reason}`
-          : 'Nothing to import: no completed orders',
-      );
+      throw nothingToImport(errors, 'no completed orders');
     const inserted = await this.p2pOrders.save(userId, orders);
     const linked = await this.matcher.linkAll(userId);
     return {
@@ -318,12 +311,16 @@ export class ImportsService {
       // fatal: a binary file or a legacy encoding fails here instead of becoming mojibake.
       text = new TextDecoder('utf-8', { fatal: true }).decode(file);
     } catch {
-      throw new BadRequestException('The file is not UTF-8 text');
+      throw new BadRequestException(
+        apiErrorBody(400, 'file-not-utf8', 'The file is not UTF-8 text'),
+      );
     }
     if (formatGiven) return { format: formatGiven, text };
     const detection = detect(text);
     if (!detection.source)
-      throw new UnprocessableEntityException(detection.reason);
+      throw new UnprocessableEntityException(
+        apiErrorBody(422, detection.code, detection.reason, detection.params),
+      );
     return { format: detection.source, text };
   }
 
@@ -369,4 +366,21 @@ function signedFiat(order: P2pOrder) {
       order.side === 'sell' ? order.fiat.amountMinor : -order.fiat.amountMinor,
     currency: order.fiat.currency,
   };
+}
+
+/** No row could be read: the first line error says why, in English, and which line it was. */
+function nothingToImport(
+  errors: readonly ParseError[],
+  otherwise?: string,
+): UnprocessableEntityException {
+  const first = errors[0];
+  const why = first?.reason ?? otherwise;
+  return new UnprocessableEntityException(
+    apiErrorBody(
+      422,
+      'nothing-to-import',
+      why ? `Nothing to import: ${why}` : 'Nothing to import',
+      first && { line: first.line },
+    ),
+  );
 }

@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  apiErrorBody,
   DEMO_RATE_TO_UAH,
   monthsOf,
   singleMonth,
@@ -173,7 +174,13 @@ export class TransactionsService {
     // Bank rows come from statements: deleting one would silently break totals
     // and come back on the next import. Only manual cash entries can be deleted.
     if (transaction.source !== 'cash') {
-      throw new BadRequestException('Only cash transactions can be deleted');
+      throw new BadRequestException(
+        apiErrorBody(
+          400,
+          'only-cash-deletable',
+          'Only cash transactions can be deleted',
+        ),
+      );
     }
     await this.repository.delete(userId, id);
   }

@@ -129,4 +129,58 @@ describe('apiErrorInterceptor', () => {
       'You do not have access to this.',
     ]);
   });
+
+  describe('an error with a code', () => {
+    function fail(body: object, status: number): ApiError {
+      let error: ApiError | undefined;
+      http.post('/api/imports', {}).subscribe({ error: (e) => (error = e) });
+      backend
+        .expectOne('/api/imports')
+        .flush(body, { status, statusText: 'Error' });
+      return error as ApiError;
+    }
+
+    it("shows the app's own text for the code, not the API's English", () => {
+      const e = fail(
+        { code: 'demo-read-only', message: 'English from the API' },
+        403,
+      );
+      expect(e.code).toBe('demo-read-only');
+      expect(e.message).toBe(
+        'The demo is read-only. Sign up to import your own statements.',
+      );
+    });
+
+    it('fills the text in from the params', () => {
+      const e = fail(
+        {
+          code: 'format-columns-missing',
+          message: 'English',
+          params: { format: 'wise', columns: ['Running Balance', 'Fee'] },
+        },
+        422,
+      );
+      expect(e.message).toBe(
+        'This looks like a Wise statement, but expected columns are missing: "Running Balance", "Fee". Wise may have changed its export format.',
+      );
+      expect(
+        fail(
+          { code: 'nothing-to-import', message: 'English', params: { line: 7 } },
+          422,
+        ).message,
+      ).toContain('line 7');
+    });
+
+    it('prefers the code to the status: a 503 with a code says what is down', () => {
+      expect(
+        fail({ code: 'captcha-unavailable', message: 'English' }, 503).message,
+      ).toBe('Could not run the robot check. Please try again in a minute.');
+    });
+
+    it("falls back to the API's message for a code this build does not know", () => {
+      const e = fail({ code: 'from-a-newer-api', message: 'Newer reason' }, 400);
+      expect(e.code).toBeNull();
+      expect(e.message).toBe('Newer reason');
+    });
+  });
 });

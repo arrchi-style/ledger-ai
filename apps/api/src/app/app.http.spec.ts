@@ -135,7 +135,8 @@ describe('API (HTTP, in-memory storage)', () => {
       .expect(200);
     expect(feed.body.total).toBe(buildDemoTransactions().length);
 
-    await upload('/imports/preview', demo).expect(403);
+    const refused = await upload('/imports/preview', demo).expect(403);
+    expect(refused.body.code).toBe('demo-read-only');
     await http()
       .post('/transactions')
       .set(bearer(demo))

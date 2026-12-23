@@ -57,6 +57,8 @@ describe('detect: the reason when nothing matches', () => {
   it('names the bank a changed export resembles and the missing column', () => {
     const renamed = wiseHeader.replace('Running Balance', 'Balance After');
     expect(detect(renamed)).toEqual({
+      code: 'format-columns-missing',
+      params: { format: 'wise', columns: ['Running Balance'] },
       reason:
         'This looks like a Wise statement, but a column is missing: "Running Balance". ' +
         'Wise may have changed its export format.',

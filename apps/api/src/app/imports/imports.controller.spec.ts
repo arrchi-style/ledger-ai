@@ -125,8 +125,41 @@ describe('ImportsController (HTTP)', () => {
     await upload('/imports/preview', p2p, 'binance-p2p').expect(200);
   });
 
-  it('answers 422 for a file it does not recognize', async () => {
-    await upload('/imports/preview', Buffer.from('a,b\n1,2'), null).expect(422);
+  it('answers 422 with a code for a file it does not recognize', async () => {
+    const { body } = await upload(
+      '/imports/preview',
+      Buffer.from('a,b\n1,2'),
+      null,
+    ).expect(422);
+    expect(body).toMatchObject({
+      code: 'unknown-format',
+      message: expect.stringContaining('Unknown statement format'),
+    });
+  });
+
+  it('answers 400 with a code for a file that is not UTF-8 text', async () => {
+    const { body } = await upload(
+      '/imports/preview',
+      Buffer.from([0xff, 0xfe, 0x00]),
+      null,
+    ).expect(400);
+    expect(body.code).toBe('file-not-utf8');
+  });
+
+  it('says which line stopped the import when no row could be read', async () => {
+    const header = readFileSync(
+      join(__dirname, 'parsers/fixtures/monobank-en.csv'),
+      'utf8',
+    ).split('\n')[0];
+    const { body } = await upload(
+      '/imports',
+      Buffer.from(`${header}\nnot,a,row`),
+      'monobank',
+    ).expect(422);
+    expect(body).toMatchObject({
+      code: 'nothing-to-import',
+      params: { line: 2 },
+    });
   });
 
   describe('statement time zone (Binance)', () => {
