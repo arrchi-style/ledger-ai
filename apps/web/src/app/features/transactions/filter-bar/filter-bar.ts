@@ -4,7 +4,6 @@ import {
   CATEGORY_IDS,
   CategoryId,
   DisplayCurrency,
-  last12Months,
   MonthKey,
   Period,
   singleMonth,
@@ -27,12 +26,11 @@ const DISPLAY_CURRENCY_OPTIONS: readonly {
   { id: 'USD', label: '$ USD' },
 ];
 
-export type PeriodMode = 'month' | 'year' | 'last12' | 'custom' | 'all';
+export type PeriodMode = 'month' | 'year' | 'custom' | 'all';
 
 const PERIOD_MODES: readonly { id: PeriodMode; label: string }[] = [
   { id: 'month', label: $localize`:Period preset:Month` },
   { id: 'year', label: $localize`:Period preset:Year` },
-  { id: 'last12', label: $localize`Last 12 months` },
   { id: 'custom', label: $localize`Custom range` },
   { id: 'all', label: $localize`All time` },
 ];
@@ -44,10 +42,7 @@ export function modeOf(period: Period | null): PeriodMode {
   if (!period) return 'all';
   if (period.from === period.to) return 'month';
   const year = period.from.slice(0, 4);
-  // Checked before last12: in December the last 12 months are exactly this year.
   if (period.from === `${year}-01` && period.to === `${year}-12`) return 'year';
-  const recent = last12Months(thisMonth());
-  if (period.from === recent.from && period.to === recent.to) return 'last12';
   return 'custom';
 }
 
@@ -77,7 +72,8 @@ export class FilterBar {
   protected readonly years = computed(() => [
     ...new Set(this.months().map((m) => m.slice(0, 4))),
   ]);
-  protected readonly oldestFirst = computed(() => [...this.months()].reverse());
+  protected readonly from = computed(() => this.filter().period?.from);
+  protected readonly to = computed(() => this.filter().period?.to);
 
   protected readonly sourceIds = SOURCE_IDS;
   protected readonly sources = SOURCES;
@@ -86,9 +82,10 @@ export class FilterBar {
   protected readonly categories = CATEGORIES;
   protected readonly categoryLabels = CATEGORY_LABELS;
 
+  /** The year is in its own dropdown next to it, so the month goes alone. */
   private readonly monthFormat = new Intl.DateTimeFormat(intlLocale(), {
     month: 'long',
-    year: 'numeric',
+    timeZone: 'UTC',
   });
 
   protected chooseCurrency(currency: DisplayCurrency): void {
@@ -114,9 +111,9 @@ export class FilterBar {
     const current = this.filter().period;
     const latest = current?.to ?? this.months()[0] ?? thisMonth();
     const periods: Record<PeriodMode, Period | null> = {
-      month: singleMonth(latest),
+      // A year or a range may end in a month with nothing in it yet.
+      month: singleMonth(this.months().find((m) => m <= latest) ?? latest),
       year: yearPeriod(Number(latest.slice(0, 4))),
-      last12: last12Months(thisMonth()),
       // Custom starts from what is shown, or from all the months there are.
       custom: current ?? {
         from: this.months().at(-1) ?? latest,
@@ -140,6 +137,50 @@ export class FilterBar {
   protected setTo(to: MonthKey): void {
     const from = this.filter().period?.from ?? to;
     this.emitPeriod({ from: from > to ? to : from, to });
+  }
+
+  /** That year's months with data, oldest first: what its Month dropdown offers. */
+  protected monthsIn(year: string | undefined): MonthKey[] {
+    if (!year) return [];
+    return this.months()
+      .filter((m) => m.startsWith(`${year}-`))
+      .reverse();
+  }
+
+  /** Another year picked: the same month in it if that has data, else its latest one. */
+  protected pickYear(year: string, keep: MonthKey | undefined): MonthKey {
+    const same = `${year}-${keep?.slice(5) ?? '12'}` as MonthKey;
+    const inYear = this.monthsIn(year);
+    return inYear.includes(same) ? same : (inYear.at(-1) ?? same);
+  }
+
+  /**
+   * The nearest month with data before (-1) or after (+1) this one, so empty
+   * months are skipped; null past either end, which disables the button.
+   */
+  protected step(month: MonthKey | undefined, by: 1 | -1): MonthKey | null {
+    if (!month) return null;
+    const newestFirst = this.months();
+    const found =
+      by < 0
+        ? newestFirst.find((m) => m < month)
+        : newestFirst.findLast((m) => m > month);
+    return found ?? null;
+  }
+
+  /** The same for years with data. */
+  protected stepYear(year: string | undefined, by: 1 | -1): string | null {
+    if (!year) return null;
+    const newestFirst = this.years();
+    const found =
+      by < 0
+        ? newestFirst.find((y) => y < year)
+        : newestFirst.findLast((y) => y > year);
+    return found ?? null;
+  }
+
+  protected yearOf(month: MonthKey | undefined): string | undefined {
+    return month?.slice(0, 4);
   }
 
   protected asMode(event: Event): PeriodMode {

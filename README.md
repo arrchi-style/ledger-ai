@@ -22,8 +22,10 @@ All your spending from every bank, card and cash in one place: import monthly st
 - **Real spending only.** Moving money between one's own accounts is neither spending nor
   income. The app finds such moves itself (between Monobank cards, Wise conversions, Binance P2P
   trades and the bank payment behind each) and lets the user add rules for the rest.
-- **Any period.** A month, a year, the last 12 months, a custom range or all time, across years
-  of history: totals per category, per month and the monthly average. Clicking a category in
+- **Any period.** A month, a year, a custom range or all time, across years of history: totals
+  per category, per month and the monthly average. Months are picked as a year plus a month,
+  so the lists stay short however long the history, and ‹ › step to the previous or next month
+  or year with data. Clicking a category in
   the totals filters the feed by it; a second click clears the filter.
 - **Safe import.** Drop several statements at once; the bank is recognized from the file, a
   preview shows what will be added, and importing the same or an overlapping statement again
@@ -316,7 +318,7 @@ the repository:
 ## Roadmap (MVP)
 
 1. **Transactions API**: cash entries and a filterable feed, spending summary. ✅
-   - Periods ✅: a month, a year, the last 12 months, a custom range or all time, for years of
+   - Periods ✅: a month, a year, a custom range or all time, for years of
      history. The server filters, pages (100 rows, "Show more") and sums: `GET /api/transactions`
      and `/summary` take `from`/`to` (or `month`), the summary adds spending per month (empty
      months as 0) for the per-month bars and the monthly average; `/months` feeds the picker.

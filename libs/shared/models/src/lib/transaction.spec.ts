@@ -2,7 +2,6 @@ import {
   addMonths,
   isExpense,
   isValidPeriod,
-  last12Months,
   monthsOf,
   toMonthKey,
   Transaction,
@@ -63,10 +62,5 @@ describe('periods', () => {
     expect(isValidPeriod({ from: '2026-01', to: '2026-01' })).toBe(true);
     expect(isValidPeriod({ from: '2026-02', to: '2026-01' })).toBe(false);
     expect(isValidPeriod({ from: '2026-13', to: '2027-01' })).toBe(false);
-  });
-
-  it('builds the last twelve months up to a month', () => {
-    expect(last12Months('2026-12')).toEqual({ from: '2026-01', to: '2026-12' });
-    expect(last12Months('2026-03')).toEqual({ from: '2025-04', to: '2026-03' });
   });
 });

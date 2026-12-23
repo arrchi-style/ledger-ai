@@ -9,55 +9,153 @@
   </label>
 
   @switch (mode()) { @case ('month') {
-  <label class="field">
-    <span i18n="Field label: one month">Month</span>
-    <select (change)="emitPeriod(singleMonth(asMonth($event)))">
-      @for (month of months(); track month) {
-      <option [value]="month" [selected]="month === filter().period?.to">
-        {{ monthLabel(month) }}
-      </option>
-      }
-    </select>
-  </label>
+  <div class="field pick" role="group" aria-labelledby="month-label">
+    <span id="month-label" i18n="Field label: one month">Month</span>
+    <div class="pair">
+      <button
+        type="button"
+        class="step"
+        aria-label="Previous month"
+        i18n-aria-label
+        [disabled]="!step(to(), -1)"
+        (click)="emitPeriod(singleMonth(step(to(), -1)!))"
+      >
+        ‹
+      </button>
+      <select
+        aria-label="Year"
+        i18n-aria-label="Field label: one year"
+        (change)="emitPeriod(singleMonth(pickYear(asText($event), to())))"
+      >
+        @for (year of years(); track year) {
+        <option [value]="year" [selected]="year === yearOf(to())">
+          {{ year }}
+        </option>
+        }
+      </select>
+      <select
+        aria-label="Month"
+        i18n-aria-label="Field label: one month"
+        (change)="emitPeriod(singleMonth(asMonth($event)))"
+      >
+        @for (month of monthsIn(yearOf(to())); track month) {
+        <option [value]="month" [selected]="month === to()">
+          {{ monthLabel(month) }}
+        </option>
+        }
+      </select>
+      <button
+        type="button"
+        class="step"
+        aria-label="Next month"
+        i18n-aria-label
+        [disabled]="!step(to(), 1)"
+        (click)="emitPeriod(singleMonth(step(to(), 1)!))"
+      >
+        ›
+      </button>
+    </div>
+  </div>
   } @case ('year') {
-  <label class="field">
-    <span i18n="Field label: one year">Year</span>
-    <select (change)="emitPeriod(yearPeriod(+asText($event)))">
-      @for (year of years(); track year) {
-      <option
-        [value]="year"
-        [selected]="year === filter().period?.to?.slice(0, 4)"
+  <div class="field pick" role="group" aria-labelledby="year-label">
+    <span id="year-label" i18n="Field label: one year">Year</span>
+    <div class="pair">
+      <button
+        type="button"
+        class="step"
+        aria-label="Previous year"
+        i18n-aria-label
+        [disabled]="!stepYear(yearOf(to()), -1)"
+        (click)="emitPeriod(yearPeriod(+stepYear(yearOf(to()), -1)!))"
       >
-        {{ year }}
-      </option>
-      }
-    </select>
-  </label>
+        ‹
+      </button>
+      <select
+        aria-label="Year"
+        i18n-aria-label="Field label: one year"
+        (change)="emitPeriod(yearPeriod(+asText($event)))"
+      >
+        @for (year of years(); track year) {
+        <option [value]="year" [selected]="year === yearOf(to())">
+          {{ year }}
+        </option>
+        }
+      </select>
+      <button
+        type="button"
+        class="step"
+        aria-label="Next year"
+        i18n-aria-label
+        [disabled]="!stepYear(yearOf(to()), 1)"
+        (click)="emitPeriod(yearPeriod(+stepYear(yearOf(to()), 1)!))"
+      >
+        ›
+      </button>
+    </div>
+  </div>
   } @case ('custom') {
-  <label class="field">
-    <span i18n="First month of a range">From</span>
-    <select (change)="setFrom(asMonth($event))">
-      @for (month of oldestFirst(); track month) {
-      <option [value]="month" [selected]="month === filter().period?.from">
-        {{ monthLabel(month) }}
-      </option>
-      }
-    </select>
-  </label>
-  <label class="field">
-    <span i18n="Last month of a range">To</span>
-    <select (change)="setTo(asMonth($event))">
-      @for (month of oldestFirst(); track month) {
-      <option
-        [value]="month"
-        [selected]="month === filter().period?.to"
-        [disabled]="month < (filter().period?.from ?? '')"
+  <div class="field pick" role="group" aria-labelledby="from-label">
+    <span id="from-label" i18n="First month of a range">From</span>
+    <div class="pair">
+      <select
+        aria-label="From year"
+        i18n-aria-label
+        (change)="setFrom(pickYear(asText($event), from()))"
       >
-        {{ monthLabel(month) }}
-      </option>
-      }
-    </select>
-  </label>
+        @for (year of years(); track year) {
+        <option [value]="year" [selected]="year === yearOf(from())">
+          {{ year }}
+        </option>
+        }
+      </select>
+      <select
+        aria-label="From month"
+        i18n-aria-label
+        (change)="setFrom(asMonth($event))"
+      >
+        @for (month of monthsIn(yearOf(from())); track month) {
+        <option [value]="month" [selected]="month === from()">
+          {{ monthLabel(month) }}
+        </option>
+        }
+      </select>
+    </div>
+  </div>
+  <div class="field pick" role="group" aria-labelledby="to-label">
+    <span id="to-label" i18n="Last month of a range">To</span>
+    <div class="pair">
+      <select
+        aria-label="To year"
+        i18n-aria-label
+        (change)="setTo(pickYear(asText($event), to()))"
+      >
+        @for (year of years(); track year) {
+        <option
+          [value]="year"
+          [selected]="year === yearOf(to())"
+          [disabled]="year < (yearOf(from()) ?? '')"
+        >
+          {{ year }}
+        </option>
+        }
+      </select>
+      <select
+        aria-label="To month"
+        i18n-aria-label
+        (change)="setTo(asMonth($event))"
+      >
+        @for (month of monthsIn(yearOf(to())); track month) {
+        <option
+          [value]="month"
+          [selected]="month === to()"
+          [disabled]="month < (from() ?? '')"
+        >
+          {{ monthLabel(month) }}
+        </option>
+        }
+      </select>
+    </div>
+  </div>
   } }
 
   <div class="field currency" role="group" aria-labelledby="currency-label">

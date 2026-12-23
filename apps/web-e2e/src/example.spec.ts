@@ -90,8 +90,12 @@ test.describe('signed in', () => {
       .getByRole('combobox', { name: 'Period', exact: true })
       .selectOption('custom');
 
-    const from = page.getByRole('combobox', { name: 'From', exact: true });
-    const to = page.getByRole('combobox', { name: 'To', exact: true });
+    // Months of the year picked next to them; the seed data covers one year.
+    const from = page.getByRole('combobox', {
+      name: 'From month',
+      exact: true,
+    });
+    const to = page.getByRole('combobox', { name: 'To month', exact: true });
     const months = await from
       .locator('option')
       .evaluateAll((options) =>

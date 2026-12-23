@@ -694,7 +694,7 @@
     <unit id="1806667489382256324">
       <notes>
         <note category="location">apps/web/src/app/features/import/import-preview-table/import-preview-table.html:12,13</note>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:80,81</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:178,179</note>
         <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:6,7</note>
       </notes>
       <segment>
@@ -1484,45 +1484,112 @@
     </unit>
     <unit id="5403684285319082289">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:13,14</note>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:33</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:13,15</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:38</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:32</note>
         <note category="description">Field label: one month</note>
       </notes>
       <segment>
         <source>Month</source>
       </segment>
     </unit>
+    <unit id="8586908745456864217">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:18,19</note>
+      </notes>
+      <segment>
+        <source>Previous month</source>
+      </segment>
+    </unit>
     <unit id="1464072562214937907">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:24,25</note>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:34</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:27</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:61,63</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:75</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:33</note>
         <note category="description">Field label: one year</note>
       </notes>
       <segment>
         <source>Year</source>
       </segment>
     </unit>
+    <unit id="3628374603023447227">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:50,51</note>
+      </notes>
+      <segment>
+        <source>Next month</source>
+      </segment>
+    </unit>
+    <unit id="100513227838842152">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:66,67</note>
+      </notes>
+      <segment>
+        <source>Previous year</source>
+      </segment>
+    </unit>
+    <unit id="9006478940162936320">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:87,88</note>
+      </notes>
+      <segment>
+        <source>Next year</source>
+      </segment>
+    </unit>
     <unit id="5203279511751768967">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:38,39</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:98,100</note>
         <note category="description">First month of a range</note>
       </notes>
       <segment>
         <source>From</source>
       </segment>
     </unit>
+    <unit id="1448211776672121244">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:101,102</note>
+      </notes>
+      <segment>
+        <source>From year</source>
+      </segment>
+    </unit>
+    <unit id="3764416616643971872">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:112,113</note>
+      </notes>
+      <segment>
+        <source>From month</source>
+      </segment>
+    </unit>
     <unit id="1640609344969975994">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:48,49</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:125,127</note>
         <note category="description">Last month of a range</note>
       </notes>
       <segment>
         <source>To</source>
       </segment>
     </unit>
+    <unit id="7340003471750922344">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:129</note>
+      </notes>
+      <segment>
+        <source>To year</source>
+      </segment>
+    </unit>
+    <unit id="7018715892210345918">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:143,144</note>
+      </notes>
+      <segment>
+        <source>To month</source>
+      </segment>
+    </unit>
     <unit id="4327471061205783634">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:64,65</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:162,163</note>
       </notes>
       <segment>
         <source>Currency</source>
@@ -1530,7 +1597,7 @@
     </unit>
     <unit id="3393133458004181121">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:85,86</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:183,184</note>
       </notes>
       <segment>
         <source>All categories</source>
@@ -1538,7 +1605,7 @@
     </unit>
     <unit id="4580988005648117665">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:95,96</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:193,194</note>
       </notes>
       <segment>
         <source>Search</source>
@@ -1546,7 +1613,7 @@
     </unit>
     <unit id="7645306030873210877">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:98,99</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:196,197</note>
       </notes>
       <segment>
         <source>Merchant or description</source>
@@ -1554,7 +1621,7 @@
     </unit>
     <unit id="3998597663055219440">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:113</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:211</note>
       </notes>
       <segment>
         <source>Sources</source>
@@ -1562,23 +1629,15 @@
     </unit>
     <unit id="5478121364779850827">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:127,128</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:225,226</note>
       </notes>
       <segment>
         <source> Reset </source>
       </segment>
     </unit>
-    <unit id="5554592740021607017">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:35</note>
-      </notes>
-      <segment>
-        <source>Last 12 months</source>
-      </segment>
-    </unit>
     <unit id="8248908745082706548">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:36</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:34</note>
       </notes>
       <segment>
         <source>Custom range</source>
@@ -1586,7 +1645,7 @@
     </unit>
     <unit id="6766102946271499187">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:37</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:35</note>
       </notes>
       <segment>
         <source>All time</source>

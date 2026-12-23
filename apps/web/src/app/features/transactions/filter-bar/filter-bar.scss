@@ -94,3 +94,42 @@ input {
   border-style: dashed;
   color: var(--muted);
 }
+// Year and month side by side, with the ‹ › steppers around them.
+.pair {
+  display: flex;
+  gap: 0.35rem;
+}
+.pair > select {
+  flex: 1 1 0;
+  min-width: 0;
+}
+// Next to a year, the month: its name needs about twice the room of four digits.
+.pair > select + select {
+  flex-grow: 1.8;
+}
+// Wide enough for both steppers and a long month name ("листопад", "September").
+.field.pick {
+  flex-basis: 18rem;
+  min-width: min(18rem, 100%);
+}
+.step {
+  font: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+  flex: 0 0 2.75rem;
+  min-height: 2.75rem; // 44px touch target
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+.step:disabled {
+  cursor: default;
+  color: var(--muted);
+  opacity: 0.5;
+}
+.step:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
