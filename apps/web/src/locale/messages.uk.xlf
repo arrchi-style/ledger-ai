@@ -2268,5 +2268,41 @@
         <target>Місяць кінця</target>
       </segment>
     </unit>
+    <unit id="1889720852638738646">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:10</note>
+      </notes>
+      <segment>
+        <source>The robot check did not pass. Wait for it to finish and try again.</source>
+        <target>Перевірка на робота не пройшла. Дочекайтеся, поки вона завершиться, і спробуйте ще раз.</target>
+      </segment>
+    </unit>
+    <unit id="623266851963795309">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:12</note>
+      </notes>
+      <segment>
+        <source>Could not run the robot check. Please try again in a minute.</source>
+        <target>Не вдалося виконати перевірку на робота. Спробуйте ще раз за хвилину.</target>
+      </segment>
+    </unit>
+    <unit id="177719801544966338">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.ts:79</note>
+      </notes>
+      <segment>
+        <source>Wait for the robot check below to finish, then try again.</source>
+        <target>Дочекайтеся, поки завершиться перевірка на робота нижче, і спробуйте ще раз.</target>
+      </segment>
+    </unit>
+    <unit id="7255195268636228473">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/turnstile/turnstile.ts:25,26</note>
+      </notes>
+      <segment>
+        <source> Could not load the robot check. Turn off a blocker for this site or reload the page. </source>
+        <target> Не вдалося завантажити перевірку на робота. Вимкніть блокувальник для цього сайту або перезавантажте сторінку. </target>
+      </segment>
+    </unit>
   </file>
 </xliff>

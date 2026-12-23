@@ -180,6 +180,11 @@ npx nx e2e web-e2e -- --project=chromium
   `http://localhost:4200/api/auth/google/callback` and `<APP_URL>/api/auth/google/callback`. Its
   client id and secret go in `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`. A Google sign-in with
   the same email as an existing account opens that same account.
+- **CAPTCHA on sign-up**: a [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile)
+  widget (managed mode) with the site's hostname, plus `localhost` for local runs. Its keys go in
+  `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`; without them (local, tests, e2e) there is no
+  CAPTCHA, and in production the API refuses to start without them. Cloudflare's test keys
+  (`1x00000000000000000000AA` / `1x0000000000000000000000000000000AA`) always pass.
 - Set a long random `JWT_SECRET` (`openssl rand -base64 32`). In production the API refuses to
   start without one.
 
@@ -236,6 +241,7 @@ the repository:
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`     | Optional, for GitHub sign-in                                          |
 | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | Optional, for LinkedIn sign-in                                        |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`     | Optional, for Google sign-in                                          |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`   | Cloudflare Turnstile; the API refuses to start in production without  |
 
 ## Scaling
 
@@ -285,6 +291,15 @@ merchant → category cache in Postgres.
   and a dummy hash for unknown emails so response time does not reveal who has an account.
   Sign-in routes are rate-limited (10 per minute per IP), counted in Postgres so the limit holds
   across every function instance.
+- **A CAPTCHA on sign-up, checked on the server.** The rate limit counts per IP; bots spread over
+  many IPs pass it, so sign-up also needs a Cloudflare Turnstile token. The widget alone proves
+  nothing (a bot posts to the API directly): `POST /auth/register` sends the token, the secret and
+  the client IP to Cloudflare's `siteverify` before any password hashing or mail, so a refused
+  request costs no scrypt and sends nothing. A token works once, so the form asks for a new one
+  after every attempt. Cloudflare unreachable → 503, never an unchecked sign-up (fail closed).
+  The site key comes from `GET /auth/config`, and Cloudflare's script loads only on the sign-up
+  page. Sign-in has none, and neither do provider sign-ins: an account there needs a Google,
+  GitHub or LinkedIn identity, which is a bot barrier of its own.
 - **Email confirmation against account pre-hijacking.** With open sign-up, anyone could register
   someone else's email with a password; since a provider sign-in links to the account with the same
   email, the real owner would later land in the stranger's account. So a password account works
@@ -440,8 +455,6 @@ merchant → category cache in Postgres.
   breakdown by category. A toggle switches between them, and both use the same filters.
 - **Month boundaries in the user's time zone.** Months are UTC ranges today, so a purchase at
   00:30 Kyiv time on the 1st counts in the previous month. A time zone setting would fix that.
-- **A CAPTCHA on sign-up.** The strict rate limits are shared by every function instance now
-  (counted in Postgres), but with open sign-up a CAPTCHA would also stop bots spread over many IPs.
 - **Error messages from the API in Ukrainian.** The client's own messages are translated, but the
   text the API writes (an unknown statement format, a validation error) is still English. Next:
   the API returns an error code, the client turns it into text in its language.

@@ -33,7 +33,9 @@
       />
     </label>
 
-    @if (error(); as message) {
+    @if (captchaSiteKey(); as siteKey) {
+    <la-turnstile [siteKey]="siteKey" (token)="captchaToken.set($event)" />
+    } @if (error(); as message) {
     <p class="error" role="alert">{{ message }}</p>
     }
 
