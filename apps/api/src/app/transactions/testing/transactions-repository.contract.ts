@@ -24,6 +24,8 @@ function asUser(repo: TransactionsRepository, userId: string) {
     markTransfers: (ids: readonly string[]) => repo.markTransfers(userId, ids),
     suggestMerchants: (term: string, limit: number) =>
       repo.suggestMerchants(userId, term, limit),
+    uncategorizedDescriptions: (limit: number) =>
+      repo.uncategorizedDescriptions(userId, limit),
     spendingByCategory: (q: Partial<Omit<TransactionQuery, 'userId'>> = {}) =>
       repo.spendingByCategory({ ...noFilter, ...q, userId }),
     spendingByMonth: (q: Partial<Omit<TransactionQuery, 'userId'>> = {}) =>
@@ -235,6 +237,44 @@ export function transactionsRepositoryContract(
         }
         expect(pages[0].id).toBe(newest.id);
         expect(new Set(ids(pages)).size).toBe(6); // no row repeated or skipped across pages
+      });
+    });
+
+    describe('uncategorizedDescriptions', () => {
+      it('lists only the user\'s own spending still in "other", most frequent first', async () => {
+        const uncategorized = { category: 'other', mcc: null } as const;
+        for (const description of [
+          'Warung B',
+          'Warung A',
+          'Pepito',
+          'Pepito',
+        ]) {
+          await repo.create(tx({ ...uncategorized, description }));
+        }
+        await repo.create(
+          tx({ ...uncategorized, description: 'Zeta', isTransfer: true }),
+        );
+        await repo.create(
+          tx({
+            ...uncategorized,
+            description: 'Refund',
+            amount: { amountMinor: 5_000, currency: 'UAH' },
+            amountUahMinor: 5_000,
+          }),
+        );
+        await repo.create(tx({ description: 'Silpo' }));
+
+        await other.create(tx({ ...uncategorized, description: 'Bob only' }));
+
+        await expect(repo.uncategorizedDescriptions(10)).resolves.toEqual([
+          'Pepito',
+          'Warung A',
+          'Warung B',
+        ]);
+        await expect(repo.uncategorizedDescriptions(2)).resolves.toEqual([
+          'Pepito',
+          'Warung A',
+        ]);
       });
     });
 
