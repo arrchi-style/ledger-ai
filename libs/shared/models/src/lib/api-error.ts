@@ -53,7 +53,9 @@ export function apiErrorBody(
   message: string,
   params?: ApiErrorParams,
 ): ApiErrorBody {
-  return params ? { statusCode, code, message, params } : { statusCode, code, message };
+  return params
+    ? { statusCode, code, message, params }
+    : { statusCode, code, message };
 }
 
 export function isApiErrorCode(value: unknown): value is ApiErrorCode {

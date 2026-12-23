@@ -165,7 +165,11 @@ describe('apiErrorInterceptor', () => {
       );
       expect(
         fail(
-          { code: 'nothing-to-import', message: 'English', params: { line: 7 } },
+          {
+            code: 'nothing-to-import',
+            message: 'English',
+            params: { line: 7 },
+          },
           422,
         ).message,
       ).toContain('line 7');
@@ -178,7 +182,10 @@ describe('apiErrorInterceptor', () => {
     });
 
     it("falls back to the API's message for a code this build does not know", () => {
-      const e = fail({ code: 'from-a-newer-api', message: 'Newer reason' }, 400);
+      const e = fail(
+        { code: 'from-a-newer-api', message: 'Newer reason' },
+        400,
+      );
       expect(e.code).toBeNull();
       expect(e.message).toBe('Newer reason');
     });
