@@ -9,6 +9,7 @@
       "includeFiles": "dist/apps/api/**"
     }
   },
+  "crons": [{ "path": "/api/cron/daily", "schedule": "0 14 * * *" }],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },
     { "source": "/uk/(.*)", "destination": "/uk/index.html" },

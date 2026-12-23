@@ -93,6 +93,38 @@ export class ExchangeRatesService {
     await this.ratesFor(days);
   }
 
+  /**
+   * Fills the cache ahead of time, so imports and the $ feed never wait for NBU (or fail when it
+   * is down): every missing day from `from` to `to`, oldest first, at most `maxDays` per call,
+   * in range requests only. Run daily by the cron; a long history fills over a few runs.
+   * Returns how many days were cached now and how many are still missing.
+   */
+  async backfill(
+    from: IsoDate,
+    to: IsoDate,
+    maxDays: number,
+  ): Promise<{ cached: number; missing: number }> {
+    const all = Array.from({ length: daysBetween(from, to) + 1 }, (_, i) =>
+      new Date(Date.parse(from) + i * DAY_MS).toISOString().slice(0, 10),
+    );
+    const known = await this.repository.findDays(all);
+    const missing = all.filter((d) => !known.has(d));
+    const wanted = new Set(missing.slice(0, maxDays));
+    let cached = 0;
+    for (const [start, end] of spans([...wanted])) {
+      const fetched = await this.source.fetchRange(start, end);
+      // A span may cover days already cached between missing ones: only the missing count.
+      const published = new Map(
+        [...fetched].filter(
+          ([day, dayRates]) => dayRates.size > 0 && wanted.has(day),
+        ),
+      );
+      await this.repository.saveDays(published);
+      cached += published.size;
+    }
+    return { cached, missing: missing.length - cached };
+  }
+
   private async ratesFor(
     days: readonly IsoDate[],
   ): Promise<Map<IsoDate, DayRates>> {
