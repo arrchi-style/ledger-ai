@@ -21,12 +21,18 @@ function suggesterWith(fetchFn: typeof fetch, timeoutMs?: number) {
 describe('OllamaCategorySuggester', () => {
   it('asks /api/chat with the schema as structured output and returns checked suggestions', async () => {
     const fetchFn = vi.fn<typeof fetch>(async () =>
-      chatAnswer('{"suggestions":[{"id":0,"category":"groceries"}]}'),
+      chatAnswer('{"suggestions":[{"id":0,"category":"groceries"}]}', {
+        prompt_eval_count: 931,
+        eval_count: 25,
+      }),
     );
 
     await expect(
       suggesterWith(fetchFn).suggest(['SILPO KYIV']),
-    ).resolves.toEqual([{ description: 'SILPO KYIV', category: 'groceries' }]);
+    ).resolves.toEqual({
+      suggestions: [{ description: 'SILPO KYIV', category: 'groceries' }],
+      usage: { promptTokens: 931, outputTokens: 25 },
+    });
 
     const [url, init] = fetchFn.mock.calls[0];
     expect(url).toBe(`${URL_BASE}/api/chat`);

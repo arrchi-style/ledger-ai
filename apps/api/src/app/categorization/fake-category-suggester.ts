@@ -1,9 +1,6 @@
-import type {
-  CategorySuggestion,
-  SuggestibleCategoryId,
-} from '@ledger-ai/shared/models';
+import type { SuggestibleCategoryId } from '@ledger-ai/shared/models';
 import { AiUnavailableError } from './ai-unavailable.error';
-import { CategorySuggester } from './category-suggester';
+import { CategorySuggester, type SuggestionResult } from './category-suggester';
 
 /** Keywords for the demo data and tests. Not a real categorizer: no network, no cost, same answer. */
 const KEYWORDS: readonly (readonly [RegExp, SuggestibleCategoryId])[] = [
@@ -16,7 +13,7 @@ const KEYWORDS: readonly (readonly [RegExp, SuggestibleCategoryId])[] = [
 ];
 
 /**
- * Stands in for an LLM in tests, local runs without a model, and the read-only demo account.
+ * Stands in for an LLM in tests and local runs without a model.
  * `quota` mode answers like a provider whose free tier is used up, to exercise that path.
  */
 export class FakeCategorySuggester extends CategorySuggester {
@@ -24,15 +21,14 @@ export class FakeCategorySuggester extends CategorySuggester {
     super();
   }
 
-  async suggest(
-    descriptions: readonly string[],
-  ): Promise<CategorySuggestion[]> {
+  async suggest(descriptions: readonly string[]): Promise<SuggestionResult> {
     if (this.mode === 'quota') {
       throw new AiUnavailableError('quota', 'Fake provider: quota used up');
     }
-    return descriptions.flatMap((description) => {
+    const suggestions = descriptions.flatMap((description) => {
       const match = KEYWORDS.find(([pattern]) => pattern.test(description));
       return match ? [{ description, category: match[1] }] : [];
     });
+    return { suggestions, usage: null };
   }
 }

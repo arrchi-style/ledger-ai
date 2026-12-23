@@ -12,7 +12,7 @@ import type {
 import { AiUnavailableError } from './ai-unavailable.error';
 import type { CategoryPrompt } from './category-prompt';
 import { HOSTED_MAX_OUTPUT_TOKENS, SCHEMA_NAME } from './hosted-request';
-import { LlmCategorySuggester } from './llm-category-suggester';
+import { type LlmAnswer, LlmCategorySuggester } from './llm-category-suggester';
 
 /** The one SDK call the adapter makes; the module binds it to a configured Groq client. */
 export type GroqCreateCompletion = (
@@ -34,7 +34,7 @@ export class GroqCategorySuggester extends LlmCategorySuggester {
     super();
   }
 
-  protected async complete(prompt: CategoryPrompt): Promise<string> {
+  protected async complete(prompt: CategoryPrompt): Promise<LlmAnswer> {
     let completion: ChatCompletion;
     try {
       completion = await this.createCompletion({
@@ -79,7 +79,16 @@ export class GroqCategorySuggester extends LlmCategorySuggester {
     if (typeof content !== 'string') {
       throw new AiUnavailableError('provider', 'Groq answered without content');
     }
-    return content;
+    return {
+      text: content,
+      // completion_tokens includes the hidden reasoning tokens, which count against the quota.
+      usage: usage
+        ? {
+            promptTokens: usage.prompt_tokens,
+            outputTokens: usage.completion_tokens,
+          }
+        : null,
+    };
   }
 }
 

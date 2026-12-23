@@ -9,7 +9,7 @@ import {
 import { AiUnavailableError } from './ai-unavailable.error';
 import type { CategoryPrompt } from './category-prompt';
 import { HOSTED_MAX_OUTPUT_TOKENS } from './hosted-request';
-import { LlmCategorySuggester } from './llm-category-suggester';
+import { type LlmAnswer, LlmCategorySuggester } from './llm-category-suggester';
 
 /** The one SDK call the adapter makes; the module binds it to a configured GoogleGenAI client. */
 export type GeminiGenerateContent = (
@@ -32,7 +32,7 @@ export class GeminiCategorySuggester extends LlmCategorySuggester {
     super();
   }
 
-  protected async complete(prompt: CategoryPrompt): Promise<string> {
+  protected async complete(prompt: CategoryPrompt): Promise<LlmAnswer> {
     let response: GenerateContentResponse;
     try {
       response = await this.generateContent({
@@ -76,7 +76,19 @@ export class GeminiCategorySuggester extends LlmCategorySuggester {
     if (!text) {
       throw new AiUnavailableError('provider', 'Gemini answered without text');
     }
-    return text;
+    return {
+      text,
+      // Gemini counts thinking apart from the answer; both are billed output.
+      usage:
+        usage?.promptTokenCount === undefined
+          ? null
+          : {
+              promptTokens: usage.promptTokenCount,
+              outputTokens:
+                (usage.candidatesTokenCount ?? 0) +
+                (usage.thoughtsTokenCount ?? 0),
+            },
+    };
   }
 }
 

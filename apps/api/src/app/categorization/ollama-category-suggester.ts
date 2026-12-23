@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { AiUnavailableError } from './ai-unavailable.error';
 import type { CategoryPrompt } from './category-prompt';
-import { LlmCategorySuggester } from './llm-category-suggester';
+import { type LlmAnswer, LlmCategorySuggester } from './llm-category-suggester';
 
 /**
  * A local model's first request loads it into memory (seconds for a few GB), later ones take
@@ -36,7 +36,7 @@ export class OllamaCategorySuggester extends LlmCategorySuggester {
     super();
   }
 
-  protected async complete(prompt: CategoryPrompt): Promise<string> {
+  protected async complete(prompt: CategoryPrompt): Promise<LlmAnswer> {
     const response = await this.post({
       model: this.model,
       messages: [
@@ -75,7 +75,17 @@ export class OllamaCategorySuggester extends LlmCategorySuggester {
         'Ollama answered without content',
       );
     }
-    return content;
+    return {
+      text: content,
+      usage:
+        answer.prompt_eval_count === undefined ||
+        answer.eval_count === undefined
+          ? null
+          : {
+              promptTokens: answer.prompt_eval_count,
+              outputTokens: answer.eval_count,
+            },
+    };
   }
 
   private async post(body: unknown): Promise<Response> {

@@ -209,3 +209,22 @@ model RateLimit {
   @@id([key, windowStart])
   @@map("rate_limits")
 }
+
+/// AI usage per day, provider and model: how many requests, how many failed, how many tokens.
+/// Aggregates only (no user id, no text), for cost and quota tracking. One upsert per request.
+model AiUsage {
+  /// UTC calendar day, the day providers' daily quotas reset by.
+  day          DateTime @db.Date
+  provider     String
+  model        String
+  /// Every request sent, failed ones included.
+  requests     Int      @default(0)
+  /// Requests that got no usable answer (quota, timeout, outage).
+  failures     Int      @default(0)
+  promptTokens Int      @default(0) @map("prompt_tokens")
+  /// Everything the model generated: the answer and any reasoning tokens (both are billed).
+  outputTokens Int      @default(0) @map("output_tokens")
+
+  @@id([day, provider, model])
+  @@map("ai_usage")
+}

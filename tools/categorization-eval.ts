@@ -60,7 +60,7 @@ async function main(): Promise<void> {
   const names = CASES.map(([name]) => name);
 
   const started = performance.now();
-  const suggestions = await suggester.suggest(names);
+  const { suggestions, usage } = await suggester.suggest(names);
   const ms = Math.round(performance.now() - started);
   const answer = new Map(suggestions.map((s) => [s.description, s.category]));
 
@@ -76,7 +76,10 @@ async function main(): Promise<void> {
   }
   console.log(
     `${options.provider} ${'model' in options ? options.model : ''}: ${right}/${CASES.length} right ` +
-      `(${Math.round((right / CASES.length) * 100)}%), ${ms} ms for one request`,
+      `(${Math.round((right / CASES.length) * 100)}%), ${ms} ms for one request` +
+      (usage
+        ? `, ${usage.promptTokens} prompt + ${usage.outputTokens} output tokens`
+        : ''),
   );
 }
 

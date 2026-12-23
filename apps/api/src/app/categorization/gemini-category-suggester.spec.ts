@@ -22,7 +22,11 @@ function response(
     candidates: [
       { content: { role: 'model', parts: [{ text }] }, finishReason },
     ],
-    usageMetadata: { promptTokenCount: 900, candidatesTokenCount: 120 },
+    usageMetadata: {
+      promptTokenCount: 900,
+      candidatesTokenCount: 120,
+      thoughtsTokenCount: 30,
+    },
   });
 }
 
@@ -38,9 +42,11 @@ describe('GeminiCategorySuggester', () => {
 
     await expect(
       suggesterWith(generate).suggest(['GUARDIAN PHARMACY']),
-    ).resolves.toEqual([
-      { description: 'GUARDIAN PHARMACY', category: 'health' },
-    ]);
+    ).resolves.toEqual({
+      suggestions: [{ description: 'GUARDIAN PHARMACY', category: 'health' }],
+      // Thinking counts as output: both are billed.
+      usage: { promptTokens: 900, outputTokens: 150 },
+    });
     const params = generate.mock.calls[0][0];
     expect(params.model).toBe(MODEL);
     expect(params.contents).toContain('"name":"GUARDIAN PHARMACY"');

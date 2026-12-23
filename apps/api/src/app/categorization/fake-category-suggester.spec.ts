@@ -9,10 +9,13 @@ describe('FakeCategorySuggester', () => {
         'IVAN P.',
         'Bolt',
       ]),
-    ).resolves.toEqual([
-      { description: 'Starbucks Kyiv', category: 'restaurants' },
-      { description: 'Bolt', category: 'transport' },
-    ]);
+    ).resolves.toEqual({
+      suggestions: [
+        { description: 'Starbucks Kyiv', category: 'restaurants' },
+        { description: 'Bolt', category: 'transport' },
+      ],
+      usage: null,
+    });
   });
 
   it('answers like a used-up free tier in quota mode', async () => {

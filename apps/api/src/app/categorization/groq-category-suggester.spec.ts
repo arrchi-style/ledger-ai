@@ -45,9 +45,10 @@ describe('GroqCategorySuggester', () => {
       completion('{"suggestions":[{"id":0,"category":"transport"}]}'),
     );
 
-    await expect(suggesterWith(create).suggest(['BOLT.EU'])).resolves.toEqual([
-      { description: 'BOLT.EU', category: 'transport' },
-    ]);
+    await expect(suggesterWith(create).suggest(['BOLT.EU'])).resolves.toEqual({
+      suggestions: [{ description: 'BOLT.EU', category: 'transport' }],
+      usage: { promptTokens: 900, outputTokens: 120 },
+    });
     expect(create.mock.calls[0][0]).toMatchObject({
       model: MODEL,
       response_format: {

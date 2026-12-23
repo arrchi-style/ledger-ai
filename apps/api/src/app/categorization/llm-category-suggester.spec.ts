@@ -1,5 +1,5 @@
 import type { CategoryPrompt } from './category-prompt';
-import { LlmCategorySuggester } from './llm-category-suggester';
+import { type LlmAnswer, LlmCategorySuggester } from './llm-category-suggester';
 
 /** A provider that answers with a fixed text and remembers what it was asked. */
 class ScriptedSuggester extends LlmCategorySuggester {
@@ -9,21 +9,27 @@ class ScriptedSuggester extends LlmCategorySuggester {
     super();
   }
 
-  protected async complete(prompt: CategoryPrompt): Promise<string> {
+  protected async complete(prompt: CategoryPrompt): Promise<LlmAnswer> {
     this.prompts.push(prompt);
-    return this.answer;
+    return {
+      text: this.answer,
+      usage: { promptTokens: 900, outputTokens: 40 },
+    };
   }
 }
 
 describe('LlmCategorySuggester', () => {
-  it('asks the provider with the shared prompt and returns the checked answer', async () => {
+  it('asks the provider with the shared prompt and returns the checked answer with its token counts', async () => {
     const suggester = new ScriptedSuggester(
       '{"suggestions":[{"id":0,"category":"restaurants"},{"id":1,"category":"other"}]}',
     );
 
     await expect(
       suggester.suggest(['CAFE LUNA', 'PAYPAL *X']),
-    ).resolves.toEqual([{ description: 'CAFE LUNA', category: 'restaurants' }]);
+    ).resolves.toEqual({
+      suggestions: [{ description: 'CAFE LUNA', category: 'restaurants' }],
+      usage: { promptTokens: 900, outputTokens: 40 },
+    });
     expect(suggester.prompts).toHaveLength(1);
     expect(suggester.prompts[0].user).toContain('"name":"CAFE LUNA"');
   });
@@ -31,7 +37,10 @@ describe('LlmCategorySuggester', () => {
   it('does not call the provider for an empty list', async () => {
     const suggester = new ScriptedSuggester('unused');
 
-    await expect(suggester.suggest([])).resolves.toEqual([]);
+    await expect(suggester.suggest([])).resolves.toEqual({
+      suggestions: [],
+      usage: null,
+    });
     expect(suggester.prompts).toHaveLength(0);
   });
 });
