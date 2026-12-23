@@ -1304,15 +1304,6 @@
         <target>Скинути</target>
       </segment>
     </unit>
-    <unit id="5554592740021607017">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:25</note>
-      </notes>
-      <segment>
-        <source>Last 12 months</source>
-        <target>Останні 12 місяців</target>
-      </segment>
-    </unit>
     <unit id="8248908745082706548">
       <notes>
         <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:26</note>
@@ -2203,6 +2194,78 @@
       <segment>
         <source>Neither the password nor the email matches.</source>
         <target>Не збігається ні пароль, ні email.</target>
+      </segment>
+    </unit>
+    <unit id="8586908745456864217">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:18,19</note>
+      </notes>
+      <segment>
+        <source>Previous month</source>
+        <target>Попередній місяць</target>
+      </segment>
+    </unit>
+    <unit id="3628374603023447227">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:50,51</note>
+      </notes>
+      <segment>
+        <source>Next month</source>
+        <target>Наступний місяць</target>
+      </segment>
+    </unit>
+    <unit id="100513227838842152">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:66,67</note>
+      </notes>
+      <segment>
+        <source>Previous year</source>
+        <target>Попередній рік</target>
+      </segment>
+    </unit>
+    <unit id="9006478940162936320">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:87,88</note>
+      </notes>
+      <segment>
+        <source>Next year</source>
+        <target>Наступний рік</target>
+      </segment>
+    </unit>
+    <unit id="1448211776672121244">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:101,102</note>
+      </notes>
+      <segment>
+        <source>From year</source>
+        <target>Рік початку</target>
+      </segment>
+    </unit>
+    <unit id="3764416616643971872">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:112,113</note>
+      </notes>
+      <segment>
+        <source>From month</source>
+        <target>Місяць початку</target>
+      </segment>
+    </unit>
+    <unit id="7340003471750922344">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:129</note>
+      </notes>
+      <segment>
+        <source>To year</source>
+        <target>Рік кінця</target>
+      </segment>
+    </unit>
+    <unit id="7018715892210345918">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:143,144</note>
+      </notes>
+      <segment>
+        <source>To month</source>
+        <target>Місяць кінця</target>
       </segment>
     </unit>
   </file>

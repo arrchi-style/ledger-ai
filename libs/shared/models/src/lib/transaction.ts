@@ -54,12 +54,6 @@ export const yearPeriod = (year: number): Period => ({
   to: `${year}-12` as MonthKey,
 });
 
-/** The twelve months ending with `latest` (this month, usually). */
-export const last12Months = (latest: MonthKey): Period => ({
-  from: addMonths(latest, -11),
-  to: latest,
-});
-
 export interface Transaction {
   readonly id: string;
   readonly source: SourceId;
