@@ -204,4 +204,34 @@ describe('ExchangeRatesService', () => {
     expect(repository.days.size).toBe(20);
     expect(peak).toBe(4);
   });
+
+  describe('backfill', () => {
+    it('caches the missing days oldest first, at most maxDays per call, in range requests', async () => {
+      source = new FakeRateSource({}, { USD: '45' });
+      service = new ExchangeRatesService(repository, source);
+      await service.toUah(yearOfDays(2026).slice(9, 10)); // 10 Jan cached (a daily request)
+
+      await expect(
+        service.backfill('2026-01-01', '2026-01-31', 20),
+      ).resolves.toEqual({ cached: 20, missing: 10 });
+      expect(source.rangesAsked).toEqual([['2026-01-01', '2026-01-21']]);
+
+      await expect(
+        service.backfill('2026-01-01', '2026-01-31', 20),
+      ).resolves.toEqual({ cached: 10, missing: 0 });
+      await expect(
+        service.backfill('2026-01-01', '2026-01-31', 20),
+      ).resolves.toEqual({ cached: 0, missing: 0 });
+      expect(source.rangesAsked).toHaveLength(2); // nothing asked once full
+      expect(source.asked).toEqual(['2026-01-10']);
+    });
+
+    it('leaves a day NBU has not published yet for the next run', async () => {
+      source = new FakeRateSource({ '2026-01-01': { USD: '45' } });
+      service = new ExchangeRatesService(repository, source);
+      await expect(
+        service.backfill('2026-01-01', '2026-01-02', 10),
+      ).resolves.toEqual({ cached: 1, missing: 1 });
+    });
+  });
 });

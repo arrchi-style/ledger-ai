@@ -5,9 +5,16 @@ import { TransactionsModule } from './transactions/transactions.module';
 import { AuthModule } from './auth/auth.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ImportsModule } from './imports/imports.module';
+import { CronModule } from './cron/cron.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, TransactionsModule, ImportsModule],
+  imports: [
+    PrismaModule,
+    AuthModule,
+    TransactionsModule,
+    ImportsModule,
+    CronModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
