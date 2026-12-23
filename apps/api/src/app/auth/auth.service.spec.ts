@@ -556,12 +556,14 @@ describe('AuthService', () => {
       const { refreshToken } = await auth.login('erin@test.local', PW);
       const { id } = (await users.findByEmail('erin@test.local'))!;
       await auth.setLocale(id, 'uk');
+      await auth.setTimeZone(id, 'Asia/Makassar');
 
       const refreshed = await auth.refresh(refreshToken!);
 
       expect(await claims(Promise.resolve(refreshed))).toMatchObject({
         sub: id,
         locale: 'uk',
+        tz: 'Asia/Makassar',
       });
       expect(refreshed.refreshToken).not.toBe(refreshToken);
     });

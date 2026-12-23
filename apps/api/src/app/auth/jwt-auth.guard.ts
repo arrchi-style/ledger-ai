@@ -18,6 +18,8 @@ export interface JwtPayload {
   demo: boolean;
   /** The language picked in the web app, when one is. */
   locale?: Locale;
+  /** The IANA zone saved in the account, when one is: where the user's months begin. */
+  tz?: string;
   /** The name to show, when a sign-in provider gave one. */
   name?: string;
 }

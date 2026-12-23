@@ -52,6 +52,10 @@ export class InMemoryUsersRepository extends UsersRepository {
     this.users = this.users.map((u) => (u.id === id ? { ...u, locale } : u));
   }
 
+  async setTimeZone(id: string, timeZone: string): Promise<void> {
+    this.users = this.users.map((u) => (u.id === id ? { ...u, timeZone } : u));
+  }
+
   async linkOAuth(id: string, link: OAuthLink): Promise<void> {
     if (this.links.has(key(link))) throw new UserExistsError();
     this.links.set(key(link), id);

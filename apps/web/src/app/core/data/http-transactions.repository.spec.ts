@@ -20,22 +20,28 @@ const noFilter: TransactionFilter = {
 };
 
 describe('filterParams', () => {
-  it('sends nothing for no filter', () => {
-    expect(filterParams(noFilter)).toEqual({});
+  it('sends only the time zone for no filter', () => {
+    expect(filterParams(noFilter, 'Europe/Kyiv')).toEqual({
+      tz: 'Europe/Kyiv',
+    });
   });
 
   it('sends the period, sources, category and trimmed text', () => {
     expect(
-      filterParams({
-        period: { from: '2025-01', to: '2025-12' },
-        sources: ['monobank', 'wise'],
-        category: 'restaurants',
-        query: '  warung ',
-        displayCurrency: 'USD',
-      }),
+      filterParams(
+        {
+          period: { from: '2025-01', to: '2025-12' },
+          sources: ['monobank', 'wise'],
+          category: 'restaurants',
+          query: '  warung ',
+          displayCurrency: 'USD',
+        },
+        'Asia/Makassar',
+      ),
     ).toEqual({
       from: '2025-01',
       to: '2025-12',
+      tz: 'Asia/Makassar',
       sources: 'monobank,wise',
       category: 'restaurants',
       query: 'warung',

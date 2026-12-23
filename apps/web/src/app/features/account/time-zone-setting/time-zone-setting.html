@@ -1,0 +1,31 @@
+<h2 id="time-zone-heading" i18n>Time zone</h2>
+<p class="muted" i18n>
+  Months and days in the summary begin at midnight in this zone, on every
+  device.
+</p>
+<label class="field">
+  <span i18n>Time zone</span>
+  <select
+    aria-describedby="time-zone-status"
+    [value]="current()"
+    [disabled]="state() === 'saving'"
+    (change)="pick($any($event.target).value)"
+  >
+    @for (zone of choices; track zone.id) {
+    <option [value]="zone.id" [selected]="zone.id === current()">
+      {{ zone.label }}
+    </option>
+    }
+  </select>
+</label>
+<p id="time-zone-status" class="muted" aria-live="polite">
+  @switch (state()) { @case ('saving') {
+  <ng-container i18n>Saving…</ng-container>
+  } @case ('saved') {
+  <ng-container i18n>Saved.</ng-container>
+  } @case ('failed') {
+  <span class="error" i18n>Could not save the time zone. Try again.</span>
+  } @default { @if (current() !== device) {
+  <ng-container i18n>This device is in {{ device }}.</ng-container>
+  } } }
+</p>

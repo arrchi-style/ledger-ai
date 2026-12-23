@@ -40,6 +40,7 @@ import {
 } from './display-currency-storage';
 import { TransactionsRepository } from '../../core/data/transactions.repository';
 import { groupByDay, withShares } from './transaction-groups';
+import { TimeZoneService } from '../../core/time-zone/time-zone.service';
 
 type LoadStatus = 'idle' | 'loading' | 'loaded' | 'error';
 
@@ -117,23 +118,28 @@ const MIN_SUGGEST_LENGTH = 2;
  */
 export const TransactionsStore = signalStore(
   withState(initialState),
-  withComputed(({ transactions, total, summary, status, ...state }) => ({
-    days: computed(() => groupByDay(transactions())),
-    hasMore: computed(() => transactions().length < total()),
-    totalSpentMinor: computed(() => summary()?.totalSpentMinor ?? 0),
-    /** The summary's own currency: its numbers and their symbol always come together. */
-    summaryCurrency: computed(() => summary()?.currency ?? 'UAH'),
-    /** Refreshing in another currency: slow the first time, while the server fetches the rates. */
-    converting: computed(
-      () =>
-        state.refreshing() &&
-        summary() !== null &&
-        summary()?.currency !== state.filter().displayCurrency,
-    ),
-    byCategory: computed(() => withShares(summary()?.byCategory ?? [])),
-    byMonth: computed(() => summary()?.byMonth ?? []),
-    isLoading: computed(() => status() === 'loading'),
-  })),
+  withComputed(
+    (
+      { transactions, total, summary, status, ...state },
+      timeZone = inject(TimeZoneService),
+    ) => ({
+      days: computed(() => groupByDay(transactions(), timeZone.current())),
+      hasMore: computed(() => transactions().length < total()),
+      totalSpentMinor: computed(() => summary()?.totalSpentMinor ?? 0),
+      /** The summary's own currency: its numbers and their symbol always come together. */
+      summaryCurrency: computed(() => summary()?.currency ?? 'UAH'),
+      /** Refreshing in another currency: slow the first time, while the server fetches the rates. */
+      converting: computed(
+        () =>
+          state.refreshing() &&
+          summary() !== null &&
+          summary()?.currency !== state.filter().displayCurrency,
+      ),
+      byCategory: computed(() => withShares(summary()?.byCategory ?? [])),
+      byMonth: computed(() => summary()?.byMonth ?? []),
+      isLoading: computed(() => status() === 'loading'),
+    }),
+  ),
   withMethods(
     (
       store,

@@ -184,7 +184,7 @@
     <unit id="3880340964860451337">
       <notes>
         <note category="location">apps/web/src/app/core/http/api-error-text.ts:44</note>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:98</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:99</note>
         <note category="location">apps/web/src/app/features/login/auth-error.ts:14</note>
       </notes>
       <segment>
@@ -491,7 +491,7 @@
     <unit id="460799937634193265">
       <notes>
         <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:78</note>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:99</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:100</note>
         <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:218</note>
         <note category="location">apps/web/src/app/features/login/auth-error.ts:8</note>
       </notes>
@@ -637,7 +637,7 @@
     </unit>
     <unit id="7662015208795302518">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:18,19</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:22,23</note>
       </notes>
       <segment>
         <source>Delete account</source>
@@ -645,7 +645,7 @@
     </unit>
     <unit id="5973119221021045448">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:20,22</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:24,26</note>
       </notes>
       <segment>
         <source> Deletes the account and everything in it right away: transactions, rules, P2P orders and sign-ins on every device. This cannot be undone. </source>
@@ -653,7 +653,7 @@
     </unit>
     <unit id="8429807814714217069">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:26,27</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:30,31</note>
       </notes>
       <segment>
         <source> Delete account… </source>
@@ -661,7 +661,7 @@
     </unit>
     <unit id="6244188046771672226">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:32,33</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:36,37</note>
       </notes>
       <segment>
         <source>Your password, to confirm</source>
@@ -669,7 +669,7 @@
     </unit>
     <unit id="92007481823261978">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:42,44</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:46,48</note>
       </notes>
       <segment>
         <source>Your password, or your email (<ph id="0" equiv="INTERPOLATION" disp="{{ account.email }}"/>) if you sign in with Google, GitHub or LinkedIn</source>
@@ -677,7 +677,7 @@
     </unit>
     <unit id="5839207041206256529">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:53,54</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:57,58</note>
       </notes>
       <segment>
         <source>Type your email (<ph id="0" equiv="INTERPOLATION" disp="{{ account.email }}"/>) to confirm</source>
@@ -685,7 +685,7 @@
     </unit>
     <unit id="7652811378040044470">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:72</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:76</note>
       </notes>
       <segment>
         <source>Deleting…</source>
@@ -693,7 +693,7 @@
     </unit>
     <unit id="2408588634448517735">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:74</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:78</note>
       </notes>
       <segment>
         <source>Delete my account and data</source>
@@ -701,7 +701,7 @@
     </unit>
     <unit id="2330577642930707695">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:78,79</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:82,83</note>
       </notes>
       <segment>
         <source> Cancel </source>
@@ -709,7 +709,7 @@
     </unit>
     <unit id="2369742814572661392">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:85,87</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:89,91</note>
         <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:14,15</note>
         <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:61</note>
       </notes>
@@ -719,7 +719,7 @@
     </unit>
     <unit id="5840888229836183528">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:93</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:94</note>
       </notes>
       <segment>
         <source>The password does not match.</source>
@@ -727,7 +727,7 @@
     </unit>
     <unit id="6954272322758156568">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:95</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:96</note>
       </notes>
       <segment>
         <source>The email does not match.</source>
@@ -735,10 +735,63 @@
     </unit>
     <unit id="8337453203455827485">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:96</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:97</note>
       </notes>
       <segment>
         <source>Neither the password nor the email matches.</source>
+      </segment>
+    </unit>
+    <unit id="4872987153696118205">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:1,2</note>
+        <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:7,8</note>
+      </notes>
+      <segment>
+        <source>Time zone</source>
+      </segment>
+    </unit>
+    <unit id="878554028316078461">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:3,6</note>
+      </notes>
+      <segment>
+        <source> Months and days in the summary begin at midnight in this zone, on every device.
+</source>
+      </segment>
+    </unit>
+    <unit id="1314562873676673298">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:23</note>
+        <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:38</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:23</note>
+      </notes>
+      <segment>
+        <source>Saving…</source>
+      </segment>
+    </unit>
+    <unit id="3319622416410005872">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:25</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:325</note>
+      </notes>
+      <segment>
+        <source>Saved.</source>
+      </segment>
+    </unit>
+    <unit id="4448306386575363319">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:27,28</note>
+      </notes>
+      <segment>
+        <source>Could not save the time zone. Try again.</source>
+      </segment>
+    </unit>
+    <unit id="5626206575809542834">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:29,30</note>
+      </notes>
+      <segment>
+        <source>This device is in <ph id="0" equiv="INTERPOLATION" disp="{{ device }}"/>.</source>
       </segment>
     </unit>
     <unit id="8212177249756365917">
@@ -1625,15 +1678,6 @@
         <source>You will be signed out on your other devices.</source>
       </segment>
     </unit>
-    <unit id="1314562873676673298">
-      <notes>
-        <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:38</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:23</note>
-      </notes>
-      <segment>
-        <source>Saving…</source>
-      </segment>
-    </unit>
     <unit id="2934190278400693218">
       <notes>
         <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:40</note>
@@ -1943,7 +1987,7 @@
       <notes>
         <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:13,15</note>
         <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:38</note>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:32</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:40</note>
         <note category="description">Field label: one month</note>
       </notes>
       <segment>
@@ -1963,7 +2007,7 @@
         <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:27</note>
         <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:61,63</note>
         <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:75</note>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:33</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:41</note>
         <note category="description">Field label: one year</note>
       </notes>
       <segment>
@@ -2094,7 +2138,7 @@
     </unit>
     <unit id="8248908745082706548">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:34</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:42</note>
       </notes>
       <segment>
         <source>Custom range</source>
@@ -2102,7 +2146,7 @@
     </unit>
     <unit id="6766102946271499187">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:35</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:43</note>
       </notes>
       <segment>
         <source>All time</source>
@@ -2255,8 +2299,8 @@
     </unit>
     <unit id="2286446458214122738">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:176</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:237</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:182</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:243</note>
       </notes>
       <segment>
         <source>Could not load transactions.</source>
@@ -2264,23 +2308,15 @@
     </unit>
     <unit id="2088494297117718182">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:308</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:314</note>
       </notes>
       <segment>
         <source>Rule saved. Transactions updated: <ph id="0" equiv="count" disp="updated"/>.</source>
       </segment>
     </unit>
-    <unit id="3319622416410005872">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:319</note>
-      </notes>
-      <segment>
-        <source>Saved.</source>
-      </segment>
-    </unit>
     <unit id="2481369935758498391">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:338</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:344</note>
       </notes>
       <segment>
         <source>Could not save the change.</source>

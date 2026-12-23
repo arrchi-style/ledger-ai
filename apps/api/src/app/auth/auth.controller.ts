@@ -202,17 +202,18 @@ export class AuthController {
   }
 
   /**
-   * Saves the language picked in the web app, so a sign-in on another device opens in it (the
-   * next token carries it). Not for the demo: the guard keeps it read-only.
+   * Saves the language or the time zone picked in the web app, so a sign-in on another device
+   * uses them (the next token carries both). Not for the demo: the guard keeps it read-only.
    */
   @ApiBearerAuth()
   @Patch('me')
   @HttpCode(HttpStatus.NO_CONTENT)
   async updateMe(
     @CurrentUser() user: JwtPayload,
-    @Body() { locale }: UpdateMeDto,
+    @Body() { locale, timeZone }: UpdateMeDto,
   ): Promise<void> {
-    await this.auth.setLocale(user.sub, locale);
+    if (locale) await this.auth.setLocale(user.sub, locale);
+    if (timeZone) await this.auth.setTimeZone(user.sub, timeZone);
   }
 
   /** The account page: the email and whether the account has a password. */

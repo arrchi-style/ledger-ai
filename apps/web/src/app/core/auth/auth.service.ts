@@ -14,6 +14,7 @@ import {
 } from 'rxjs';
 import { ApiError } from '../http/api-error.interceptor';
 import { LocaleService } from '../locale/locale.service';
+import { TimeZoneService } from '../time-zone/time-zone.service';
 
 /**
  * Set while this browser has a session cookie (which JS cannot see), so a visitor who never
@@ -33,6 +34,7 @@ interface Claims {
   readonly demo?: unknown;
   /** The language saved for the account, when one is. */
   readonly locale?: unknown;
+  readonly tz?: unknown;
   /** The name a sign-in provider gave, when one did. */
   readonly name?: unknown;
 }
@@ -92,6 +94,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly locale = inject(LocaleService);
+  private readonly timeZone = inject(TimeZoneService);
 
   private readonly accessToken = signal<string | null>(restoreDemo());
   /** The refresh in flight: parallel 401s and the app start share one request. */
@@ -290,8 +293,10 @@ export class AuthService {
       sessionStorage.removeItem(DEMO_TOKEN_KEY);
       localStorage.setItem(SESSION_HINT_KEY, '1');
     }
-    const locale = claimsOf(accessToken)?.locale;
+    const claims = claimsOf(accessToken);
+    const locale = claims?.locale;
     this.locale.followAccount(isLocale(locale) ? locale : null);
+    this.timeZone.followAccount(claims?.tz, claims?.demo !== true);
   }
 
   private clear(): void {
