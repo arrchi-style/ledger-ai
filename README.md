@@ -29,6 +29,13 @@ All your spending from every bank, card and cash in one place: import monthly st
   so the lists stay short however long the history, and ‹ › step to the previous or next month
   or year with data. Clicking a category in
   the totals filters the feed by it; a second click clears the filter.
+- **A monthly budget.** Set a budget in hryvnias or dollars "from this month on"; a card above
+  the feed shows spent of budget, what is left or how much over, and a warning when the month is
+  over it or, for the current month, on pace to end over it (spent so far against how much of
+  the month has passed, in the user's time zone; quiet in the first three days, when one rent
+  payment would look like ten times the pace). Over several months each bar gets its budget mark
+  and turns red when over. Own transfers and income never count, as in the totals; with a
+  category, source or search filter in force the card does not compare a partial sum.
 - **Safe import.** Drop several statements at once; the bank is recognized from the file, a
   preview shows what will be added, and importing the same or an overlapping statement again
   never creates duplicates.
@@ -131,6 +138,14 @@ SQL for the chosen filter, so years of history never travel to the browser.
   as a date in its language). A request that breaks a DTO rule gets `invalid-request` with the
   failed fields as paths (`amount.currency`): the client names them in its language, and the
   English rules stay in `message`.
+- **A budget change never rewrites past months.** A budget is a row per starting month
+  (`budgets(user_id, from_month)`), and the budget of a month is the latest row on or before it:
+  raising it in December leaves November judged against the old amount, with no copy per month.
+  The summary returns each month's budget next to its spending, already in the display currency:
+  a budget set in the other one is converted at the NBU rate of the month's last day (today's for
+  the current month), so a past month's line stays put. Which month is current and how much of
+  it has passed is one pure function in the shared library, tested at the month's edges, in
+  February and across time zones.
 - **Installable, but financial data is never cached.** A web app manifest plus Angular's service
   worker (`ngsw-config.json`): the app shell (HTML, JS, CSS, icons) is cached, so it starts
   offline and instantly; there are no `dataGroups`, so every `/api` request goes to the network
@@ -484,10 +499,6 @@ merchant → category cache in Postgres.
   backfill is a slow background job; a webhook can push new transactions as they happen.
   The token is a secret: `.env` only, never in the repo or logs. Check the current docs before
   building it: these details are from memory.
-- **Monthly budget.** Set a rough spending budget for a month (later maybe per category) and see
-  how the month is going: spent vs budget, what is left, and a warning when spending goes over it,
-  or is on pace to (spent so far compared with how much of the month has passed). Transfers and
-  income do not count, the same rule as the spending summary.
 - **Two views of the feed.** The current list grouped by day stays the default; a second view shows
   a chart of spending: cumulative spending through the month against the budget line, and a
   breakdown by category. A toggle switches between them, and both use the same filters.
