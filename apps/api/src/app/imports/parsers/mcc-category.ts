@@ -39,6 +39,9 @@ const BY_MCC: Readonly<Record<number, CategoryId>> = {
   4812: 'utilities',
   4814: 'utilities',
   4900: 'utilities',
+  // Housing: rent paid by card to a landlord or a rental agency (6513 = real estate agents and
+  // managers, rentals). Short stays (Booking, Airbnb, Agoda: 4722, 7011) stay travel.
+  6513: 'housing',
   // Health
   5122: 'health',
   5912: 'health',

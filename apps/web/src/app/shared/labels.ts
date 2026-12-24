@@ -12,6 +12,7 @@ export const CATEGORY_LABELS: Readonly<Record<CategoryId, string>> = {
   restaurants: $localize`:Spending category:Cafés & restaurants`,
   transport: $localize`:Spending category:Transport`,
   subscriptions: $localize`:Spending category:Subscriptions`,
+  housing: $localize`:Spending category:Housing & rent`,
   utilities: $localize`:Spending category:Utilities & mobile`,
   health: $localize`:Spending category:Health`,
   shopping: $localize`:Spending category:Shopping`,

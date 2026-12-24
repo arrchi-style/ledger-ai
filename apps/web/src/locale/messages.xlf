@@ -2990,9 +2990,18 @@
         <source>Subscriptions</source>
       </segment>
     </unit>
-    <unit id="3534332415872786275">
+    <unit id="4278453609487298262">
       <notes>
         <note category="location">apps/web/src/app/shared/labels.ts:15</note>
+        <note category="description">Spending category</note>
+      </notes>
+      <segment>
+        <source>Housing &amp; rent</source>
+      </segment>
+    </unit>
+    <unit id="3534332415872786275">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:16</note>
         <note category="description">Spending category</note>
       </notes>
       <segment>
@@ -3001,7 +3010,7 @@
     </unit>
     <unit id="2041675390931385838">
       <notes>
-        <note category="location">apps/web/src/app/shared/labels.ts:16</note>
+        <note category="location">apps/web/src/app/shared/labels.ts:17</note>
         <note category="description">Spending category</note>
       </notes>
       <segment>
@@ -3010,7 +3019,7 @@
     </unit>
     <unit id="3044779181567845642">
       <notes>
-        <note category="location">apps/web/src/app/shared/labels.ts:17</note>
+        <note category="location">apps/web/src/app/shared/labels.ts:18</note>
         <note category="description">Spending category</note>
       </notes>
       <segment>
@@ -3019,7 +3028,7 @@
     </unit>
     <unit id="7150322731406802059">
       <notes>
-        <note category="location">apps/web/src/app/shared/labels.ts:18</note>
+        <note category="location">apps/web/src/app/shared/labels.ts:19</note>
         <note category="description">Spending category</note>
       </notes>
       <segment>
@@ -3028,7 +3037,7 @@
     </unit>
     <unit id="1822702713199099827">
       <notes>
-        <note category="location">apps/web/src/app/shared/labels.ts:19</note>
+        <note category="location">apps/web/src/app/shared/labels.ts:20</note>
         <note category="description">Spending category</note>
       </notes>
       <segment>
@@ -3037,7 +3046,7 @@
     </unit>
     <unit id="1089730990375933792">
       <notes>
-        <note category="location">apps/web/src/app/shared/labels.ts:20</note>
+        <note category="location">apps/web/src/app/shared/labels.ts:21</note>
         <note category="description">Spending category</note>
       </notes>
       <segment>
@@ -3046,7 +3055,7 @@
     </unit>
     <unit id="5685993568179753519">
       <notes>
-        <note category="location">apps/web/src/app/shared/labels.ts:21</note>
+        <note category="location">apps/web/src/app/shared/labels.ts:22</note>
         <note category="description">Spending category</note>
       </notes>
       <segment>
@@ -3055,7 +3064,7 @@
     </unit>
     <unit id="7721988664027512739">
       <notes>
-        <note category="location">apps/web/src/app/shared/labels.ts:22</note>
+        <note category="location">apps/web/src/app/shared/labels.ts:23</note>
         <note category="description">Spending category</note>
       </notes>
       <segment>
@@ -3064,7 +3073,7 @@
     </unit>
     <unit id="6263132712305033285">
       <notes>
-        <note category="location">apps/web/src/app/shared/labels.ts:23</note>
+        <note category="location">apps/web/src/app/shared/labels.ts:24</note>
         <note category="description">Spending category</note>
       </notes>
       <segment>
@@ -3073,7 +3082,7 @@
     </unit>
     <unit id="8693603235657020323">
       <notes>
-        <note category="location">apps/web/src/app/shared/labels.ts:24</note>
+        <note category="location">apps/web/src/app/shared/labels.ts:25</note>
         <note category="description">Spending category</note>
       </notes>
       <segment>
@@ -3082,7 +3091,7 @@
     </unit>
     <unit id="787798817533231355">
       <notes>
-        <note category="location">apps/web/src/app/shared/labels.ts:32</note>
+        <note category="location">apps/web/src/app/shared/labels.ts:33</note>
         <note category="description">Transaction source</note>
       </notes>
       <segment>
@@ -3091,7 +3100,7 @@
     </unit>
     <unit id="8789020779802155575">
       <notes>
-        <note category="location">apps/web/src/app/shared/labels.ts:36</note>
+        <note category="location">apps/web/src/app/shared/labels.ts:37</note>
       </notes>
       <segment>
         <source>Monobank statement</source>
@@ -3099,7 +3108,7 @@
     </unit>
     <unit id="5331231084515657652">
       <notes>
-        <note category="location">apps/web/src/app/shared/labels.ts:37</note>
+        <note category="location">apps/web/src/app/shared/labels.ts:38</note>
       </notes>
       <segment>
         <source>Wise statement</source>
@@ -3107,7 +3116,7 @@
     </unit>
     <unit id="7550158522342821847">
       <notes>
-        <note category="location">apps/web/src/app/shared/labels.ts:38</note>
+        <note category="location">apps/web/src/app/shared/labels.ts:39</note>
       </notes>
       <segment>
         <source>Binance transaction history</source>
@@ -3115,7 +3124,7 @@
     </unit>
     <unit id="5196058728910233034">
       <notes>
-        <note category="location">apps/web/src/app/shared/labels.ts:39</note>
+        <note category="location">apps/web/src/app/shared/labels.ts:40</note>
       </notes>
       <segment>
         <source>Binance P2P order history</source>

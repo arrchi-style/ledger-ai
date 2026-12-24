@@ -3503,5 +3503,15 @@
         <target> <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Cloudflare Turnstile</pc> перевіряє, що реєструється людина, а не бот: лише на сторінці реєстрації він бачить вашу IP-адресу й дані вашого браузера. </target>
       </segment>
     </unit>
+    <unit id="4278453609487298262">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:15</note>
+        <note category="description">Spending category</note>
+      </notes>
+      <segment>
+        <source>Housing &amp; rent</source>
+        <target>Житло й оренда</target>
+      </segment>
+    </unit>
   </file>
 </xliff>
