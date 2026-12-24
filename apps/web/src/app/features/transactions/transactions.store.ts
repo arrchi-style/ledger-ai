@@ -2,7 +2,9 @@ import { computed, inject } from '@angular/core';
 import {
   applyRules,
   FeedTransaction,
+  monthKeyIn,
   MonthKey,
+  NewCashTransaction,
   RuleEffect,
   singleMonth,
   SpendingSummary,
@@ -41,6 +43,8 @@ import {
 import { TransactionsRepository } from '../../core/data/transactions.repository';
 import { groupByDay, withShares } from './transaction-groups';
 import { TimeZoneService } from '../../core/time-zone/time-zone.service';
+import { ApiError } from '../../core/http/api-error.interceptor';
+import { intlLocale } from '../../shared/intl-locale';
 
 type LoadStatus = 'idle' | 'loading' | 'loaded' | 'error';
 
@@ -79,6 +83,10 @@ interface TransactionsState {
     readonly text: string;
     readonly error: boolean;
   } | null;
+  /** The "add cash" form is open. */
+  readonly cashFormOpen: boolean;
+  /** Why the last cash entry was not saved; the form stays open with it. */
+  readonly cashError: string | null;
 }
 
 const initialState: TransactionsState = {
@@ -102,6 +110,8 @@ const initialState: TransactionsState = {
   suggestions: [],
   sameCount: null,
   editMessage: null,
+  cashFormOpen: false,
+  cashError: null,
 };
 
 export const SUGGEST_DEBOUNCE_MS = 300;
@@ -145,6 +155,8 @@ export const TransactionsStore = signalStore(
       store,
       repository = inject(TransactionsRepository),
       rules = inject(RulesApi),
+      timeZone = inject(TimeZoneService),
+      locale = intlLocale(),
     ) => {
       /**
        * The first page and the summary of a filter, together. switchMap: a newer filter cancels
@@ -199,7 +211,121 @@ export const TransactionsStore = signalStore(
         ),
       );
 
+      /**
+       * After a row was added or deleted: the months (a first entry in a month adds it to the
+       * picker) and the current filter's page and sums, with the old rows on screen meanwhile.
+       */
+      const reloadAfterChange = () =>
+        repository.months().pipe(
+          catchError(() => of(store.months())),
+          tap((months) => {
+            // The very first entry of an account: its month becomes the period, as on load.
+            patchState(store, (state) => ({
+              months,
+              filter: {
+                ...state.filter,
+                period:
+                  state.filter.period ??
+                  (months[0] ? singleMonth(months[0]) : null),
+              },
+            }));
+            fetch(store.filter());
+          }),
+        );
+
+      /** Why a save failed: the API's reason in the app's language, or a general one. */
+      const reasonOf = (error: unknown, otherwise: string) =>
+        error instanceof ApiError && error.code ? error.message : otherwise;
+
+      const monthFormat = new Intl.DateTimeFormat(locale, {
+        month: 'long',
+        year: 'numeric',
+      });
+
       return {
+        openCashForm(): void {
+          patchState(store, { cashFormOpen: true, cashError: null });
+        },
+        closeCashForm(): void {
+          patchState(store, { cashFormOpen: false, cashError: null });
+        },
+        /** exhaustMap: a double click on "Add" adds the entry once. */
+        addCash: rxMethod<NewCashTransaction>(
+          pipe(
+            exhaustMap((entry) => {
+              patchState(store, { saving: true, cashError: null });
+              return repository.createCash(entry).pipe(
+                tap((saved) => {
+                  const month = monthKeyIn(saved.bookedAt, timeZone.current());
+                  const period = store.filter().period;
+                  const shown =
+                    !period || (month >= period.from && month <= period.to);
+                  const monthName = monthFormat.format(
+                    new Date(`${month}-15T12:00:00Z`),
+                  );
+                  patchState(store, {
+                    saving: false,
+                    cashFormOpen: false,
+                    editMessage: {
+                      text: shown
+                        ? $localize`Cash entry added.`
+                        : $localize`Cash entry added to ${monthName}:month:, outside the period shown.`,
+                      error: false,
+                    },
+                  });
+                }),
+                concatMap(() => reloadAfterChange()),
+                catchError((error: unknown) => {
+                  patchState(store, {
+                    saving: false,
+                    cashError: reasonOf(
+                      error,
+                      $localize`Could not add the entry.`,
+                    ),
+                  });
+                  return EMPTY;
+                }),
+              );
+            }),
+          ),
+        ),
+        /** Deletes a cash row; concatMap: two quick deletes go one after the other. */
+        removeCash: rxMethod<FeedTransaction>(
+          pipe(
+            concatMap((transaction) => {
+              patchState(store, { saving: true });
+              return repository.remove(transaction.id).pipe(
+                tap(() =>
+                  patchState(store, (state) => ({
+                    saving: false,
+                    transactions: state.transactions.filter(
+                      (t) => t.id !== transaction.id,
+                    ),
+                    total: state.total - 1,
+                    editMessage: {
+                      text: $localize`Entry deleted.`,
+                      error: false,
+                    },
+                  })),
+                ),
+                concatMap(() => reloadAfterChange()),
+                catchError((error: unknown) => {
+                  patchState(store, {
+                    saving: false,
+                    editMessage: {
+                      text: reasonOf(
+                        error,
+                        $localize`Could not delete the entry.`,
+                      ),
+                      error: true,
+                    },
+                  });
+                  return EMPTY;
+                }),
+              );
+            }),
+          ),
+        ),
         updateFilter(patch: Partial<TransactionFilter>): void {
           if (patch.displayCurrency)
             rememberDisplayCurrency(patch.displayCurrency);

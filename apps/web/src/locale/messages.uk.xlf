@@ -3009,5 +3009,176 @@
         <target>Для цієї валюти й дати ще немає курсу НБУ. Виберіть іншу дату або спробуйте пізніше.</target>
       </segment>
     </unit>
+    <unit id="2233546871903803473">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.html:7,9</note>
+      </notes>
+      <segment>
+        <source>Add cash</source>
+        <target>Додати готівку</target>
+      </segment>
+    </unit>
+    <unit id="6813347317521186511">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.html:10,11</note>
+      </notes>
+      <segment>
+        <source>Money out or in</source>
+        <target>Витрата чи надходження</target>
+      </segment>
+    </unit>
+    <unit id="8691920320483720007">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.html:17,18</note>
+      </notes>
+      <segment>
+        <source>Received</source>
+        <target>Отримано</target>
+      </segment>
+    </unit>
+    <unit id="1286983255645370171">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.html:41,42</note>
+      </notes>
+      <segment>
+        <source>Day</source>
+        <target>День</target>
+      </segment>
+    </unit>
+    <unit id="3800206726824128324">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.html:69</note>
+      </notes>
+      <segment>
+        <source>Adding…</source>
+        <target>Додаю…</target>
+      </segment>
+    </unit>
+    <unit id="3249513483374643425">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.html:71</note>
+      </notes>
+      <segment>
+        <source>Add</source>
+        <target>Додати</target>
+      </segment>
+    </unit>
+    <unit id="3057587094392032647">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.ts:101</note>
+      </notes>
+      <segment>
+        <source>Enter an amount above zero, up to 100 000, with at most two decimals.</source>
+        <target>Введіть суму більше нуля, до 100 000, не більше двох знаків після коми.</target>
+      </segment>
+    </unit>
+    <unit id="6241445184683231205">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.ts:103</note>
+      </notes>
+      <segment>
+        <source>Pick a day, today or earlier.</source>
+        <target>Виберіть день: сьогодні або раніше.</target>
+      </segment>
+    </unit>
+    <unit id="6741281531623750649">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.ts:105</note>
+      </notes>
+      <segment>
+        <source>Describe what it was, for example &quot;Market&quot;.</source>
+        <target>Опишіть, що це було, наприклад «Ринок».</target>
+      </segment>
+    </unit>
+    <unit id="6554217554896887261">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:48,49</note>
+      </notes>
+      <segment>
+        <source>Confirm deleting</source>
+        <target>Підтвердження видалення</target>
+      </segment>
+    </unit>
+    <unit id="3736025439494301566">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:51,52</note>
+      </notes>
+      <segment>
+        <source>Delete this entry?</source>
+        <target>Видалити цей запис?</target>
+      </segment>
+    </unit>
+    <unit id="1476723960264950323">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:53,54</note>
+      </notes>
+      <segment>
+        <source> Yes, delete </source>
+        <target> Так, видалити </target>
+      </segment>
+    </unit>
+    <unit id="3603720768157919481">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:56,57</note>
+      </notes>
+      <segment>
+        <source> No </source>
+        <target> Ні </target>
+      </segment>
+    </unit>
+    <unit id="7657936466183461919">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:5,6</note>
+      </notes>
+      <segment>
+        <source> + Add cash </source>
+        <target> + Готівка </target>
+      </segment>
+    </unit>
+    <unit id="2600701107278090138">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:271</note>
+      </notes>
+      <segment>
+        <source>Cash entry added.</source>
+        <target>Готівку додано.</target>
+      </segment>
+    </unit>
+    <unit id="8086397997848967519">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:272</note>
+      </notes>
+      <segment>
+        <source>Cash entry added to <ph id="0" equiv="month" disp="monthName"/>, outside the period shown.</source>
+        <target>Готівку додано за <ph id="0" equiv="month" disp="monthName"/>: це поза показаним періодом.</target>
+      </segment>
+    </unit>
+    <unit id="8411833813171062095">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:283</note>
+      </notes>
+      <segment>
+        <source>Could not add the entry.</source>
+        <target>Не вдалося додати запис.</target>
+      </segment>
+    </unit>
+    <unit id="6420891511685495191">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:306</note>
+      </notes>
+      <segment>
+        <source>Entry deleted.</source>
+        <target>Запис видалено.</target>
+      </segment>
+    </unit>
+    <unit id="8020984810306108191">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:318</note>
+      </notes>
+      <segment>
+        <source>Could not delete the entry.</source>
+        <target>Не вдалося видалити запис.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

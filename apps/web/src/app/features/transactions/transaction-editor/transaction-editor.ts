@@ -33,6 +33,8 @@ export class TransactionEditor {
   readonly sameCount = input(1);
   readonly saved = output<TransactionEdit>();
   readonly cancelled = output<void>();
+  /** Delete was confirmed; only cash rows offer it. */
+  readonly deleted = output<void>();
 
   protected readonly categories = CATEGORIES;
   protected readonly categoryLabels = CATEGORY_LABELS;
@@ -46,6 +48,12 @@ export class TransactionEditor {
     () => this.transaction().isTransfer,
   );
   protected readonly applyToAll = signal(false);
+  /** "Delete" asks once more in place: no browser dialog. */
+  protected readonly confirmingDelete = signal(false);
+  /** A bank row would come back with the next import: only cash can be deleted. */
+  protected readonly deletable = computed(
+    () => this.transaction().source === 'cash',
+  );
 
   /** A rule is worth saving even when this row already has the values: it catches the others. */
   protected readonly changed = computed(

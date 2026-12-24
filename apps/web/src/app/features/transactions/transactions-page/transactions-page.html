@@ -1,4 +1,11 @@
-<h1 i18n>Transactions</h1>
+<header class="head">
+  <h1 i18n>Transactions</h1>
+  @if (store.status() === 'loaded' && !auth.isDemo() && !store.cashFormOpen()) {
+  <button type="button" class="add" (click)="store.openCashForm()" i18n>
+    + Add cash
+  </button>
+  }
+</header>
 <la-busy-indicator [label]="busyLabel()" />
 
 @switch (store.status()) { @case ('error') {
@@ -6,7 +13,17 @@
   {{ store.error() }}
   <button type="button" (click)="store.load()" i18n>Try again</button>
 </div>
-} @case ('loaded') {
+} @case ('loaded') { @if (store.cashFormOpen()) {
+<la-cash-form
+  class="card"
+  [today]="today()"
+  [timeZone]="timeZone.current()"
+  [pending]="store.saving()"
+  [error]="store.cashError()"
+  (submitted)="store.addCash($event)"
+  (cancelled)="store.closeCashForm()"
+/>
+}
 <la-filter-bar
   class="card"
   [filter]="store.filter()"
@@ -49,6 +66,7 @@
       [sameCount]="store.sameCount()"
       (editing)="store.loadSameCount($event)"
       (edited)="store.edit($event)"
+      (deleted)="store.removeCash($event)"
     />
     @if (store.hasMore()) {
     <button

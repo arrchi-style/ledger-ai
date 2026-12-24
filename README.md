@@ -14,7 +14,9 @@ All your spending from every bank, card and cash in one place: import monthly st
 
 - **One feed for every account.** Monobank cards in UAH, USD and EUR (English or Ukrainian
   export), Wise balances in any currency, Binance (transaction history and P2P orders), and cash
-  entered by hand.
+  entered by hand: "+ Add cash" on the feed takes an amount in UAH, USD or EUR, the day and a
+  category; a cash row can be deleted again (a bank row cannot: the next import would bring it
+  back).
 - **Everything in hryvnias, or in dollars.** A foreign amount is converted at the official NBU
   rate of its booking day; the original charge (150 000 IDR) stays visible next to it. A ₴ / $
   switch shows the feed and the summary in dollars, each row at its own day's rate: $100 spent in

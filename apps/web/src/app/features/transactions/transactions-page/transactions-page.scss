@@ -6,6 +6,21 @@ h1 {
   margin: 0;
   font-size: 1.5rem;
 }
+.head {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.add {
+  font: inherit;
+  cursor: pointer;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+}
 /* no display here: child components set their own (grid) on :host */
 .card {
   padding: 1rem;

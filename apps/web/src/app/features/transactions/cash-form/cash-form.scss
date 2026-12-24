@@ -1,0 +1,94 @@
+form {
+  display: grid;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+label {
+  display: grid;
+  gap: 0.25rem;
+}
+.kind {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  label {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    font-size: 0.95rem;
+  }
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+label:not(.choice) {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+input:not([type='radio']),
+select {
+  width: 100%;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--ink);
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  // background-color, not background: the shorthand would wipe out the global chevron.
+  background-color: var(--surface);
+}
+select {
+  padding-right: 2rem; // room for the chevron from styles.scss
+}
+.row > label {
+  flex: 0 0 auto;
+}
+.row > .amount {
+  flex: 1 1 8rem;
+}
+.error {
+  margin: 0;
+  color: var(--negative);
+}
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  button {
+    font: inherit;
+    min-height: 2.75rem; // 44px touch target
+    padding: 0.5rem 1.2rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+.primary {
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.secondary {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

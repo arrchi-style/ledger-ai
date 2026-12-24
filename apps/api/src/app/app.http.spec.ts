@@ -150,6 +150,40 @@ describe('API (HTTP, in-memory storage)', () => {
       .expect(403);
   });
 
+  it('adds a cash entry and deletes it, and refuses one past the cap', async () => {
+    const token = await register('alice@test.local');
+    const cash = (amountMinor: number) =>
+      http()
+        .post('/transactions')
+        .set(bearer(token))
+        .send({
+          bookedAt: '2026-12-01T10:00:00Z',
+          description: 'Market',
+          amount: { amountMinor, currency: 'UAH' },
+          category: 'groceries',
+        });
+
+    const tooBig = await cash(-10_000_001).expect(400);
+    expect(tooBig.body).toMatchObject({
+      code: 'invalid-request',
+      params: { fields: ['amount.amountMinor'] },
+    });
+
+    const { body: created } = await cash(-10_000_000).expect(201);
+    expect(created).toMatchObject({
+      source: 'cash',
+      amountUahMinor: -10_000_000,
+    });
+    await http()
+      .delete(`/transactions/${created.id}`)
+      .set(bearer(token))
+      .expect(204);
+    await http()
+      .get(`/transactions/${created.id}`)
+      .set(bearer(token))
+      .expect(404);
+  });
+
   it('saves the language picked, and the next sign-in token carries it', async () => {
     const payload = (token: string) =>
       JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString());

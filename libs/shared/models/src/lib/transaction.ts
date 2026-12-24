@@ -1,5 +1,5 @@
 import { CategoryId } from './category';
-import { DisplayCurrency, Money } from './money';
+import { DisplayCurrency, KnownCurrency, Money } from './money';
 import { SourceId } from './source';
 
 /** Calendar month in the form 'YYYY-MM', e.g. '2026-12'. */
@@ -81,6 +81,19 @@ export interface Transaction {
  * A row of the feed: the transaction plus its amount in the currency the feed was asked in,
  * at the NBU rate of its booking day. In UAH it is `amountUahMinor`.
  */
+/** POST /api/transactions: a cash entry typed in by hand. */
+export interface NewCashTransaction {
+  /** ISO instant; the client sends noon of the chosen day in the user's zone. */
+  readonly bookedAt: string;
+  readonly description: string;
+  /** Negative = money out. */
+  readonly amount: {
+    readonly amountMinor: number;
+    readonly currency: KnownCurrency;
+  };
+  readonly category: CategoryId;
+}
+
 export interface FeedTransaction extends Transaction {
   readonly display: Money;
 }

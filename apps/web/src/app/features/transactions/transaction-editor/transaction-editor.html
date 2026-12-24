@@ -41,5 +41,30 @@
   <div class="actions">
     <button type="submit" [disabled]="!changed()" i18n>Save</button>
     <button type="button" (click)="cancelled.emit()" i18n>Cancel</button>
+    @if (deletable()) { @if (confirmingDelete()) {
+    <span
+      class="confirm"
+      role="group"
+      aria-label="Confirm deleting"
+      i18n-aria-label
+    >
+      <span i18n>Delete this entry?</span>
+      <button type="button" class="danger" (click)="deleted.emit()" i18n>
+        Yes, delete
+      </button>
+      <button type="button" (click)="confirmingDelete.set(false)" i18n>
+        No
+      </button>
+    </span>
+    } @else {
+    <button
+      type="button"
+      class="delete"
+      (click)="confirmingDelete.set(true)"
+      i18n
+    >
+      Delete
+    </button>
+    } }
   </div>
 </form>

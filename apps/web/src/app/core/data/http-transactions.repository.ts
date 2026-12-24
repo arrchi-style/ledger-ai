@@ -3,6 +3,7 @@ import { inject, Service } from '@angular/core';
 import type {
   FeedTransaction,
   MonthKey,
+  NewCashTransaction,
   Paginated,
   RuleEffect,
   SpendingSummary,
@@ -81,5 +82,13 @@ export class HttpTransactionsRepository extends TransactionsRepository {
 
   update(id: string, change: RuleEffect): Observable<Transaction> {
     return this.http.patch<Transaction>(`/api/transactions/${id}`, change);
+  }
+
+  createCash(entry: NewCashTransaction): Observable<Transaction> {
+    return this.http.post<Transaction>('/api/transactions', entry);
+  }
+
+  remove(id: string): Observable<void> {
+    return this.http.delete<void>(`/api/transactions/${id}`);
   }
 }
