@@ -1,8 +1,9 @@
 import type {
   CategorizationStatus,
-  CategorySuggestion,
+  CategorySuggestionList,
 } from '@ledger-ai/shared/models';
 import {
+  Body,
   Controller,
   Get,
   HttpCode,
@@ -13,6 +14,7 @@ import {
 import {
   ApiBearerAuth,
   ApiForbiddenResponse,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiServiceUnavailableResponse,
   ApiTags,
@@ -24,6 +26,7 @@ import type { JwtPayload } from '../auth/jwt-auth.guard';
 import { RateLimit } from '../rate-limit/rate-limit.guard';
 import { AiUnavailableError } from './ai-unavailable.error';
 import { CategorizationService } from './categorization.service';
+import { DismissSuggestionDto } from './dto/dismiss-suggestion.dto';
 
 const DAY_MS = 86_400_000;
 
@@ -51,10 +54,21 @@ export class CategorizationController {
     return this.categorization.status();
   }
 
+  /** The stored suggestions, no AI call: free, the page loads it on every visit. */
+  @Get('suggestions')
+  @ApiOkResponse({
+    description:
+      'Stored suggestions for descriptions still in "other", and how many names the AI has not seen',
+  })
+  list(@CurrentUser() user: JwtPayload): Promise<CategorySuggestionList> {
+    return this.categorization.list(user.sub);
+  }
+
   /**
-   * A POST: it changes nothing, but it costs a request to the AI provider, so it is an action,
-   * never something a link, a prefetch or a retrying proxy should trigger. The demo is read-only
-   * (403 from the auth guard for any non-GET), so it never uses the shared quota.
+   * Asks the AI about names it has not seen yet and stores the answers. A POST: it costs a
+   * request to the provider, so it is an action, never something a link, a prefetch or a
+   * retrying proxy should trigger. The demo is read-only (403 from the auth guard for any
+   * non-GET), so it never uses the shared quota.
    */
   @Post('suggestions')
   @HttpCode(HttpStatus.OK)
@@ -77,7 +91,7 @@ export class CategorizationController {
   )
   @ApiOkResponse({
     description:
-      'Suggested categories for the most frequent descriptions still in "other" (nothing is saved)',
+      'All stored suggestions after asking about up to 50 new names (no rule is saved)',
   })
   @ApiForbiddenResponse({ description: 'The demo account is read-only' })
   @ApiTooManyRequestsResponse({
@@ -86,9 +100,9 @@ export class CategorizationController {
   @ApiServiceUnavailableResponse({
     description: 'The AI provider cannot answer right now (quota, timeout)',
   })
-  async suggestions(
+  async suggest(
     @CurrentUser() user: JwtPayload,
-  ): Promise<CategorySuggestion[]> {
+  ): Promise<CategorySuggestionList> {
     try {
       return await this.categorization.suggestFor(user.sub);
     } catch (error) {
@@ -99,5 +113,16 @@ export class CategorizationController {
       }
       throw error;
     }
+  }
+
+  @Post('suggestions/dismiss')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({ description: 'Skipped: not shown again' })
+  @ApiForbiddenResponse({ description: 'The demo account is read-only' })
+  dismiss(
+    @CurrentUser() user: JwtPayload,
+    @Body() body: DismissSuggestionDto,
+  ): Promise<void> {
+    return this.categorization.dismiss(user.sub, body.description);
   }
 }

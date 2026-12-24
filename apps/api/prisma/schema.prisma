@@ -41,25 +41,26 @@ enum Category {
 
 /// A person with their own transactions. Signs in with a password, providers (oauth_accounts), or both.
 model User {
-  id              String            @id @default(uuid()) @db.Uuid
+  id                  String               @id @default(uuid()) @db.Uuid
   /// Stored lowercased: "Me@Gmail.com" and "me@gmail.com" are one account.
-  email           String            @unique
+  email               String               @unique
   /// scrypt hash (salt and parameters inside). Null for provider-only accounts.
-  passwordHash    String?           @map("password_hash")
+  passwordHash        String?              @map("password_hash")
   /// The public showcase account: read-only, signs in without a password.
-  isDemo          Boolean           @default(false) @map("is_demo")
+  isDemo              Boolean              @default(false) @map("is_demo")
   /// The web app's language, 'en' or 'uk' (a CHECK in the migration); null: not picked yet.
-  locale          String?
+  locale              String?
   /// When the email was proven (confirmation link or a provider's verified email); null: not yet.
-  emailVerifiedAt DateTime?         @map("email_verified_at") @db.Timestamptz(3)
+  emailVerifiedAt     DateTime?            @map("email_verified_at") @db.Timestamptz(3)
   /// The name to show, from the first sign-in provider that gave one (up to 100 characters, a CHECK).
-  name            String?
-  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
-  transactions    Transaction[]
-  rules           TransactionRule[]
-  p2pOrders       P2pOrder[]
-  oauthAccounts   OAuthAccount[]
-  sessions        Session[]
+  name                String?
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  transactions        Transaction[]
+  rules               TransactionRule[]
+  p2pOrders           P2pOrder[]
+  oauthAccounts       OAuthAccount[]
+  sessions            Session[]
+  categorySuggestions CategorySuggestion[]
 
   @@map("users")
 }
@@ -227,4 +228,23 @@ model AiUsage {
 
   @@id([day, provider, model])
   @@map("ai_usage")
+}
+
+/// What the AI answered for one of the user's descriptions, so a name goes to the model once:
+/// a reload, another device or the next click shows the stored answer at no cost. Shown only
+/// while the description is still in "other" (checked when read), so a rule or an edit makes
+/// it disappear without this table being updated. Deleted with the user.
+model CategorySuggestion {
+  userId      String    @map("user_id") @db.Uuid
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Exact Transaction.description, as sent to the model.
+  description String
+  /// Null: the model was not sure. Kept, so the name is not asked about again.
+  category    Category?
+  /// The user skipped it: never shown again.
+  dismissedAt DateTime? @map("dismissed_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([userId, description])
+  @@map("category_suggestions")
 }

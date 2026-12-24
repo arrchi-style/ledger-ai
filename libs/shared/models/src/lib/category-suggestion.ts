@@ -39,3 +39,16 @@ export interface CategorizationStatus {
   /** groq, gemini, ollama or fake; null when the feature is off. */
   readonly provider: string | null;
 }
+
+/** The stored suggestions still worth showing, and how many names the AI has not seen yet. */
+export interface CategorySuggestionList {
+  /** Most frequent descriptions first. */
+  readonly suggestions: readonly CategorySuggestion[];
+  /** Names still in "other" never sent to the AI: what asking again would look at. */
+  readonly unchecked: number;
+}
+
+/** Skip a suggestion: it is not shown again, and no rule is saved. */
+export interface DismissSuggestionRequest {
+  readonly description: string;
+}

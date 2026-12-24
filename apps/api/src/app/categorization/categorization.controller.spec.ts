@@ -1,4 +1,4 @@
-import type { INestApplication } from '@nestjs/common';
+import { type INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { RateLimitGuard } from '../rate-limit/rate-limit.guard';
@@ -10,6 +10,8 @@ import { InMemoryTransactionsRepository } from '../transactions/in-memory-transa
 import { TransactionsRepository } from '../transactions/transactions.repository';
 import { AiUsageStore, InMemoryAiUsageStore } from './ai-usage.store';
 import { CategorySuggester } from './category-suggester';
+import { CategorySuggestionsRepository } from './category-suggestions.repository';
+import { InMemoryCategorySuggestionsRepository } from './in-memory-category-suggestions.repository';
 import { CategorizationController } from './categorization.controller';
 import { CategorizationService } from './categorization.service';
 import { CATEGORIZATION_OPTIONS } from './categorization.options';
@@ -36,6 +38,10 @@ describe('CategorizationController (HTTP)', () => {
         { provide: TransactionsRepository, useValue: transactions },
         { provide: RateLimitStore, useValue: new InMemoryRateLimitStore() },
         { provide: AiUsageStore, useValue: new InMemoryAiUsageStore() },
+        {
+          provide: CategorySuggestionsRepository,
+          useValue: new InMemoryCategorySuggestionsRepository(),
+        },
       ],
     }).compile();
     app = moduleRef.createNestApplication();
@@ -44,6 +50,14 @@ describe('CategorizationController (HTTP)', () => {
       req.user = { sub: 'alice', email: 'alice@test.local', demo: false };
       next();
     });
+    // Same pipe as main.ts.
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    );
     await app.init();
   }
 
@@ -63,9 +77,32 @@ describe('CategorizationController (HTTP)', () => {
   it('answers 200 with the suggestions', async () => {
     await start(new FakeCategorySuggester());
 
-    await suggest().expect(200, [
-      { description: 'Starbucks Ubud', category: 'restaurants' },
-    ]);
+    const expected = {
+      suggestions: [{ description: 'Starbucks Ubud', category: 'restaurants' }],
+      unchecked: 0,
+    };
+    await suggest().expect(200, expected);
+    // Stored: the page gets it back on the next visit for free.
+    await request(app.getHttpServer())
+      .get('/categorization/suggestions')
+      .expect(200, expected);
+  });
+
+  it('skips a suggestion with 204 and validates the body', async () => {
+    await start(new FakeCategorySuggester());
+    await suggest().expect(200);
+
+    await request(app.getHttpServer())
+      .post('/categorization/suggestions/dismiss')
+      .send({ description: 'Starbucks Ubud' })
+      .expect(204);
+    await request(app.getHttpServer())
+      .get('/categorization/suggestions')
+      .expect(200, { suggestions: [], unchecked: 0 });
+    await request(app.getHttpServer())
+      .post('/categorization/suggestions/dismiss')
+      .send({})
+      .expect(400);
   });
 
   it('answers 503 "temporarily unavailable" when the provider cannot answer', async () => {

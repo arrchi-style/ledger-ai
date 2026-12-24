@@ -1,6 +1,6 @@
 import type {
   CategorizationStatus,
-  CategorySuggestion,
+  CategorySuggestionList,
 } from '@ledger-ai/shared/models';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { TransactionsRepository } from '../transactions/transactions.repository';
@@ -8,10 +8,17 @@ import { AiUnavailableError } from './ai-unavailable.error';
 import { AiUsageStore } from './ai-usage.store';
 import { MAX_DESCRIPTIONS_PER_REQUEST } from './category-prompt';
 import { CategorySuggester, type TokenUsage } from './category-suggester';
+import { CategorySuggestionsRepository } from './category-suggestions.repository';
 import {
   CATEGORIZATION_OPTIONS,
   type CategorizationOptions,
 } from './categorization.options';
+
+/**
+ * How many of the user's names in "other" are looked at, most frequent first. Far more than
+ * anyone has; it only bounds the queries.
+ */
+const MAX_TRACKED_DESCRIPTIONS = 1000;
 
 @Injectable()
 export class CategorizationService {
@@ -21,6 +28,7 @@ export class CategorizationService {
     private readonly transactions: TransactionsRepository,
     private readonly suggester: CategorySuggester,
     private readonly usage: AiUsageStore,
+    private readonly stored: CategorySuggestionsRepository,
     @Inject(CATEGORIZATION_OPTIONS)
     private readonly options: CategorizationOptions,
   ) {}
@@ -31,20 +39,66 @@ export class CategorizationService {
   }
 
   /**
-   * Suggestions for the user's spending still in "other", most frequent names first. The server
-   * picks the names from the user's own rows: a client cannot send text of its choice to the
-   * model, and the batch never exceeds one request. Nothing is saved: confirming a suggestion
-   * saves a rule through the rules API.
-   *
-   * @throws AiUnavailableError when the provider cannot answer right now.
+   * The stored suggestions for the user's descriptions still in "other", most frequent first.
+   * No AI call: free, so the page asks for it on every visit. A description that got a rule or
+   * a category since drops out here, without the stored answer being touched.
    */
-  async suggestFor(userId: string): Promise<CategorySuggestion[]> {
-    const descriptions = await this.transactions.uncategorizedDescriptions(
-      userId,
-      MAX_DESCRIPTIONS_PER_REQUEST,
-    );
-    if (descriptions.length === 0) return [];
+  async list(userId: string): Promise<CategorySuggestionList> {
+    const names = await this.uncategorized(userId);
+    const [shown, known] = await Promise.all([
+      this.stored.shown(userId, names),
+      this.stored.known(userId, names),
+    ]);
+    const byName = new Map(shown.map((s) => [s.description, s]));
+    return {
+      suggestions: names.flatMap((name) => byName.get(name) ?? []),
+      unchecked: names.filter((name) => !known.has(name)).length,
+    };
+  }
 
+  /**
+   * Asks the AI about the most frequent names it has not seen yet (one request, at most 50) and
+   * stores every answer, "not sure" too, so no name is sent twice. The server picks the names
+   * from the user's own rows: a client cannot send text of its choice to the model. Saves no
+   * rule: confirming a suggestion does, through the rules API.
+   *
+   * @throws AiUnavailableError when the provider cannot answer right now; nothing is stored.
+   */
+  async suggestFor(userId: string): Promise<CategorySuggestionList> {
+    const names = await this.uncategorized(userId);
+    const known = await this.stored.known(userId, names);
+    const fresh = names
+      .filter((name) => !known.has(name))
+      .slice(0, MAX_DESCRIPTIONS_PER_REQUEST);
+    if (fresh.length === 0) return this.list(userId);
+
+    const suggestions = await this.ask(fresh);
+    const answered = new Map(
+      suggestions.map((s) => [s.description, s.category]),
+    );
+    await this.stored.save(
+      userId,
+      fresh.map((description) => ({
+        description,
+        category: answered.get(description) ?? null,
+      })),
+    );
+    return this.list(userId);
+  }
+
+  /** The user skipped a suggestion: it is not shown again (and not asked about again). */
+  async dismiss(userId: string, description: string): Promise<void> {
+    await this.stored.dismiss(userId, description);
+  }
+
+  private uncategorized(userId: string): Promise<string[]> {
+    return this.transactions.uncategorizedDescriptions(
+      userId,
+      MAX_TRACKED_DESCRIPTIONS,
+    );
+  }
+
+  private async ask(descriptions: readonly string[]) {
     try {
       const { suggestions, usage } = await this.suggester.suggest(descriptions);
       await this.record(true, usage);

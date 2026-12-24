@@ -5,6 +5,7 @@ import { TransactionsModule } from '../transactions/transactions.module';
 import { AiUsageStore } from './ai-usage.store';
 import Groq from 'groq-sdk';
 import { CategorySuggester } from './category-suggester';
+import { CategorySuggestionsRepository } from './category-suggestions.repository';
 import { CategorizationController } from './categorization.controller';
 import { CategorizationService } from './categorization.service';
 import {
@@ -19,6 +20,7 @@ import { GroqCategorySuggester } from './groq-category-suggester';
 import { HOSTED_MAX_RETRIES, HOSTED_TIMEOUT_MS } from './hosted-request';
 import { OllamaCategorySuggester } from './ollama-category-suggester';
 import { PrismaAiUsageStore } from './prisma-ai-usage.store';
+import { PrismaCategorySuggestionsRepository } from './prisma-category-suggestions.repository';
 
 /**
  * Picks the implementation; the options were validated when they were read. The only place
@@ -68,6 +70,10 @@ export function createCategorySuggester(
   providers: [
     CategorizationService,
     { provide: AiUsageStore, useClass: PrismaAiUsageStore },
+    {
+      provide: CategorySuggestionsRepository,
+      useClass: PrismaCategorySuggestionsRepository,
+    },
     {
       provide: CATEGORIZATION_OPTIONS,
       useFactory: () => categorizationOptionsFromEnv(),
