@@ -6,7 +6,7 @@ All your spending from every bank, card and cash in one place: import monthly st
 (Monobank, Wise, Binance), add cash by hand, and get AI help with categories and savings.
 
 > Status: deployed (Vercel + Neon), in development, used daily on real statements. Import from three banks, own-transfer
-> detection, multi-year history with period views, read-only demo. AI features are next.
+> detection, multi-year history with period views, read-only demo, AI category suggestions. An AI spending chat is next.
 
 ![Transactions page: monthly spending by category and a daily feed across Monobank, Wise, Binance and cash (demo data)](docs/screenshot.png)
 
@@ -32,6 +32,10 @@ All your spending from every bank, card and cash in one place: import monthly st
   never creates duplicates.
 - **Corrections that stick.** Re-categorize a row or mark it as an own transfer; "apply to all"
   saves a rule used for every matching row now and in future imports.
+- **AI category suggestions.** A ✨ beside "Other" in the totals asks an LLM for categories of the
+  merchant names nothing could categorize (Wise and Binance give no MCC). The user accepts,
+  changes or skips each suggestion, or accepts them all; an accepted one becomes a rule, so a
+  name goes to the model once. Only names are sent, never amounts, dates or account details.
 - **Accounts and a demo.** Anyone can sign up with an email (confirmed by a link), Google, GitHub
   or LinkedIn;
   anyone can try a read-only demo with generated data. The header shows who is signed in: the
@@ -113,6 +117,34 @@ SQL for the chosen filter, so years of history never travel to the browser.
   worker (`/` and `/uk/`). A new deploy downloads in the background and the app offers a reload
   instead of swapping code under an open page; an installed app checks for one each time it
   comes back to the foreground. It stays signed in between launches (see Sessions below).
+
+### The LLM integration
+
+AI category suggestions are built to be explained, cheap and safe, not just to call an API:
+
+- **Provider-agnostic.** A `CategorySuggester` port with adapters for Groq and Gemini (their
+  official SDKs), a local Ollama, and a keyword fake for tests; `AI_PROVIDER` picks one and the
+  options are checked at startup. Prompt building and answer checking are shared (template
+  method), so a new provider is one file with one method.
+- **Structured output, and still not trusted.** The model must answer JSON matching a schema
+  whose category is an enum (constrained decoding), naming rows by id instead of echoing names
+  back. The answer is then validated anyway: unknown ids, duplicates and categories outside the
+  list are dropped. "Not sure" is an explicit answer, and the prompt says a wrong category is
+  worse than none.
+- **Prompt injection.** Merchant names go in as JSON data, sanitized and length-capped, after a
+  system prompt that says the input is data, not instructions; the eval includes an injection
+  attempt. The model can only pick a category, and a person confirms every change.
+- **Cost control.** The server picks the names from the user's own rows (no client text reaches
+  the model), at most 50 per request. Daily limits in Postgres (10 requests per user, 80 for the
+  whole app, below the free tier's 100) run before the call: 429 for our limit, 503 when the
+  provider cannot answer, each with its own message. Every answer is stored per user and name,
+  "not sure" included, so a reload, another device or the next click asks only about new names.
+- **Observability.** Requests, failures and tokens (reasoning tokens counted as output) are
+  summed per day, provider and model in one atomic upsert, with no user or text in them.
+- **Measured, not guessed.** `tools/categorization-eval.ts` scores a provider on 34 synthetic
+  merchants: a local qwen3.5:4b got 31/34 in about 14 s, Groq's gpt-oss-20b 30/34 in under 2 s.
+- **Privacy.** The `/privacy` page reads the active provider from the server and says what it
+  receives; for Gemini's free tier it warns that Google may use the names.
 
 ### What is deliberately not in this repository
 
@@ -225,7 +257,8 @@ app does not change):
 
 When the free quota runs out (HTTP 429), or the provider times out, the feature answers "temporarily
 unavailable" instead of failing the page. `AI_PROVIDER=fake` answers by keyword without any model
-(tests, the demo). Production refuses `ollama` and `fake`: there is no Ollama server next to a
+(tests). The demo account never sees the feature: it is read-only and must not spend the shared
+quota. Production refuses `ollama` and `fake`: there is no Ollama server next to a
 serverless function.
 
 ### Translations
@@ -297,8 +330,11 @@ are that queue, not the database. The "before" run used a database already holdi
 run's rows, so it had slightly harder conditions. Not measured yet: the same test against a Neon
 branch through a preview deployment, the real ceiling of the database.
 
-Next, for the AI features: a job queue for LLM calls (batched, in the background) and a shared
-merchant → category cache in Postgres.
+For the AI features, already in place: one request per click (at most 50 names), per-user and
+app-wide daily limits, and a per-user cache of answers, so a name goes to the model once. Next,
+if usage grows: a job queue for LLM calls (batched, in the background), and a merchant →
+category cache shared by all users for well-known brands (it saves tokens, but a description can
+be a person's name, so it would need care).
 
 ## Design notes
 
@@ -377,8 +413,8 @@ merchant → category cache in Postgres.
   like the database.
 - **Module boundaries.** Nx tags (`scope:web`, `scope:api`, `scope:shared`) are enforced by ESLint:
   the web app can import only shared code, never API code.
-- **Privacy first.** Real statements never go to the repo; AI features will send the minimum data
-  needed (merchant names, aggregated totals), not raw transactions.
+- **Privacy first.** Real statements never go to the repo; AI features send the minimum data
+  needed (merchant names now, aggregated totals for the chat), not raw transactions.
 
 ## Roadmap (MVP)
 
@@ -445,7 +481,10 @@ merchant → category cache in Postgres.
      before to 3 h after the order, closest first, one payment per trade. The payment becomes an
      own transfer, so selling one's USDT is not income. Import order does not matter, and the P2P
      preview shows which payment each trade was matched with.
-4. **AI categorization**: the LLM sees only the merchant name, the user confirms the suggestion.
+4. **AI categorization**: the LLM sees only the merchant name, the user confirms the suggestion. ✅
+   Groq, Gemini or a local Ollama behind one port; structured output, validated; daily limits,
+   answer cache and token accounting; accept, change, skip or accept all; an accepted suggestion
+   is a rule.
 5. **AI spending chat**: streaming over SSE, tools `getSpendingSummary` / `findTransactions`.
 
 ## Ideas after the MVP
