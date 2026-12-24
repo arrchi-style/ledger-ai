@@ -3691,5 +3691,229 @@
         <target>Житло й оренда</target>
       </segment>
     </unit>
+    <unit id="1769179321177131378">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:74</note>
+      </notes>
+      <segment>
+        <source>You already have a wallet with this name.</source>
+        <target>Рахунок із такою назвою вже є.</target>
+      </segment>
+    </unit>
+    <unit id="8821742227637788008">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.html:1,2</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:229</note>
+      </notes>
+      <segment>
+        <source>Wallets</source>
+        <target>Рахунки</target>
+      </segment>
+    </unit>
+    <unit id="4128965079683826668">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.html:3,6</note>
+      </notes>
+      <segment>
+        <source> The cards and balances your transactions belong to. Deleting one keeps its transactions, without a wallet.
+</source>
+        <target>Картки й баланси, до яких належать ваші транзакції. Якщо видалити рахунок, його транзакції лишаться, просто без рахунку.</target>
+      </segment>
+    </unit>
+    <unit id="7023541437341198359">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.html:8,10</note>
+      </notes>
+      <segment>
+        <source> None yet: a wallet is made when you import a statement.
+</source>
+        <target>Поки немає: рахунок з’являється, коли ви імпортуєте виписку.</target>
+      </segment>
+    </unit>
+    <unit id="1674202514578558795">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.html:17,18</note>
+      </notes>
+      <segment>
+        <source>New name</source>
+        <target>Нова назва</target>
+      </segment>
+    </unit>
+    <unit id="5411803171493447587">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.html:49,50</note>
+      </notes>
+      <segment>
+        <source>Delete it?</source>
+        <target>Видалити його?</target>
+      </segment>
+    </unit>
+    <unit id="93162959517833998">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.html:77,78</note>
+      </notes>
+      <segment>
+        <source> Rename </source>
+        <target>Перейменувати</target>
+      </segment>
+    </unit>
+    <unit id="7730112182562763836">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.ts:60</note>
+      </notes>
+      <segment>
+        <source>Rename <ph id="0" equiv="name" disp="w.name"/></source>
+        <target>Перейменувати <ph id="0" equiv="name" disp="w.name"/></target>
+      </segment>
+    </unit>
+    <unit id="4426024771404048707">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.ts:64</note>
+      </notes>
+      <segment>
+        <source>Delete <ph id="0" equiv="name" disp="w.name"/></source>
+        <target>Видалити <ph id="0" equiv="name" disp="w.name"/></target>
+      </segment>
+    </unit>
+    <unit id="2305101025977856223">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:59,60</note>
+      </notes>
+      <segment>
+        <source>· moved to <ph id="0" equiv="INTERPOLATION" disp="{{ walletName() }}"/>: <ph id="1" equiv="INTERPOLATION_1" disp="{{ r.moved }}"/></source>
+        <target>· перенесено на <ph id="0" equiv="INTERPOLATION" disp="{{ walletName() }}"/>: <ph id="1" equiv="INTERPOLATION_1" disp="{{ r.moved }}"/></target>
+      </segment>
+    </unit>
+    <unit id="2575486924758487590">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:66,67</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:18,19</note>
+      </notes>
+      <segment>
+        <source>Wallet</source>
+        <target>Рахунок</target>
+      </segment>
+    </unit>
+    <unit id="1965471457477363429">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:72,73</note>
+      </notes>
+      <segment>
+        <source>Mono Black</source>
+        <target>Mono Black</target>
+      </segment>
+    </unit>
+    <unit id="7941428823403788384">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:79,80</note>
+      </notes>
+      <segment>
+        <source> Create </source>
+        <target>Створити</target>
+      </segment>
+    </unit>
+    <unit id="5331953825127934374">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:93,94</note>
+      </notes>
+      <segment>
+        <source> Choose a wallet… </source>
+        <target>Виберіть рахунок…</target>
+      </segment>
+    </unit>
+    <unit id="4942093617483826274">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:100,101</note>
+      </notes>
+      <segment>
+        <source>+ New wallet…</source>
+        <target>+ Новий рахунок…</target>
+      </segment>
+    </unit>
+    <unit id="7694934268746744274">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:107,108</note>
+      </notes>
+      <segment>
+        <source>Which <ph id="0" equiv="INTERPOLATION" disp="{{ sourceLabels[w.source] }}"/> <ph id="1" equiv="INTERPOLATION_1" disp="{{ w.currency }}"/> card is this statement of? Pick one or make a new wallet.</source>
+        <target>Якої картки <ph id="0" equiv="INTERPOLATION" disp="{{ sourceLabels[w.source] }}"/> <ph id="1" equiv="INTERPOLATION_1" disp="{{ w.currency }}"/> ця виписка? Виберіть рахунок або створіть новий.</target>
+      </segment>
+    </unit>
+    <unit id="5056409319174398752">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.ts:29</note>
+      </notes>
+      <segment>
+        <source>Same as the rows of this file already imported.</source>
+        <target>Як у вже імпортованих рядках цього файлу.</target>
+      </segment>
+    </unit>
+    <unit id="1132251837326997069">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.ts:30</note>
+      </notes>
+      <segment>
+        <source>Its balances continue this wallet&apos;s.</source>
+        <target>Залишки продовжують цей рахунок.</target>
+      </segment>
+    </unit>
+    <unit id="2033735499678161316">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.ts:31</note>
+      </notes>
+      <segment>
+        <source>Your only wallet for this card currency.</source>
+        <target>Ваш єдиний рахунок у цій валюті картки.</target>
+      </segment>
+    </unit>
+    <unit id="2247905995573299158">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:62,65</note>
+      </notes>
+      <segment>
+        <source>Pick a wallet for each Monobank statement to import it.</source>
+        <target>Виберіть рахунок для кожної виписки Монобанку, щоб її імпортувати.</target>
+      </segment>
+    </unit>
+    <unit id="5084622133477106939">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:41,45</note>
+      </notes>
+      <segment>
+        <source> <ph id="0" equiv="ICU" disp="{s.moved, plural, one {1 row imported before was put} other {{{ s.moved }}
+  rows imported before were put} }" subFlows="9082171055459076957"/> in the wallet of its statement.
+</source>
+        <target><ph id="0" equiv="ICU" disp="{s.moved, plural, one {1 row imported before was put} other {{{ s.moved }}
+  rows imported before were put} }" subFlows="9082171055459076957"/> на рахунок своєї виписки.</target>
+      </segment>
+    </unit>
+    <unit id="8135400768682854118">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:41,42</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {1 row imported before was put} other {<ph id="0" equiv="INTERPOLATION"/>
+  rows imported before were put}}</source>
+        <target>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> рядок, імпортований раніше, перенесено} few {<ph id="0" equiv="INTERPOLATION"/> рядки, імпортовані раніше, перенесено} many {<ph id="0" equiv="INTERPOLATION"/> рядків, імпортованих раніше, перенесено} other {<ph id="0" equiv="INTERPOLATION"/> рядка, імпортованих раніше, перенесено}}</target>
+      </segment>
+    </unit>
+    <unit id="5704377169715334463">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:20,21</note>
+      </notes>
+      <segment>
+        <source>No wallet</source>
+        <target>Без рахунку</target>
+      </segment>
+    </unit>
+    <unit id="6064468981606273342">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:55,58</note>
+      </notes>
+      <segment>
+        <source>The wallet changes for this transaction only.</source>
+        <target>Рахунок зміниться лише для цієї транзакції.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

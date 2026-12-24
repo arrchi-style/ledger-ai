@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { BudgetsModule } from '../budgets/budgets.module';
 import { ExchangeRatesModule } from '../exchange-rates/exchange-rates.module';
+import { WalletsModule } from '../wallets/wallets.module';
 import { RulesController } from './rules.controller';
 import { PrismaTransactionsRepository } from './prisma-transactions.repository';
 import { TransactionsController } from './transactions.controller';
@@ -8,7 +9,7 @@ import { TransactionsRepository } from './transactions.repository';
 import { TransactionsService } from './transactions.service';
 
 @Module({
-  imports: [ExchangeRatesModule, BudgetsModule],
+  imports: [ExchangeRatesModule, BudgetsModule, WalletsModule],
   controllers: [TransactionsController, RulesController],
   providers: [
     TransactionsService,

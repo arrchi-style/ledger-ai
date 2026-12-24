@@ -47,4 +47,6 @@ export type ParseError = ImportLineError;
 export interface ParseResult {
   readonly rows: readonly ParsedRow[];
   readonly errors: readonly ParseError[];
+  /** A statement of one card (Monobank): its currency, from the header. */
+  readonly cardCurrency?: string;
 }

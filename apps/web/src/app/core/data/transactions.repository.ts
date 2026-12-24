@@ -10,6 +10,11 @@ import type {
 } from '@ledger-ai/shared/models';
 import { Observable } from 'rxjs';
 
+/** A change to one row: a rule's fields, or the wallet (null: none). */
+export type TransactionChange = RuleEffect & {
+  readonly walletId?: string | null;
+};
+
 /**
  * Data-access contract for transactions.
  *
@@ -38,8 +43,11 @@ export abstract class TransactionsRepository {
   /** Merchant names containing the term, for search-box suggestions. */
   abstract suggestMerchants(term: string): Observable<readonly string[]>;
 
-  /** Re-categorize one transaction or mark it as an own transfer. */
-  abstract update(id: string, change: RuleEffect): Observable<Transaction>;
+  /** Re-categorize one transaction, mark it as an own transfer, or move it to another wallet. */
+  abstract update(
+    id: string,
+    change: TransactionChange,
+  ): Observable<Transaction>;
 
   /** Adds a cash entry; the server prices it in UAH at the NBU rate of its day. */
   abstract createCash(entry: NewCashTransaction): Observable<Transaction>;

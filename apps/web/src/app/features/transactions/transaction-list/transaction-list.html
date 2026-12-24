@@ -15,7 +15,8 @@
       <span class="main">
         <span class="description">{{ t.description }}</span>
         <span class="meta"
-          >{{ sourceLabels[t.source] }} · {{ categoryLabels[t.category] }} @if
+          >{{ (t.walletId && walletNames().get(t.walletId)) ||
+          sourceLabels[t.source] }} · {{ categoryLabels[t.category] }} @if
           (t.returned) { ·
           <span
             class="returned"
@@ -65,6 +66,7 @@
         class="editor"
         [transaction]="t"
         [sameCount]="sameCount() ?? 1"
+        [wallets]="walletsFor(t)"
         (saved)="close(); edited.emit($event)"
         (deleted)="close(); deleted.emit(t)"
         (cancelled)="close()"

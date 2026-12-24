@@ -36,6 +36,11 @@
   transfers} } between your own cards: marked as own transfers, not counted as
   spending or income.
 </p>
+} @if (s.moved > 0) {
+<p i18n>
+  {s.moved, plural, one {1 row imported before was put} other {{{ s.moved }}
+  rows imported before were put} } in the wallet of its statement.
+</p>
 } @if (s.failed > 0) {
 <p class="error" i18n>
   {s.failed, plural, one {1 file failed} other {{{ s.failed }} files failed} }:

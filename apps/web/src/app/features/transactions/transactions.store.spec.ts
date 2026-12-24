@@ -4,7 +4,6 @@ import {
   MonthlyBudget,
   NewCashTransaction,
   Paginated,
-  RuleEffect,
   SaveRuleRequest,
   FeedTransaction,
   SpendingSummary,
@@ -15,7 +14,10 @@ import { Observable, of, Subject, throwError } from 'rxjs';
 import { BudgetsApi } from '../../core/data/budgets-api';
 import { RulesApi } from '../../core/data/rules-api';
 import { ApiError } from '../../core/http/api-error.interceptor';
-import { TransactionsRepository } from '../../core/data/transactions.repository';
+import {
+  TransactionsRepository,
+  type TransactionChange,
+} from '../../core/data/transactions.repository';
 import {
   SEARCH_DEBOUNCE_MS,
   SUGGEST_DEBOUNCE_MS,
@@ -83,7 +85,7 @@ class FakeRepository extends TransactionsRepository {
     return of(this.rows.filter((t) => t.description === description).length);
   }
 
-  update(id: string, change: RuleEffect): Observable<Transaction> {
+  update(id: string, change: TransactionChange): Observable<Transaction> {
     if (this.failUpdate) return throwError(() => new Error('500'));
     const row = this.rows.find((t) => t.id === id);
     if (!row) return throwError(() => new Error('404'));
@@ -309,6 +311,22 @@ describe('TransactionsStore edits', () => {
     );
   });
 
+  it('moves only the edited row to the wallet, also when saving a rule', () => {
+    store.edit({
+      transaction: byId('a'),
+      change: { category: 'transfers', isTransfer: true, walletId: 'white' },
+      applyToAll: true,
+    });
+    // The rule gets no wallet: it is not one of its fields.
+    expect(saveRule).toHaveBeenCalledWith({
+      description: 'To my jar',
+      category: 'transfers',
+      isTransfer: true,
+    });
+    expect(byId('a').walletId).toBe('white');
+    expect(byId('b').walletId ?? null).toBeNull();
+  });
+
   it('applies a rule saved elsewhere (an AI suggestion) to the loaded rows and refreshes the sums', () => {
     const before = repository.summariesAsked.length;
     store.rulesSaved([
@@ -463,11 +481,16 @@ describe('TransactionsStore loading', () => {
 
   it('keeps the period on reset and clears the rest', () => {
     create();
-    store.updateFilter({ category: 'groceries', sources: ['wise'] });
+    store.updateFilter({
+      category: 'groceries',
+      sources: ['wise'],
+      wallets: ['w1'],
+    });
     store.resetFilter();
     expect(store.filter()).toEqual({
       period: { from: '2026-11', to: '2026-11' },
       sources: [],
+      wallets: [],
       category: 'all',
       query: '',
       displayCurrency: 'UAH',

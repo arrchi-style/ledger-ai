@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { dayKeyIn } from '@ledger-ai/shared/models';
 import { AuthService } from '../../../core/auth/auth.service';
 import { TimeZoneService } from '../../../core/time-zone/time-zone.service';
+import { WalletsService } from '../../../core/data/wallets.service';
 import { CashForm } from '../cash-form/cash-form';
 import { BusyIndicator } from '../../../shared/busy-indicator/busy-indicator';
 import { AiSuggestButton } from '../category-suggestions/ai-suggest-button';
@@ -35,8 +36,10 @@ export class TransactionsPage {
   protected readonly auth = inject(AuthService);
   protected readonly suggestions = inject(CategorySuggestionsStore);
   protected readonly timeZone = inject(TimeZoneService);
+  protected readonly wallets = inject(WalletsService);
 
   constructor() {
+    this.wallets.load();
     // The demo is read-only: it could not save a rule, and must not spend the shared AI quota.
     if (!this.auth.isDemo()) this.suggestions.init();
   }

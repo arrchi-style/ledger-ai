@@ -44,7 +44,10 @@
       [item]="item"
       [importing]="importing()"
       (remove)="remove(item.id)"
+      [wallets]="wallets.all()"
       (timeZoneChange)="changeTimeZone(item.id, $event)"
+      (walletChange)="chooseWallet(item.id, $event)"
+      (walletCreate)="createWallet(item.id, $event)"
     />
   </li>
   }
@@ -55,13 +58,17 @@
   The same operation in two files (one Wise statement exported twice, a
   conversion seen from both currencies) is imported once.
 </p>
+} @if (walletMissing() && !importing()) {
+<p class="note" i18n>Pick a wallet for each Monobank statement to import it.</p>
 }
 
 <div class="actions">
   <button
     type="button"
     (click)="importAll()"
-    [disabled]="toImport().length === 0 || reading() || importing()"
+    [disabled]="
+      toImport().length === 0 || reading() || importing() || walletMissing()
+    "
   >
     @if (importing()) {
     <ng-container i18n>Importing…</ng-container>

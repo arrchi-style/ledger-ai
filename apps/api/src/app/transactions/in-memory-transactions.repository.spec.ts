@@ -6,6 +6,7 @@ transactionsRepositoryContract('InMemoryTransactionsRepository', async () => {
   return {
     repository,
     userIds: ['alice', 'bob'],
+    walletIds: ['black', 'white'],
     addRates: async (currency, byDay) => repository.addRates(currency, byDay),
   };
 });

@@ -29,6 +29,7 @@
   [filter]="store.filter()"
   [months]="store.months()"
   [suggestions]="store.suggestions()"
+  [wallets]="wallets.all()"
   (filterChange)="store.updateFilter($event)"
   (resetFilters)="store.resetFilter()"
 />
@@ -86,6 +87,7 @@
       [days]="store.days()"
       [editable]="!auth.isDemo()"
       [sameCount]="store.sameCount()"
+      [wallets]="wallets.all()"
       (editing)="store.loadSameCount($event)"
       (edited)="store.edit($event)"
       (deleted)="store.removeCash($event)"

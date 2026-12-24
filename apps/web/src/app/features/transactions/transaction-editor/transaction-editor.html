@@ -13,6 +13,20 @@
     </select>
   </label>
 
+  @if (wallets().length > 0) {
+  <label>
+    <span i18n>Wallet</span>
+    <select (change)="walletId.set($any($event.target).value)">
+      <option value="" [selected]="walletId() === ''" i18n>No wallet</option>
+      @for (w of wallets(); track w.id) {
+      <option [value]="w.id" [selected]="w.id === walletId()">
+        {{ w.name }}
+      </option>
+      }
+    </select>
+  </label>
+  }
+
   <label class="check">
     <input
       type="checkbox"
@@ -37,6 +51,9 @@
     <span i18n>Apply to future imports with this description too</span>
     }
   </label>
+  @if (applyToAll() && walletChanged()) {
+  <p class="hint" i18n>The wallet changes for this transaction only.</p>
+  }
 
   <div class="actions">
     <button type="submit" [disabled]="!changed()" i18n>Save</button>

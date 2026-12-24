@@ -21,6 +21,7 @@ import {
   MaxLength,
   Min,
   MinLength,
+  IsUUID,
 } from 'class-validator';
 
 /**
@@ -97,6 +98,17 @@ export class FilterQuery extends PeriodQuery {
   )
   @IsIn(SOURCE_IDS, { each: true })
   sources: SourceId[] = [];
+
+  // ?wallets=<uuid>,<uuid>: rows of these wallets only.
+  @ApiPropertyOptional({
+    description: 'Comma-separated wallet ids; empty = all',
+  })
+  @IsOptional()
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.split(',').filter(Boolean) : value,
+  )
+  @IsUUID('all', { each: true })
+  wallets: string[] = [];
 
   @ApiPropertyOptional({ enum: [...CATEGORY_IDS, 'all'], default: 'all' })
   @IsOptional()

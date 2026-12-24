@@ -184,7 +184,7 @@
     <unit id="3880340964860451337">
       <notes>
         <note category="location">apps/web/src/app/core/http/api-error-text.ts:47</note>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:99</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:100</note>
         <note category="location">apps/web/src/app/features/login/auth-error.ts:14</note>
       </notes>
       <segment>
@@ -271,9 +271,17 @@
         <source>A rule must set a category, mark an own transfer, or both.</source>
       </segment>
     </unit>
+    <unit id="1769179321177131378">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:74</note>
+      </notes>
+      <segment>
+        <source>You already have a wallet with this name.</source>
+      </segment>
+    </unit>
     <unit id="9170511451736294483">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:81</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:83</note>
       </notes>
       <segment>
         <source>Some data in the request is invalid. Reload the page and try again.</source>
@@ -281,7 +289,7 @@
     </unit>
     <unit id="3736532816823212903">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:83</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:85</note>
       </notes>
       <segment>
         <source>Check these fields: <ph id="0" equiv="fields" disp="list"/>.</source>
@@ -289,7 +297,7 @@
     </unit>
     <unit id="3046794299250859740">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:89</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:91</note>
       </notes>
       <segment>
         <source>Some expected columns are missing: <ph id="0" equiv="columns" disp="list"/>.</source>
@@ -297,7 +305,7 @@
     </unit>
     <unit id="6101507360908623109">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:92</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:94</note>
       </notes>
       <segment>
         <source>This looks like a <ph id="0" equiv="format" disp="label"/>, but expected columns are missing: <ph id="1" equiv="columns" disp="list"/>. <ph id="2" equiv="bank" disp="bank"/> may have changed its export format.</source>
@@ -305,7 +313,7 @@
     </unit>
     <unit id="4707915241000108410">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:105</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:107</note>
       </notes>
       <segment>
         <source>the file is empty</source>
@@ -313,7 +321,7 @@
     </unit>
     <unit id="3307441963686616256">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:109</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:111</note>
       </notes>
       <segment>
         <source>the first line is not the header of a <ph id="0" equiv="format" disp="label"/></source>
@@ -321,7 +329,7 @@
     </unit>
     <unit id="1849227320082659358">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:110</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:112</note>
       </notes>
       <segment>
         <source>the first line is not a statement header</source>
@@ -329,7 +337,7 @@
     </unit>
     <unit id="6514521287884273795">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:113</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:115</note>
       </notes>
       <segment>
         <source>the card currency in the header is not recognized</source>
@@ -337,7 +345,7 @@
     </unit>
     <unit id="7273480076766186033">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:115</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:117</note>
       </notes>
       <segment>
         <source>expected <ph id="0" equiv="expected" disp="params.expected"/> columns, found <ph id="1" equiv="got" disp="params.got"/></source>
@@ -345,7 +353,7 @@
     </unit>
     <unit id="1169943106272110466">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:117</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:119</note>
       </notes>
       <segment>
         <source>invalid date</source>
@@ -353,7 +361,7 @@
     </unit>
     <unit id="6269642714055302522">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:119</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:121</note>
       </notes>
       <segment>
         <source>invalid amount</source>
@@ -361,7 +369,7 @@
     </unit>
     <unit id="7632171848729724165">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:121</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:123</note>
       </notes>
       <segment>
         <source>invalid currency</source>
@@ -369,7 +377,7 @@
     </unit>
     <unit id="7742484202088406551">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:123</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:125</note>
       </notes>
       <segment>
         <source>invalid balance</source>
@@ -377,7 +385,7 @@
     </unit>
     <unit id="2911767896363679501">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:125</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:127</note>
       </notes>
       <segment>
         <source>invalid fee</source>
@@ -385,7 +393,7 @@
     </unit>
     <unit id="2355509188234087380">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:127</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:129</note>
       </notes>
       <segment>
         <source>invalid MCC (merchant category code)</source>
@@ -393,7 +401,7 @@
     </unit>
     <unit id="6504080319320231027">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:129</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:131</note>
       </notes>
       <segment>
         <source>invalid Wise transaction ID</source>
@@ -401,7 +409,7 @@
     </unit>
     <unit id="6865869679392565407">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:131</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:133</note>
       </notes>
       <segment>
         <source>invalid order number</source>
@@ -409,7 +417,7 @@
     </unit>
     <unit id="8880255837998635309">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:133</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:135</note>
       </notes>
       <segment>
         <source>the order number repeats an earlier line</source>
@@ -417,7 +425,7 @@
     </unit>
     <unit id="3359827043943488837">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:135</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:137</note>
       </notes>
       <segment>
         <source>invalid coin</source>
@@ -425,7 +433,7 @@
     </unit>
     <unit id="1205601547084171423">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:137</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:139</note>
       </notes>
       <segment>
         <source>invalid asset</source>
@@ -433,7 +441,7 @@
     </unit>
     <unit id="5224056936389240953">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:139</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:141</note>
       </notes>
       <segment>
         <source>invalid fiat currency</source>
@@ -441,7 +449,7 @@
     </unit>
     <unit id="1133774910798489787">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:141</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:143</note>
       </notes>
       <segment>
         <source>this Binance operation is not supported</source>
@@ -449,7 +457,7 @@
     </unit>
     <unit id="4800789833963115247">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:143</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:145</note>
       </notes>
       <segment>
         <source>this order type is not supported</source>
@@ -457,7 +465,7 @@
     </unit>
     <unit id="1733879680014387888">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:145</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:147</note>
       </notes>
       <segment>
         <source>the amount is below 0.01</source>
@@ -465,7 +473,7 @@
     </unit>
     <unit id="6754124996695646849">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:148</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:150</note>
       </notes>
       <segment>
         <source>the NBU has not published the rate for <ph id="0" equiv="day" disp="day"/> yet, try again later</source>
@@ -473,7 +481,7 @@
     </unit>
     <unit id="2044421837064450593">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:151</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:153</note>
       </notes>
       <segment>
         <source>the NBU publishes no rate for <ph id="0" equiv="currency" disp="params.currency ?? &apos;&apos;"/></source>
@@ -523,8 +531,9 @@
     <unit id="460799937634193265">
       <notes>
         <note category="location">apps/web/src/app/core/http/api-error.interceptor.ts:78</note>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:100</note>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:218</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:101</note>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.ts:81</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:275</note>
         <note category="location">apps/web/src/app/features/login/auth-error.ts:8</note>
         <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:263</note>
       </notes>
@@ -663,7 +672,7 @@
         <note category="location">apps/web/src/app/core/http/field-labels.ts:40</note>
         <note category="location">apps/web/src/app/features/import/import-preview-table/import-preview-table.html:26,27</note>
         <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.ts:64</note>
-        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.html:28</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.html:29</note>
         <note category="description">Request field name</note>
       </notes>
       <segment>
@@ -835,7 +844,7 @@
     </unit>
     <unit id="7662015208795302518">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:22,23</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:26,27</note>
       </notes>
       <segment>
         <source>Delete account</source>
@@ -843,7 +852,7 @@
     </unit>
     <unit id="5973119221021045448">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:24,26</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:28,30</note>
       </notes>
       <segment>
         <source> Deletes the account and everything in it right away: transactions, rules, P2P orders and sign-ins on every device. This cannot be undone. </source>
@@ -851,7 +860,7 @@
     </unit>
     <unit id="8429807814714217069">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:30,31</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:34,35</note>
       </notes>
       <segment>
         <source> Delete account… </source>
@@ -859,7 +868,7 @@
     </unit>
     <unit id="6244188046771672226">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:36,37</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:40,41</note>
       </notes>
       <segment>
         <source>Your password, to confirm</source>
@@ -867,7 +876,7 @@
     </unit>
     <unit id="92007481823261978">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:46,48</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:50,52</note>
       </notes>
       <segment>
         <source>Your password, or your email (<ph id="0" equiv="INTERPOLATION" disp="{{ account.email }}"/>) if you sign in with Google, GitHub or LinkedIn</source>
@@ -875,7 +884,7 @@
     </unit>
     <unit id="5839207041206256529">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:57,58</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:61,62</note>
       </notes>
       <segment>
         <source>Type your email (<ph id="0" equiv="INTERPOLATION" disp="{{ account.email }}"/>) to confirm</source>
@@ -883,7 +892,7 @@
     </unit>
     <unit id="7652811378040044470">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:76</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:80</note>
       </notes>
       <segment>
         <source>Deleting…</source>
@@ -891,7 +900,7 @@
     </unit>
     <unit id="2408588634448517735">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:78</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:82</note>
       </notes>
       <segment>
         <source>Delete my account and data</source>
@@ -899,7 +908,9 @@
     </unit>
     <unit id="2330577642930707695">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:82,83</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:86,87</note>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.html:31,32</note>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:82,83</note>
         <note category="location">apps/web/src/app/features/transactions/budget-card/budget-card.html:101,102</note>
         <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.html:75,76</note>
         <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:80,81</note>
@@ -910,9 +921,9 @@
     </unit>
     <unit id="2369742814572661392">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:89,91</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.html:93,95</note>
         <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:14,15</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:101</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:103</note>
       </notes>
       <segment>
         <source>Loading…</source>
@@ -920,7 +931,7 @@
     </unit>
     <unit id="5840888229836183528">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:94</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:95</note>
       </notes>
       <segment>
         <source>The password does not match.</source>
@@ -928,7 +939,7 @@
     </unit>
     <unit id="6954272322758156568">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:96</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:97</note>
       </notes>
       <segment>
         <source>The email does not match.</source>
@@ -936,7 +947,7 @@
     </unit>
     <unit id="8337453203455827485">
       <notes>
-        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:97</note>
+        <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:98</note>
       </notes>
       <segment>
         <source>Neither the password nor the email matches.</source>
@@ -964,7 +975,7 @@
       <notes>
         <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:23</note>
         <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:38</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:51</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:54</note>
       </notes>
       <segment>
         <source>Saving…</source>
@@ -973,7 +984,7 @@
     <unit id="3319622416410005872">
       <notes>
         <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:25</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:548</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:582</note>
       </notes>
       <segment>
         <source>Saved.</source>
@@ -993,6 +1004,119 @@
       </notes>
       <segment>
         <source>This device is in <ph id="0" equiv="INTERPOLATION" disp="{{ device }}"/>.</source>
+      </segment>
+    </unit>
+    <unit id="8821742227637788008">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.html:1,2</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:229</note>
+      </notes>
+      <segment>
+        <source>Wallets</source>
+      </segment>
+    </unit>
+    <unit id="4128965079683826668">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.html:3,6</note>
+      </notes>
+      <segment>
+        <source> The cards and balances your transactions belong to. Deleting one keeps its transactions, without a wallet.
+</source>
+      </segment>
+    </unit>
+    <unit id="7023541437341198359">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.html:8,10</note>
+      </notes>
+      <segment>
+        <source> None yet: a wallet is made when you import a statement.
+</source>
+      </segment>
+    </unit>
+    <unit id="1674202514578558795">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.html:17,18</note>
+      </notes>
+      <segment>
+        <source>New name</source>
+      </segment>
+    </unit>
+    <unit id="3768927257183755959">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.html:24,25</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:59,60</note>
+      </notes>
+      <segment>
+        <source>Save</source>
+      </segment>
+    </unit>
+    <unit id="6554217554896887261">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.html:46,47</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:65,66</note>
+      </notes>
+      <segment>
+        <source>Confirm deleting</source>
+      </segment>
+    </unit>
+    <unit id="5411803171493447587">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.html:49,50</note>
+      </notes>
+      <segment>
+        <source>Delete it?</source>
+      </segment>
+    </unit>
+    <unit id="1476723960264950323">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.html:57,58</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:70,71</note>
+      </notes>
+      <segment>
+        <source> Yes, delete </source>
+      </segment>
+    </unit>
+    <unit id="3603720768157919481">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.html:65,66</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:73,74</note>
+      </notes>
+      <segment>
+        <source> No </source>
+      </segment>
+    </unit>
+    <unit id="93162959517833998">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.html:77,78</note>
+      </notes>
+      <segment>
+        <source> Rename </source>
+      </segment>
+    </unit>
+    <unit id="6660925946511264619">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.html:86,87</note>
+        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:29,30</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:83,84</note>
+      </notes>
+      <segment>
+        <source> Delete </source>
+      </segment>
+    </unit>
+    <unit id="7730112182562763836">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.ts:60</note>
+      </notes>
+      <segment>
+        <source>Rename <ph id="0" equiv="name" disp="w.name"/></source>
+      </segment>
+    </unit>
+    <unit id="4426024771404048707">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/wallet-settings/wallet-settings.ts:64</note>
+      </notes>
+      <segment>
+        <source>Delete <ph id="0" equiv="name" disp="w.name"/></source>
       </segment>
     </unit>
     <unit id="8212177249756365917">
@@ -1022,7 +1146,7 @@
     <unit id="4046367523862390009">
       <notes>
         <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:31</note>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:67</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:74</note>
       </notes>
       <segment>
         <source>Importing…</source>
@@ -1098,9 +1222,66 @@
         <source>· own transfers found: <ph id="0" equiv="INTERPOLATION" disp="{{ r.transfers }}"/></source>
       </segment>
     </unit>
+    <unit id="2305101025977856223">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:59,60</note>
+      </notes>
+      <segment>
+        <source>· moved to <ph id="0" equiv="INTERPOLATION" disp="{{ walletName() }}"/>: <ph id="1" equiv="INTERPOLATION_1" disp="{{ r.moved }}"/></source>
+      </segment>
+    </unit>
+    <unit id="2575486924758487590">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:66,67</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:18,19</note>
+      </notes>
+      <segment>
+        <source>Wallet</source>
+      </segment>
+    </unit>
+    <unit id="1965471457477363429">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:72,73</note>
+      </notes>
+      <segment>
+        <source>Mono Black</source>
+      </segment>
+    </unit>
+    <unit id="7941428823403788384">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:79,80</note>
+      </notes>
+      <segment>
+        <source> Create </source>
+      </segment>
+    </unit>
+    <unit id="5331953825127934374">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:93,94</note>
+      </notes>
+      <segment>
+        <source> Choose a wallet… </source>
+      </segment>
+    </unit>
+    <unit id="4942093617483826274">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:100,101</note>
+      </notes>
+      <segment>
+        <source>+ New wallet…</source>
+      </segment>
+    </unit>
+    <unit id="7694934268746744274">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:107,108</note>
+      </notes>
+      <segment>
+        <source>Which <ph id="0" equiv="INTERPOLATION" disp="{{ sourceLabels[w.source] }}"/> <ph id="1" equiv="INTERPOLATION_1" disp="{{ w.currency }}"/> card is this statement of? Pick one or make a new wallet.</source>
+      </segment>
+    </unit>
     <unit id="6145917267987421402">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:64,65</note>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:118,119</note>
       </notes>
       <segment>
         <source>Statement time zone</source>
@@ -1108,7 +1289,7 @@
     </unit>
     <unit id="712360888604855507">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:78,79</note>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:132,133</note>
       </notes>
       <segment>
         <source>The file says only the local time. Usually the zone of the device it was exported on; changing it reads the file again.</source>
@@ -1116,15 +1297,39 @@
     </unit>
     <unit id="7440347382465295082">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:85,88</note>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.html:139,142</note>
       </notes>
       <segment>
         <source>Line <ph id="0" equiv="INTERPOLATION" disp="{{ e.line }}"/>: <ph id="1" equiv="INTERPOLATION_1" disp="{{ lineErrorText(e) }}"/></source>
       </segment>
     </unit>
+    <unit id="5056409319174398752">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.ts:29</note>
+      </notes>
+      <segment>
+        <source>Same as the rows of this file already imported.</source>
+      </segment>
+    </unit>
+    <unit id="1132251837326997069">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.ts:30</note>
+      </notes>
+      <segment>
+        <source>Its balances continue this wallet&apos;s.</source>
+      </segment>
+    </unit>
+    <unit id="2033735499678161316">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.ts:31</note>
+      </notes>
+      <segment>
+        <source>Your only wallet for this card currency.</source>
+      </segment>
+    </unit>
     <unit id="4263022775042874305">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.ts:57</note>
+        <note category="location">apps/web/src/app/features/import/import-file-card/import-file-card.ts:75</note>
       </notes>
       <segment>
         <source>Remove <ph id="0" equiv="fileName" disp="this.item().file.name"/></source>
@@ -1165,16 +1370,24 @@
     </unit>
     <unit id="8216698182739976752">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:55,59</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:58,61</note>
       </notes>
       <segment>
         <source> The same operation in two files (one Wise statement exported twice, a conversion seen from both currencies) is imported once.
 </source>
       </segment>
     </unit>
+    <unit id="2247905995573299158">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:62,65</note>
+      </notes>
+      <segment>
+        <source>Pick a wallet for each Monobank statement to import it.</source>
+      </segment>
+    </unit>
     <unit id="4645101101340830743">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:70,75</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:77,82</note>
       </notes>
       <segment>
         <source>Import <ph id="0" equiv="ICU" disp="{counts.rows, plural, one {1 new row} other {{{ counts.rows }} new
@@ -1184,7 +1397,7 @@
     </unit>
     <unit id="5621181376443752423">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:70,71</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:77,78</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, one {1 new row} other {<ph id="0" equiv="INTERPOLATION"/> new
@@ -1193,7 +1406,7 @@
     </unit>
     <unit id="4664367279417688750">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:71,72</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:78,79</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, =1 {} other {from <ph id="0" equiv="INTERPOLATION"/>
@@ -1202,7 +1415,7 @@
     </unit>
     <unit id="8700121026680200191">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:83</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:90</note>
       </notes>
       <segment>
         <source>Clear</source>
@@ -1210,8 +1423,8 @@
     </unit>
     <unit id="2159130950882492111">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:85</note>
-        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:43,44</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.html:92</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:60,61</note>
       </notes>
       <segment>
         <source>Cancel</source>
@@ -1219,7 +1432,7 @@
     </unit>
     <unit id="340272557027203404">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:64</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:70</note>
       </notes>
       <segment>
         <source>Importing file <ph id="0" equiv="current" disp="run.current"/> of <ph id="1" equiv="total" disp="run.total"/>…</source>
@@ -1227,7 +1440,7 @@
     </unit>
     <unit id="9102309896001736967">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:68</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:74</note>
       </notes>
       <segment>
         <source>Reading file <ph id="0" equiv="current" disp="current"/> of <ph id="1" equiv="total" disp="total"/>…</source>
@@ -1235,7 +1448,7 @@
     </unit>
     <unit id="3887890920756715817">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:96</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:104</note>
       </notes>
       <segment>
         <source>Up to <ph id="0" equiv="max" disp="MAX_IMPORT_FILES"/> files at once. Files left out: <ph id="1" equiv="count" disp="fresh.length - Math.max(room, 0)"/>.</source>
@@ -1243,7 +1456,7 @@
     </unit>
     <unit id="2657198585600435325">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:107</note>
+        <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:117</note>
       </notes>
       <segment>
         <source>The file is larger than 2 MB. Is it really a statement?</source>
@@ -1315,7 +1528,7 @@
     <unit id="7004284841081398628">
       <notes>
         <note category="location">apps/web/src/app/features/import/import-preview-table/import-preview-table.html:24,25</note>
-        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.html:25,26</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.html:26,27</note>
       </notes>
       <segment>
         <source>↩ returned</source>
@@ -1423,9 +1636,28 @@
   transfers}}</source>
       </segment>
     </unit>
-    <unit id="3086578781814063518">
+    <unit id="5084622133477106939">
       <notes>
         <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:41,45</note>
+      </notes>
+      <segment>
+        <source> <ph id="0" equiv="ICU" disp="{s.moved, plural, one {1 row imported before was put} other {{{ s.moved }}
+  rows imported before were put} }" subFlows="9082171055459076957"/> in the wallet of its statement.
+</source>
+      </segment>
+    </unit>
+    <unit id="8135400768682854118">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:41,42</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, one {1 row imported before was put} other {<ph id="0" equiv="INTERPOLATION"/>
+  rows imported before were put}}</source>
+      </segment>
+    </unit>
+    <unit id="3086578781814063518">
+      <notes>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:46,50</note>
       </notes>
       <segment>
         <source> <ph id="0" equiv="ICU" disp="{s.failed, plural, one {1 file failed} other {{{ s.failed }} files failed} }" subFlows="7314116759092509517"/>: see below, then try again.
@@ -1434,7 +1666,7 @@
     </unit>
     <unit id="3782753868150894126">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:41,42</note>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:46,47</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, one {1 file failed} other {<ph id="0" equiv="INTERPOLATION"/> files failed}}</source>
@@ -1442,7 +1674,7 @@
     </unit>
     <unit id="8099505291331410299">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:46,47</note>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:51,52</note>
       </notes>
       <segment>
         <source>View transactions</source>
@@ -1450,7 +1682,7 @@
     </unit>
     <unit id="6131208566724563584">
       <notes>
-        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:48,49</note>
+        <note category="location">apps/web/src/app/features/import/import-summary/import-summary.html:53,54</note>
       </notes>
       <segment>
         <source> Import more files </source>
@@ -2205,15 +2437,6 @@
         <source>No rules yet.</source>
       </segment>
     </unit>
-    <unit id="6660925946511264619">
-      <notes>
-        <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:29,30</note>
-        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:66,67</note>
-      </notes>
-      <segment>
-        <source> Delete </source>
-      </segment>
-    </unit>
     <unit id="3381704873961135451">
       <notes>
         <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.ts:49</note>
@@ -2682,7 +2905,7 @@
       <notes>
         <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:13,15</note>
         <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:38</note>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:40</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:41</note>
         <note category="description">Field label: one month</note>
       </notes>
       <segment>
@@ -2702,7 +2925,7 @@
         <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:27</note>
         <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:61,63</note>
         <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:75</note>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:41</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:42</note>
         <note category="description">Field label: one year</note>
       </notes>
       <segment>
@@ -2817,7 +3040,7 @@
     </unit>
     <unit id="5478121364779850827">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:225,226</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.html:224,225</note>
       </notes>
       <segment>
         <source> Reset </source>
@@ -2825,7 +3048,7 @@
     </unit>
     <unit id="8248908745082706548">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:42</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:43</note>
       </notes>
       <segment>
         <source>Custom range</source>
@@ -2833,7 +3056,7 @@
     </unit>
     <unit id="6766102946271499187">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:43</note>
+        <note category="location">apps/web/src/app/features/transactions/filter-bar/filter-bar.ts:44</note>
       </notes>
       <segment>
         <source>All time</source>
@@ -2911,9 +3134,17 @@
         <source>over the budget of <ph id="0" equiv="INTERPOLATION" disp="{{ m.budgetMinor! | money: currency() }}"/></source>
       </segment>
     </unit>
+    <unit id="5704377169715334463">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:20,21</note>
+      </notes>
+      <segment>
+        <source>No wallet</source>
+      </segment>
+    </unit>
     <unit id="6186200150763406001">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:22,23</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:36,37</note>
       </notes>
       <segment>
         <source>Own transfer — between my accounts, not spending</source>
@@ -2921,7 +3152,7 @@
     </unit>
     <unit id="4594745364218394844">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:33,35</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:47,49</note>
       </notes>
       <segment>
         <source>Apply to all <ph id="0" equiv="INTERPOLATION" disp="{{ sameCount() }}"/> with this description and to future imports</source>
@@ -2929,55 +3160,31 @@
     </unit>
     <unit id="8363474038923508316">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:37,38</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:51,52</note>
       </notes>
       <segment>
         <source>Apply to future imports with this description too</source>
       </segment>
     </unit>
-    <unit id="3768927257183755959">
+    <unit id="6064468981606273342">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:42,43</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:55,58</note>
       </notes>
       <segment>
-        <source>Save</source>
-      </segment>
-    </unit>
-    <unit id="6554217554896887261">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:48,49</note>
-      </notes>
-      <segment>
-        <source>Confirm deleting</source>
+        <source>The wallet changes for this transaction only.</source>
       </segment>
     </unit>
     <unit id="3736025439494301566">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:51,52</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:68,69</note>
       </notes>
       <segment>
         <source>Delete this entry?</source>
       </segment>
     </unit>
-    <unit id="1476723960264950323">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:53,54</note>
-      </notes>
-      <segment>
-        <source> Yes, delete </source>
-      </segment>
-    </unit>
-    <unit id="3603720768157919481">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:56,57</note>
-      </notes>
-      <segment>
-        <source> No </source>
-      </segment>
-    </unit>
     <unit id="8059044199339388826">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.html:23,24</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.html:24,25</note>
       </notes>
       <segment>
         <source>The payment came back: counted neither as spending nor as income</source>
@@ -2985,7 +3192,7 @@
     </unit>
     <unit id="8723981669626234594">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.html:78,80</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.html:80,82</note>
       </notes>
       <segment>
         <source>No transactions match the filter.</source>
@@ -2993,7 +3200,7 @@
     </unit>
     <unit id="5328147606762813871">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.ts:42</note>
+        <note category="location">apps/web/src/app/features/transactions/transaction-list/transaction-list.ts:57</note>
       </notes>
       <segment>
         <source>Edit <ph id="0" equiv="description" disp="t.description"/></source>
@@ -3009,7 +3216,7 @@
     </unit>
     <unit id="7086518600283085828">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:104,106</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:106,108</note>
       </notes>
       <segment>
         <source>Show more (<ph id="0" equiv="INTERPOLATION" disp="{{ store.transactions().length }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ store.total()
@@ -3018,7 +3225,7 @@
     </unit>
     <unit id="811360202433185437">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:116,117</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:118,119</note>
       </notes>
       <segment>
         <source>Loading transactions</source>
@@ -3026,7 +3233,7 @@
     </unit>
     <unit id="748787421626521342">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:52</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:55</note>
       </notes>
       <segment>
         <source>Converting amounts…</source>
@@ -3034,7 +3241,7 @@
     </unit>
     <unit id="2706312198973609080">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:53</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:56</note>
       </notes>
       <segment>
         <source>Updating…</source>
@@ -3042,8 +3249,8 @@
     </unit>
     <unit id="2286446458214122738">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:228</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:453</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:238</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:463</note>
       </notes>
       <segment>
         <source>Could not load transactions.</source>
@@ -3051,7 +3258,7 @@
     </unit>
     <unit id="5597183273108311035">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:290</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:300</note>
       </notes>
       <segment>
         <source>Could not save the budget.</source>
@@ -3059,7 +3266,7 @@
     </unit>
     <unit id="2600701107278090138">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:355</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:365</note>
       </notes>
       <segment>
         <source>Cash entry added.</source>
@@ -3067,7 +3274,7 @@
     </unit>
     <unit id="8086397997848967519">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:356</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:366</note>
       </notes>
       <segment>
         <source>Cash entry added to <ph id="0" equiv="month" disp="monthName"/>, outside the period shown.</source>
@@ -3075,7 +3282,7 @@
     </unit>
     <unit id="8411833813171062095">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:367</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:377</note>
       </notes>
       <segment>
         <source>Could not add the entry.</source>
@@ -3083,7 +3290,7 @@
     </unit>
     <unit id="6420891511685495191">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:390</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:400</note>
       </notes>
       <segment>
         <source>Entry deleted.</source>
@@ -3091,7 +3298,7 @@
     </unit>
     <unit id="8020984810306108191">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:402</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:412</note>
       </notes>
       <segment>
         <source>Could not delete the entry.</source>
@@ -3099,7 +3306,7 @@
     </unit>
     <unit id="2088494297117718182">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:537</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:571</note>
       </notes>
       <segment>
         <source>Rule saved. Transactions updated: <ph id="0" equiv="count" disp="updated"/>.</source>
@@ -3107,7 +3314,7 @@
     </unit>
     <unit id="2481369935758498391">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:567</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:601</note>
       </notes>
       <segment>
         <source>Could not save the change.</source>

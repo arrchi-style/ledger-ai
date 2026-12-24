@@ -25,6 +25,8 @@ export interface TransactionQuery {
   timeZone?: string;
   /** Empty array = all sources. */
   sources: readonly SourceId[];
+  /** Wallet ids; absent or empty = any wallet, or none. */
+  wallets?: readonly string[];
   category: CategoryId | 'all';
   /** Case-insensitive substring of the description; empty = no filter. */
   query: string;
@@ -63,10 +65,36 @@ export interface WindowSearch {
 /** A stored row with its import hash (null for a cash entry). */
 export type StoredTransaction = Transaction & { importHash: string | null };
 
-/** A statement row: carries the row hash that makes re-imports a no-op. */
-export type ImportedTransaction = NewTransaction & { importHash: string };
+/**
+ * A statement row: carries the row hash that makes re-imports a no-op, and the card balance
+ * after it when the bank gives one (the balance chain that finds the wallet of later imports).
+ */
+export type ImportedTransaction = NewTransaction & {
+  importHash: string;
+  balanceMinor?: number | null;
+};
+
+/** A stored statement row found again in a file, with the balance the file gives for it. */
+export interface ReimportedRow {
+  readonly importHash: string;
+  readonly balanceMinor: number | null;
+}
+
+/**
+ * The stored rows of a wallet next to a statement, by booking time: the latest one before it
+ * and the earliest one after it that have a balance. `amountMinor` is that row's amount in the
+ * wallet's currency, null when the row only kept another currency (a USD card paying in IDR).
+ */
+export interface WalletBalances {
+  readonly walletId: string;
+  readonly before: { readonly balanceMinor: number } | null;
+  readonly after: {
+    readonly balanceMinor: number;
+    readonly amountMinor: number | null;
+  } | null;
+}
 export type TransactionPatch = Partial<
-  Pick<Transaction, 'category' | 'isTransfer' | 'returned'>
+  Pick<Transaction, 'category' | 'isTransfer' | 'returned' | 'walletId'>
 >;
 
 export type CategoryTotal = CategorySpent;
@@ -157,6 +185,30 @@ export abstract class TransactionsRepository {
     userId: string,
     rows: readonly ImportedTransaction[],
   ): Promise<number>;
+  /** The distinct wallets (null: none) of this user's rows with these hashes. */
+  abstract walletsOfImported(
+    userId: string,
+    hashes: readonly string[],
+  ): Promise<Set<string | null>>;
+  /**
+   * Puts this user's rows with these hashes in the wallet and fills a balance they lack (rows
+   * imported before balances were kept). Returns how many changed wallet.
+   */
+  abstract assignWallet(
+    userId: string,
+    rows: readonly ReimportedRow[],
+    walletId: string,
+  ): Promise<number>;
+  /**
+   * For each wallet, its stored rows around the window (`from` and `to` ISO instants, both
+   * outside: rows at those instants are the statement's own). `currency` is the wallets' one.
+   */
+  abstract balancesAround(
+    userId: string,
+    walletIds: readonly string[],
+    currency: string,
+    window: { readonly from: string; readonly to: string },
+  ): Promise<WalletBalances[]>;
 
   // Rules live here, not in a repository of their own: saving one also rewrites the matching
   // transactions, and both writes must commit together (one DB transaction).

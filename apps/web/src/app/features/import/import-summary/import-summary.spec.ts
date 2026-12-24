@@ -10,6 +10,7 @@ const empty: ImportRunSummary = {
   duplicates: 0,
   linked: 0,
   transfers: 0,
+  moved: 0,
   failed: 0,
 };
 

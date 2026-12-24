@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import type { FeedTransaction } from '@ledger-ai/shared/models';
+import type { FeedTransaction, Wallet } from '@ledger-ai/shared/models';
 import { TransactionEditor } from './transaction-editor';
 import type { TransactionEdit } from '../transactions.store';
 
@@ -22,6 +22,7 @@ const transaction: FeedTransaction = {
   template: `<la-transaction-editor
     [transaction]="transaction()"
     [sameCount]="3"
+    [wallets]="wallets()"
     (saved)="saved.set($event)"
     (cancelled)="cancelled.set(true)"
     (deleted)="deleted.set(true)"
@@ -29,6 +30,7 @@ const transaction: FeedTransaction = {
 })
 class Host {
   readonly transaction = signal(transaction);
+  readonly wallets = signal<readonly Wallet[]>([]);
   readonly saved = signal<TransactionEdit | null>(null);
   readonly cancelled = signal(false);
   readonly deleted = signal(false);
@@ -99,6 +101,64 @@ describe('TransactionEditor', () => {
       transaction,
       change: { category: 'transfers', isTransfer: true },
       applyToAll: true,
+    });
+  });
+
+  describe('wallet', () => {
+    const black: Wallet = {
+      id: 'black',
+      source: 'monobank',
+      currency: 'UAH',
+      name: 'Mono Black',
+    };
+    const white: Wallet = { ...black, id: 'white', name: 'Mono White' };
+    const walletSelect = () =>
+      must(
+        [...el.querySelectorAll('label')]
+          .find((l) => l.textContent?.includes('Wallet'))
+          ?.querySelector('select'),
+        'wallet select',
+      );
+    const pick = async (value: string) => {
+      const select = walletSelect();
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    };
+
+    beforeEach(async () => {
+      host.wallets.set([black, white]);
+      host.transaction.set({ ...transaction, walletId: 'black' });
+      await fixture.whenStable();
+    });
+
+    it('is not asked when the bank has no wallet', async () => {
+      host.wallets.set([]);
+      await fixture.whenStable();
+      expect(el.textContent).not.toContain('Wallet');
+    });
+
+    it('moves the row to another wallet, or out of any', async () => {
+      expect(walletSelect().value).toBe('black');
+      await pick('white');
+      await click(save());
+      expect(host.saved()?.change).toEqual({ walletId: 'white' });
+      await pick('');
+      await click(save());
+      expect(host.saved()?.change).toEqual({ walletId: null });
+    });
+
+    it('says a rule leaves the wallet to this row', async () => {
+      await pick('white');
+      await click(checkbox('Apply to all'));
+      expect(el.textContent).toContain(
+        'The wallet changes for this transaction only.',
+      );
+      await click(save());
+      expect(host.saved()).toMatchObject({
+        change: { category: 'transfers', isTransfer: false, walletId: 'white' },
+        applyToAll: true,
+      });
     });
   });
 

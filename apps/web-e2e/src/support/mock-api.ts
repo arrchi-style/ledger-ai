@@ -11,6 +11,7 @@ import {
   type MonthlyBudget,
   type NewCashTransaction,
   type Transaction,
+  type Wallet,
 } from '@ledger-ai/shared/models';
 
 /** One rate for every day: the per-day conversion is the API's job, tested there. */
@@ -33,6 +34,7 @@ function filterOf(params: URLSearchParams): (t: Transaction) => boolean {
   const from = params.get('from');
   const to = params.get('to');
   const sources = params.get('sources')?.split(',') ?? [];
+  const wallets = params.get('wallets')?.split(',') ?? [];
   const category = params.get('category');
   const query = (params.get('query') ?? '').toLowerCase();
   return (t) => {
@@ -40,6 +42,7 @@ function filterOf(params: URLSearchParams): (t: Transaction) => boolean {
     return (
       (!from || !to || (month >= from && month <= to)) &&
       (sources.length === 0 || sources.includes(t.source)) &&
+      (wallets.length === 0 || wallets.includes(t.walletId ?? '')) &&
       (!category || t.category === category) &&
       t.description.toLowerCase().includes(query)
     );
@@ -147,15 +150,38 @@ interface MockOptions {
    * the provider down (`unavailable`, 503). Unset: the feature is off.
    */
   ai?: 'ok' | 'stored' | 'limit' | 'unavailable';
+  /**
+   * The user's Monobank UAH wallets. The demo's Monobank rows are in the first one, and a
+   * statement preview asks which card it is: a file named `black…` is suggested the first
+   * wallet by its balances, any other gets no suggestion. Unset: no wallets, nothing asked.
+   */
+  wallets?: readonly Pick<Wallet, 'id' | 'name'>[];
+}
+
+/** What a test can read back from the mock after the page acted. */
+export interface MockApi {
+  /** The walletId of each import commit, in order (null: sent without one). */
+  readonly committedWallets: readonly (string | null)[];
 }
 
 export async function mockApi(
   page: Page,
   options: MockOptions = {},
-): Promise<void> {
-  const transactions = buildDemoTransactions().sort((a, b) =>
-    b.bookedAt.localeCompare(a.bookedAt),
-  );
+): Promise<MockApi> {
+  const wallets: Wallet[] = (options.wallets ?? []).map((w) => ({
+    ...w,
+    source: 'monobank',
+    currency: 'UAH',
+  }));
+  const transactions = buildDemoTransactions()
+    .map((t) =>
+      t.source === 'monobank' && wallets[0]
+        ? { ...t, walletId: wallets[0].id }
+        : t,
+    )
+    .sort((a, b) => b.bookedAt.localeCompare(a.bookedAt));
+  /** Each commit's walletId, for the tests to check what the page sent. */
+  const committedWallets: (string | null)[] = [];
 
   let refreshes = 0;
   let budgets: MonthlyBudget[] = [];
@@ -467,10 +493,41 @@ export async function mockApi(
       return route.fulfill({ json: names });
     }
 
+    if (url.pathname === '/api/wallets' && request.method() === 'GET') {
+      return route.fulfill({
+        json: [...wallets].sort((a, b) => a.name.localeCompare(b.name)),
+      });
+    }
+    if (url.pathname === '/api/wallets' && request.method() === 'POST') {
+      const body = request.postDataJSON() as Omit<Wallet, 'id'>;
+      if (wallets.some((w) => w.name === body.name))
+        return route.fulfill({
+          status: 409,
+          json: {
+            statusCode: 409,
+            code: 'wallet-name-taken',
+            message: 'A wallet with this name exists',
+          },
+        });
+      const made = { ...body, id: `wallet-${wallets.length + 1}` };
+      wallets.push(made);
+      return route.fulfill({ status: 201, json: made });
+    }
+
     // Statement import: a fixed answer, whatever file was uploaded.
     if (url.pathname === '/api/imports/preview') {
+      const fileName = /filename="([^"]*)"/.exec(request.postData() ?? '')?.[1];
+      const suggested = fileName?.startsWith('black') ? wallets[0] : undefined;
       return route.fulfill({
         json: {
+          ...(options.wallets && {
+            wallet: {
+              suggestedId: suggested?.id ?? null,
+              reason: suggested ? 'balance' : null,
+              source: 'monobank',
+              currency: 'UAH',
+            },
+          }),
           source: 'monobank',
           newCount: 1,
           duplicateCount: 1,
@@ -501,6 +558,10 @@ export async function mockApi(
       });
     }
     if (url.pathname === '/api/imports' && request.method() === 'POST') {
+      const walletId = /name="walletId"\r\n\r\n([^\r]*)/.exec(
+        request.postData() ?? '',
+      )?.[1];
+      committedWallets.push(walletId ?? null);
       return route.fulfill({
         json: { inserted: 1, duplicates: 1, errors: [] },
       });
@@ -511,4 +572,5 @@ export async function mockApi(
       json: { message: 'Not found in mock', statusCode: 404 },
     });
   });
+  return { committedWallets };
 }

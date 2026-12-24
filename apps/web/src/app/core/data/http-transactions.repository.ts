@@ -5,14 +5,16 @@ import type {
   MonthKey,
   NewCashTransaction,
   Paginated,
-  RuleEffect,
   SpendingSummary,
   Transaction,
   TransactionFilter,
 } from '@ledger-ai/shared/models';
 import { map, Observable } from 'rxjs';
 import { TimeZoneService } from '../time-zone/time-zone.service';
-import { TransactionsRepository } from './transactions.repository';
+import {
+  TransactionsRepository,
+  type TransactionChange,
+} from './transactions.repository';
 
 /** Rows per "Show more". */
 export const PAGE_SIZE = 100;
@@ -27,6 +29,7 @@ export function filterParams(
     ...(filter.period && { from: filter.period.from, to: filter.period.to }),
     tz: timeZone,
     ...(filter.sources.length > 0 && { sources: filter.sources.join(',') }),
+    ...(filter.wallets.length > 0 && { wallets: filter.wallets.join(',') }),
     ...(filter.category !== 'all' && { category: filter.category }),
     ...(query && { query }),
     ...(filter.displayCurrency !== 'UAH' && {
@@ -80,7 +83,7 @@ export class HttpTransactionsRepository extends TransactionsRepository {
     });
   }
 
-  update(id: string, change: RuleEffect): Observable<Transaction> {
+  update(id: string, change: TransactionChange): Observable<Transaction> {
     return this.http.patch<Transaction>(`/api/transactions/${id}`, change);
   }
 

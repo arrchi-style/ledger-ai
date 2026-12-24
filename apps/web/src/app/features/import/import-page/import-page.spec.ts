@@ -6,7 +6,9 @@ import {
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { ImportPreview } from '@ledger-ai/shared/models';
+import type { ImportPreview, Wallet } from '@ledger-ai/shared/models';
+import { of, throwError } from 'rxjs';
+import { WalletsApi } from '../../../core/data/wallets-api';
 import { apiErrorInterceptor } from '../../../core/http/api-error.interceptor';
 import { ImportPage } from './import-page';
 
@@ -41,6 +43,24 @@ const preview: ImportPreview = {
   ],
 };
 
+/** The wallets endpoints, in memory: these tests are about the page, not HTTP. */
+class FakeWalletsApi {
+  wallets: Wallet[] = [];
+  failCreate = false;
+  list() {
+    return of([...this.wallets]);
+  }
+  create(w: Omit<Wallet, 'id'>) {
+    if (this.failCreate)
+      return throwError(
+        () => new Error('You already have a wallet with this name.'),
+      );
+    const made = { ...w, id: `w-${this.wallets.length + 1}` };
+    this.wallets.push(made);
+    return of(made);
+  }
+}
+
 const csv = (name: string, size?: number) => {
   const file = new File(['csv'], name, { type: 'text/csv' });
   if (size) Object.defineProperty(file, 'size', { value: size });
@@ -51,10 +71,13 @@ describe('ImportPage', () => {
   let fixture: ComponentFixture<ImportPage>;
   let backend: HttpTestingController;
   let el: HTMLElement;
+  let walletsApi: FakeWalletsApi;
 
   beforeEach(async () => {
+    walletsApi = new FakeWalletsApi();
     TestBed.configureTestingModule({
       providers: [
+        { provide: WalletsApi, useValue: walletsApi },
         provideRouter([]),
         provideHttpClient(withInterceptors([apiErrorInterceptor])),
         provideHttpClientTesting(),
@@ -220,6 +243,100 @@ describe('ImportPage', () => {
       'Already imported, skipped: 2.',
     );
     expect(el.querySelector('a[href="/transactions"]')).toBeTruthy();
+  });
+
+  describe('wallets', () => {
+    const black: Wallet = {
+      id: 'black',
+      source: 'monobank',
+      currency: 'UAH',
+      name: 'Mono Black',
+    };
+    const white: Wallet = { ...black, id: 'white', name: 'Mono White' };
+    const asking = {
+      wallet: {
+        suggestedId: null,
+        reason: null,
+        source: 'monobank',
+        currency: 'UAH',
+      },
+    } as const;
+    const walletSelect = (name: string) =>
+      card(name)?.querySelector('select') as HTMLSelectElement;
+
+    /** The wallets are loaded when the page opens: these tests set them up and open it again. */
+    async function reopen(wallets: Wallet[]): Promise<void> {
+      walletsApi.wallets = wallets;
+      fixture = TestBed.createComponent(ImportPage);
+      el = fixture.nativeElement;
+      await fixture.whenStable();
+    }
+
+    it('holds a card statement back until it has a wallet, then sends it', async () => {
+      await reopen([black, white]);
+      await choose(csv('mono.csv'));
+      await answer(nextPreview(), asking);
+
+      expect(button(/Import 1 new row/)?.disabled).toBe(true);
+      expect(text(el)).toContain('Pick a wallet for each Monobank statement');
+      const select = walletSelect('mono.csv');
+      expect([...select.options].map((o) => o.textContent?.trim())).toEqual([
+        'Choose a wallet…',
+        'Mono Black',
+        'Mono White',
+        '+ New wallet…',
+      ]);
+
+      select.value = 'white';
+      select.dispatchEvent(new Event('change'));
+      await settle();
+      button(/Import 1 new row/)?.click();
+      await settle();
+      const commit = backend.expectOne('/api/imports');
+      expect((commit.request.body as FormData).get('walletId')).toBe('white');
+      commit.flush({ inserted: 1, duplicates: 1, errors: [], moved: 1 });
+      await vi.waitFor(() =>
+        expect(card('mono.csv')?.textContent).toContain(
+          'moved to Mono White: 1',
+        ),
+      );
+    });
+
+    it('shows why a wallet was suggested', async () => {
+      await reopen([black, white]);
+      await choose(csv('mono.csv'));
+      await answer(nextPreview(), {
+        wallet: { ...asking.wallet, suggestedId: 'black', reason: 'balance' },
+      });
+      expect(walletSelect('mono.csv').value).toBe('black');
+      expect(card('mono.csv')?.textContent).toContain(
+        "Its balances continue this wallet's.",
+      );
+      expect(button(/Import 1 new row/)?.disabled).toBe(false);
+    });
+
+    it('makes a new wallet for the card and picks it', async () => {
+      await reopen([]);
+      await choose(csv('mono.csv'));
+      await answer(nextPreview(), asking);
+      const select = walletSelect('mono.csv');
+      select.value = 'new';
+      select.dispatchEvent(new Event('change'));
+      await settle();
+
+      const name = card('mono.csv')?.querySelector('input') as HTMLInputElement;
+      name.value = 'Mono Black';
+      name.dispatchEvent(new Event('input'));
+      await settle();
+      button(/^Create$/)?.click();
+      await settle();
+
+      expect(walletsApi.wallets).toEqual([
+        { id: 'w-1', source: 'monobank', currency: 'UAH', name: 'Mono Black' },
+      ]);
+      expect(walletSelect('mono.csv').value).toBe('w-1');
+      expect(button(/Import 1 new row/)?.disabled).toBe(false);
+    });
   });
 
   it('keeps a file whose import failed, so it can be tried again', async () => {

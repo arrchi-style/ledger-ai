@@ -41,6 +41,11 @@ All your spending from every bank, card and cash in one place: import monthly st
   never creates duplicates.
 - **Corrections that stick.** Re-categorize a row or mark it as an own transfer; "apply to all"
   saves a rule used for every matching row now and in future imports.
+- **Which card it was.** Every row belongs to a wallet: a card ("Mono Black", "Mono White", both
+  UAH), a Wise balance or a Binance coin ("Wise · EUR", made on first import), or cash. The feed
+  labels each row with its wallet and filters by it, so checking a payment needs no trip through
+  the bank's app. On import, the wallet of a Monobank statement is suggested and explained; a
+  statement imported into the wrong card is fixed by importing it again with the right one.
 - **AI category suggestions.** A ✨ beside "Other" in the totals asks an LLM for categories of the
   merchant names nothing could categorize (Wise and Binance give no MCC). The user accepts,
   changes or skips each suggestion, or accepts them all; an accepted one becomes a rule, so a
@@ -150,6 +155,16 @@ SQL for the chosen filter, so years of history never travel to the browser.
   the current month), so a past month's line stays put. Which month is current and how much of
   it has passed is one pure function in the shared library, tested at the month's edges, in
   February and across time zones.
+- **Telling two identical cards apart.** A Monobank statement says the card's currency but not
+  which card: a black and a white UAH card export the same columns. The preview suggests a
+  wallet by three rules, each speaking only when its answer is unambiguous: rows of the file
+  already stored are all in one wallet (overlap); the file's balances continue a wallet's stored
+  rows, before or after it (the balance before the file's first row is the one after the
+  wallet's last earlier row, or the other way round), with a tie between two cards counting as
+  no answer; or there is only one wallet of that bank and currency. Rows booked at the same
+  instant come in no trusted order, so each may be the edge. The rules are one pure function
+  tested apart; the commit takes the wallet the user confirmed and moves the stored rows of the
+  file to it in one SQL statement, which is also how rows imported before wallets got theirs.
 - **Installable, but financial data is never cached.** A web app manifest plus Angular's service
   worker (`ngsw-config.json`): the app shell (HTML, JS, CSS, icons) is cached, so it starts
   offline and instantly; there are no `dataGroups`, so every `/api` request goes to the network
@@ -275,6 +290,9 @@ npx nx e2e web-e2e -- --project=chromium
 3. Sign in to your own account, open **Import**, pick one or several files (the bank is recognized
    from each), check the previews, import.
    Rows belong to your account only; importing an overlapping statement later adds only new rows.
+   A Monobank statement asks which card it is (pick a wallet or make one: "Mono Black"); the
+   suggestion is filled in when the server can tell. Statements imported before wallets existed:
+   import them again with their wallet, and their rows move into it.
 4. Fix what the MCC cannot know: ✎ on a row → category and **Own transfer**. Tick
    **Apply to all** to save it as a rule: every row with that exact description changes now, and
    later imports get it too (the preview shows it). Rules are listed, and deleted, under **Rules**.
@@ -552,6 +570,12 @@ be a person's name, so it would need care).
      before to 3 h after the order, closest first, one payment per trade. The payment becomes an
      own transfer, so selling one's USDT is not income. Import order does not matter, and the P2P
      preview shows which payment each trade was matched with.
+   - Wallets ✅: `wallets` (CRUD at `/api/wallets`, unique name per user) and `wallet_id` on each
+     row (`ON DELETE SET NULL`), plus the card balance after each row for the balance chain. The
+     Monobank preview suggests the wallet (overlap → balance chain → the only one), the commit
+     takes `walletId` and reports `moved`; Wise and Binance get a wallet per currency. The feed
+     and the summary take `?wallets=`, the row editor moves a row, the account page renames and
+     deletes.
 4. **AI categorization**: the LLM sees only the merchant name, the user confirms the suggestion. ✅
    Groq, Gemini or a local Ollama behind one port; structured output, validated; daily limits,
    answer cache and token accounting; accept, change, skip or accept all; an accepted suggestion

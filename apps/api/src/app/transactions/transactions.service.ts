@@ -30,6 +30,7 @@ import {
   PeriodQuery,
 } from './dto/list-transactions.query';
 import { UpdateTransactionDto } from './dto/update-transaction.dto';
+import { WalletsService } from '../wallets/wallets.service';
 import {
   TransactionQuery,
   TransactionsRepository,
@@ -56,6 +57,7 @@ export class TransactionsService {
     private readonly repository: TransactionsRepository,
     private readonly rates: ExchangeRatesService,
     private readonly budgets: BudgetsRepository,
+    private readonly wallets: WalletsService,
   ) {}
 
   /**
@@ -207,6 +209,7 @@ export class TransactionsService {
       period: periodOf(q),
       timeZone: q.tz ?? DEFAULT_TIME_ZONE,
       sources: q.sources,
+      wallets: q.wallets,
       category: q.category,
       query: q.query,
       displayCurrency: q.displayCurrency,
@@ -235,6 +238,10 @@ export class TransactionsService {
     id: string,
     dto: UpdateTransactionDto,
   ): Promise<Transaction> {
+    if (dto.walletId) {
+      const { source } = await this.findOne(userId, id);
+      await this.wallets.requireFor(userId, dto.walletId, source);
+    }
     // Counting a returned payment again is the user's call; it then stops being "returned".
     const patch = dto.isTransfer === false ? { ...dto, returned: false } : dto;
     const updated = await this.repository.update(userId, id, patch);

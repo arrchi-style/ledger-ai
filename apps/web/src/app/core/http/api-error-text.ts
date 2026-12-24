@@ -70,6 +70,8 @@ export function apiErrorText(
       return $localize`Only cash transactions can be deleted.`;
     case 'rule-changes-nothing':
       return $localize`A rule must set a category, mark an own transfer, or both.`;
+    case 'wallet-name-taken':
+      return $localize`You already have a wallet with this name.`;
   }
 }
 

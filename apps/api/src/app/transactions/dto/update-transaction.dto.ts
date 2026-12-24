@@ -1,11 +1,11 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { CATEGORY_IDS, type CategoryId } from '@ledger-ai/shared/models';
-import { IsBoolean, IsIn, IsOptional } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, IsUUID } from 'class-validator';
 
 /**
- * What a user may change on any transaction: re-categorize it or mark it as
- * a transfer between own accounts. Amount, date and source come from the bank
- * statement and stay immutable.
+ * What a user may change on any transaction: re-categorize it, mark it as a transfer between
+ * own accounts, or move it to another wallet of its source. Amount, date and source come from
+ * the bank statement and stay immutable.
  */
 export class UpdateTransactionDto {
   @ApiPropertyOptional({ enum: CATEGORY_IDS })
@@ -17,4 +17,10 @@ export class UpdateTransactionDto {
   @IsOptional()
   @IsBoolean()
   isTransfer?: boolean;
+
+  /** Null takes the row out of its wallet. */
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  @IsOptional()
+  @IsUUID()
+  walletId?: string | null;
 }

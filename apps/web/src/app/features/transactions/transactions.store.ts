@@ -7,7 +7,6 @@ import {
   MonthKey,
   MonthlyBudget,
   NewCashTransaction,
-  RuleEffect,
   singleMonth,
   SpendingSummary,
   TransactionFilter,
@@ -32,6 +31,7 @@ import {
   exhaustMap,
   forkJoin,
   map,
+  type Observable,
   of,
   pipe,
   switchMap,
@@ -44,7 +44,10 @@ import {
   rememberDisplayCurrency,
   savedDisplayCurrency,
 } from './display-currency-storage';
-import { TransactionsRepository } from '../../core/data/transactions.repository';
+import {
+  TransactionsRepository,
+  type TransactionChange,
+} from '../../core/data/transactions.repository';
 import { groupByDay, withShares } from './transaction-groups';
 import { TimeZoneService } from '../../core/time-zone/time-zone.service';
 import { ApiError } from '../../core/http/api-error.interceptor';
@@ -55,7 +58,8 @@ type LoadStatus = 'idle' | 'loading' | 'loaded' | 'error';
 /** A change from the row editor. */
 export interface TransactionEdit {
   readonly transaction: FeedTransaction;
-  readonly change: RuleEffect;
+  /** `walletId` goes to this row only, even with `applyToAll`: a rule has no wallet. */
+  readonly change: TransactionChange;
   /** Save as a rule: every row with this description, now and in future imports. */
   readonly applyToAll: boolean;
 }
@@ -113,6 +117,7 @@ const initialState: TransactionsState = {
   filter: {
     period: null,
     sources: [],
+    wallets: [],
     category: 'all',
     query: '',
     displayCurrency: 'UAH',
@@ -171,7 +176,12 @@ export const TransactionsStore = signalStore(
        */
       filterNarrowed: computed(() => {
         const f = state.filter();
-        return f.category !== 'all' || f.sources.length > 0 || f.query !== '';
+        return (
+          f.category !== 'all' ||
+          f.sources.length > 0 ||
+          f.wallets.length > 0 ||
+          f.query !== ''
+        );
       }),
       isLoading: computed(() => status() === 'loading'),
     }),
@@ -523,17 +533,41 @@ export const TransactionsStore = signalStore(
           pipe(
             concatMap(({ transaction, change, applyToAll }) => {
               patchState(store, { saving: true });
+              const { walletId, ...effect } = change;
+              // With a rule, the wallet is a second request for this row alone.
+              const moveRow: Observable<unknown> =
+                walletId === undefined
+                  ? of(null)
+                  : repository.update(transaction.id, { walletId });
               return (
                 applyToAll
-                  ? rules
-                      .save({ description: transaction.description, ...change })
+                  ? moveRow
                       .pipe(
+                        switchMap(() =>
+                          rules.save({
+                            description: transaction.description,
+                            ...effect,
+                          }),
+                        ),
                         map(({ rule, updated }) => ({
+                          rule,
+                          updated,
+                          walletOf: (t: FeedTransaction) =>
+                            t.id === transaction.id && walletId !== undefined
+                              ? { ...t, walletId }
+                              : t,
+                        })),
+                      )
+                      .pipe(
+                        map(({ rule, updated, walletOf }) => ({
                           matches: (t: FeedTransaction) =>
                             t.description === rule.description,
                           // The server's own logic: a returned payment keeps its flag.
                           apply: (t: FeedTransaction): FeedTransaction =>
-                            applyRules(t, new Map([[rule.description, rule]])),
+                            applyRules(
+                              walletOf(t),
+                              new Map([[rule.description, rule]]),
+                            ),
                           text: $localize`Rule saved. Transactions updated: ${updated}:count:.`,
                         })),
                       )

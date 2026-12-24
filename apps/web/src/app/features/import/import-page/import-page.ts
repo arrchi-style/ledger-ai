@@ -9,13 +9,18 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { MAX_IMPORT_BYTES, MAX_IMPORT_FILES } from '@ledger-ai/shared/models';
 import { ImportsApi } from '../../../core/data/imports-api';
+import { WalletsService } from '../../../core/data/wallets.service';
 import { ApiError } from '../../../core/http/api-error.interceptor';
 import { BusyIndicator } from '../../../shared/busy-indicator/busy-indicator';
 import { ImportFileCard } from '../import-file-card/import-file-card';
 import {
   fileKey,
+  fillWallets,
+  hasWorkToDo,
   isUnread,
+  missingWallet,
   previewOf,
+  walletAsked,
   type FileItem,
   type FileState,
   type ImportRunSummary,
@@ -36,6 +41,7 @@ import { deviceUtcOffset } from '../utc-offset';
 })
 export class ImportPage {
   private readonly api = inject(ImportsApi);
+  protected readonly wallets = inject(WalletsService);
   private readonly fileInput =
     viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
@@ -67,11 +73,13 @@ export class ImportPage {
     const current = total - this.items().filter(isUnread).length + 1;
     return $localize`Reading file ${current}:current: of ${total}:total:…`;
   });
-  /** Files with something new to import. */
+  /** Files with something to do: new rows, or stored rows to put in the picked wallet. */
   protected readonly toImport = computed(() =>
-    this.items().filter(
-      (i) => i.state.kind === 'ready' && i.state.preview.newCount > 0,
-    ),
+    this.items().filter(hasWorkToDo),
+  );
+  /** A card statement without a wallet holds the import back: its rows would have none. */
+  protected readonly walletMissing = computed(() =>
+    this.toImport().some(missingWallet),
   );
   /** For the Import button: "Import 3 new rows from 2 files". */
   protected readonly importCounts = computed(() => {
@@ -99,6 +107,8 @@ export class ImportPage {
       id: this.nextId++,
       file,
       utcOffset: this.deviceOffset,
+      walletId: null,
+      walletChosen: false,
       // Checked here too, so a wrong file fails at once instead of after the upload.
       state:
         file.size > MAX_IMPORT_BYTES
@@ -113,8 +123,41 @@ export class ImportPage {
     this.readNext();
   }
 
+  constructor() {
+    this.wallets.load();
+  }
+
   protected remove(id: number): void {
-    this.items.update((items) => items.filter((i) => i.id !== id));
+    this.items.update((items) =>
+      fillWallets(
+        items.filter((i) => i.id !== id),
+        this.wallets.all(),
+      ),
+    );
+  }
+
+  protected chooseWallet(id: number, walletId: string): void {
+    this.patch(id, { walletId, walletChosen: true, walletError: undefined });
+    this.refillWallets();
+  }
+
+  /** "+ New wallet…" on a card: made for that card's bank and currency, then picked. */
+  protected async createWallet(id: number, name: string): Promise<void> {
+    const item = this.items().find((i) => i.id === id);
+    const asked = item && walletAsked(item);
+    if (!asked) return;
+    try {
+      const wallet = await firstValueFrom(
+        this.wallets.create({
+          source: asked.source,
+          currency: asked.currency,
+          name,
+        }),
+      );
+      this.chooseWallet(id, wallet.id);
+    } catch (e) {
+      this.patch(id, { walletError: messageOf(e) });
+    }
   }
 
   protected changeTimeZone(id: number, minutes: number): void {
@@ -133,6 +176,7 @@ export class ImportPage {
     let duplicates = 0;
     let linked = 0;
     let transfers = 0;
+    let moved = 0;
     let failed = 0;
     for (const [index, item] of queue.entries()) {
       this.run.set({ current: index + 1, total: queue.length });
@@ -141,15 +185,19 @@ export class ImportPage {
       this.patch(item.id, { state: { kind: 'importing', preview } });
       try {
         const result = await firstValueFrom(
-          this.api.commit(preview.source, item.file, {
-            utcOffsetMinutes: item.utcOffset,
-          }),
+          this.api.commit(
+            preview.source,
+            item.file,
+            { utcOffsetMinutes: item.utcOffset },
+            item.walletId ?? undefined,
+          ),
         );
         if (preview.source === 'binance-p2p') orders += result.inserted;
         else inserted += result.inserted;
         duplicates += result.duplicates;
         linked += result.linked ?? 0;
         transfers += result.transfers ?? 0;
+        moved += result.moved ?? 0;
         this.patch(item.id, { state: { kind: 'imported', preview, result } });
       } catch (e) {
         failed++;
@@ -159,6 +207,8 @@ export class ImportPage {
       }
     }
     this.run.set(null);
+    // Wise and Binance balances got their wallets on the server.
+    this.wallets.load();
     this.summary.set({
       files: queue.length - failed,
       inserted,
@@ -166,6 +216,7 @@ export class ImportPage {
       duplicates,
       linked,
       transfers,
+      moved,
       failed,
     });
   }
@@ -196,9 +247,15 @@ export class ImportPage {
     this.readingId = null;
     // Removed meanwhile, or its time zone changed: this answer is stale and is dropped.
     const now = this.items().find((i) => i.id === read.id);
-    if (now?.state.kind === 'reading' && now.utcOffset === read.utcOffset)
+    if (now?.state.kind === 'reading' && now.utcOffset === read.utcOffset) {
       this.patch(read.id, { state });
+      this.refillWallets();
+    }
     this.readNext();
+  }
+
+  private refillWallets(): void {
+    this.items.update((items) => fillWallets(items, this.wallets.all()));
   }
 
   private patch(id: number, changes: Partial<Omit<FileItem, 'id'>>): void {

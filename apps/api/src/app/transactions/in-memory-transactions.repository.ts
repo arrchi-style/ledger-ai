@@ -23,6 +23,8 @@ import {
   CategoryTotal,
   ImportedTransaction,
   NewTransaction,
+  ReimportedRow,
+  WalletBalances,
   periodRange,
   TransactionPatch,
   TransactionQuery,
@@ -40,15 +42,23 @@ function matches(t: Transaction, q: TransactionQuery): boolean {
   }
   return (
     (q.sources.length === 0 || q.sources.includes(t.source)) &&
+    (!q.wallets?.length || q.wallets.includes(t.walletId ?? '')) &&
     (q.category === 'all' || t.category === q.category) &&
     (!term || t.description.toLowerCase().includes(term))
   );
+}
+
+/** The row's amount in the wallet's currency: as `amountInWallet` in the Prisma repository. */
+function amountInWallet(t: Transaction, currency: string): number | null {
+  if (currency === 'UAH') return t.amountUahMinor;
+  return t.amount.currency === currency ? t.amount.amountMinor : null;
 }
 
 interface StoredRow {
   readonly userId: string;
   readonly transaction: Transaction;
   readonly importHash: string | null;
+  readonly balanceMinor?: number | null;
 }
 
 /**
@@ -315,14 +325,87 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
     rows: readonly ImportedTransaction[],
   ): Promise<number> {
     let inserted = 0;
-    for (const { importHash, ...data } of rows) {
+    for (const { importHash, balanceMinor, ...data } of rows) {
       // The unique index on (user_id, import_hash).
       if ((await this.existingImportHashes(userId, [importHash])).size > 0)
         continue;
-      this.insert(userId, data, importHash);
+      this.insert(userId, data, importHash, balanceMinor ?? null);
       inserted++;
     }
     return inserted;
+  }
+
+  async walletsOfImported(
+    userId: string,
+    hashes: readonly string[],
+  ): Promise<Set<string | null>> {
+    const wanted = new Set(hashes);
+    return new Set(
+      this.rows
+        .filter((r) => r.userId === userId && r.importHash !== null)
+        .filter((r) => wanted.has(r.importHash as string))
+        .map((r) => r.transaction.walletId ?? null),
+    );
+  }
+
+  async assignWallet(
+    userId: string,
+    rows: readonly ReimportedRow[],
+    walletId: string,
+  ): Promise<number> {
+    const balances = new Map(rows.map((r) => [r.importHash, r.balanceMinor]));
+    let moved = 0;
+    this.rows = this.rows.map((r) => {
+      if (r.userId !== userId || r.importHash === null) return r;
+      if (!balances.has(r.importHash)) return r;
+      if ((r.transaction.walletId ?? null) !== walletId) moved++;
+      return {
+        ...r,
+        transaction: { ...r.transaction, walletId },
+        balanceMinor: r.balanceMinor ?? balances.get(r.importHash) ?? null,
+      };
+    });
+    return moved;
+  }
+
+  async balancesAround(
+    userId: string,
+    walletIds: readonly string[],
+    currency: string,
+    window: { readonly from: string; readonly to: string },
+  ): Promise<WalletBalances[]> {
+    const from = Date.parse(window.from);
+    const to = Date.parse(window.to);
+    return walletIds.map((walletId) => {
+      // Oldest first, ties by id: the same order the Prisma version reads them in.
+      const rows = this.rows
+        .filter(
+          (r) =>
+            r.userId === userId &&
+            r.transaction.walletId === walletId &&
+            r.balanceMinor != null,
+        )
+        .sort(
+          (a, b) =>
+            Date.parse(a.transaction.bookedAt) -
+              Date.parse(b.transaction.bookedAt) ||
+            (a.transaction.id < b.transaction.id ? -1 : 1),
+        );
+      const before = rows
+        .filter((r) => Date.parse(r.transaction.bookedAt) < from)
+        .at(-1);
+      const after = rows.find((r) => Date.parse(r.transaction.bookedAt) > to);
+      return {
+        walletId,
+        before: before ? { balanceMinor: before.balanceMinor as number } : null,
+        after: after
+          ? {
+              balanceMinor: after.balanceMinor as number,
+              amountMinor: amountInWallet(after.transaction, currency),
+            }
+          : null,
+      };
+    });
   }
 
   async listRules(userId: string): Promise<TransactionRule[]> {
@@ -379,14 +462,16 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
     userId: string,
     data: NewTransaction,
     importHash: string | null,
+    balanceMinor: number | null = null,
   ): Transaction {
     // Like the column default.
     const transaction: Transaction = {
       id: randomUUID(),
       ...data,
       returned: data.returned ?? false,
+      walletId: data.walletId ?? null,
     };
-    this.rows.push({ userId, transaction, importHash });
+    this.rows.push({ userId, transaction, importHash, balanceMinor });
     return transaction;
   }
 }

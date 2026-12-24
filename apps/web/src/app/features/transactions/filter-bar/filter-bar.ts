@@ -19,6 +19,7 @@ import {
   SourceId,
   monthKeyIn,
   TransactionFilter,
+  type Wallet,
   yearPeriod,
 } from '@ledger-ai/shared/models';
 import { CATEGORY_LABELS, SOURCE_LABELS } from '../../../shared/labels';
@@ -61,6 +62,8 @@ export class FilterBar {
   readonly filter = input.required<TransactionFilter>();
   readonly months = input.required<readonly MonthKey[]>();
   readonly suggestions = input<readonly string[]>([]);
+  /** Chips to narrow the rows to some cards; none while the user has no wallet. */
+  readonly wallets = input<readonly Wallet[]>([]);
 
   readonly filterChange = output<Partial<TransactionFilter>>();
   private readonly timeZone = inject(TimeZoneService);
@@ -111,6 +114,29 @@ export class FilterBar {
       : [...current, source];
     this.filterChange.emit({ sources });
   }
+
+  protected isWalletSelected(id: string): boolean {
+    return this.filter().wallets.includes(id);
+  }
+
+  protected toggleWallet(id: string): void {
+    const current = this.filter().wallets;
+    const wallets = current.includes(id)
+      ? current.filter((w) => w !== id)
+      : [...current, id];
+    this.filterChange.emit({ wallets });
+  }
+
+  /** Anything that narrows the rows is set: Reset has something to clear. */
+  protected readonly narrowed = computed(() => {
+    const f = this.filter();
+    return (
+      f.sources.length > 0 ||
+      f.wallets.length > 0 ||
+      f.category !== 'all' ||
+      f.query !== ''
+    );
+  });
 
   /** A preset picked: a period that fits it, starting from the one on screen. */
   protected choose(mode: PeriodMode): void {
