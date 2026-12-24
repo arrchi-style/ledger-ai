@@ -4,6 +4,7 @@ import type {
   ImportLineError,
 } from '@ledger-ai/shared/models';
 import { FORMAT_LABELS } from '../../shared/labels';
+import { fieldLabel } from './field-labels';
 
 /** The bank in "… may have changed its export format": a name, the same in every language. */
 const BANK = {
@@ -24,6 +25,8 @@ export function apiErrorText(
   locale = 'en-GB',
 ): string {
   switch (code) {
+    case 'invalid-request':
+      return invalidRequest(params);
     case 'email-not-verified':
       return $localize`Confirm your email first: open the link we sent you.`;
     case 'invalid-verification-link':
@@ -64,6 +67,16 @@ export function apiErrorText(
     case 'rule-changes-nothing':
       return $localize`A rule must set a category, mark an own transfer, or both.`;
   }
+}
+
+function invalidRequest({ fields = [] }: ApiErrorParams): string {
+  const labels = [
+    ...new Set(fields.map(fieldLabel).filter((l): l is string => l !== null)),
+  ];
+  if (labels.length === 0)
+    return $localize`Some data in the request is invalid. Reload the page and try again.`;
+  const list = labels.join(', ');
+  return $localize`Check these fields: ${list}:fields:.`;
 }
 
 function columnsMissing({ format, columns = [] }: ApiErrorParams): string {

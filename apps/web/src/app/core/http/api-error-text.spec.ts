@@ -1,5 +1,5 @@
 import { IMPORT_LINE_ERROR_CODES } from '@ledger-ai/shared/models';
-import { importLineErrorText } from './api-error-text';
+import { apiErrorText, importLineErrorText } from './api-error-text';
 
 describe('importLineErrorText', () => {
   it('has a text for every code', () => {
@@ -41,5 +41,28 @@ describe('importLineErrorText', () => {
         params: { currency: 'XAU' },
       }),
     ).toBe('the NBU publishes no rate for XAU');
+  });
+});
+
+describe('apiErrorText: invalid-request', () => {
+  it('names the fields a user knows, each once', () => {
+    expect(
+      apiErrorText('invalid-request', {
+        fields: ['amount.amountMinor', 'amount', 'amount.currency', 'bookedAt'],
+      }),
+    ).toBe('Check these fields: amount, currency, date.');
+  });
+
+  it('leaves out fields no form shows', () => {
+    expect(
+      apiErrorText('invalid-request', { fields: ['admin', 'password'] }),
+    ).toBe('Check these fields: password.');
+  });
+
+  it('says the request is off when no field is one a user knows', () => {
+    expect(apiErrorText('invalid-request', { fields: ['admin'] })).toBe(
+      'Some data in the request is invalid. Reload the page and try again.',
+    );
+    expect(apiErrorText('invalid-request')).toContain('invalid');
   });
 });

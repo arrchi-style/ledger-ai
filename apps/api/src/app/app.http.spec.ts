@@ -1,8 +1,9 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import request from 'supertest';
+import { validationPipe } from '../configure-app';
 import { buildDemoTransactions } from '@ledger-ai/shared/models';
 import { AUTH_OPTIONS } from './auth/auth.options';
 import { AuthModule } from './auth/auth.module';
@@ -85,13 +86,7 @@ describe('API (HTTP, in-memory storage)', () => {
       .useValue({ send: async (m: EmailMessage) => void sent.push(m) })
       .compile();
     app = moduleRef.createNestApplication();
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
-    );
+    app.useGlobalPipes(validationPipe());
     await app.init();
   });
 
@@ -455,11 +450,25 @@ describe('API (HTTP, in-memory storage)', () => {
     );
   });
 
-  it('rejects a short password with 400', async () => {
-    await http()
+  it('rejects a short password with 400 and names the field', async () => {
+    const res = await http()
       .post('/auth/register')
       .send({ email: 'alice@test.local', password: 'short' })
       .expect(400);
+    expect(res.body).toMatchObject({
+      code: 'invalid-request',
+      params: { fields: ['password'] },
+    });
+    expect(res.body.message).toContain('password');
+  });
+
+  it('names unknown and invalid fields of one request', async () => {
+    const res = await http()
+      .post('/auth/register')
+      .send({ email: 'not-an-email', password: 'long enough 123', admin: true })
+      .expect(400);
+    expect(res.body.code).toBe('invalid-request');
+    expect([...res.body.params.fields].sort()).toEqual(['admin', 'email']);
   });
 
   it('slows down password guessing: the 11th attempt in a minute gets 429', async () => {

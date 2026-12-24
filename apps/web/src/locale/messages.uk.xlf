@@ -2803,5 +2803,193 @@
         <target>Цей пристрій зараз у поясі <ph id="0" equiv="INTERPOLATION" disp="{{ device }}"/>.</target>
       </segment>
     </unit>
+    <unit id="9170511451736294483">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:77</note>
+      </notes>
+      <segment>
+        <source>Some data in the request is invalid. Reload the page and try again.</source>
+        <target>Деякі дані в запиті некоректні. Оновіть сторінку й спробуйте ще раз.</target>
+      </segment>
+    </unit>
+    <unit id="3736532816823212903">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:79</note>
+      </notes>
+      <segment>
+        <source>Check these fields: <ph id="0" equiv="fields" disp="list"/>.</source>
+        <target>Перевірте поля: <ph id="0" equiv="fields" disp="list"/>.</target>
+      </segment>
+    </unit>
+    <unit id="7315714079098881460">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:10</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>email</source>
+        <target>email</target>
+      </segment>
+    </unit>
+    <unit id="4809196861118879526">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:12</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>password</source>
+        <target>пароль</target>
+      </segment>
+    </unit>
+    <unit id="4548306402868687712">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:14</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>link</source>
+        <target>посилання</target>
+      </segment>
+    </unit>
+    <unit id="344652425197311376">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:16</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>robot check</source>
+        <target>перевірка на робота</target>
+      </segment>
+    </unit>
+    <unit id="2347724151568473592">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:18</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>language</source>
+        <target>мова</target>
+      </segment>
+    </unit>
+    <unit id="1887864650351659665">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:21</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>time zone</source>
+        <target>часовий пояс</target>
+      </segment>
+    </unit>
+    <unit id="6796958055059970264">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:23</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>file format</source>
+        <target>формат файлу</target>
+      </segment>
+    </unit>
+    <unit id="2614644563100125829">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:25</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>time zone of the file</source>
+        <target>часовий пояс файлу</target>
+      </segment>
+    </unit>
+    <unit id="3938396793871184620">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:27</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>date</source>
+        <target>дата</target>
+      </segment>
+    </unit>
+    <unit id="6777974573583289938">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:29</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>description</source>
+        <target>опис</target>
+      </segment>
+    </unit>
+    <unit id="794037646018293642">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:32</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>amount</source>
+        <target>сума</target>
+      </segment>
+    </unit>
+    <unit id="7363304392648283058">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:34</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>currency</source>
+        <target>валюта</target>
+      </segment>
+    </unit>
+    <unit id="2022391673229527185">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:36</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>display currency</source>
+        <target>валюта показу</target>
+      </segment>
+    </unit>
+    <unit id="6981830104215014781">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:38</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>category</source>
+        <target>категорія</target>
+      </segment>
+    </unit>
+    <unit id="7178101913251976451">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:44</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>month</source>
+        <target>місяць</target>
+      </segment>
+    </unit>
+    <unit id="7158592746571420879">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:46</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>search</source>
+        <target>пошук</target>
+      </segment>
+    </unit>
+    <unit id="192700802535731981">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:48</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>sources</source>
+        <target>джерела</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

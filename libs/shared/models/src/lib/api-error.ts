@@ -5,6 +5,8 @@ import type { ImportFormat, ImportLineError } from './import';
  * `message` next to it is for logs, curl and API clients that know no codes.
  */
 export const API_ERROR_CODES = [
+  // Any request: a field failed the DTO's rules (params.fields names them)
+  'invalid-request',
   // Accounts
   'email-not-verified',
   'invalid-verification-link',
@@ -30,6 +32,8 @@ export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 
 /** Details some codes carry. Never values from the user's file: only what the API expects. */
 export interface ApiErrorParams {
+  /** `invalid-request`: the request fields that failed, as paths (`email`, `amount.currency`). */
+  readonly fields?: readonly string[];
   /** `format-columns-missing`: the format the file resembles. */
   readonly format?: ImportFormat;
   /** `format-columns-missing`: the expected columns that are not there. */
