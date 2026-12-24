@@ -191,9 +191,25 @@
         <source>Too many attempts. Wait a minute and try again.</source>
       </segment>
     </unit>
-    <unit id="7048363553831110307">
+    <unit id="4217555343117871003">
       <notes>
         <note category="location">apps/web/src/app/core/http/api-error-text.ts:49</note>
+      </notes>
+      <segment>
+        <source>NBU exchange rates are unavailable right now. Please try again in a few minutes.</source>
+      </segment>
+    </unit>
+    <unit id="368146607682273866">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:51</note>
+      </notes>
+      <segment>
+        <source>There is no NBU exchange rate for this currency and date yet. Pick another date or try again later.</source>
+      </segment>
+    </unit>
+    <unit id="7048363553831110307">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:53</note>
       </notes>
       <segment>
         <source>This file is not a CSV text file. Export the statement as CSV and try again.</source>
@@ -201,7 +217,7 @@
     </unit>
     <unit id="2386463610615609540">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:51</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:55</note>
       </notes>
       <segment>
         <source>The file is empty.</source>
@@ -209,7 +225,7 @@
     </unit>
     <unit id="7054525718178076736">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:53</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:57</note>
       </notes>
       <segment>
         <source>Unknown file format. CSV exports from Monobank, Wise and Binance (transaction history, P2P orders) are supported.</source>
@@ -217,7 +233,7 @@
     </unit>
     <unit id="813535528690404180">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:55</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:59</note>
       </notes>
       <segment>
         <source>Could not tell which bank this file is from.</source>
@@ -225,7 +241,7 @@
     </unit>
     <unit id="7747029773495287672">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:61</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:65</note>
       </notes>
       <segment>
         <source>Nothing to import: the file has no rows that could be read.</source>
@@ -233,7 +249,7 @@
     </unit>
     <unit id="4878236082697416657">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:63</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:67</note>
       </notes>
       <segment>
         <source>Nothing to import: no row could be read. Line <ph id="0" equiv="line" disp="first.line"/>: <ph id="1" equiv="reason" disp="why"/></source>
@@ -241,7 +257,7 @@
     </unit>
     <unit id="8479014636185227525">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:66</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:70</note>
       </notes>
       <segment>
         <source>Only cash transactions can be deleted.</source>
@@ -249,7 +265,7 @@
     </unit>
     <unit id="227556849839174816">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:68</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:72</note>
       </notes>
       <segment>
         <source>A rule must set a category, mark an own transfer, or both.</source>
@@ -257,7 +273,7 @@
     </unit>
     <unit id="9170511451736294483">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:77</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:81</note>
       </notes>
       <segment>
         <source>Some data in the request is invalid. Reload the page and try again.</source>
@@ -265,7 +281,7 @@
     </unit>
     <unit id="3736532816823212903">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:79</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:83</note>
       </notes>
       <segment>
         <source>Check these fields: <ph id="0" equiv="fields" disp="list"/>.</source>
@@ -273,7 +289,7 @@
     </unit>
     <unit id="3046794299250859740">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:85</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:89</note>
       </notes>
       <segment>
         <source>Some expected columns are missing: <ph id="0" equiv="columns" disp="list"/>.</source>
@@ -281,7 +297,7 @@
     </unit>
     <unit id="6101507360908623109">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:88</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:92</note>
       </notes>
       <segment>
         <source>This looks like a <ph id="0" equiv="format" disp="label"/>, but expected columns are missing: <ph id="1" equiv="columns" disp="list"/>. <ph id="2" equiv="bank" disp="bank"/> may have changed its export format.</source>
@@ -289,7 +305,7 @@
     </unit>
     <unit id="4707915241000108410">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:101</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:105</note>
       </notes>
       <segment>
         <source>the file is empty</source>
@@ -297,7 +313,7 @@
     </unit>
     <unit id="3307441963686616256">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:105</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:109</note>
       </notes>
       <segment>
         <source>the first line is not the header of a <ph id="0" equiv="format" disp="label"/></source>
@@ -305,7 +321,7 @@
     </unit>
     <unit id="1849227320082659358">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:106</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:110</note>
       </notes>
       <segment>
         <source>the first line is not a statement header</source>
@@ -313,7 +329,7 @@
     </unit>
     <unit id="6514521287884273795">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:109</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:113</note>
       </notes>
       <segment>
         <source>the card currency in the header is not recognized</source>
@@ -321,7 +337,7 @@
     </unit>
     <unit id="7273480076766186033">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:111</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:115</note>
       </notes>
       <segment>
         <source>expected <ph id="0" equiv="expected" disp="params.expected"/> columns, found <ph id="1" equiv="got" disp="params.got"/></source>
@@ -329,7 +345,7 @@
     </unit>
     <unit id="1169943106272110466">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:113</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:117</note>
       </notes>
       <segment>
         <source>invalid date</source>
@@ -337,7 +353,7 @@
     </unit>
     <unit id="6269642714055302522">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:115</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:119</note>
       </notes>
       <segment>
         <source>invalid amount</source>
@@ -345,7 +361,7 @@
     </unit>
     <unit id="7632171848729724165">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:117</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:121</note>
       </notes>
       <segment>
         <source>invalid currency</source>
@@ -353,7 +369,7 @@
     </unit>
     <unit id="7742484202088406551">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:119</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:123</note>
       </notes>
       <segment>
         <source>invalid balance</source>
@@ -361,7 +377,7 @@
     </unit>
     <unit id="2911767896363679501">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:121</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:125</note>
       </notes>
       <segment>
         <source>invalid fee</source>
@@ -369,7 +385,7 @@
     </unit>
     <unit id="2355509188234087380">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:123</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:127</note>
       </notes>
       <segment>
         <source>invalid MCC (merchant category code)</source>
@@ -377,7 +393,7 @@
     </unit>
     <unit id="6504080319320231027">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:125</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:129</note>
       </notes>
       <segment>
         <source>invalid Wise transaction ID</source>
@@ -385,7 +401,7 @@
     </unit>
     <unit id="6865869679392565407">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:127</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:131</note>
       </notes>
       <segment>
         <source>invalid order number</source>
@@ -393,7 +409,7 @@
     </unit>
     <unit id="8880255837998635309">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:129</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:133</note>
       </notes>
       <segment>
         <source>the order number repeats an earlier line</source>
@@ -401,7 +417,7 @@
     </unit>
     <unit id="3359827043943488837">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:131</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:135</note>
       </notes>
       <segment>
         <source>invalid coin</source>
@@ -409,7 +425,7 @@
     </unit>
     <unit id="1205601547084171423">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:133</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:137</note>
       </notes>
       <segment>
         <source>invalid asset</source>
@@ -417,7 +433,7 @@
     </unit>
     <unit id="5224056936389240953">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:135</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:139</note>
       </notes>
       <segment>
         <source>invalid fiat currency</source>
@@ -425,7 +441,7 @@
     </unit>
     <unit id="1133774910798489787">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:137</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:141</note>
       </notes>
       <segment>
         <source>this Binance operation is not supported</source>
@@ -433,7 +449,7 @@
     </unit>
     <unit id="4800789833963115247">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:139</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:143</note>
       </notes>
       <segment>
         <source>this order type is not supported</source>
@@ -441,7 +457,7 @@
     </unit>
     <unit id="1733879680014387888">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:141</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:145</note>
       </notes>
       <segment>
         <source>the amount is below 0.01</source>
@@ -449,7 +465,7 @@
     </unit>
     <unit id="6754124996695646849">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:144</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:148</note>
       </notes>
       <segment>
         <source>the NBU has not published the rate for <ph id="0" equiv="day" disp="day"/> yet, try again later</source>
@@ -457,7 +473,7 @@
     </unit>
     <unit id="2044421837064450593">
       <notes>
-        <note category="location">apps/web/src/app/core/http/api-error-text.ts:147</note>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:151</note>
       </notes>
       <segment>
         <source>the NBU publishes no rate for <ph id="0" equiv="currency" disp="params.currency ?? &apos;&apos;"/></source>

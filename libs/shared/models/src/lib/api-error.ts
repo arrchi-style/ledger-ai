@@ -17,6 +17,9 @@ export const API_ERROR_CODES = [
   'captcha-unavailable',
   'demo-read-only',
   'rate-limited',
+  // Exchange rates
+  'rates-unavailable',
+  'no-exchange-rate',
   // Import
   'file-not-utf8',
   'empty-file',

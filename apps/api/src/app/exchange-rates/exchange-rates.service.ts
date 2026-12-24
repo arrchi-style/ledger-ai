@@ -1,5 +1,5 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
-import type { Money } from '@ledger-ai/shared/models';
+import { apiErrorBody, type Money } from '@ledger-ai/shared/models';
 import { DayRates, ExchangeRatesRepository } from './exchange-rates.repository';
 import { RateSource, RateSourceError } from './rate-source';
 import { pricedAs } from './priced-as';
@@ -12,7 +12,12 @@ const RANGE_FROM_DAYS = 4;
 /** Longest span one range request covers: a year of every currency is ~16 000 entries, ~3 s. */
 const RANGE_MAX_DAYS = 366;
 
+/** How far back a manual entry looks for a rate when its day has none yet. */
+const LOOKBACK_DAYS = 7;
+
 const DAY_MS = 24 * 60 * 60 * 1000;
+const dayBefore = (day: IsoDate, n: number): IsoDate =>
+  new Date(Date.parse(day) - n * DAY_MS).toISOString().slice(0, 10);
 const daysBetween = (from: IsoDate, to: IsoDate) =>
   Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
 
@@ -92,6 +97,33 @@ export class ExchangeRatesService {
         };
       return { ok: true, amountUahMinor: toUahMinor(amount.amountMinor, rate) };
     });
+  }
+
+  /**
+   * One amount at the rate of its booking day, or of the latest day before it with a rate (at
+   * most LOOKBACK_DAYS back): for a manual entry, where "no rate yet for today" is no reason to
+   * refuse it. A statement import uses toUah: there each row must have its own day's rate.
+   */
+  async toUahAtLatest(item: ToConvert): Promise<UahConversion> {
+    const { amount } = item;
+    if (amount.currency === 'UAH')
+      return { ok: true, amountUahMinor: amount.amountMinor };
+    const day = bookingDay(item.bookedAt);
+    const days = Array.from({ length: LOOKBACK_DAYS + 1 }, (_, n) =>
+      dayBefore(day, n),
+    );
+    const rates = await this.ratesFor(days);
+    const dayRates = days.map((d) => rates.get(d)).find((r) => r);
+    if (!dayRates)
+      return { ok: false, code: 'nbu-rate-not-published', params: { day } };
+    const rate = dayRates.get(pricedAs(amount.currency));
+    if (!rate)
+      return {
+        ok: false,
+        code: 'nbu-no-rate',
+        params: { currency: amount.currency },
+      };
+    return { ok: true, amountUahMinor: toUahMinor(amount.amountMinor, rate) };
   }
 
   /**
@@ -183,7 +215,11 @@ export class ExchangeRatesService {
     } catch (error) {
       if (error instanceof RateSourceError)
         throw new ServiceUnavailableException(
-          'NBU exchange rates are unavailable right now, try again later',
+          apiErrorBody(
+            503,
+            'rates-unavailable',
+            'NBU exchange rates are unavailable right now, try again later',
+          ),
         );
       throw error;
     }

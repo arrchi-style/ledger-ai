@@ -2,6 +2,7 @@ import {
   BadRequestException,
   NotFoundException,
   ServiceUnavailableException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import {
   buildDemoTransactions,
@@ -64,19 +65,76 @@ describe('TransactionsService', () => {
     ).toBe(true);
   });
 
-  it('creates a cash entry converted to UAH kopecks', async () => {
-    const created = await service.createCash(USER, {
-      bookedAt: '2026-12-15T10:30:00Z',
+  describe('a cash entry', () => {
+    const cash = (
+      currency: 'UAH' | 'USD' = 'USD',
+      bookedAt = '2026-12-15T10:30:00Z',
+    ) => ({
+      bookedAt,
       description: '  Farmers market  ',
-      amount: { amountMinor: -1000, currency: 'USD' },
-      category: 'groceries',
+      amount: { amountMinor: -1000, currency },
+      category: 'groceries' as const,
     });
-    expect(created).toMatchObject({
-      source: 'cash',
-      description: 'Farmers market',
-      amountUahMinor: -41500,
+    const withSource = (source: FakeRateSource) =>
+      serviceOf(new InMemoryTransactionsRepository([...demo]), source);
+
+    it('is converted to UAH at the NBU rate of its day', async () => {
+      const service = withSource(
+        new FakeRateSource({ '2026-12-15': { USD: '42.1' } }),
+      );
+      const created = await service.createCash(USER, cash());
+      expect(created).toMatchObject({
+        source: 'cash',
+        description: 'Farmers market',
+        amountUahMinor: -42100,
+      });
+      await expect(service.findOne(USER, created.id)).resolves.toEqual(created);
     });
-    await expect(service.findOne(USER, created.id)).resolves.toEqual(created);
+
+    it('takes the latest rate before its day when NBU has not set one yet', async () => {
+      const service = withSource(
+        new FakeRateSource({
+          '2026-12-15': {},
+          '2026-12-13': { USD: '41.9' },
+          '2026-12-14': { USD: '42' },
+        }),
+      );
+      const created = await service.createCash(USER, cash());
+      expect(created.amountUahMinor).toBe(-42000);
+    });
+
+    it('is refused with a code when there is no rate in the week before', async () => {
+      const error = await withSource(new FakeRateSource())
+        .createCash(USER, cash())
+        .catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(UnprocessableEntityException);
+      expect(
+        (error as UnprocessableEntityException).getResponse(),
+      ).toMatchObject({ code: 'no-exchange-rate' });
+    });
+
+    it('says with a code that NBU is down, and saves nothing', async () => {
+      const source = new FakeRateSource({}, { USD: '42' });
+      source.failing = true;
+      const service = withSource(source);
+      const before = (await service.findAll(USER, query())).total;
+      const error = await service
+        .createCash(USER, cash())
+        .catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ServiceUnavailableException);
+      expect(
+        (error as ServiceUnavailableException).getResponse(),
+      ).toMatchObject({ code: 'rates-unavailable' });
+      expect((await service.findAll(USER, query())).total).toBe(before);
+    });
+
+    it('in hryvnias asks NBU nothing', async () => {
+      const source = new FakeRateSource();
+      const created = await withSource(source).createCash(USER, cash('UAH'));
+      expect(created.amountUahMinor).toBe(-1000);
+      expect(source.asked).toEqual([]);
+      expect(source.rangesAsked).toEqual([]);
+    });
   });
 
   const filter = (more: Partial<FilterQuery> = {}): FilterQuery =>

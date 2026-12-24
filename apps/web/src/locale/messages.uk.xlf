@@ -2991,5 +2991,23 @@
         <target>джерела</target>
       </segment>
     </unit>
+    <unit id="4217555343117871003">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:49</note>
+      </notes>
+      <segment>
+        <source>NBU exchange rates are unavailable right now. Please try again in a few minutes.</source>
+        <target>Курси НБУ зараз недоступні. Спробуйте ще раз за кілька хвилин.</target>
+      </segment>
+    </unit>
+    <unit id="368146607682273866">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:51</note>
+      </notes>
+      <segment>
+        <source>There is no NBU exchange rate for this currency and date yet. Pick another date or try again later.</source>
+        <target>Для цієї валюти й дати ще немає курсу НБУ. Виберіть іншу дату або спробуйте пізніше.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

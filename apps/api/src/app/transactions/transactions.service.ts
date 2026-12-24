@@ -2,11 +2,11 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import {
   apiErrorBody,
   DEFAULT_TIME_ZONE,
-  DEMO_RATE_TO_UAH,
   monthsOf,
   singleMonth,
   type MonthKey,
@@ -51,18 +51,34 @@ export class TransactionsService {
     private readonly rates: ExchangeRatesService,
   ) {}
 
-  createCash(
+  /**
+   * A cash entry in UAH at the NBU rate of its day, like an imported row; when that day has no
+   * rate yet (today, before NBU sets it), at the latest one before it.
+   */
+  async createCash(
     userId: string,
     dto: CreateCashTransactionDto,
   ): Promise<Transaction> {
     const { amountMinor, currency } = dto.amount;
+    const amount = { amountMinor, currency };
+    const conversion = await this.rates.toUahAtLatest({
+      bookedAt: dto.bookedAt,
+      amount,
+    });
+    if (!conversion.ok)
+      throw new UnprocessableEntityException(
+        apiErrorBody(
+          422,
+          'no-exchange-rate',
+          `No NBU rate for ${currency} on or before ${dto.bookedAt}`,
+        ),
+      );
     return this.repository.create(userId, {
       source: 'cash',
       bookedAt: dto.bookedAt,
       description: dto.description.trim(),
-      amount: { amountMinor, currency },
-      // TODO: NBU rate for the booking date instead of fixed demo rates
-      amountUahMinor: Math.round(amountMinor * DEMO_RATE_TO_UAH[currency]),
+      amount,
+      amountUahMinor: conversion.amountUahMinor,
       category: dto.category,
       isTransfer: false,
       mcc: null,
