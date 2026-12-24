@@ -81,15 +81,20 @@ function offsetAt(epochMs: number, timeZone: string): number {
 }
 
 /**
- * The first instant of a month in a zone: midnight of the 1st there. The offset is read twice,
- * because the offset at "midnight read as UTC" can differ from the one at the real midnight when
+ * The instant a zone's clock shows `hour`:00 on `day` ('YYYY-MM-DD'). The offset is read twice,
+ * because the offset at "that time read as UTC" can differ from the one at the real instant when
  * a DST switch falls between them.
  */
-export function monthStart(month: MonthKey, timeZone: string): Date {
-  const [year, m] = month.split('-').map(Number);
-  const naive = Date.UTC(year, m - 1, 1);
+export function wallTimeIn(day: string, hour: number, timeZone: string): Date {
+  const [year, m, d] = day.split('-').map(Number);
+  const naive = Date.UTC(year, m - 1, d, hour);
   const guess = naive - offsetAt(naive, timeZone);
   return new Date(naive - offsetAt(guess, timeZone));
+}
+
+/** The first instant of a month in a zone: midnight of the 1st there. */
+export function monthStart(month: MonthKey, timeZone: string): Date {
+  return wallTimeIn(`${month}-01`, 0, timeZone);
 }
 
 /** [first instant of `from`, first instant of the month after `to`) in a zone. */

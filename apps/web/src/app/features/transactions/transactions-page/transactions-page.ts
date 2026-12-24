@@ -1,5 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
+import { dayKeyIn } from '@ledger-ai/shared/models';
 import { AuthService } from '../../../core/auth/auth.service';
+import { TimeZoneService } from '../../../core/time-zone/time-zone.service';
+import { CashForm } from '../cash-form/cash-form';
 import { BusyIndicator } from '../../../shared/busy-indicator/busy-indicator';
 import { FilterBar } from '../filter-bar/filter-bar';
 import { SpendingSummary } from '../spending-summary/spending-summary';
@@ -10,13 +13,25 @@ import { TransactionsStore } from '../transactions.store';
   selector: 'la-transactions-page',
   templateUrl: './transactions-page.html',
   styleUrl: './transactions-page.scss',
-  imports: [BusyIndicator, FilterBar, SpendingSummary, TransactionList],
+  imports: [
+    BusyIndicator,
+    CashForm,
+    FilterBar,
+    SpendingSummary,
+    TransactionList,
+  ],
   // Component-level provider: one store per page instance, destroyed with the page.
   providers: [TransactionsStore],
 })
 export class TransactionsPage {
   protected readonly store = inject(TransactionsStore);
   protected readonly auth = inject(AuthService);
+  protected readonly timeZone = inject(TimeZoneService);
+
+  /** Today in the user's zone, when the form opens: its default day. */
+  protected today(): string {
+    return dayKeyIn(new Date(), this.timeZone.current());
+  }
 
   /** What the page is waiting for, while the old rows and sums are still on screen. */
   protected readonly busyLabel = computed(() => {

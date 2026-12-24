@@ -1,6 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { KNOWN_CURRENCIES, type KnownCurrency } from '@ledger-ai/shared/models';
-import { IsIn, IsInt, NotEquals } from 'class-validator';
+import {
+  KNOWN_CURRENCIES,
+  MAX_CASH_AMOUNT_MINOR,
+  type KnownCurrency,
+} from '@ledger-ai/shared/models';
+import { IsIn, IsInt, Max, Min, NotEquals } from 'class-validator';
 
 export class MoneyDto {
   // Minor units (kopecks/cents) as an integer: floats are rejected (0.1 + 0.2 !== 0.3).
@@ -10,6 +14,9 @@ export class MoneyDto {
   })
   @IsInt()
   @NotEquals(0)
+  // The UAH amount is stored as INT (±21 million hryvnias): a cap far below that, in any currency.
+  @Min(-MAX_CASH_AMOUNT_MINOR)
+  @Max(MAX_CASH_AMOUNT_MINOR)
   amountMinor!: number;
 
   @ApiProperty({ enum: KNOWN_CURRENCIES, example: 'UAH' })

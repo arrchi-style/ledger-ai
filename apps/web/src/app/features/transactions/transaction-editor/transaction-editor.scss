@@ -25,5 +25,21 @@ select {
 }
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
+  align-items: center;
+}
+.delete {
+  margin-left: auto;
+}
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-left: auto;
+}
+.delete,
+.danger {
+  color: var(--negative);
 }

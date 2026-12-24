@@ -6,6 +6,9 @@
 export const KNOWN_CURRENCIES = ['UAH', 'USD', 'EUR', 'USDT'] as const;
 export type KnownCurrency = (typeof KNOWN_CURRENCIES)[number];
 
+/** Largest cash entry, in minor units of any currency: 100 000.00. */
+export const MAX_CASH_AMOUNT_MINOR = 10_000_000;
+
 /** ISO 4217 alphabetic code ('UAH', 'IDR') or a crypto ticker such as 'USDT'. */
 export type CurrencyCode = string;
 

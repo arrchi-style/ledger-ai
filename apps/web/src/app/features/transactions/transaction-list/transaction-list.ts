@@ -22,6 +22,8 @@ export class TransactionList {
   /** The description of the row whose editor opened, or null when it closed. */
   readonly editing = output<string | null>();
   readonly edited = output<TransactionEdit>();
+  /** A cash row the user chose to delete. */
+  readonly deleted = output<FeedTransaction>();
 
   /** One editor open at a time. */
   protected readonly editingId = signal<string | null>(null);

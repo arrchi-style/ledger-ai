@@ -1,0 +1,78 @@
+<form
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+  (keydown.escape)="cancelled.emit()"
+  aria-labelledby="cash-form-title"
+>
+  <h2 id="cash-form-title" i18n>Add cash</h2>
+
+  <fieldset class="kind">
+    <legend class="visually-hidden" i18n>Money out or in</legend>
+    <label class="choice">
+      <input type="radio" formControlName="kind" value="expense" />
+      <span i18n>Spent</span>
+    </label>
+    <label class="choice">
+      <input type="radio" formControlName="kind" value="income" />
+      <span i18n>Received</span>
+    </label>
+  </fieldset>
+
+  <div class="row">
+    <label class="amount">
+      <span i18n>Amount</span>
+      <input
+        #amountInput
+        formControlName="amount"
+        inputmode="decimal"
+        autocomplete="off"
+        placeholder="0.00"
+      />
+    </label>
+    <label>
+      <span i18n>Currency</span>
+      <select formControlName="currency">
+        @for (c of currencies; track c) {
+        <option [value]="c">{{ c }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      <span i18n>Day</span>
+      <input type="date" formControlName="day" [max]="today()" />
+    </label>
+  </div>
+
+  <label>
+    <span i18n>Description</span>
+    <input formControlName="description" maxlength="200" autocomplete="off" />
+  </label>
+
+  <label>
+    <span i18n>Category</span>
+    <select formControlName="category">
+      @for (id of categoryIds; track id) {
+      <option [value]="id">
+        {{ categories[id].icon }} {{ categoryLabels[id] }}
+      </option>
+      }
+    </select>
+  </label>
+
+  @if (problem() ?? error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <div class="actions">
+    <button type="submit" class="primary" [disabled]="pending()">
+      @if (pending()) {
+      <ng-container i18n>Adding…</ng-container>
+      } @else {
+      <ng-container i18n>Add</ng-container>
+      }
+    </button>
+    <button type="button" class="secondary" (click)="cancelled.emit()" i18n>
+      Cancel
+    </button>
+  </div>
+</form>

@@ -4,6 +4,7 @@ import {
   monthKeyIn,
   monthStart,
   periodRangeIn,
+  wallTimeIn,
 } from './time-zone';
 
 describe('time zones', () => {
@@ -64,5 +65,21 @@ describe('time zones', () => {
     expect(monthKeyIn(instant, 'UTC')).toBe('2026-11');
     expect(monthKeyIn(instant, 'Asia/Makassar')).toBe('2026-12');
     expect(dayKeyIn(instant, 'Asia/Makassar')).toBe('2026-12-01');
+  });
+
+  it('finds the instant a zone shows an hour of a day, across DST', () => {
+    expect(wallTimeIn('2026-12-24', 12, 'Asia/Makassar').toISOString()).toBe(
+      '2026-12-24T04:00:00.000Z',
+    );
+    // Kyiv moves to +3 on 29 March 2026 at 03:00.
+    expect(wallTimeIn('2026-03-28', 12, 'Europe/Kyiv').toISOString()).toBe(
+      '2026-03-28T10:00:00.000Z',
+    );
+    expect(wallTimeIn('2026-03-29', 12, 'Europe/Kyiv').toISOString()).toBe(
+      '2026-03-29T09:00:00.000Z',
+    );
+    expect(
+      dayKeyIn(wallTimeIn('2026-03-29', 12, 'Europe/Kyiv'), 'Europe/Kyiv'),
+    ).toBe('2026-03-29');
   });
 });

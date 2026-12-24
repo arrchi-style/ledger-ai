@@ -66,6 +66,7 @@
         [transaction]="t"
         [sameCount]="sameCount() ?? 1"
         (saved)="close(); edited.emit($event)"
+        (deleted)="close(); deleted.emit(t)"
         (cancelled)="close()"
       />
       }
