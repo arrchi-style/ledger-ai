@@ -42,6 +42,7 @@ function matches(t: Transaction, q: TransactionQuery): boolean {
   }
   return (
     (q.sources.length === 0 || q.sources.includes(t.source)) &&
+    (!q.wallets?.length || q.wallets.includes(t.walletId ?? '')) &&
     (q.category === 'all' || t.category === q.category) &&
     (!term || t.description.toLowerCase().includes(term))
   );

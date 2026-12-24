@@ -25,6 +25,8 @@ export interface TransactionQuery {
   timeZone?: string;
   /** Empty array = all sources. */
   sources: readonly SourceId[];
+  /** Wallet ids; absent or empty = any wallet, or none. */
+  wallets?: readonly string[];
   category: CategoryId | 'all';
   /** Case-insensitive substring of the description; empty = no filter. */
   query: string;

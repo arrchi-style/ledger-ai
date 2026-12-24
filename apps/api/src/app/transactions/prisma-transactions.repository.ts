@@ -43,6 +43,7 @@ function whereOf(q: TransactionQuery): Prisma.TransactionWhereInput {
     userId: q.userId,
     ...(q.period && { bookedAt: periodRange(q.period, q.timeZone) }),
     ...(q.sources.length > 0 && { source: { in: [...q.sources] } }),
+    ...(q.wallets?.length && { walletId: { in: [...q.wallets] } }),
     ...(q.category !== 'all' && { category: q.category }),
     // ILIKE '%term%': fine for one user's data; at scale a pg_trgm index would back it.
     // Prisma passes `contains` into LIKE as is, so % and _ are escaped here (checked by the
@@ -69,6 +70,10 @@ function sqlWhereOf(q: TransactionQuery): Prisma.Sql {
   if (q.sources.length > 0)
     conditions.push(
       Prisma.sql`source::text IN (${Prisma.join([...q.sources])})`,
+    );
+  if (q.wallets?.length)
+    conditions.push(
+      Prisma.sql`wallet_id IN (${Prisma.join(q.wallets.map((id) => Prisma.sql`${id}::uuid`))})`,
     );
   if (q.category !== 'all')
     conditions.push(Prisma.sql`category::text = ${q.category}`);

@@ -209,6 +209,7 @@ export class TransactionsService {
       period: periodOf(q),
       timeZone: q.tz ?? DEFAULT_TIME_ZONE,
       sources: q.sources,
+      wallets: q.wallets,
       category: q.category,
       query: q.query,
       displayCurrency: q.displayCurrency,

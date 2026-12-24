@@ -233,6 +233,15 @@ describe('API (HTTP, in-memory storage)', () => {
       (await http().get('/transactions').set(bearer(token)).expect(200)).body
         .items[0].walletId;
     expect(await walletOf()).toBe(created.body.id);
+    const narrowed = await http()
+      .get(`/transactions?wallets=${created.body.id}`)
+      .set(bearer(token))
+      .expect(200);
+    expect(narrowed.body.total).toBe(1);
+    await http()
+      .get('/transactions?wallets=not-a-uuid')
+      .set(bearer(token))
+      .expect(400);
 
     await http()
       .delete(`/wallets/${created.body.id}`)

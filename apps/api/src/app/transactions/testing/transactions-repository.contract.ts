@@ -822,6 +822,26 @@ export function transactionsRepositoryContract(
         ).resolves.toEqual([{ walletId: black, before: null, after: null }]);
       });
 
+      it('narrows the feed and the summary to the wallets asked for', async () => {
+        await repo.createImported([
+          row('a', 1, null, { walletId: black, amountUahMinor: -100 }),
+          row('b', 2, null, { walletId: white, amountUahMinor: -20 }),
+          row('c', 3, null, { amountUahMinor: -3 }),
+        ]);
+        const onlyBlack = { wallets: [black] };
+        expect((await repo.search({ ...all, ...onlyBlack })).total).toBe(1);
+        expect(
+          (await repo.search({ ...all, wallets: [black, white] })).total,
+        ).toBe(2);
+        expect((await repo.search({ ...all, wallets: [] })).total).toBe(3);
+        await expect(repo.spendingByCategory(onlyBlack)).resolves.toEqual([
+          { category: 'groceries', spentMinor: 100, count: 1 },
+        ]);
+        await expect(repo.spendingByMonth(onlyBlack)).resolves.toEqual([
+          { month: '2026-11', spentMinor: 100 },
+        ]);
+      });
+
       it('knows the amount in a foreign-currency wallet only when the row was in it', async () => {
         await repo.createImported([
           row('usd', 2, 5_000, {
