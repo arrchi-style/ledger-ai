@@ -19,6 +19,14 @@ import { TransactionsModule } from './transactions/transactions.module';
 import { TransactionsRepository } from './transactions/transactions.repository';
 import { InMemorySessionsRepository } from './auth/sessions/in-memory-sessions.repository';
 import { SessionsRepository } from './auth/sessions/sessions.repository';
+import {
+  AiUsageStore,
+  InMemoryAiUsageStore,
+} from './categorization/ai-usage.store';
+import { CategorizationModule } from './categorization/categorization.module';
+import { CATEGORIZATION_OPTIONS } from './categorization/categorization.options';
+import { CategorySuggestionsRepository } from './categorization/category-suggestions.repository';
+import { InMemoryCategorySuggestionsRepository } from './categorization/in-memory-category-suggestions.repository';
 import { InMemoryUsersRepository } from './users/in-memory-users.repository';
 import { DEMO_USER_ID } from './users/user';
 import { UsersRepository } from './users/users.repository';
@@ -42,8 +50,20 @@ describe('API (HTTP, in-memory storage)', () => {
   beforeEach(async () => {
     sent = [];
     const moduleRef = await Test.createTestingModule({
-      imports: [AuthModule, TransactionsModule, ImportsModule],
+      imports: [
+        AuthModule,
+        TransactionsModule,
+        ImportsModule,
+        CategorizationModule,
+      ],
     })
+      // AI: the keyword fake, no network, no database.
+      .overrideProvider(CATEGORIZATION_OPTIONS)
+      .useValue({ provider: 'fake' })
+      .overrideProvider(AiUsageStore)
+      .useValue(new InMemoryAiUsageStore())
+      .overrideProvider(CategorySuggestionsRepository)
+      .useValue(new InMemoryCategorySuggestionsRepository())
       .overrideProvider(RateLimitStore)
       .useValue(new InMemoryRateLimitStore())
       .overrideProvider(UsersRepository)
@@ -461,6 +481,15 @@ describe('API (HTTP, in-memory storage)', () => {
     expect(String(demo.headers['set-cookie'] ?? '')).not.toContain(
       'la_refresh',
     );
+  });
+
+  it('tells anyone whether AI suggestions are on, and nothing else without signing in', async () => {
+    // Public: the privacy notice names the provider before anyone signs up.
+    await http()
+      .get('/categorization/status')
+      .expect(200, { enabled: true, provider: 'fake' });
+    await http().get('/categorization/suggestions').expect(401);
+    await http().post('/categorization/suggestions').expect(401);
   });
 
   it('rejects a short password with 400', async () => {

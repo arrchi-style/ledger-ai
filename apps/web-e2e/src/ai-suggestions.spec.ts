@@ -120,6 +120,14 @@ test.describe('AI category suggestions', () => {
     });
   }
 
+  test('the privacy notice names the provider before anyone signs in', async ({
+    page,
+  }) => {
+    await mockApi(page, { ai: 'ok' });
+    await page.goto('/privacy');
+    await expect(page.locator('article')).toContainText('sent to Groq (USA)');
+  });
+
   test('is not shown when the feature is off', async ({ page }) => {
     await mockApi(page);
     await signIn(page);

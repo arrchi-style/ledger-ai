@@ -267,6 +267,11 @@ export async function mockApi(
       return route.fulfill({ status: 204 });
     }
 
+    // Public, as on the server: the privacy notice reads it before anyone signs in.
+    if (url.pathname === '/api/categorization/status' && options.ai) {
+      return route.fulfill({ json: { enabled: true, provider: 'groq' } });
+    }
+
     if (
       options.sessionExpired ||
       !request.headers()['authorization']?.startsWith('Bearer ')
@@ -355,10 +360,6 @@ export async function mockApi(
           ).length,
         },
       });
-    }
-
-    if (url.pathname === '/api/categorization/status' && options.ai) {
-      return route.fulfill({ json: { enabled: true, provider: 'groq' } });
     }
 
     if (url.pathname === '/api/categorization/suggestions' && options.ai) {

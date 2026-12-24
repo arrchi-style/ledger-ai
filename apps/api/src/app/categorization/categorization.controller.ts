@@ -22,6 +22,7 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/current-user.decorator';
+import { Public } from '../auth/public.decorator';
 import type { JwtPayload } from '../auth/jwt-auth.guard';
 import { RateLimit } from '../rate-limit/rate-limit.guard';
 import { AiUnavailableError } from './ai-unavailable.error';
@@ -46,6 +47,8 @@ const SUGGESTIONS_PER_DAY = 80;
 export class CategorizationController {
   constructor(private readonly categorization: CategorizationService) {}
 
+  /** Public: the privacy notice, read before signing up, names the provider from it. */
+  @Public()
   @Get('status')
   @ApiOkResponse({
     description: 'Whether AI suggestions are on, and which provider answers',
