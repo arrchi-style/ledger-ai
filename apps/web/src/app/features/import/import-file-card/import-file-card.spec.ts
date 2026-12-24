@@ -18,6 +18,8 @@ describe('ImportFileCard', () => {
       file: new File(['csv'], 'wise-usd.csv'),
       utcOffset: 480,
       state,
+      walletId: null,
+      walletChosen: false,
     };
     const fixture = TestBed.createComponent(ImportFileCard);
     fixture.componentRef.setInput('item', item);

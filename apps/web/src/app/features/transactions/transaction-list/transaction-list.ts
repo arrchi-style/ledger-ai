@@ -1,5 +1,9 @@
-import { Component, input, output, signal } from '@angular/core';
-import { CATEGORIES, FeedTransaction } from '@ledger-ai/shared/models';
+import { Component, computed, input, output, signal } from '@angular/core';
+import {
+  CATEGORIES,
+  FeedTransaction,
+  type Wallet,
+} from '@ledger-ai/shared/models';
 import { MoneyPipe } from '../../../shared/money.pipe';
 import { TransactionEditor } from '../transaction-editor/transaction-editor';
 import type { TransactionEdit } from '../transactions.store';
@@ -19,6 +23,8 @@ export class TransactionList {
   readonly editable = input(false);
   /** Rows with the open editor's description, for "apply to all N"; null while counting. */
   readonly sameCount = input<number | null>(null);
+  /** The user's wallets: a row's label, and where the editor can move it. */
+  readonly wallets = input<readonly Wallet[]>([]);
   /** The description of the row whose editor opened, or null when it closed. */
   readonly editing = output<string | null>();
   readonly edited = output<TransactionEdit>();
@@ -37,6 +43,15 @@ export class TransactionList {
     day: 'numeric',
     month: 'short',
   });
+
+  protected readonly walletNames = computed(
+    () => new Map(this.wallets().map((w) => [w.id, w.name])),
+  );
+
+  /** The wallets of the row's bank: the editor's choices. */
+  protected walletsFor(t: FeedTransaction): readonly Wallet[] {
+    return this.wallets().filter((w) => w.source === t.source);
+  }
 
   protected editLabel(t: FeedTransaction): string {
     return $localize`Edit ${t.description}:description:`;

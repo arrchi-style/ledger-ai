@@ -14,6 +14,7 @@ import {
 const noFilter: TransactionFilter = {
   period: null,
   sources: [],
+  wallets: [],
   category: 'all',
   query: '',
   displayCurrency: 'UAH',
@@ -26,12 +27,13 @@ describe('filterParams', () => {
     });
   });
 
-  it('sends the period, sources, category and trimmed text', () => {
+  it('sends the period, sources, wallets, category and trimmed text', () => {
     expect(
       filterParams(
         {
           period: { from: '2025-01', to: '2025-12' },
           sources: ['monobank', 'wise'],
+          wallets: ['w1', 'w2'],
           category: 'restaurants',
           query: '  warung ',
           displayCurrency: 'USD',
@@ -43,6 +45,7 @@ describe('filterParams', () => {
       to: '2025-12',
       tz: 'Asia/Makassar',
       sources: 'monobank,wise',
+      wallets: 'w1,w2',
       category: 'restaurants',
       query: 'warung',
       displayCurrency: 'USD',

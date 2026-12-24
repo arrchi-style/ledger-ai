@@ -26,6 +26,7 @@ describe('FilterBar period', () => {
     fixture.componentRef.setInput('filter', {
       period,
       sources: [],
+      wallets: [],
       category: 'all',
       query: '',
     });
@@ -168,5 +169,59 @@ describe('FilterBar period', () => {
     const host = await render({ from: '2026-02', to: '2026-02' });
     pick(host, 'Period', 'all');
     expect(emitted.at(-1)).toEqual({ period: null });
+  });
+});
+
+describe('FilterBar wallets', () => {
+  const black = {
+    id: 'black',
+    source: 'monobank',
+    currency: 'UAH',
+    name: 'Mono Black',
+  } as const;
+
+  async function render(
+    wallets: readonly (typeof black)[],
+    selected: string[] = [],
+  ) {
+    const emitted: Partial<TransactionFilter>[] = [];
+    const fixture = TestBed.createComponent(FilterBar);
+    fixture.componentRef.setInput('filter', {
+      period: null,
+      sources: [],
+      wallets: selected,
+      category: 'all',
+      query: '',
+      displayCurrency: 'UAH',
+    });
+    fixture.componentRef.setInput('months', []);
+    fixture.componentRef.setInput('wallets', wallets);
+    fixture.componentInstance.filterChange.subscribe((f) => emitted.push(f));
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const chip = (name: string) =>
+      [
+        ...el.querySelectorAll<HTMLButtonElement>(
+          '[aria-label="Wallets"] button',
+        ),
+      ].find((b) => b.textContent?.trim() === name);
+    return { el, emitted, chip };
+  }
+
+  it('shows no wallet chips without wallets', async () => {
+    const { el } = await render([]);
+    expect(el.querySelector('[aria-label="Wallets"]')).toBeNull();
+  });
+
+  it('toggles a wallet in the filter, and offers Reset while one is on', async () => {
+    const off = await render([black]);
+    off.chip('Mono Black')?.click();
+    expect(off.emitted).toEqual([{ wallets: ['black'] }]);
+
+    const on = await render([black], ['black']);
+    expect(on.chip('Mono Black')?.getAttribute('aria-pressed')).toBe('true');
+    expect(on.el.textContent).toContain('Reset');
+    on.chip('Mono Black')?.click();
+    expect(on.emitted).toEqual([{ wallets: [] }]);
   });
 });

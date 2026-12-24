@@ -14,13 +14,15 @@ import {
   CATEGORY_IDS,
   type CategoryId,
   type FeedTransaction,
+  type Wallet,
 } from '@ledger-ai/shared/models';
 import type { TransactionEdit } from '../transactions.store';
 import { CATEGORY_LABELS } from '../../../shared/labels';
 
 /**
- * Inline editor for one row: category, "own transfer", and whether to remember it as a rule.
- * Plain signals instead of a FormGroup: three controls, no validation, no async state.
+ * Inline editor for one row: category, "own transfer", its wallet, and whether to remember the
+ * first two as a rule. Plain signals instead of a FormGroup: a few controls, no validation, no
+ * async state.
  */
 @Component({
   selector: 'la-transaction-editor',
@@ -31,6 +33,8 @@ export class TransactionEditor {
   readonly transaction = input.required<FeedTransaction>();
   /** How many transactions share this description, this one included (asked from the server). */
   readonly sameCount = input(1);
+  /** The wallets of the row's bank it may move to. None: no wallet field. */
+  readonly wallets = input<readonly Wallet[]>([]);
   readonly saved = output<TransactionEdit>();
   readonly cancelled = output<void>();
   /** Delete was confirmed; only cash rows offer it. */
@@ -47,6 +51,13 @@ export class TransactionEditor {
   protected readonly isTransfer = linkedSignal(
     () => this.transaction().isTransfer,
   );
+  /** '' in the select: no wallet. */
+  protected readonly walletId = linkedSignal(
+    () => this.transaction().walletId ?? '',
+  );
+  protected readonly walletChanged = computed(
+    () => this.walletId() !== (this.transaction().walletId ?? ''),
+  );
   protected readonly applyToAll = signal(false);
   /** "Delete" asks once more in place: no browser dialog. */
   protected readonly confirmingDelete = signal(false);
@@ -59,6 +70,7 @@ export class TransactionEditor {
   protected readonly changed = computed(
     () =>
       this.applyToAll() ||
+      this.walletChanged() ||
       this.category() !== this.transaction().category ||
       this.isTransfer() !== this.transaction().isTransfer,
   );
@@ -74,11 +86,18 @@ export class TransactionEditor {
   protected submit(): void {
     if (!this.changed()) return;
     const t = this.transaction();
+    const wallet = this.walletChanged() && {
+      walletId: this.walletId() || null,
+    };
     this.saved.emit({
       transaction: t,
       // A rule records both fields as chosen; a single edit sends only what changed.
       change: this.applyToAll()
-        ? { category: this.category(), isTransfer: this.isTransfer() }
+        ? {
+            category: this.category(),
+            isTransfer: this.isTransfer(),
+            ...wallet,
+          }
         : {
             ...(this.category() !== t.category && {
               category: this.category(),
@@ -86,6 +105,7 @@ export class TransactionEditor {
             ...(this.isTransfer() !== t.isTransfer && {
               isTransfer: this.isTransfer(),
             }),
+            ...wallet,
           },
       applyToAll: this.applyToAll(),
     });

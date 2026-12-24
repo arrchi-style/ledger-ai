@@ -105,6 +105,8 @@ export interface TransactionFilter {
   readonly period: Period | null;
   /** Empty array = all sources. */
   readonly sources: readonly SourceId[];
+  /** Wallet ids; empty array = every wallet (and rows without one). */
+  readonly wallets: readonly string[];
   readonly category: CategoryId | 'all';
   readonly query: string;
   /** Not which rows but how they are shown: amounts and sums in this currency. */

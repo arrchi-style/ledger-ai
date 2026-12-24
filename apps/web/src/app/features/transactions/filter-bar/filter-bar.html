@@ -219,10 +219,24 @@
   >
     {{ sourceLabels[id] }}
   </button>
-  } @if ( filter().sources.length || filter().category !== 'all' ||
-  filter().query ) {
+  } @if (narrowed()) {
   <button type="button" class="chip reset" (click)="resetFilters.emit()" i18n>
     Reset
   </button>
   }
 </div>
+@if (wallets().length > 0) {
+<div class="chips" role="group" aria-label="Wallets" i18n-aria-label>
+  @for (w of wallets(); track w.id) {
+  <button
+    type="button"
+    class="chip"
+    [class.active]="isWalletSelected(w.id)"
+    [attr.aria-pressed]="isWalletSelected(w.id)"
+    (click)="toggleWallet(w.id)"
+  >
+    {{ w.name }}
+  </button>
+  }
+</div>
+}

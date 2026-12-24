@@ -29,17 +29,18 @@ export class ImportsApi {
 
   /**
    * Insert the new rows, as the format the preview recognized. Idempotent on the server, so a
-   * retry cannot duplicate them.
+   * retry cannot duplicate them. `walletId`: a card statement's wallet; its stored rows move
+   * there too.
    */
   commit(
     source: ImportFormat,
     file: File,
     options: ImportOptions = {},
+    walletId?: string,
   ): Observable<ImportResult> {
-    return this.http.post<ImportResult>(
-      '/api/imports',
-      form(source, file, options),
-    );
+    const body = form(source, file, options);
+    if (walletId) body.append('walletId', walletId);
+    return this.http.post<ImportResult>('/api/imports', body);
   }
 }
 

@@ -55,10 +55,64 @@
   <ng-container i18n>· P2P trades matched: {{ r.linked }}</ng-container>
   } @if (r.transfers) {
   <ng-container i18n>· own transfers found: {{ r.transfers }}</ng-container>
+  } @if (r.moved) {
+  <ng-container i18n>· moved to {{ walletName() }}: {{ r.moved }}</ng-container>
   }
 </p>
 } @if (importError(); as message) {
 <p class="error" role="alert">{{ message }}</p>
+} @if (asked(); as w) {
+<div class="field wallet">
+  <label [for]="'wallet-' + it.id" i18n>Wallet</label>
+  @if (creating()) {
+  <form class="new-wallet" (submit)="$event.preventDefault(); createWallet()">
+    <input
+      [id]="'wallet-' + it.id"
+      maxlength="40"
+      placeholder="Mono Black"
+      i18n-placeholder
+      [value]="newName()"
+      (input)="newName.set($any($event.target).value)"
+      (keydown.escape)="cancelCreate()"
+    />
+    <button type="submit" class="small" [disabled]="!newName().trim()" i18n>
+      Create
+    </button>
+    <button type="button" class="secondary small" (click)="cancelCreate()" i18n>
+      Cancel
+    </button>
+  </form>
+  } @else {
+  <select
+    [id]="'wallet-' + it.id"
+    (change)="chooseWallet($any($event.target).value)"
+    [disabled]="importing() || it.state.kind !== 'ready'"
+    [attr.aria-describedby]="'wallet-hint-' + it.id"
+  >
+    <option value="" disabled [selected]="it.walletId === null" i18n>
+      Choose a wallet…
+    </option>
+    @for (c of candidates(); track c.id) {
+    <option [value]="c.id" [selected]="c.id === it.walletId">
+      {{ c.name }}
+    </option>
+    }
+    <option value="new" i18n>+ New wallet…</option>
+  </select>
+  }
+  <small [id]="'wallet-hint-' + it.id">
+    @if (reasonText(); as reason) { {{ reason }} } @else if (it.walletId ===
+    null) {
+    <ng-container i18n
+      >Which {{ sourceLabels[w.source] }} {{ w.currency }} card is this
+      statement of? Pick one or make a new wallet.</ng-container
+    >
+    }
+  </small>
+  @if (it.walletError) {
+  <p class="error" role="alert">{{ it.walletError }}</p>
+  }
+</div>
 } @if (needsTimeZone()) {
 <label class="field zone">
   <span i18n>Statement time zone</span>

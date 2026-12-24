@@ -1,0 +1,95 @@
+<h2 id="wallets-heading" i18n>Wallets</h2>
+<p class="muted" i18n>
+  The cards and balances your transactions belong to. Deleting one keeps its
+  transactions, without a wallet.
+</p>
+@if (wallets.all().length === 0) {
+<p class="muted" i18n>
+  None yet: a wallet is made when you import a statement.
+</p>
+} @else {
+<ul>
+  @for (w of wallets.all(); track w.id) {
+  <li>
+    @if (renaming() === w.id) {
+    <form class="rename" (submit)="$event.preventDefault(); rename(w)">
+      <input
+        aria-label="New name"
+        i18n-aria-label
+        [maxLength]="maxName"
+        [value]="name()"
+        (input)="name.set($any($event.target).value)"
+        (keydown.escape)="renaming.set(null)"
+      />
+      <button type="submit" class="small" [disabled]="busy()" i18n>Save</button>
+      <button
+        type="button"
+        class="secondary small"
+        (click)="renaming.set(null)"
+        i18n
+      >
+        Cancel
+      </button>
+    </form>
+    } @else {
+    <span class="name">
+      <strong>{{ w.name }}</strong>
+      <span class="muted"
+        >{{ sourceLabels[w.source] }}@if (w.currency) { · {{ w.currency
+        }}}</span
+      >
+    </span>
+    @if (confirmingDelete() === w.id) {
+    <span
+      class="actions"
+      role="group"
+      aria-label="Confirm deleting"
+      i18n-aria-label
+    >
+      <span i18n>Delete it?</span>
+      <button
+        type="button"
+        class="danger small"
+        [disabled]="busy()"
+        (click)="remove(w)"
+        i18n
+      >
+        Yes, delete
+      </button>
+      <button
+        type="button"
+        class="secondary small"
+        (click)="confirmingDelete.set(null)"
+        i18n
+      >
+        No
+      </button>
+    </span>
+    } @else {
+    <span class="actions">
+      <button
+        type="button"
+        class="secondary small"
+        [attr.aria-label]="renameLabel(w)"
+        (click)="startRename(w)"
+        i18n
+      >
+        Rename
+      </button>
+      <button
+        type="button"
+        class="secondary small"
+        [attr.aria-label]="deleteLabel(w)"
+        (click)="askDelete(w)"
+        i18n
+      >
+        Delete
+      </button>
+    </span>
+    } }
+  </li>
+  }
+</ul>
+} @if (error(); as message) {
+<p class="error" role="alert">{{ message }}</p>
+}

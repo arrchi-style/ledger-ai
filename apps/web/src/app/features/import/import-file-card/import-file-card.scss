@@ -60,3 +60,24 @@ select {
   padding-left: 1.2rem;
   color: var(--negative);
 }
+.wallet {
+  max-width: 22rem;
+}
+.new-wallet {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.new-wallet input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: var(--ink);
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background-color: var(--surface);
+}
+.error {
+  color: var(--negative);
+}
