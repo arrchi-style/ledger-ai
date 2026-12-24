@@ -431,7 +431,9 @@ merchant → category cache in Postgres.
      by all users: a day is fetched once from bank.gov.ua and kept, since a past rate never changes;
      a day not published yet is not cached. Many missing days come in one range request (a year of
      every currency in ~3 s instead of ~365 daily requests), a few day by day. Exact decimal math in BigInt,
-     USDT/USDC priced as USD, NBU down → 503 instead of a half-converted import.
+     USDT/USDC priced as USD, NBU down → 503 instead of a half-converted import. A cash entry
+     (`POST /api/transactions`) uses the same rates; when its day has none yet (today, before NBU
+     sets it) it takes the latest one of the week before, instead of being refused.
    - ₴ / $ toggle ✅: `GET /api/transactions` and `/summary` take `displayCurrency=USD`. A row in
      dollars (or USDT) keeps its exact amount, the rest is the UAH amount ÷ the USD rate of its
      Kyiv booking day. Sums stay in SQL (a `LATERAL` join to the rate cache, the latest rate on or

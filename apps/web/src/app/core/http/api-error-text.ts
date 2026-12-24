@@ -45,6 +45,10 @@ export function apiErrorText(
       return $localize`The demo is read-only. Sign up to import your own statements.`;
     case 'rate-limited':
       return $localize`Too many attempts. Wait a minute and try again.`;
+    case 'rates-unavailable':
+      return $localize`NBU exchange rates are unavailable right now. Please try again in a few minutes.`;
+    case 'no-exchange-rate':
+      return $localize`There is no NBU exchange rate for this currency and date yet. Pick another date or try again later.`;
     case 'file-not-utf8':
       return $localize`This file is not a CSV text file. Export the statement as CSV and try again.`;
     case 'empty-file':

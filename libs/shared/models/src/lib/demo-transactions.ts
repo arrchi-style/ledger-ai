@@ -6,7 +6,7 @@ import { Transaction } from './transaction';
 /**
  * Fake but realistic demo data — never real statements.
  * Shared by the web demo repository and the API's in-memory store.
- * Fixed rates keep the demo deterministic; later the API will use NBU rates per booking date.
+ * Fixed rates keep the demo deterministic; a real account's rows are at the NBU rate of their day.
  */
 export const DEMO_RATE_TO_UAH: Readonly<Record<KnownCurrency, number>> = {
   UAH: 1,

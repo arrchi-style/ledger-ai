@@ -201,6 +201,11 @@ describe('apiErrorInterceptor', () => {
       expect(
         fail({ code: 'captcha-unavailable', message: 'English' }, 503).message,
       ).toBe('Could not run the robot check. Please try again in a minute.');
+      expect(
+        fail({ code: 'rates-unavailable', message: 'English' }, 503).message,
+      ).toBe(
+        'NBU exchange rates are unavailable right now. Please try again in a few minutes.',
+      );
     });
 
     it("falls back to the API's message for a code this build does not know", () => {
