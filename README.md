@@ -126,8 +126,9 @@ SQL for the chosen filter, so years of history never travel to the browser.
   code from a newer API that this build does not know falls back to the English message.
   Statement lines that cannot be read work the same way: each carries a code (`invalid-date`,
   `column-count` with the counts, `nbu-rate-not-published` with the day, which the client writes
-  as a date in its language). Only form validation messages from the API stay English: the
-  forms check the same rules before sending, so a user does not see them.
+  as a date in its language). A request that breaks a DTO rule gets `invalid-request` with the
+  failed fields as paths (`amount.currency`): the client names them in its language, and the
+  English rules stay in `message`.
 - **Installable, but financial data is never cached.** A web app manifest plus Angular's service
   worker (`ngsw-config.json`): the app shell (HTML, JS, CSS, icons) is cached, so it starts
   offline and instantly; there are no `dataGroups`, so every `/api` request goes to the network

@@ -1,9 +1,10 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { MAX_IMPORT_BYTES } from '@ledger-ai/shared/models';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import request from 'supertest';
+import { validationPipe } from '../../configure-app';
 import { ExchangeRatesRepository } from '../exchange-rates/exchange-rates.repository';
 import { InMemoryExchangeRatesRepository } from '../exchange-rates/in-memory-exchange-rates.repository';
 import { RateSource } from '../exchange-rates/rate-source';
@@ -51,13 +52,7 @@ describe('ImportsController (HTTP)', () => {
       next();
     });
     // Same pipe as main.ts.
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
-    );
+    app.useGlobalPipes(validationPipe());
     await app.init();
   });
 

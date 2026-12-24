@@ -90,7 +90,7 @@ describe('apiErrorInterceptor', () => {
     expect(error).toMatchObject({ status: 503 });
   });
 
-  it('does not retry a 4xx and passes the NestJS validation messages through', () => {
+  it('does not retry a 4xx and passes validation messages without a code through', () => {
     let error: unknown;
     http
       .get('/api/transactions?month=bad')
@@ -182,6 +182,19 @@ describe('apiErrorInterceptor', () => {
       ).toBe(
         'Nothing to import: no row could be read. Line 7: expected 10 columns, found 3',
       );
+    });
+
+    it('names the fields a request failed on, not the rules in English', () => {
+      const e = fail(
+        {
+          code: 'invalid-request',
+          message: 'password must be longer than or equal to 8 characters',
+          params: { fields: ['password'] },
+        },
+        400,
+      );
+      expect(e.code).toBe('invalid-request');
+      expect(e.message).toBe('Check these fields: password.');
     });
 
     it('prefers the code to the status: a 503 with a code says what is down', () => {
