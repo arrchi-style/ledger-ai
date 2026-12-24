@@ -32,19 +32,40 @@
 <section class="months" aria-label="Spending per month" i18n-aria-label>
   <div class="months-head">
     <span class="label" i18n>Per month</span>
-    <span class="hint" i18n
-      >average {{ averagePerMonth() | money: currency() }}</span
+    <span class="hint"
+      ><ng-container i18n
+        >average {{ averagePerMonth() | money: currency() }}</ng-container
+      >@if (hasBudgets()) {<ng-container i18n>, | budget</ng-container>}</span
     >
   </div>
   <ul class="bars">
     @for (m of byMonth(); track m.month) {
     <li>
       <span class="name">{{ monthLabel(m.month) }}</span>
-      <span class="value">{{ m.spentMinor | money: currency() }}</span>
-      <span
-        class="bar month-bar"
-        [style.width.%]="(m.spentMinor / maxPerMonth()) * 100"
-      ></span>
+      <span class="value"
+        >{{ m.spentMinor | money: currency() }} @if (isOver(m)) {<span
+          class="over-mark"
+          ><span aria-hidden="true"> ⚠</span
+          ><span class="visually-hidden" i18n
+            >over the budget of {{ m.budgetMinor! | money: currency() }}</span
+          ></span
+        >}</span
+      >
+      <span class="track">
+        <span
+          class="bar month-bar"
+          [class.over]="isOver(m)"
+          [style.width.%]="(m.spentMinor / maxPerMonth()) * 100"
+        ></span>
+        @if (m.budgetMinor !== null) {
+        <!-- the budget line of the month, on the same scale as the bars -->
+        <span
+          class="budget-mark"
+          aria-hidden="true"
+          [style.left.%]="(m.budgetMinor / maxPerMonth()) * 100"
+        ></span>
+        }
+      </span>
     </li>
     }
   </ul>

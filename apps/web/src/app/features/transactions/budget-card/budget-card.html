@@ -1,0 +1,118 @@
+<div class="head">
+  <span class="label" i18n>Budget</span>
+  @if (editable() && !editing()) {
+  <button type="button" class="link" (click)="startEditing()">
+    @if (budget()) {
+    <ng-container i18n>Change</ng-container>
+    } @else {
+    <ng-container i18n>Set a budget</ng-container>
+    }
+  </button>
+  }
+</div>
+
+@if (status(); as s) {
+<p class="figures">
+  <strong>{{ spentMinor() | money: currency() }}</strong>
+  <span class="of" i18n>of {{ budgetMinor()! | money: currency() }}</span>
+</p>
+<span
+  class="meter"
+  [class.over]="s.state === 'over'"
+  [class.pace]="s.state === 'on-pace-to-exceed'"
+  aria-hidden="true"
+  ><span class="fill" [style.width.%]="barWidth()"></span
+></span>
+<p class="left">
+  @if (s.leftMinor >= 0) {
+  <ng-container i18n>{{ s.leftMinor | money: currency() }} left</ng-container>
+  } @else {
+  <ng-container i18n
+    >{{ -s.leftMinor | money: currency() }} over budget</ng-container
+  >
+  }
+</p>
+} @else if (budget() && narrowed()) {
+<p class="hint" i18n>
+  The budget is for all spending: clear the category, source and search filters
+  to compare.
+</p>
+} @else if (budget()) {
+<p class="hint" i18n>
+  No exchange rate yet to show the budget in {{ currency() }}.
+</p>
+} @else {
+<p class="hint" i18n>No budget for {{ monthLabel(month()) }}.</p>
+}
+
+<!-- announced when it changes: after a save, or a new filter -->
+<p class="warning" role="status">
+  @switch (status()?.state) { @case ('over') {
+  <span aria-hidden="true">⚠ </span
+  ><ng-container i18n>Over the budget for this month.</ng-container>
+  } @case ('on-pace-to-exceed') {
+  <span aria-hidden="true">⚠ </span
+  ><ng-container i18n
+    >At this pace the month ends at {{ status()!.projectedMinor! | money:
+    currency() }}, above the budget.</ng-container
+  >
+  } }
+</p>
+
+@if (budget(); as b) { @if (b.currency !== currency() || b.fromMonth !==
+month()) {
+<p class="hint" i18n>
+  Set as {{ b.amountMinor | money: b.currency }} from {{ monthLabel(b.fromMonth)
+  }} on.
+</p>
+} } @if (editing()) {
+<form
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+  (keydown.escape)="editing.set(false)"
+>
+  <div class="row">
+    <label class="amount">
+      <span i18n>Budget per month</span>
+      <input
+        formControlName="amount"
+        inputmode="decimal"
+        autocomplete="off"
+        placeholder="0.00"
+      />
+    </label>
+    <label>
+      <span i18n>Currency</span>
+      <select formControlName="currency">
+        @for (c of currencies; track c) {
+        <option [value]="c">{{ c }}</option>
+        }
+      </select>
+    </label>
+  </div>
+  @if (problem(); as p) {
+  <p class="error" role="alert">{{ p }}</p>
+  }
+  <div class="actions">
+    <button type="submit" class="primary" [disabled]="pending()" i18n>
+      Save from {{ monthLabel(month()) }} on
+    </button>
+    <button type="button" class="secondary" (click)="editing.set(false)" i18n>
+      Cancel
+    </button>
+  </div>
+  @if (budget(); as b) {
+  <button
+    type="button"
+    class="link danger"
+    [disabled]="pending()"
+    (click)="editing.set(false); removed.emit(b.fromMonth)"
+    i18n
+  >
+    Remove the budget set from {{ monthLabel(b.fromMonth) }}
+  </button>
+  }
+</form>
+} @if (error(); as e) {
+<p class="error" role="alert">{{ e }}</p>
+}

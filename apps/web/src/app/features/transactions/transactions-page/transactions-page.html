@@ -33,6 +33,25 @@
   (resetFilters)="store.resetFilter()"
 />
 
+@if (store.budgetMonth(); as month) {
+<la-budget-card
+  class="card"
+  [class.refreshing]="store.refreshing()"
+  [month]="month"
+  [spentMinor]="store.totalSpentMinor()"
+  [budgetMinor]="store.byMonth()[0]?.budgetMinor ?? null"
+  [currency]="store.summaryCurrency()"
+  [budget]="store.monthBudget()"
+  [narrowed]="store.filterNarrowed()"
+  [timeZone]="timeZone.current()"
+  [editable]="!auth.isDemo()"
+  [pending]="store.budgetSaving()"
+  [error]="store.budgetError()"
+  (saved)="store.saveBudget($event)"
+  (removed)="store.removeBudget($event)"
+/>
+}
+
 <div class="layout">
   <!-- the breakdown is secondary on a phone: load its code when the browser is idle -->
   @defer (on idle) {

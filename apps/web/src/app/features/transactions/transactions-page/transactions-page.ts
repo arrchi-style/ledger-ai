@@ -5,6 +5,7 @@ import { TimeZoneService } from '../../../core/time-zone/time-zone.service';
 import { CashForm } from '../cash-form/cash-form';
 import { BusyIndicator } from '../../../shared/busy-indicator/busy-indicator';
 import { FilterBar } from '../filter-bar/filter-bar';
+import { BudgetCard } from '../budget-card/budget-card';
 import { SpendingSummary } from '../spending-summary/spending-summary';
 import { TransactionList } from '../transaction-list/transaction-list';
 import { TransactionsStore } from '../transactions.store';
@@ -17,6 +18,7 @@ import { TransactionsStore } from '../transactions.store';
     BusyIndicator,
     CashForm,
     FilterBar,
+    BudgetCard,
     SpendingSummary,
     TransactionList,
   ],

@@ -1,5 +1,6 @@
 import type { Page, Route } from '@playwright/test';
 import {
+  budgetFor,
   buildDemoTransactions,
   monthsOf,
   toMonthKey,
@@ -7,6 +8,7 @@ import {
   type DisplayCurrency,
   type FeedTransaction,
   type MonthKey,
+  type MonthlyBudget,
   type NewCashTransaction,
   type Transaction,
 } from '@ledger-ai/shared/models';
@@ -45,7 +47,11 @@ function filterOf(params: URLSearchParams): (t: Transaction) => boolean {
 }
 
 /** What GET /transactions/summary answers: real spending only, every month of the period. */
-function summaryOf(rows: readonly Transaction[], params: URLSearchParams) {
+function summaryOf(
+  rows: readonly Transaction[],
+  params: URLSearchParams,
+  budgets: readonly MonthlyBudget[],
+) {
   const currency = displayCurrencyOf(params);
   const spending = rows.filter((t) => t.amountUahMinor < 0 && !t.isTransfer);
   const byCategory = new Map<CategoryId, { spent: number; count: number }>();
@@ -75,10 +81,17 @@ function summaryOf(rows: readonly Transaction[], params: URLSearchParams) {
     currency,
     totalSpentMinor: categories.reduce((s, c) => s + c.spentMinor, 0),
     byCategory: categories,
-    byMonth: months.map((month) => ({
-      month,
-      spentMinor: byMonth.get(month) ?? 0,
-    })),
+    byMonth: months.map((month) => {
+      const budget = budgetFor(budgets, month);
+      const budgetMinor = !budget
+        ? null
+        : budget.currency === currency
+          ? budget.amountMinor
+          : currency === 'UAH'
+            ? budget.amountMinor * MOCK_UAH_PER_USD
+            : Math.round(budget.amountMinor / MOCK_UAH_PER_USD);
+      return { month, spentMinor: byMonth.get(month) ?? 0, budgetMinor };
+    }),
   };
 }
 
@@ -139,6 +152,7 @@ export async function mockApi(
   );
 
   let refreshes = 0;
+  let budgets: MonthlyBudget[] = [];
   const unauthorized = (route: Route) =>
     route.fulfill({
       status: 401,
@@ -308,7 +322,30 @@ export async function mockApi(
 
     if (url.pathname === '/api/transactions/summary') {
       const rows = transactions.filter(filterOf(url.searchParams));
-      return route.fulfill({ json: summaryOf(rows, url.searchParams) });
+      return route.fulfill({
+        json: summaryOf(rows, url.searchParams, budgets),
+      });
+    }
+
+    if (url.pathname === '/api/budgets' && request.method() === 'GET') {
+      return route.fulfill({
+        json: [...budgets].sort((a, b) =>
+          a.fromMonth.localeCompare(b.fromMonth),
+        ),
+      });
+    }
+
+    const budgetPath = /^\/api\/budgets\/(\d{4}-\d{2})$/.exec(url.pathname);
+    if (budgetPath && request.method() === 'PUT') {
+      const fromMonth = budgetPath[1] as MonthKey;
+      const body = request.postDataJSON() as Omit<MonthlyBudget, 'fromMonth'>;
+      const saved = { fromMonth, ...body };
+      budgets = [...budgets.filter((b) => b.fromMonth !== fromMonth), saved];
+      return route.fulfill({ json: saved });
+    }
+    if (budgetPath && request.method() === 'DELETE') {
+      budgets = budgets.filter((b) => b.fromMonth !== budgetPath[1]);
+      return route.fulfill({ status: 204 });
     }
 
     if (url.pathname === '/api/transactions/months') {

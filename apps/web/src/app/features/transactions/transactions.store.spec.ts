@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import {
   MonthKey,
+  MonthlyBudget,
   NewCashTransaction,
   Paginated,
   RuleEffect,
@@ -11,6 +12,7 @@ import {
   TransactionFilter,
 } from '@ledger-ai/shared/models';
 import { Observable, of, Subject, throwError } from 'rxjs';
+import { BudgetsApi } from '../../core/data/budgets-api';
 import { RulesApi } from '../../core/data/rules-api';
 import { ApiError } from '../../core/http/api-error.interceptor';
 import { TransactionsRepository } from '../../core/data/transactions.repository';
@@ -631,5 +633,103 @@ describe('TransactionsStore cash', () => {
       text: 'Could not delete the entry.',
       error: true,
     });
+  });
+});
+
+/** Budgets on a fake server: saved ones show in the next list. */
+class FakeBudgetsApi {
+  budgets: MonthlyBudget[] = [
+    { fromMonth: '2026-09', amountMinor: 20_000_00, currency: 'UAH' },
+  ];
+  failNext = false;
+
+  list(): Observable<MonthlyBudget[]> {
+    return of([...this.budgets]);
+  }
+  save(b: MonthlyBudget): Observable<MonthlyBudget> {
+    if (this.failNext) {
+      this.failNext = false;
+      return throwError(() => new Error('down'));
+    }
+    this.budgets = [
+      ...this.budgets.filter((x) => x.fromMonth !== b.fromMonth),
+      b,
+    ];
+    return of(b);
+  }
+  remove(fromMonth: MonthKey): Observable<void> {
+    this.budgets = this.budgets.filter((b) => b.fromMonth !== fromMonth);
+    return of(undefined);
+  }
+}
+
+describe('TransactionsStore budgets', () => {
+  let store: InstanceType<typeof TransactionsStore>;
+  let repository: FakeRepository;
+  let budgets: FakeBudgetsApi;
+
+  beforeEach(() => {
+    repository = new FakeRepository();
+    budgets = new FakeBudgetsApi();
+    TestBed.configureTestingModule({
+      providers: [
+        TransactionsStore,
+        { provide: TransactionsRepository, useValue: repository },
+        { provide: RulesApi, useValue: {} },
+        { provide: BudgetsApi, useValue: budgets },
+      ],
+    });
+    store = TestBed.inject(TransactionsStore);
+    TestBed.tick();
+  });
+
+  it('loads the budgets and picks the one in force for the month shown', () => {
+    expect(store.budgetMonth()).toBe('2026-11');
+    expect(store.monthBudget()).toEqual(budgets.budgets[0]);
+    store.updateFilter({ period: { from: '2026-01', to: '2026-12' } });
+    expect(store.budgetMonth()).toBeNull();
+    expect(store.monthBudget()).toBeNull();
+  });
+
+  it('says the sums are narrowed by a category, a source or a search', () => {
+    expect(store.filterNarrowed()).toBe(false);
+    store.updateFilter({ category: 'groceries' });
+    expect(store.filterNarrowed()).toBe(true);
+  });
+
+  it('saves a budget, reloads the list and the summary', () => {
+    const asked = repository.summariesAsked.length;
+    const budget: MonthlyBudget = {
+      fromMonth: '2026-11',
+      amountMinor: 600_00,
+      currency: 'USD',
+    };
+    store.saveBudget(budget);
+    expect(store.budgets()).toHaveLength(2);
+    expect(store.monthBudget()).toEqual(budget);
+    expect(store.budgetSaving()).toBe(false);
+    expect(repository.summariesAsked.length).toBe(asked + 1);
+  });
+
+  it('removes a budget: the earlier one holds again', () => {
+    store.saveBudget({
+      fromMonth: '2026-11',
+      amountMinor: 1_00,
+      currency: 'UAH',
+    });
+    store.removeBudget('2026-11');
+    expect(store.monthBudget()?.fromMonth).toBe('2026-09');
+  });
+
+  it('reports a failed save and keeps the budgets', () => {
+    budgets.failNext = true;
+    store.saveBudget({
+      fromMonth: '2026-11',
+      amountMinor: 1_00,
+      currency: 'UAH',
+    });
+    expect(store.budgetError()).toBe('Could not save the budget.');
+    expect(store.budgetSaving()).toBe(false);
+    expect(store.budgets()).toHaveLength(1);
   });
 });

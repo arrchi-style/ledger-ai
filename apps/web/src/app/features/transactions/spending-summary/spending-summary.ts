@@ -4,7 +4,7 @@ import {
   CategoryId,
   DisplayCurrency,
   MonthKey,
-  MonthSpent,
+  MonthSummary,
 } from '@ledger-ai/shared/models';
 import { MoneyPipe } from '../../../shared/money.pipe';
 import { CategorySpending } from '../transaction-groups';
@@ -23,7 +23,7 @@ export class SpendingSummary {
   readonly currency = input<DisplayCurrency>('UAH');
   readonly byCategory = input.required<readonly CategorySpending[]>();
   /** Every month of the period, oldest first; a single month shows no breakdown. */
-  readonly byMonth = input<readonly MonthSpent[]>([]);
+  readonly byMonth = input<readonly MonthSummary[]>([]);
   /** The category filter in force, so its row shows as pressed. */
   readonly activeCategory = input<CategoryId | 'all'>('all');
   /** The category to filter by, or 'all' when the active one is clicked again. */
@@ -41,10 +41,20 @@ export class SpendingSummary {
     const sum = months.reduce((s, m) => s + m.spentMinor, 0);
     return months.length ? Math.round(sum / months.length) : 0;
   });
-  /** The longest bar is full width; never 0, so empty months divide safely. */
+  /** The longest bar or budget line is full width; never 0, so empty months divide safely. */
   protected readonly maxPerMonth = computed(() =>
-    Math.max(1, ...this.byMonth().map((m) => m.spentMinor)),
+    Math.max(
+      1,
+      ...this.byMonth().map((m) => Math.max(m.spentMinor, m.budgetMinor ?? 0)),
+    ),
   );
+  protected readonly hasBudgets = computed(() =>
+    this.byMonth().some((m) => m.budgetMinor !== null),
+  );
+
+  protected isOver(m: MonthSummary): boolean {
+    return m.budgetMinor !== null && m.spentMinor > m.budgetMinor;
+  }
 
   private readonly monthFormat = new Intl.DateTimeFormat(intlLocale(), {
     month: 'short',
