@@ -14,8 +14,8 @@ export interface MonthlyBudget {
   readonly currency: DisplayCurrency;
 }
 
-/** The biggest budget a user can set: 100 000 000 in major units, far above any real month. */
-export const MAX_BUDGET_MINOR = 100_000_000_00;
+/** The biggest budget a user can set: 10 000 000 in major units, far above any real month. */
+export const MAX_BUDGET_MINOR = 10_000_000_00;
 
 /** The budget in force for a month: the latest one that starts on or before it, or null. */
 export function budgetFor(
