@@ -60,10 +60,11 @@ Categories:
 - restaurants: cafés, restaurants, bars, coffee, food delivery
 - transport: taxi, ride hailing, public transport, fuel, parking, scooter or car rental for a day
 - subscriptions: recurring digital services: streaming, software, cloud storage, apps
-- utilities: electricity, water, internet, mobile top-ups, rent of a home
+- housing: rent of a home or a room by the month, landlords, property managers, long-term rentals
+- utilities: electricity, water, internet, mobile top-ups
 - health: pharmacies, clinics, doctors, dentists, labs
 - shopping: clothes, electronics, marketplaces, home goods, other retail
-- travel: flights, hotels, villas, booking sites, visas, travel insurance
+- travel: flights, hotels, short stays and the sites that book them (Booking.com, Airbnb, Agoda), visas, travel insurance
 - sport: gyms, yoga, surfing, sports clubs and equipment
 - beauty: salons, spa, massage, barbers, cosmetics
 - other: not sure, a person's name, a bank transfer, or no clear merchant
@@ -79,6 +80,7 @@ Examples:
 "UBER *TRIP" -> transport
 "NETFLIX.COM" -> subscriptions
 "KIMIA FARMA" -> health
+"AIRBNB * HM4X2" -> travel
 "PAYPAL *X7K2Q" -> other`;
 
 /** Control characters and runs of whitespace say nothing about a merchant; length is capped. */

@@ -3681,5 +3681,15 @@
         <target>Не вдалося зберегти бюджет.</target>
       </segment>
     </unit>
+    <unit id="4278453609487298262">
+      <notes>
+        <note category="location">apps/web/src/app/shared/labels.ts:15</note>
+        <note category="description">Spending category</note>
+      </notes>
+      <segment>
+        <source>Housing &amp; rent</source>
+        <target>Житло й оренда</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

@@ -11,6 +11,7 @@ export const SUGGESTIBLE_CATEGORY_IDS = [
   'restaurants',
   'transport',
   'subscriptions',
+  'housing',
   'utilities',
   'health',
   'shopping',

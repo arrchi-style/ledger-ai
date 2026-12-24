@@ -27,6 +27,7 @@ enum Category {
   restaurants
   transport
   subscriptions
+  housing
   utilities
   health
   shopping

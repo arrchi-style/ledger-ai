@@ -8,7 +8,9 @@ describe('categoryFor', () => {
     [4814, 'utilities'],
     [4899, 'subscriptions'], // streaming
     [5912, 'health'],
-    [7011, 'travel'],
+    [7011, 'travel'], // hotels; Airbnb
+    [4722, 'travel'], // Booking.com, Agoda: travel agencies
+    [6513, 'housing'], // rent
     [3058, 'travel'], // a specific airline code
     [3640, 'travel'], // a specific hotel chain code
     [5999, 'shopping'],
