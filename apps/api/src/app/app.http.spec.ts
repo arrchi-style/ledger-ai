@@ -476,8 +476,17 @@ describe('API (HTTP, in-memory storage)', () => {
       http()
         .post('/auth/login')
         .send({ email: 'alice@test.local', password: 'guess' });
-    for (let i = 0; i < 10; i++) await attempt().expect(401);
-    await attempt().expect(429);
+    // The limit counts in fixed minute windows, and eleven scrypt checks take seconds: on the
+    // real clock a minute boundary between them starts a new window about one run in ten.
+    // Only Date is faked and stands still, so every attempt lands in one window.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-24T10:00:00Z'));
+    try {
+      for (let i = 0; i < 10; i++) await attempt().expect(401);
+      await attempt().expect(429);
+    } finally {
+      vi.useRealTimers();
+    }
     // Ten real scrypt checks (~0.3 s each, slower on CI runners): past the 5 s default.
   }, 30_000);
 });
