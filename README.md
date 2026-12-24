@@ -317,19 +317,20 @@ deploys (`vercel.json`); the rewrites send `/uk/*` to the Ukrainian `index.html`
 the English one. Settings come from environment variables set in the Vercel project, never from
 the repository:
 
-| Variable                                       | What it is                                                            |
-| ---------------------------------------------- | --------------------------------------------------------------------- |
-| `DATABASE_URL`, `DATABASE_URL_UNPOOLED`        | Added by the Neon integration                                         |
-| `JWT_SECRET`                                   | Long random value; the API refuses to start in production without it  |
-| `EMAIL_PROVIDER`                               | `resend` (the API refuses to start with `console` in production)      |
-| `RESEND_API_KEY`, `MAIL_FROM`                  | Resend key and sender (`Ledger AI <noreply@domain>`, domain verified) |
-| `APP_URL`                                      | The site's URL, for links in emails                                   |
-| `REGISTRATION`                                 | Optional: `closed` stops new sign-ups                                 |
-| `CRON_SECRET`                                  | Long random value; Vercel Cron sends it to `/api/cron/daily`          |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`     | Optional, for GitHub sign-in                                          |
-| `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | Optional, for LinkedIn sign-in                                        |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`     | Optional, for Google sign-in                                          |
-| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`   | Cloudflare Turnstile; the API refuses to start in production without  |
+| Variable                                         | What it is                                                            |
+| ------------------------------------------------ | --------------------------------------------------------------------- |
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED`          | Added by the Neon integration                                         |
+| `JWT_SECRET`                                     | Long random value; the API refuses to start in production without it  |
+| `EMAIL_PROVIDER`                                 | `resend` (the API refuses to start with `console` in production)      |
+| `RESEND_API_KEY`, `MAIL_FROM`                    | Resend key and sender (`Ledger AI <noreply@domain>`, domain verified) |
+| `APP_URL`                                        | The site's URL, for links in emails                                   |
+| `REGISTRATION`                                   | Optional: `closed` stops new sign-ups                                 |
+| `CRON_SECRET`                                    | Long random value; Vercel Cron sends it to `/api/cron/daily`          |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`       | Optional, for GitHub sign-in                                          |
+| `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`   | Optional, for LinkedIn sign-in                                        |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`       | Optional, for Google sign-in                                          |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`     | Cloudflare Turnstile; the API refuses to start in production without  |
+| `AI_PROVIDER`, `GROQ_API_KEY` / `GEMINI_API_KEY` | Optional: `groq` or `gemini` and its key turn AI suggestions on       |
 
 ## Scaling
 
