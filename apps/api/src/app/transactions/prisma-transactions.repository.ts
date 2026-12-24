@@ -144,6 +144,7 @@ function toRow(userId: string, data: NewTransaction) {
     isTransfer: data.isTransfer,
     returned: data.returned ?? false,
     mcc: data.mcc,
+    walletId: data.walletId ?? null,
   };
 }
 
@@ -163,6 +164,7 @@ function toTransaction(row: TransactionRow): Transaction {
     isTransfer: row.isTransfer,
     returned: row.returned,
     mcc: row.mcc,
+    walletId: row.walletId,
   };
 }
 

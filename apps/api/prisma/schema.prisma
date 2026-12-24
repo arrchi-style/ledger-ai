@@ -65,6 +65,7 @@ model User {
   sessions            Session[]
   categorySuggestions CategorySuggestion[]
   budgets             Budget[]
+  wallets             Wallet[]
 
   @@map("users")
 }
@@ -100,13 +101,39 @@ model Transaction {
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   /// The Binance P2P trade whose fiat side this is (a Wise credit, a Monobank payment), if any.
   p2pOrder       P2pOrder?
+  /// The card or balance it belongs to. Null: not known yet (a Monobank row imported before
+  /// wallets, until its file is imported again) or its wallet was deleted.
+  walletId       String?   @map("wallet_id") @db.Uuid
+  wallet         Wallet?   @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  /// The balance after this operation, in the wallet's currency, as the statement gives it.
+  /// Links a new statement to the stored rows of the same card (balance chain). Null for rows
+  /// without one (cash, Binance, rows imported before it was kept).
+  balanceMinor   BigInt?   @map("balance_minor")
 
   // Feed: one user's rows, newest first, optionally narrowed by source.
   // user_id leads both indexes: every query has it.
   @@unique([userId, importHash])
   @@index([userId, bookedAt(sort: Desc)])
   @@index([userId, source, bookedAt(sort: Desc)])
+  @@index([userId, walletId, bookedAt(sort: Desc)])
   @@map("transactions")
+}
+
+/// A card or balance the user's rows belong to: "Mono Black" and "Mono White" are both
+/// Monobank UAH, so the name tells them apart. The name length is a CHECK in the migration.
+model Wallet {
+  id           String        @id @default(uuid()) @db.Uuid
+  userId       String        @map("user_id") @db.Uuid
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source       Source
+  /// 'UAH', 'USDT'... Null: any currency (cash).
+  currency     String?
+  name         String
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  transactions Transaction[]
+
+  @@unique([userId, name])
+  @@map("wallets")
 }
 
 /// "Every row with this exact description gets this category / is an own transfer."

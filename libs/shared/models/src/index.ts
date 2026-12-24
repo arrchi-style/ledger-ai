@@ -11,3 +11,4 @@ export * from './lib/category-suggestion';
 export * from './lib/api-error';
 export * from './lib/time-zone';
 export * from './lib/budget';
+export * from './lib/wallet';

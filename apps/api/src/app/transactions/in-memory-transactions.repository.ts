@@ -385,6 +385,7 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
       id: randomUUID(),
       ...data,
       returned: data.returned ?? false,
+      walletId: data.walletId ?? null,
     };
     this.rows.push({ userId, transaction, importHash });
     return transaction;

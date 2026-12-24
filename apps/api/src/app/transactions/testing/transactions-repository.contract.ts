@@ -76,6 +76,7 @@ function tx(overrides: Partial<NewTransaction> = {}): NewTransaction {
     isTransfer: false,
     returned: false,
     mcc: 5411,
+    walletId: null,
     ...overrides,
   };
 }

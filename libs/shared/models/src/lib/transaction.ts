@@ -75,6 +75,8 @@ export interface Transaction {
   readonly returned?: boolean;
   /** Merchant Category Code from the bank (5411 = grocery store); null for cash and unknown. */
   readonly mcc: number | null;
+  /** The card or balance it was paid from or into (`Wallet.id`). Absent or null = not known yet. */
+  readonly walletId?: string | null;
 }
 
 /**
