@@ -3691,5 +3691,14 @@
         <target>Житло й оренда</target>
       </segment>
     </unit>
+    <unit id="1769179321177131378">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:74</note>
+      </notes>
+      <segment>
+        <source>You already have a wallet with this name.</source>
+        <target>Рахунок із такою назвою вже є.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

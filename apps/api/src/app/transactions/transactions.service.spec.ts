@@ -9,6 +9,8 @@ import {
   type Transaction,
 } from '@ledger-ai/shared/models';
 import { InMemoryBudgetsRepository } from '../budgets/in-memory-budgets.repository';
+import { InMemoryWalletsRepository } from '../wallets/in-memory-wallets.repository';
+import { WalletsService } from '../wallets/wallets.service';
 import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
 import { InMemoryExchangeRatesRepository } from '../exchange-rates/in-memory-exchange-rates.repository';
 import { FakeRateSource } from '../exchange-rates/testing/fake-rate-source';
@@ -28,11 +30,13 @@ function serviceOf(
   repository: InMemoryTransactionsRepository,
   source = new FakeRateSource(),
   budgets = new InMemoryBudgetsRepository(),
+  wallets = new InMemoryWalletsRepository(),
 ): TransactionsService {
   return new TransactionsService(
     repository,
     new ExchangeRatesService(new InMemoryExchangeRatesRepository(), source),
     budgets,
+    new WalletsService(wallets),
   );
 }
 describe('TransactionsService', () => {
@@ -211,6 +215,56 @@ describe('TransactionsService', () => {
     await expect(
       service.update(USER, 'returned-1', { isTransfer: false }),
     ).resolves.toMatchObject({ isTransfer: false, returned: false });
+  });
+
+  it('moves a row to another wallet of its source, or out of any', async () => {
+    const wallets = new InMemoryWalletsRepository();
+    const row = { ...demo[0], source: 'monobank' as const };
+    service = serviceOf(
+      new InMemoryTransactionsRepository([row]),
+      undefined,
+      undefined,
+      wallets,
+    );
+    const white = await wallets.create(USER, {
+      source: 'monobank',
+      currency: 'UAH',
+      name: 'Mono White',
+    });
+    await expect(
+      service.update(USER, row.id, { walletId: white.id }),
+    ).resolves.toMatchObject({ walletId: white.id });
+    await expect(
+      service.update(USER, row.id, { walletId: null }),
+    ).resolves.toMatchObject({ walletId: null });
+  });
+
+  it('refuses a wallet of another user (404) or of another source (400)', async () => {
+    const wallets = new InMemoryWalletsRepository();
+    const row = { ...demo[0], source: 'monobank' as const };
+    service = serviceOf(
+      new InMemoryTransactionsRepository([row]),
+      undefined,
+      undefined,
+      wallets,
+    );
+    const others = await wallets.create('someone-else', {
+      source: 'monobank',
+      currency: 'UAH',
+      name: 'Theirs',
+    });
+    const wise = await wallets.create(USER, {
+      source: 'wise',
+      currency: 'EUR',
+      name: 'Wise · EUR',
+    });
+    await expect(
+      service.update(USER, row.id, { walletId: others.id }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      service.update(USER, row.id, { walletId: wise.id }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect((await service.findOne(USER, row.id)).walletId ?? null).toBeNull();
   });
 
   it('deletes cash entries but refuses bank transactions', async () => {

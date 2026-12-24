@@ -30,6 +30,8 @@ export const API_ERROR_CODES = [
   // Transactions and rules
   'only-cash-deletable',
   'rule-changes-nothing',
+  // Wallets
+  'wallet-name-taken',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

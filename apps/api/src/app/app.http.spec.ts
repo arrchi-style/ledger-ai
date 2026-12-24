@@ -9,6 +9,8 @@ import { AUTH_OPTIONS } from './auth/auth.options';
 import { AuthModule } from './auth/auth.module';
 import { BudgetsRepository } from './budgets/budgets.repository';
 import { InMemoryBudgetsRepository } from './budgets/in-memory-budgets.repository';
+import { InMemoryWalletsRepository } from './wallets/in-memory-wallets.repository';
+import { WalletsRepository } from './wallets/wallets.repository';
 import { EmailSender, type EmailMessage } from './email/email-sender';
 import { ExchangeRatesRepository } from './exchange-rates/exchange-rates.repository';
 import { InMemoryExchangeRatesRepository } from './exchange-rates/in-memory-exchange-rates.repository';
@@ -94,6 +96,8 @@ describe('API (HTTP, in-memory storage)', () => {
       .useValue(new InMemoryExchangeRatesRepository())
       .overrideProvider(BudgetsRepository)
       .useValue(new InMemoryBudgetsRepository())
+      .overrideProvider(WalletsRepository)
+      .useValue(new InMemoryWalletsRepository())
       .overrideProvider(P2pOrdersRepository)
       .useValue(new InMemoryP2pOrdersRepository())
       .overrideProvider(RateSource)
@@ -177,6 +181,66 @@ describe('API (HTTP, in-memory storage)', () => {
       .set(bearer(demo))
       .send({ amountMinor: 100, currency: 'UAH' })
       .expect(403);
+    await http()
+      .post('/wallets')
+      .set(bearer(demo))
+      .send({ source: 'cash', name: 'Cash' })
+      .expect(403);
+  });
+
+  it('keeps a row in a wallet until the wallet is deleted', async () => {
+    const token = await register('alice@test.local');
+    const created = await http()
+      .post('/wallets')
+      .set(bearer(token))
+      .send({ source: 'cash', name: '  Cash  ' })
+      .expect(201);
+    expect(created.body).toEqual({
+      id: expect.any(String),
+      source: 'cash',
+      currency: null,
+      name: 'Cash',
+    });
+    const taken = await http()
+      .post('/wallets')
+      .set(bearer(token))
+      .send({ source: 'cash', name: 'Cash' })
+      .expect(409);
+    expect(taken.body.code).toBe('wallet-name-taken');
+    const blank = await http()
+      .post('/wallets')
+      .set(bearer(token))
+      .send({ source: 'monobank', currency: 'UAH', name: '   ' })
+      .expect(400);
+    expect(blank.body.params.fields).toEqual(['name']);
+
+    const row = await http()
+      .post('/transactions')
+      .set(bearer(token))
+      .send({
+        bookedAt: '2026-12-01T10:00:00Z',
+        description: 'Coffee',
+        amount: { amountMinor: -5000, currency: 'UAH' },
+        category: 'restaurants',
+      })
+      .expect(201);
+    await http()
+      .patch(`/transactions/${row.body.id}`)
+      .set(bearer(token))
+      .send({ walletId: created.body.id })
+      .expect(200);
+    const walletOf = async () =>
+      (await http().get('/transactions').set(bearer(token)).expect(200)).body
+        .items[0].walletId;
+    expect(await walletOf()).toBe(created.body.id);
+
+    await http()
+      .delete(`/wallets/${created.body.id}`)
+      .set(bearer(token))
+      .expect(204);
+    expect(
+      await http().get('/wallets').set(bearer(token)).expect(200),
+    ).toMatchObject({ body: [] });
   });
 
   it('saves a budget from a month on, shows it in the summary, and deletes it', async () => {
