@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import {
   apiErrorBody,
+  SOURCES,
   type SourceId,
   type Wallet,
 } from '@ledger-ai/shared/models';
@@ -61,6 +62,43 @@ export class WalletsService {
   async remove(userId: string, id: string): Promise<void> {
     if (!(await this.repository.delete(userId, id)))
       throw new NotFoundException(`Wallet ${id} not found`);
+  }
+
+  /** The user's wallets a statement of this bank and currency may go to. */
+  async ofKind(
+    userId: string,
+    source: SourceId,
+    currency: string,
+  ): Promise<Wallet[]> {
+    return (await this.repository.list(userId)).filter(
+      (w) => w.source === source && w.currency === currency,
+    );
+  }
+
+  /**
+   * The wallet of a Wise balance or a Binance coin: one per currency, made on first use as
+   * "Wise · EUR". If the user already has two (made by hand), the first by name.
+   */
+  async ensure(
+    userId: string,
+    source: SourceId,
+    currency: string,
+  ): Promise<Wallet> {
+    const [found] = await this.ofKind(userId, source, currency);
+    if (found) return found;
+    const name = `${SOURCES[source].label} · ${currency}`;
+    // A wallet of another kind may hold the name already (renamed by the user): then "… 2".
+    for (let n = 1; ; n++) {
+      try {
+        return await this.repository.create(userId, {
+          source,
+          currency,
+          name: n === 1 ? name : `${name} ${n}`,
+        });
+      } catch (e) {
+        if (!(e instanceof WalletNameTakenError) || n >= 10) throw e;
+      }
+    }
   }
 
   /**

@@ -44,6 +44,11 @@ const multipartBody = {
     properties: {
       source: { type: 'string', enum: [...IMPORT_FORMATS] },
       utcOffsetMinutes: { type: 'integer', example: 480 },
+      walletId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'Commit of a Monobank card: the wallet its rows go to',
+      },
       file: { type: 'string', format: 'binary' },
     },
   },
@@ -84,14 +89,21 @@ export class ImportsController {
   @UseInterceptors(statementUpload)
   @ApiConsumes('multipart/form-data')
   @ApiBody(multipartBody)
-  @ApiOkResponse({ description: '{ inserted, duplicates, errors, linked? }' })
+  @ApiOkResponse({
+    description:
+      '{ inserted, duplicates, errors, linked?, transfers?, moved? }',
+  })
   commit(
     @CurrentUser() user: JwtPayload,
     @UploadedFile(new ParseFilePipe()) file: UploadedStatement,
-    @Body() { source, utcOffsetMinutes }: ImportSourceDto,
+    @Body() { source, utcOffsetMinutes, walletId }: ImportSourceDto,
   ) {
-    return this.imports.commit(user.sub, source, file.buffer, {
-      utcOffsetMinutes,
-    });
+    return this.imports.commit(
+      user.sub,
+      source,
+      file.buffer,
+      { utcOffsetMinutes },
+      walletId,
+    );
   }
 }

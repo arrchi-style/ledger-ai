@@ -134,6 +134,29 @@ export interface P2pMatch {
   readonly description: string;
 }
 
+/**
+ * Why the import picked a wallet for a statement:
+ * - `overlap`: rows of the file are already stored, all in this wallet;
+ * - `balance`: the file's balances continue the stored rows of this wallet (and of no other);
+ * - `only-one`: the only wallet of this bank and currency.
+ */
+export const WALLET_REASONS = ['overlap', 'balance', 'only-one'] as const;
+export type WalletReason = (typeof WALLET_REASONS)[number];
+
+/**
+ * The wallet a statement goes to: the user picks one of `source` and `currency`, the suggested
+ * one picked for them. Only for a Monobank card: Wise and Binance rows go to a wallet per
+ * currency, made when first needed.
+ */
+export interface ImportWallet {
+  /** Null: no rule decided, the user picks or creates one. */
+  readonly suggestedId: string | null;
+  readonly reason: WalletReason | null;
+  readonly source: SourceId;
+  /** The card's currency, from the statement. */
+  readonly currency: string;
+}
+
 /** What an import would do. Nothing is written yet. */
 export interface ImportPreview {
   /** What the file was recognized as. Named `source` on the wire, as when there were only banks. */
@@ -142,6 +165,8 @@ export interface ImportPreview {
   readonly errors: readonly ImportLineError[];
   readonly newCount: number;
   readonly duplicateCount: number;
+  /** Absent: the rows' wallets need no choice (Wise, Binance) or there are none (P2P orders). */
+  readonly wallet?: ImportWallet;
 }
 
 export interface ImportResult {
@@ -159,4 +184,9 @@ export interface ImportResult {
    * dollars with hryvnias), both halves marked as own transfers. Absent = 0.
    */
   readonly transfers?: number;
+  /**
+   * Rows already stored that this import put in its wallet: imported before wallets, or into
+   * another wallet by mistake. Absent = 0.
+   */
+  readonly moved?: number;
 }

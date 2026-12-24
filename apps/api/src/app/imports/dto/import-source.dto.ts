@@ -5,7 +5,7 @@ import {
   UTC_OFFSET_MINUTES,
 } from '@ledger-ai/shared/models';
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
 
 /** The non-file part of the multipart form. */
 export class ImportSourceDto {
@@ -30,4 +30,13 @@ export class ImportSourceDto {
   @Min(UTC_OFFSET_MINUTES.min)
   @Max(UTC_OFFSET_MINUTES.max)
   utcOffsetMinutes?: number;
+
+  /**
+   * Commit of a Monobank card statement: the wallet its rows go to, stored rows of the file
+   * included. Absent: the one the preview suggested, if any.
+   */
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  walletId?: string;
 }

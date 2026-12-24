@@ -42,11 +42,13 @@ export class InMemoryWalletsRepository extends WalletsRepository {
     id: string,
     name: string,
   ): Promise<Wallet | null> {
-    const row = this.own(userId).find((r) => r.id === id);
-    if (!row) return null;
+    const index = this.rows.findIndex(
+      (r) => r.userId === userId && r.id === id,
+    );
+    if (index < 0) return null;
     this.assertFree(userId, name, id);
-    row.name = name;
-    return strip(row);
+    this.rows[index] = { ...this.rows[index], name };
+    return strip(this.rows[index]);
   }
 
   async delete(userId: string, id: string): Promise<boolean> {

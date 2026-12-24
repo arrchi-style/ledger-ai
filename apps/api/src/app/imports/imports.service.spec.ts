@@ -10,6 +10,8 @@ import { FakeRateSource } from '../exchange-rates/testing/fake-rate-source';
 import { InMemoryP2pOrdersRepository } from '../p2p/in-memory-p2p-orders.repository';
 import { P2pMatcher } from '../p2p/p2p-matcher';
 import { InMemoryTransactionsRepository } from '../transactions/in-memory-transactions.repository';
+import { InMemoryWalletsRepository } from '../wallets/in-memory-wallets.repository';
+import { WalletsService } from '../wallets/wallets.service';
 import { ImportsService } from './imports.service';
 
 // Synthetic statement, never real data.
@@ -25,9 +27,11 @@ describe('ImportsService', () => {
   let service: ImportsService;
   let rates: FakeRateSource;
   let p2pOrders: InMemoryP2pOrdersRepository;
+  let wallets: InMemoryWalletsRepository;
 
   beforeEach(() => {
     repository = new InMemoryTransactionsRepository();
+    wallets = new InMemoryWalletsRepository();
     p2pOrders = new InMemoryP2pOrdersRepository();
     // Made-up round rates for any day: 1 USD = 40 UAH, 1 IDR = 0.0025 UAH.
     rates = new FakeRateSource({}, { USD: '40', IDR: '0.0025' });
@@ -36,6 +40,7 @@ describe('ImportsService', () => {
       new ExchangeRatesService(new InMemoryExchangeRatesRepository(), rates),
       p2pOrders,
       new P2pMatcher(repository, p2pOrders),
+      new WalletsService(wallets),
     );
   });
 
@@ -470,6 +475,184 @@ describe('ImportsService', () => {
       await expect(
         service.commit(USER, 'binance-p2p', Buffer.from(header)),
       ).rejects.toThrow(UnprocessableEntityException);
+    });
+  });
+  describe('wallets', () => {
+    // Synthetic UAH card statements: [day of November, description, amount, balance after].
+    const card = (rows: [number, string, string, string][]) =>
+      Buffer.from(
+        `${header}\n` +
+          rows
+            .map(
+              ([day, what, amount, balance]) =>
+                `"${String(day).padStart(2, '0')}.11.2026 12:00:00","${what}","5411","${amount}","${amount}","UAH","—","—","—","${balance}"`,
+            )
+            .join('\n') +
+          '\n',
+      );
+    // One card, 1 000.00 → 700.00 (week 1), then 700.00 → 500.00 (week 2).
+    const blackWeek1 = card([
+      [3, 'Silpo', '-100.00', '700.00'],
+      [2, 'ATB', '-100.00', '800.00'],
+      [1, 'Novus', '-100.00', '900.00'],
+    ]);
+    const blackWeek2 = card([
+      [9, 'Silpo', '-150.00', '500.00'],
+      [8, 'ATB', '-50.00', '650.00'],
+    ]);
+    // Another card: 5 000.00 → 4 800.00.
+    const whiteWeek1 = card([
+      [4, 'Fora', '-120.00', '4800.00'],
+      [2, 'Varus', '-80.00', '4920.00'],
+    ]);
+    const whiteWeek2 = card([[10, 'Fora', '-300.00', '4500.00']]);
+
+    const uahCard = (name: string) =>
+      wallets.create(USER, { source: 'monobank', currency: 'UAH', name });
+    const walletsOfRows = async () =>
+      new Set((await repository.search(all)).items.map((t) => t.walletId));
+
+    it('asks when the user has no wallet for the card yet', async () => {
+      const preview = await service.preview(USER, 'monobank', blackWeek1);
+      expect(preview.wallet).toEqual({
+        suggestedId: null,
+        reason: null,
+        source: 'monobank',
+        currency: 'UAH',
+      });
+    });
+
+    it('suggests the only UAH card, never a USD one', async () => {
+      const black = await uahCard('Mono Black');
+      await wallets.create(USER, {
+        source: 'monobank',
+        currency: 'USD',
+        name: 'Mono USD',
+      });
+      const preview = await service.preview(USER, 'monobank', blackWeek1);
+      expect(preview.wallet).toMatchObject({
+        suggestedId: black.id,
+        reason: 'only-one',
+      });
+    });
+
+    it('tells two UAH cards apart by their balances, in both directions', async () => {
+      const black = await uahCard('Mono Black');
+      const white = await uahCard('Mono White');
+      await service.commit(USER, 'monobank', blackWeek2, {}, black.id);
+      await service.commit(USER, 'monobank', whiteWeek1, {}, white.id);
+
+      // White week 2 starts where white week 1 ended.
+      expect(
+        (await service.preview(USER, 'monobank', whiteWeek2)).wallet,
+      ).toMatchObject({ suggestedId: white.id, reason: 'balance' });
+      // Black week 1 ends where black week 2 started.
+      expect(
+        (await service.preview(USER, 'monobank', blackWeek1)).wallet,
+      ).toMatchObject({ suggestedId: black.id, reason: 'balance' });
+    });
+
+    it('commits to the suggested wallet when none is given', async () => {
+      const black = await uahCard('Mono Black');
+      await service.commit(USER, 'monobank', blackWeek1);
+      expect(await walletsOfRows()).toEqual(new Set([black.id]));
+    });
+
+    it('moves the stored rows on a re-import with another wallet, and suggests it next time', async () => {
+      const black = await uahCard('Mono Black');
+      const white = await uahCard('Mono White');
+      await service.commit(USER, 'monobank', blackWeek1, {}, white.id);
+      expect(
+        (await service.preview(USER, 'monobank', blackWeek1)).wallet,
+      ).toMatchObject({ suggestedId: white.id, reason: 'overlap' });
+
+      await expect(
+        service.commit(USER, 'monobank', blackWeek1, {}, black.id),
+      ).resolves.toMatchObject({ inserted: 0, duplicates: 3, moved: 3 });
+      expect(await walletsOfRows()).toEqual(new Set([black.id]));
+      await expect(
+        service.commit(USER, 'monobank', blackWeek1, {}, black.id),
+      ).resolves.not.toHaveProperty('moved');
+    });
+
+    it('gives rows stored before wallets a wallet and a balance on re-import', async () => {
+      await service.commit(USER, 'monobank', blackWeek1);
+      expect(await walletsOfRows()).toEqual(new Set([null]));
+      const black = await uahCard('Mono Black');
+      await uahCard('Mono White');
+      await expect(
+        service.commit(USER, 'monobank', blackWeek1, {}, black.id),
+      ).resolves.toMatchObject({ moved: 3 });
+      expect(
+        (await service.preview(USER, 'monobank', blackWeek2)).wallet,
+      ).toMatchObject({ suggestedId: black.id, reason: 'balance' });
+    });
+
+    it('refuses a wallet of another user, of another bank or currency, and for Wise', async () => {
+      const theirs = await wallets.create('bob', {
+        source: 'monobank',
+        currency: 'UAH',
+        name: 'Theirs',
+      });
+      const wise = await wallets.create(USER, {
+        source: 'wise',
+        currency: 'UAH',
+        name: 'Wise · UAH',
+      });
+      const usd = await wallets.create(USER, {
+        source: 'monobank',
+        currency: 'USD',
+        name: 'Mono USD',
+      });
+      await expect(
+        service.commit(USER, 'monobank', blackWeek1, {}, theirs.id),
+      ).rejects.toMatchObject({ status: 404 });
+      for (const id of [wise.id, usd.id])
+        await expect(
+          service.commit(USER, 'monobank', blackWeek1, {}, id),
+        ).rejects.toMatchObject({
+          response: {
+            code: 'invalid-request',
+            params: { fields: ['walletId'] },
+          },
+        });
+      await expect(
+        service.commit(
+          USER,
+          'wise',
+          readFileSync(
+            join(__dirname, 'parsers/fixtures/wise-usd-fees-included.csv'),
+          ),
+          {},
+          wise.id,
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect((await repository.search(all)).total).toBe(0);
+    });
+
+    it('puts Wise and Binance rows in a wallet per currency, made on first use', async () => {
+      const wise = readFileSync(
+        join(__dirname, 'parsers/fixtures/wise-usd-fees-included.csv'),
+      );
+      const preview = await service.preview(USER, 'wise', wise);
+      expect(preview).not.toHaveProperty('wallet');
+      await service.commit(USER, 'wise', wise);
+      await service.commit(
+        USER,
+        'binance',
+        readFileSync(join(__dirname, 'parsers/fixtures/binance-uk.csv')),
+        { utcOffsetMinutes: 480 },
+      );
+      const made = await wallets.list(USER);
+      expect(made.map((w) => w.name)).toEqual(
+        expect.arrayContaining(['Wise · USD', 'Binance · USDT']),
+      );
+      const byId = new Map(made.map((w) => [w.id, w]));
+      for (const t of (await repository.search(all)).items)
+        expect(byId.get(t.walletId ?? '')).toMatchObject({
+          source: t.source,
+          currency: t.amount.currency,
+        });
     });
   });
 });

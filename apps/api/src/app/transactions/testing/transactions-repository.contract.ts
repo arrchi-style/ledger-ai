@@ -43,6 +43,17 @@ function asUser(repo: TransactionsRepository, userId: string) {
     createImported: (
       rows: Parameters<TransactionsRepository['createImported']>[1],
     ) => repo.createImported(userId, rows),
+    walletsOfImported: (hashes: readonly string[]) =>
+      repo.walletsOfImported(userId, hashes),
+    assignWallet: (
+      rows: Parameters<TransactionsRepository['assignWallet']>[1],
+      walletId: string,
+    ) => repo.assignWallet(userId, rows, walletId),
+    balancesAround: (
+      walletIds: readonly string[],
+      currency: string,
+      window: { from: string; to: string },
+    ) => repo.balancesAround(userId, walletIds, currency, window),
     findUnmarked: (
       search: Parameters<TransactionsRepository['findUnmarked']>[1],
     ) => repo.findUnmarked(userId, search),
@@ -86,12 +97,14 @@ const ids = (items: Transaction[]) => items.map((t) => t.id);
 export function transactionsRepositoryContract(
   name: string,
   /**
-   * An empty store, the ids of two existing users, and a way to put rates in the NBU rate
-   * cache (currency → day → UAH per unit), the table the display currency reads.
+   * An empty store, the ids of two existing users, two wallets of the first one, and a way to
+   * put rates in the NBU rate cache (currency → day → UAH per unit), the table the display
+   * currency reads.
    */
   makeRepository: () => Promise<{
     repository: TransactionsRepository;
     userIds: readonly [string, string];
+    walletIds: readonly [string, string];
     addRates: (
       currency: string,
       byDay: Readonly<Record<string, string>>,
@@ -104,11 +117,14 @@ export function transactionsRepositoryContract(
     /** Bob: another user, to prove rows never cross between users. */
     let other: ReturnType<typeof asUser>;
     let addRates: Awaited<ReturnType<typeof makeRepository>>['addRates'];
+    let black: string;
+    let white: string;
 
     beforeEach(async () => {
       const made = await makeRepository();
       const { repository, userIds } = made;
       addRates = made.addRates;
+      [black, white] = made.walletIds;
       repo = asUser(repository, userIds[0]);
       other = asUser(repository, userIds[1]);
     });
@@ -702,6 +718,140 @@ export function transactionsRepositoryContract(
         const [row] = (await repo.search(all)).items;
         await repo.delete(row.id);
         await expect(repo.createImported([imported('a')])).resolves.toBe(1);
+      });
+    });
+
+    describe('wallets', () => {
+      const at = (day: number) =>
+        `2026-11-${String(day).padStart(2, '0')}T12:00:00.000Z`;
+      const row = (
+        hash: string,
+        day: number,
+        balanceMinor: number | null,
+        overrides: Partial<NewTransaction> = {},
+      ) => ({
+        ...tx({ bookedAt: at(day), ...overrides }),
+        importHash: hash,
+        balanceMinor,
+      });
+
+      it('stores the wallet of imported rows and tells which wallets a file’s rows are in', async () => {
+        await repo.createImported([
+          row('a', 1, 100, { walletId: black }),
+          row('b', 2, 90, { walletId: black }),
+          row('c', 3, 80),
+        ]);
+        const { items } = await repo.search(all);
+        expect(items.map((t) => t.walletId).sort()).toEqual(
+          [black, black, null].sort(),
+        );
+        await expect(repo.walletsOfImported(['a', 'b', 'x'])).resolves.toEqual(
+          new Set([black]),
+        );
+        await expect(repo.walletsOfImported(['a', 'c'])).resolves.toEqual(
+          new Set([black, null]),
+        );
+        await expect(repo.walletsOfImported([])).resolves.toEqual(new Set());
+      });
+
+      it('moves stored rows to a wallet, counting only those that changed, and fills a missing balance', async () => {
+        await repo.createImported([
+          row('a', 1, null),
+          row('b', 2, 90, { walletId: black }),
+          row('c', 3, 80, { walletId: white }),
+        ]);
+        await expect(
+          repo.assignWallet(
+            [
+              { importHash: 'a', balanceMinor: 100 },
+              { importHash: 'b', balanceMinor: 12345 },
+              { importHash: 'c', balanceMinor: null },
+              { importHash: 'missing', balanceMinor: 1 },
+            ],
+            white,
+          ),
+        ).resolves.toBe(2);
+        await expect(repo.walletsOfImported(['a', 'b', 'c'])).resolves.toEqual(
+          new Set([white]),
+        );
+        // 'a' got the file's balance; 'b' kept its own (the file's never overwrites it).
+        const [{ before }] = await repo.balancesAround([white], 'UAH', {
+          from: at(2),
+          to: at(2),
+        });
+        expect(before).toEqual({ balanceMinor: 100 });
+        const [{ after }] = await repo.balancesAround([white], 'UAH', {
+          from: at(1),
+          to: at(1),
+        });
+        expect(after?.balanceMinor).toBe(90);
+        await expect(
+          other.assignWallet([{ importHash: 'a', balanceMinor: 1 }], black),
+        ).resolves.toBe(0);
+      });
+
+      it('finds the rows with a balance right before and after a window, per wallet', async () => {
+        await repo.createImported([
+          row('a', 1, 1_000, { walletId: black }),
+          row('b', 2, 900, { walletId: black }),
+          row('n', 3, null, { walletId: black }),
+          row('in', 5, 700, { walletId: black }),
+          row('c', 8, 500, {
+            walletId: black,
+            amount: { amountMinor: -100, currency: 'UAH' },
+            amountUahMinor: -100,
+          }),
+          row('d', 9, 400, { walletId: black }),
+          row('w', 4, 5, { walletId: white }),
+        ]);
+        await expect(
+          repo.balancesAround([black, white], 'UAH', {
+            from: at(5),
+            to: at(5),
+          }),
+        ).resolves.toEqual([
+          {
+            walletId: black,
+            before: { balanceMinor: 900 },
+            after: { balanceMinor: 500, amountMinor: -100 },
+          },
+          { walletId: white, before: { balanceMinor: 5 }, after: null },
+        ]);
+        await expect(
+          other.balancesAround([black], 'UAH', { from: at(5), to: at(5) }),
+        ).resolves.toEqual([{ walletId: black, before: null, after: null }]);
+      });
+
+      it('knows the amount in a foreign-currency wallet only when the row was in it', async () => {
+        await repo.createImported([
+          row('usd', 2, 5_000, {
+            walletId: black,
+            amount: { amountMinor: -1_000, currency: 'USD' },
+            amountUahMinor: -40_000,
+          }),
+          row('idr', 3, 4_000, {
+            walletId: white,
+            amount: { amountMinor: -6_000_000, currency: 'IDR' },
+            amountUahMinor: -40_000,
+          }),
+        ]);
+        await expect(
+          repo.balancesAround([black, white], 'USD', {
+            from: at(1),
+            to: at(1),
+          }),
+        ).resolves.toEqual([
+          {
+            walletId: black,
+            before: null,
+            after: { balanceMinor: 5_000, amountMinor: -1_000 },
+          },
+          {
+            walletId: white,
+            before: null,
+            after: { balanceMinor: 4_000, amountMinor: null },
+          },
+        ]);
       });
     });
 

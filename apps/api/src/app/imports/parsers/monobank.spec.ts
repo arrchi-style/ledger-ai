@@ -150,6 +150,7 @@ describe('parseMonobankCsv', () => {
       '100.00,5411,Silpo,UAH,-5.00,-5.00,01.11.2026 10:00:00';
     expect(parseMonobankCsv(swapped)).toEqual({
       errors: [],
+      cardCurrency: 'UAH',
       rows: [
         expect.objectContaining({
           description: 'Silpo',

@@ -12,6 +12,7 @@ import {
   type ImportPreviewRow,
   type ImportResult,
   type ImportSource,
+  type ImportWallet,
   type TransactionRule,
 } from '@ledger-ai/shared/models';
 import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
@@ -21,6 +22,7 @@ import {
   ImportedTransaction,
   TransactionsRepository,
 } from '../transactions/transactions.repository';
+import { WalletsService } from '../wallets/wallets.service';
 import { parseMonobankCsv } from './parsers/monobank';
 import type { ParseError, ParsedRow, ParseResult } from './parsers/parsed-row';
 import { detect } from './parsers/detect-source';
@@ -30,6 +32,7 @@ import { parseBinanceCsv } from './parsers/binance';
 import { parseBinanceP2pCsv, type P2pOrder } from './parsers/binance-p2p';
 import { parseWiseCsv } from './parsers/wise';
 import { OWN_TRANSFER_WINDOW_MS, pairOwnTransfers } from './own-transfers';
+import { statementEdges, suggestWallet } from './wallet-suggestion';
 
 const PARSERS: Readonly<
   Record<ImportSource, (text: string, options: ImportOptions) => ParseResult>
@@ -57,6 +60,7 @@ export class ImportsService {
     private readonly rates: ExchangeRatesService,
     private readonly p2pOrders: P2pOrdersRepository,
     private readonly matcher: P2pMatcher,
+    private readonly wallets: WalletsService,
   ) {}
 
   /** `format` undefined: recognized from the file; the preview says which it was. */
@@ -69,12 +73,13 @@ export class ImportsService {
     const { format, text } = this.read(formatGiven, file);
     if (format === 'binance-p2p') return this.previewP2p(userId, text, options);
     const { source, ...parsed } = await this.parse(format, text, options);
-    const [existing, rules] = await Promise.all([
+    const [existing, rules, wallet] = await Promise.all([
       this.repository.existingImportHashes(
         userId,
         parsed.rows.map((r) => r.importHash),
       ),
       this.rulesOf(userId),
+      this.walletOfCard(userId, source, parsed),
     ]);
     const seen = new Set<string>();
     const rows = parsed.rows.map((r) => {
@@ -105,21 +110,35 @@ export class ImportsService {
       errors: parsed.errors,
       newCount: rows.length - duplicateCount,
       duplicateCount,
+      ...(wallet && { wallet }),
     };
   }
 
+  /** `walletId`: the wallet of a Monobank card statement; absent, the suggested one. */
   async commit(
     userId: string,
     formatGiven: ImportFormat | undefined,
     file: Buffer,
     options: ImportOptions = {},
+    walletId?: string,
   ): Promise<ImportResult> {
     const { format, text } = this.read(formatGiven, file);
+    if (walletId && format !== 'monobank')
+      throw new BadRequestException(
+        apiErrorBody(
+          400,
+          'invalid-request',
+          'Only a Monobank card statement takes a wallet: the others get one per currency',
+          { fields: ['walletId'] },
+        ),
+      );
     if (format === 'binance-p2p') return this.commitP2p(userId, text, options);
-    const { source, rows, errors } = await this.parse(format, text, options);
+    const parsed = await this.parse(format, text, options);
+    const { source, rows, errors } = parsed;
     if (rows.length === 0) {
       throw nothingToImport(errors);
     }
+    const walletOf = await this.walletsOfRows(userId, parsed, walletId);
     const [rules, before] = await Promise.all([
       this.rulesOf(userId),
       this.repository.existingImportHashes(
@@ -143,11 +162,18 @@ export class ImportsService {
             isTransfer: r.isTransfer ?? false,
             returned: r.returned ?? false,
             mcc: r.mcc,
+            walletId: walletOf(r),
             importHash: r.importHash,
+            balanceMinor: r.balanceMinor,
           },
           rules,
         ),
       ),
+    );
+    const moved = await this.moveStored(
+      userId,
+      rows.filter((r) => before.has(r.importHash)),
+      walletOf,
     );
     // The new rows may hold the payments of P2P trades imported earlier.
     const linked = await this.matcher.linkAll(userId);
@@ -164,7 +190,117 @@ export class ImportsService {
       errors,
       ...(linked > 0 && { linked }),
       ...(transfers > 0 && { transfers }),
+      ...(moved > 0 && { moved }),
     };
+  }
+
+  /**
+   * A Monobank card statement's wallet: the user picks it (or confirms the suggestion), so the
+   * preview says which wallets fit and which one the rules suggest. Null for other formats.
+   */
+  private async walletOfCard(
+    userId: string,
+    source: ImportSource,
+    parsed: { rows: readonly ReadyRow[]; cardCurrency?: string },
+  ): Promise<ImportWallet | null> {
+    const currency = parsed.cardCurrency;
+    if (source !== 'monobank' || !currency || parsed.rows.length === 0)
+      return null;
+    const candidates = await this.wallets.ofKind(userId, source, currency);
+    const edges = statementEdges(
+      parsed.rows.map((r) => ({
+        bookedAt: r.bookedAt,
+        balanceMinor: r.balanceMinor,
+        // A UAH card's amount is the UAH one; a USD or EUR card's is what it was priced in.
+        cardAmountMinor: r.priceIn?.amountMinor ?? r.amountUahMinor,
+      })),
+    );
+    const [overlap, balances] = await Promise.all([
+      this.repository.walletsOfImported(
+        userId,
+        parsed.rows.map((r) => r.importHash),
+      ),
+      edges && candidates.length > 0
+        ? this.repository.balancesAround(
+            userId,
+            candidates.map((w) => w.id),
+            currency,
+            edges,
+          )
+        : [],
+    ]);
+    return {
+      ...suggestWallet(edges, candidates, { overlap, balances }),
+      source,
+      currency,
+    };
+  }
+
+  /**
+   * Which wallet each row goes to. A card statement: the one given (checked to be the user's
+   * wallet of this bank and currency) or the suggested one, possibly none. Wise and Binance: one
+   * wallet per currency, made when first needed.
+   */
+  private async walletsOfRows(
+    userId: string,
+    parsed: {
+      source: ImportSource;
+      rows: readonly ReadyRow[];
+      cardCurrency?: string;
+    },
+    walletId: string | undefined,
+  ): Promise<(row: ReadyRow) => string | null> {
+    const { source, rows } = parsed;
+    if (source === 'monobank') {
+      if (!walletId) {
+        const id = (await this.walletOfCard(userId, source, parsed))
+          ?.suggestedId;
+        return () => id ?? null;
+      }
+      const wallet = await this.wallets.requireFor(userId, walletId, source);
+      if (wallet.currency !== parsed.cardCurrency)
+        throw new BadRequestException(
+          apiErrorBody(
+            400,
+            'invalid-request',
+            `The wallet is not a ${parsed.cardCurrency} card`,
+            { fields: ['walletId'] },
+          ),
+        );
+      return () => wallet.id;
+    }
+    const byCurrency = new Map<string, string>();
+    // One at a time: two rows of a new currency must not make two wallets.
+    for (const currency of new Set(rows.map((r) => r.amount.currency)))
+      byCurrency.set(
+        currency,
+        (await this.wallets.ensure(userId, source, currency)).id,
+      );
+    return (r) => byCurrency.get(r.amount.currency) ?? null;
+  }
+
+  /** Stored rows of the file go to the wallet their new copies would: the re-import fix. */
+  private async moveStored(
+    userId: string,
+    stored: readonly ReadyRow[],
+    walletOf: (row: ReadyRow) => string | null,
+  ): Promise<number> {
+    const byWallet = new Map<string, ReadyRow[]>();
+    for (const r of stored) {
+      const id = walletOf(r);
+      if (id) byWallet.set(id, [...(byWallet.get(id) ?? []), r]);
+    }
+    let moved = 0;
+    for (const [walletId, group] of byWallet)
+      moved += await this.repository.assignWallet(
+        userId,
+        group.map((r) => ({
+          importHash: r.importHash,
+          balanceMinor: r.balanceMinor,
+        })),
+        walletId,
+      );
+    return moved;
   }
 
   /**
@@ -329,7 +465,12 @@ export class ImportsService {
     source: ImportSource,
     text: string,
     options: ImportOptions,
-  ): Promise<{ source: ImportSource; rows: ReadyRow[]; errors: ParseError[] }> {
+  ): Promise<{
+    source: ImportSource;
+    rows: ReadyRow[];
+    errors: ParseError[];
+    cardCurrency?: string;
+  }> {
     const parsed = PARSERS[source](text, options);
     const errors = [...parsed.errors];
 
@@ -356,7 +497,7 @@ export class ImportsService {
       rows.push({ ...r, amountUahMinor, importHash: rowHash(source, r) });
     }
     errors.sort((a, b) => a.line - b.line);
-    return { source, rows, errors };
+    return { source, rows, errors, cardCurrency: parsed.cardCurrency };
   }
 }
 

@@ -201,5 +201,5 @@ export function parseMonobankCsv(text: string): ParseResult {
       category: categoryFor(mcc, cardMinor),
     });
   }
-  return { rows, errors };
+  return { rows, errors, cardCurrency };
 }

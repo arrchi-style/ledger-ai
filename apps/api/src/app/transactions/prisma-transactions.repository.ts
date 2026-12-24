@@ -25,6 +25,8 @@ import {
   CategoryTotal,
   ImportedTransaction,
   NewTransaction,
+  ReimportedRow,
+  WalletBalances,
   periodRange,
   TransactionPatch,
   TransactionQuery,
@@ -128,6 +130,18 @@ function toSafeNumber(value: bigint): number {
   if (!Number.isSafeInteger(n))
     throw new RangeError(`Amount ${value} is past 2^53`);
   return n;
+}
+
+/**
+ * A stored row's amount in its wallet's currency. A UAH card's is the UAH amount; another card
+ * kept it only when it paid in its own currency (a USD card paying in IDR kept the IDR).
+ */
+function amountInWallet(
+  row: { amountMinor: bigint; currency: string; amountUahMinor: number },
+  currency: string,
+): number | null {
+  if (currency === 'UAH') return row.amountUahMinor;
+  return row.currency === currency ? toSafeNumber(row.amountMinor) : null;
 }
 
 /** Shared model → insert data. */
@@ -443,10 +457,100 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
       data: rows.map((r) => ({
         ...toRow(userId, r),
         importHash: r.importHash,
+        balanceMinor: r.balanceMinor ?? null,
       })),
       skipDuplicates: true,
     });
     return count;
+  }
+
+  async walletsOfImported(
+    userId: string,
+    hashes: readonly string[],
+  ): Promise<Set<string | null>> {
+    if (hashes.length === 0) return new Set();
+    const rows = await this.prisma.transaction.findMany({
+      where: { userId, importHash: { in: [...hashes] } },
+      select: { walletId: true },
+      distinct: ['walletId'],
+    });
+    return new Set(rows.map((r) => r.walletId));
+  }
+
+  async assignWallet(
+    userId: string,
+    rows: readonly ReimportedRow[],
+    walletId: string,
+  ): Promise<number> {
+    if (rows.length === 0) return 0;
+    const hashes = rows.map((r) => r.importHash);
+    const balances = rows.map((r) =>
+      r.balanceMinor === null ? null : BigInt(r.balanceMinor),
+    );
+    // One statement: the CTE reads the rows before the update changes them, so the count is of
+    // rows that were in another wallet (or none).
+    const [{ moved }] = await this.prisma.$queryRaw<{ moved: bigint }[]>`
+      WITH file AS (
+        SELECT * FROM unnest(${hashes}::text[], ${balances}::bigint[]) AS f(hash, balance)
+      ),
+      old AS (
+        SELECT t.id, t.wallet_id FROM transactions t
+        JOIN file ON file.hash = t.import_hash
+        WHERE t.user_id = ${userId}::uuid
+      ),
+      updated AS (
+        UPDATE transactions t
+        SET wallet_id = ${walletId}::uuid,
+            balance_minor = COALESCE(t.balance_minor, file.balance)
+        FROM file
+        WHERE t.user_id = ${userId}::uuid AND t.import_hash = file.hash
+        RETURNING t.id
+      )
+      SELECT count(*) FILTER (WHERE old.wallet_id IS DISTINCT FROM ${walletId}::uuid) AS moved
+      FROM updated JOIN old USING (id)`;
+    return Number(moved);
+  }
+
+  async balancesAround(
+    userId: string,
+    walletIds: readonly string[],
+    currency: string,
+    window: { readonly from: string; readonly to: string },
+  ): Promise<WalletBalances[]> {
+    // Two indexed lookups per wallet ((user_id, wallet_id, booked_at)); a user has a handful.
+    return Promise.all(
+      walletIds.map(async (walletId) => {
+        const where = { userId, walletId, balanceMinor: { not: null } };
+        const select = {
+          balanceMinor: true,
+          amountMinor: true,
+          currency: true,
+          amountUahMinor: true,
+        } as const;
+        const [before, after] = await Promise.all([
+          this.prisma.transaction.findFirst({
+            where: { ...where, bookedAt: { lt: new Date(window.from) } },
+            orderBy: [{ bookedAt: 'desc' }, { id: 'desc' }],
+            select,
+          }),
+          this.prisma.transaction.findFirst({
+            where: { ...where, bookedAt: { gt: new Date(window.to) } },
+            orderBy: [{ bookedAt: 'asc' }, { id: 'asc' }],
+            select,
+          }),
+        ]);
+        return {
+          walletId,
+          before: before && {
+            balanceMinor: toSafeNumber(before.balanceMinor as bigint),
+          },
+          after: after && {
+            balanceMinor: toSafeNumber(after.balanceMinor as bigint),
+            amountMinor: amountInWallet(after, currency),
+          },
+        };
+      }),
+    );
   }
 
   async listRules(userId: string): Promise<TransactionRule[]> {
