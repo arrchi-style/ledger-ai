@@ -131,6 +131,16 @@ export interface MonthSpent {
   readonly spentMinor: number;
 }
 
+/** A month of the summary with the budget in force for it. */
+export interface MonthSummary extends MonthSpent {
+  /**
+   * The month's budget (see `budgetFor`) in the summary's currency, converted at the NBU rate of
+   * the month's last day (or today's for the current month) when set in the other one; null when
+   * no budget holds for the month.
+   */
+  readonly budgetMinor: number | null;
+}
+
 /** Real spending (money out, own transfers excluded) for a filter: GET /transactions/summary. */
 export interface SpendingSummary {
   /** Null = all time. */
@@ -141,5 +151,5 @@ export interface SpendingSummary {
   /** Biggest first. */
   readonly byCategory: readonly CategorySpent[];
   /** Every month of the period, oldest first; for all time, the months that have spending. */
-  readonly byMonth: readonly MonthSpent[];
+  readonly byMonth: readonly MonthSummary[];
 }

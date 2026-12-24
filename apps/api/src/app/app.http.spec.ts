@@ -7,6 +7,8 @@ import { validationPipe } from '../configure-app';
 import { buildDemoTransactions } from '@ledger-ai/shared/models';
 import { AUTH_OPTIONS } from './auth/auth.options';
 import { AuthModule } from './auth/auth.module';
+import { BudgetsRepository } from './budgets/budgets.repository';
+import { InMemoryBudgetsRepository } from './budgets/in-memory-budgets.repository';
 import { EmailSender, type EmailMessage } from './email/email-sender';
 import { ExchangeRatesRepository } from './exchange-rates/exchange-rates.repository';
 import { InMemoryExchangeRatesRepository } from './exchange-rates/in-memory-exchange-rates.repository';
@@ -90,6 +92,8 @@ describe('API (HTTP, in-memory storage)', () => {
       )
       .overrideProvider(ExchangeRatesRepository)
       .useValue(new InMemoryExchangeRatesRepository())
+      .overrideProvider(BudgetsRepository)
+      .useValue(new InMemoryBudgetsRepository())
       .overrideProvider(P2pOrdersRepository)
       .useValue(new InMemoryP2pOrdersRepository())
       .overrideProvider(RateSource)
@@ -168,6 +172,62 @@ describe('API (HTTP, in-memory storage)', () => {
       .set(bearer(demo))
       .send({ category: 'other' })
       .expect(403);
+    await http()
+      .put('/budgets/2026-12')
+      .set(bearer(demo))
+      .send({ amountMinor: 100, currency: 'UAH' })
+      .expect(403);
+  });
+
+  it('saves a budget from a month on, shows it in the summary, and deletes it', async () => {
+    const token = await register('alice@test.local');
+    const put = (month: string, body: object) =>
+      http().put(`/budgets/${month}`).set(bearer(token)).send(body);
+
+    // The path and the body are checked one after the other: each names its own fields.
+    const badBody = await put('2026-12', {
+      amountMinor: 0,
+      currency: 'EUR',
+    }).expect(400);
+    expect(badBody.body).toMatchObject({ code: 'invalid-request' });
+    expect([...badBody.body.params.fields].sort()).toEqual([
+      'amountMinor',
+      'currency',
+    ]);
+    const badMonth = await put('2026-13', {
+      amountMinor: 1_00,
+      currency: 'UAH',
+    }).expect(400);
+    expect(badMonth.body.params.fields).toEqual(['fromMonth']);
+
+    const { body: saved } = await put('2026-11', {
+      amountMinor: 20_000_00,
+      currency: 'UAH',
+    }).expect(200);
+    expect(saved).toEqual({
+      fromMonth: '2026-11',
+      amountMinor: 20_000_00,
+      currency: 'UAH',
+    });
+    const list = await http().get('/budgets').set(bearer(token)).expect(200);
+    expect(list.body).toEqual([saved]);
+
+    const summary = await http()
+      .get('/transactions/summary?from=2026-10&to=2026-12')
+      .set(bearer(token))
+      .expect(200);
+    expect(
+      summary.body.byMonth.map(
+        (m: { budgetMinor: number | null }) => m.budgetMinor,
+      ),
+    ).toEqual([null, 20_000_00, 20_000_00]);
+
+    await http().delete('/budgets/2026-11').set(bearer(token)).expect(204);
+    await http().delete('/budgets/2026-11').set(bearer(token)).expect(404);
+    // Each user's own: Bob sees none of Alice's budgets.
+    const bob = await register('bob@test.local');
+    await put('2026-11', { amountMinor: 1_00, currency: 'USD' }).expect(200);
+    expect((await http().get('/budgets').set(bearer(bob))).body).toEqual([]);
   });
 
   it('adds a cash entry and deletes it, and refuses one past the cap', async () => {

@@ -1,9 +1,11 @@
 import { computed, inject } from '@angular/core';
 import {
   applyRules,
+  budgetFor,
   FeedTransaction,
   monthKeyIn,
   MonthKey,
+  MonthlyBudget,
   NewCashTransaction,
   RuleEffect,
   singleMonth,
@@ -36,6 +38,7 @@ import {
   tap,
   timer,
 } from 'rxjs';
+import { BudgetsApi } from '../../core/data/budgets-api';
 import { RulesApi } from '../../core/data/rules-api';
 import {
   rememberDisplayCurrency,
@@ -88,6 +91,12 @@ interface TransactionsState {
   readonly cashFormOpen: boolean;
   /** Why the last cash entry was not saved; the form stays open with it. */
   readonly cashError: string | null;
+  /** Every budget of the account, oldest start first. */
+  readonly budgets: readonly MonthlyBudget[];
+  /** A budget save or removal is on its way. */
+  readonly budgetSaving: boolean;
+  /** Why the last budget change failed. */
+  readonly budgetError: string | null;
 }
 
 const initialState: TransactionsState = {
@@ -113,6 +122,9 @@ const initialState: TransactionsState = {
   editMessage: null,
   cashFormOpen: false,
   cashError: null,
+  budgets: [],
+  budgetSaving: false,
+  budgetError: null,
 };
 
 export const SUGGEST_DEBOUNCE_MS = 300;
@@ -148,14 +160,35 @@ export const TransactionsStore = signalStore(
       ),
       byCategory: computed(() => withShares(summary()?.byCategory ?? [])),
       byMonth: computed(() => summary()?.byMonth ?? []),
+      /** The month shown when the period is one month: the one the budget card is about. */
+      budgetMonth: computed((): MonthKey | null => {
+        const period = state.filter().period;
+        return period && period.from === period.to ? period.from : null;
+      }),
+      /**
+       * A budget is for all spending: with a category, a source or a search in force, the sums
+       * are only part of it, so the card says so instead of comparing them.
+       */
+      filterNarrowed: computed(() => {
+        const f = state.filter();
+        return f.category !== 'all' || f.sources.length > 0 || f.query !== '';
+      }),
       isLoading: computed(() => status() === 'loading'),
     }),
   ),
+  withComputed(({ budgets, budgetMonth }) => ({
+    /** The budget in force for the month shown, as the user set it (its own currency). */
+    monthBudget: computed(() => {
+      const month = budgetMonth();
+      return month ? budgetFor(budgets(), month) : null;
+    }),
+  })),
   withMethods(
     (
       store,
       repository = inject(TransactionsRepository),
       rules = inject(RulesApi),
+      budgetsApi = inject(BudgetsApi),
       timeZone = inject(TimeZoneService),
       locale = intlLocale(),
     ) => {
@@ -243,7 +276,57 @@ export const TransactionsStore = signalStore(
         year: 'numeric',
       });
 
+      /** After a budget change: the list (its source of truth is the server) and the sums. */
+      const afterBudgetChange = () =>
+        budgetsApi.list().pipe(
+          tap((budgets) => {
+            patchState(store, { budgets, budgetSaving: false });
+            refreshSummary();
+          }),
+        );
+      const budgetFailed = (error: unknown) => {
+        patchState(store, {
+          budgetSaving: false,
+          budgetError: reasonOf(error, $localize`Could not save the budget.`),
+        });
+        return EMPTY;
+      };
+
       return {
+        /** Budgets are an extra: the page works without them if they fail to load. */
+        loadBudgets: rxMethod<void>(
+          pipe(
+            switchMap(() =>
+              budgetsApi.list().pipe(
+                tap((budgets) => patchState(store, { budgets })),
+                catchError(() => EMPTY),
+              ),
+            ),
+          ),
+        ),
+        /** exhaustMap: a double click saves once. */
+        saveBudget: rxMethod<MonthlyBudget>(
+          pipe(
+            exhaustMap((budget) => {
+              patchState(store, { budgetSaving: true, budgetError: null });
+              return budgetsApi.save(budget).pipe(
+                concatMap(() => afterBudgetChange()),
+                catchError(budgetFailed),
+              );
+            }),
+          ),
+        ),
+        removeBudget: rxMethod<MonthKey>(
+          pipe(
+            exhaustMap((fromMonth) => {
+              patchState(store, { budgetSaving: true, budgetError: null });
+              return budgetsApi.remove(fromMonth).pipe(
+                concatMap(() => afterBudgetChange()),
+                catchError(budgetFailed),
+              );
+            }),
+          ),
+        ),
         openCashForm(): void {
           patchState(store, { cashFormOpen: true, cashError: null });
         },
@@ -526,6 +609,7 @@ export const TransactionsStore = signalStore(
           filter: { ...state.filter, displayCurrency },
         }));
       store.load();
+      store.loadBudgets();
       // rxMethod accepts a signal: it re-runs on every change of the query and
       // unsubscribes when the store (i.e. the page) is destroyed.
       store.searchSuggestions(store.filter.query);

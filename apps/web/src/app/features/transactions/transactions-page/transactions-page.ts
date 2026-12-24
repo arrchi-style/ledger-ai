@@ -8,6 +8,7 @@ import { AiSuggestButton } from '../category-suggestions/ai-suggest-button';
 import { CategorySuggestions } from '../category-suggestions/category-suggestions';
 import { CategorySuggestionsStore } from '../category-suggestions/category-suggestions.store';
 import { FilterBar } from '../filter-bar/filter-bar';
+import { BudgetCard } from '../budget-card/budget-card';
 import { SpendingSummary } from '../spending-summary/spending-summary';
 import { TransactionList } from '../transaction-list/transaction-list';
 import { TransactionsStore } from '../transactions.store';
@@ -22,6 +23,7 @@ import { TransactionsStore } from '../transactions.store';
     CashForm,
     CategorySuggestions,
     FilterBar,
+    BudgetCard,
     SpendingSummary,
     TransactionList,
   ],

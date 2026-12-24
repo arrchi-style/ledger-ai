@@ -9,6 +9,10 @@ import { PrismaClient } from '../src/generated/prisma/client';
 // Same id as the migration and DEMO_USER_ID in the API.
 const DEMO_USER_ID = '00000000-0000-4000-8000-0000000de300';
 
+/** 16 000 ₴ a month from the first demo month. */
+const DEMO_BUDGET_FROM = '2026-11';
+const DEMO_BUDGET_UAH_MINOR = 16_000_00;
+
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env['DATABASE_URL'] }),
 });
@@ -19,6 +23,20 @@ async function main(): Promise<void> {
     where: { id: DEMO_USER_ID },
     update: { isDemo: true },
     create: { id: DEMO_USER_ID, email: 'demo@ledger.local', isDemo: true },
+  });
+
+  // A budget the demo months compare with: November ends over it, December within. Upserted
+  // on every run (the feed below is not), so an existing demo account gets it too.
+  const budget = {
+    amountMinor: BigInt(DEMO_BUDGET_UAH_MINOR),
+    currency: 'UAH',
+  };
+  await prisma.budget.upsert({
+    where: {
+      userId_fromMonth: { userId: DEMO_USER_ID, fromMonth: DEMO_BUDGET_FROM },
+    },
+    update: budget,
+    create: { userId: DEMO_USER_ID, fromMonth: DEMO_BUDGET_FROM, ...budget },
   });
 
   const existing = await prisma.transaction.count({
