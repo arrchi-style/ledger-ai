@@ -30,7 +30,7 @@ function asUser(repo: TransactionsRepository, userId: string) {
       repo.spendingByCategory({ ...noFilter, ...q, userId }),
     spendingByMonth: (q: Partial<Omit<TransactionQuery, 'userId'>> = {}) =>
       repo.spendingByMonth({ ...noFilter, ...q, userId }),
-    months: () => repo.months(userId),
+    months: (timeZone?: string) => repo.months(userId, timeZone),
     bookingDays: (q: Partial<Omit<TransactionQuery, 'userId'>> = {}) =>
       repo.bookingDays({ ...noFilter, ...q, userId }),
     countByDescription: (description: string) =>
@@ -510,6 +510,38 @@ export function transactionsRepositoryContract(
           { month: '2026-11', spentMinor: 10_000 },
         ]);
         await expect(repo.spendingByMonth({ query: '_' })).resolves.toEqual([]);
+      });
+
+      it("cuts months at midnight in the user's zone, not in UTC", async () => {
+        // 00:30 on 1 December in Bali (UTC+8) is 16:30 on 30 November in UTC.
+        const balinese = await spend('2026-11-30T16:30:00.000Z', -100);
+        // 23:30 on 30 November in Bali.
+        await spend('2026-11-30T15:30:00.000Z', -40);
+        const bali = 'Asia/Makassar';
+        const { items } = await repo.search({
+          ...all,
+          period: { from: '2026-12', to: '2026-12' },
+          timeZone: bali,
+        });
+        expect(ids(items)).toEqual([balinese.id]);
+        await expect(
+          repo.spendingByMonth({
+            period: { from: '2026-11', to: '2026-12' },
+            timeZone: bali,
+          }),
+        ).resolves.toEqual([
+          { month: '2026-11', spentMinor: 40 },
+          { month: '2026-12', spentMinor: 100 },
+        ]);
+        // In UTC both are November, as before zones.
+        await expect(repo.spendingByMonth()).resolves.toEqual([
+          { month: '2026-11', spentMinor: 140 },
+        ]);
+        await expect(repo.months(bali)).resolves.toEqual([
+          '2026-12',
+          '2026-11',
+        ]);
+        await expect(repo.months()).resolves.toEqual(['2026-11']);
       });
 
       it('lists the months that have rows, newest first, and counts rows by exact description', async () => {

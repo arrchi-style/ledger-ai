@@ -126,10 +126,15 @@ describe('parseMonobankCsv', () => {
     ].join('\n');
     const result = parseMonobankCsv(text);
     expect(result.errors).toEqual([
-      { line: 2, reason: 'invalid date' },
-      { line: 3, reason: 'invalid amount' },
-      { line: 4, reason: 'invalid currency' },
-      { line: 5, reason: 'expected 10 columns, got 3' },
+      { line: 2, code: 'invalid-date', reason: 'invalid date' },
+      { line: 3, code: 'invalid-amount', reason: 'invalid amount' },
+      { line: 4, code: 'invalid-currency', reason: 'invalid currency' },
+      {
+        line: 5,
+        code: 'column-count',
+        params: { expected: 10, got: 3 },
+        reason: 'expected 10 columns, got 3',
+      },
     ]);
     expect(result.rows).toHaveLength(1);
     expect(result.rows[0]).toMatchObject({
@@ -161,6 +166,8 @@ describe('parseMonobankCsv', () => {
       errors: [
         {
           line: 1,
+          code: 'not-a-header',
+          params: { format: 'monobank' },
           reason:
             'not a Monobank statement header (or an unsupported language)',
         },
@@ -212,14 +219,14 @@ describe('parseMonobankCsv', () => {
       amountUahMinor: -1_635_750,
     });
     expect(parseMonobankCsv(line('-1.6e4', '-6543000.00')).errors).toEqual([
-      { line: 2, reason: 'invalid amount' },
+      { line: 2, code: 'invalid-amount', reason: 'invalid amount' },
     ]);
   });
 
   it('handles an empty file', () => {
     expect(parseMonobankCsv('')).toEqual({
       rows: [],
-      errors: [{ line: 1, reason: 'empty file' }],
+      errors: [{ line: 1, code: 'empty-file', reason: 'empty file' }],
     });
   });
 });

@@ -1,8 +1,9 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import request from 'supertest';
+import { validationPipe } from '../configure-app';
 import { buildDemoTransactions } from '@ledger-ai/shared/models';
 import { AUTH_OPTIONS } from './auth/auth.options';
 import { AuthModule } from './auth/auth.module';
@@ -105,13 +106,7 @@ describe('API (HTTP, in-memory storage)', () => {
       .useValue({ send: async (m: EmailMessage) => void sent.push(m) })
       .compile();
     app = moduleRef.createNestApplication();
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
-    );
+    app.useGlobalPipes(validationPipe());
     await app.init();
   });
 
@@ -155,7 +150,8 @@ describe('API (HTTP, in-memory storage)', () => {
       .expect(200);
     expect(feed.body.total).toBe(buildDemoTransactions().length);
 
-    await upload('/imports/preview', demo).expect(403);
+    const refused = await upload('/imports/preview', demo).expect(403);
+    expect(refused.body.code).toBe('demo-read-only');
     await http()
       .post('/transactions')
       .set(bearer(demo))
@@ -172,6 +168,40 @@ describe('API (HTTP, in-memory storage)', () => {
       .set(bearer(demo))
       .send({ category: 'other' })
       .expect(403);
+  });
+
+  it('adds a cash entry and deletes it, and refuses one past the cap', async () => {
+    const token = await register('alice@test.local');
+    const cash = (amountMinor: number) =>
+      http()
+        .post('/transactions')
+        .set(bearer(token))
+        .send({
+          bookedAt: '2026-12-01T10:00:00Z',
+          description: 'Market',
+          amount: { amountMinor, currency: 'UAH' },
+          category: 'groceries',
+        });
+
+    const tooBig = await cash(-10_000_001).expect(400);
+    expect(tooBig.body).toMatchObject({
+      code: 'invalid-request',
+      params: { fields: ['amount.amountMinor'] },
+    });
+
+    const { body: created } = await cash(-10_000_000).expect(201);
+    expect(created).toMatchObject({
+      source: 'cash',
+      amountUahMinor: -10_000_000,
+    });
+    await http()
+      .delete(`/transactions/${created.id}`)
+      .set(bearer(token))
+      .expect(204);
+    await http()
+      .get(`/transactions/${created.id}`)
+      .set(bearer(token))
+      .expect(404);
   });
 
   it('saves the language picked, and the next sign-in token carries it', async () => {
@@ -204,6 +234,38 @@ describe('API (HTTP, in-memory storage)', () => {
       .set(bearer(demo))
       .send({ locale: 'uk' })
       .expect(403);
+  });
+
+  it('saves the time zone, the next token carries it, and the summary cuts months there', async () => {
+    const payload = (token: string) =>
+      JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString());
+    const first = await register('tz@test.local');
+    expect(payload(first).tz).toBeUndefined();
+
+    await http()
+      .patch('/auth/me')
+      .set(bearer(first))
+      .send({ timeZone: 'Mars/Olympus' })
+      .expect(400);
+    await http()
+      .patch('/auth/me')
+      .set(bearer(first))
+      .send({ timeZone: 'Asia/Makassar' })
+      .expect(204);
+    const { body } = await http()
+      .post('/auth/login')
+      .send({ email: 'tz@test.local', password: 'long enough pw' })
+      .expect(200);
+    expect(payload(body.accessToken).tz).toBe('Asia/Makassar');
+
+    await http()
+      .get('/transactions/summary?month=2026-12&tz=Mars/Olympus')
+      .set(bearer(body.accessToken))
+      .expect(400);
+    await http()
+      .get('/transactions/months?tz=Asia/Makassar')
+      .set(bearer(body.accessToken))
+      .expect(200);
   });
 
   it('serves the period picker, a period summary and the description count', async () => {
@@ -492,11 +554,25 @@ describe('API (HTTP, in-memory storage)', () => {
     await http().post('/categorization/suggestions').expect(401);
   });
 
-  it('rejects a short password with 400', async () => {
-    await http()
+  it('rejects a short password with 400 and names the field', async () => {
+    const res = await http()
       .post('/auth/register')
       .send({ email: 'alice@test.local', password: 'short' })
       .expect(400);
+    expect(res.body).toMatchObject({
+      code: 'invalid-request',
+      params: { fields: ['password'] },
+    });
+    expect(res.body.message).toContain('password');
+  });
+
+  it('names unknown and invalid fields of one request', async () => {
+    const res = await http()
+      .post('/auth/register')
+      .send({ email: 'not-an-email', password: 'long enough 123', admin: true })
+      .expect(400);
+    expect(res.body.code).toBe('invalid-request');
+    expect([...res.body.params.fields].sort()).toEqual(['admin', 'email']);
   });
 
   it('slows down password guessing: the 11th attempt in a minute gets 429', async () => {
@@ -504,8 +580,17 @@ describe('API (HTTP, in-memory storage)', () => {
       http()
         .post('/auth/login')
         .send({ email: 'alice@test.local', password: 'guess' });
-    for (let i = 0; i < 10; i++) await attempt().expect(401);
-    await attempt().expect(429);
+    // The limit counts in fixed minute windows, and eleven scrypt checks take seconds: on the
+    // real clock a minute boundary between them starts a new window about one run in ten.
+    // Only Date is faked and stands still, so every attempt lands in one window.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-24T10:00:00Z'));
+    try {
+      for (let i = 0; i < 10; i++) await attempt().expect(401);
+      await attempt().expect(429);
+    } finally {
+      vi.useRealTimers();
+    }
     // Ten real scrypt checks (~0.3 s each, slower on CI runners): past the 5 s default.
   }, 30_000);
 });

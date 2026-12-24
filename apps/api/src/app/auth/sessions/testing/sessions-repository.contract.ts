@@ -106,5 +106,29 @@ export function sessionsRepositoryContract(
       expect(await sessions.findById(live.id)).not.toBeNull();
       expect(await sessions.findById(bobs.id)).not.toBeNull();
     });
+
+    it("deletes every session of one user, and only that user's", async () => {
+      const a1 = await sessions.create({
+        userId: alice,
+        tokenHash: 'x1',
+        expiresAt: day(30),
+      });
+      const a2 = await sessions.create({
+        userId: alice,
+        tokenHash: 'x2',
+        expiresAt: day(30),
+      });
+      const b1 = await sessions.create({
+        userId: bob,
+        tokenHash: 'y1',
+        expiresAt: day(30),
+      });
+
+      await sessions.deleteAllForUser(alice);
+
+      expect(await sessions.findById(a1.id)).toBeNull();
+      expect(await sessions.findById(a2.id)).toBeNull();
+      expect(await sessions.findById(b1.id)).not.toBeNull();
+    });
   });
 }

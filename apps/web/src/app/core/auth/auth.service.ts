@@ -14,6 +14,7 @@ import {
 } from 'rxjs';
 import { ApiError } from '../http/api-error.interceptor';
 import { LocaleService } from '../locale/locale.service';
+import { TimeZoneService } from '../time-zone/time-zone.service';
 
 /**
  * Set while this browser has a session cookie (which JS cannot see), so a visitor who never
@@ -33,6 +34,7 @@ interface Claims {
   readonly demo?: unknown;
   /** The language saved for the account, when one is. */
   readonly locale?: unknown;
+  readonly tz?: unknown;
   /** The name a sign-in provider gave, when one did. */
   readonly name?: unknown;
 }
@@ -52,6 +54,8 @@ export interface AuthConfig {
   readonly registration: 'open' | 'closed';
   /** Sign-in providers this deploy offers (Google, GitHub, LinkedIn), in button order. */
   readonly oauthProviders?: readonly OAuthProviderName[];
+  /** Cloudflare Turnstile site key when sign-up needs a CAPTCHA token; null or absent: none. */
+  readonly captchaSiteKey?: string | null;
 }
 
 /** GET /api/auth/account: what deleting the account asks for. */
@@ -90,6 +94,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly locale = inject(LocaleService);
+  private readonly timeZone = inject(TimeZoneService);
 
   private readonly accessToken = signal<string | null>(restoreDemo());
   /** The refresh in flight: parallel 401s and the app start share one request. */
@@ -123,12 +128,17 @@ export class AuthService {
   }
 
   /** Signs no one in: the API mails a confirmation link (the answer is the same for any email). */
-  register(email: string, password: string): Observable<void> {
+  register(
+    email: string,
+    password: string,
+    captchaToken?: string,
+  ): Observable<void> {
     return this.http
       .post<unknown>('/api/auth/register', {
         email,
         password,
         locale: this.mailLocale(),
+        ...(captchaToken ? { captchaToken } : {}),
       })
       .pipe(map(() => undefined));
   }
@@ -147,6 +157,27 @@ export class AuthService {
         locale: this.mailLocale(),
       })
       .pipe(map(() => undefined));
+  }
+
+  /** Mails a reset link if the email has an account; the answer is the same either way. */
+  forgotPassword(email: string, captchaToken?: string): Observable<void> {
+    return this.http
+      .post<void>('/api/auth/forgot-password', {
+        email,
+        locale: this.mailLocale(),
+        ...(captchaToken ? { captchaToken } : {}),
+      })
+      .pipe(map(() => undefined));
+  }
+
+  /** The token from the reset mail and the new password; signs in. */
+  resetPassword(token: string, password: string): Observable<void> {
+    return this.signIn(
+      this.http.post<TokenResponse>('/api/auth/reset-password', {
+        token,
+        password,
+      }),
+    );
   }
 
   /** Where a provider sign-in starts: a full page redirect through the API, not an XHR. */
@@ -262,8 +293,10 @@ export class AuthService {
       sessionStorage.removeItem(DEMO_TOKEN_KEY);
       localStorage.setItem(SESSION_HINT_KEY, '1');
     }
-    const locale = claimsOf(accessToken)?.locale;
+    const claims = claimsOf(accessToken);
+    const locale = claims?.locale;
     this.locale.followAccount(isLocale(locale) ? locale : null);
+    this.timeZone.followAccount(claims?.tz, claims?.demo !== true);
   }
 
   private clear(): void {

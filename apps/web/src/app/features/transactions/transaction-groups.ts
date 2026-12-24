@@ -1,6 +1,7 @@
 import {
   CategoryId,
   CategorySpent,
+  dayKeyIn,
   FeedTransaction,
 } from '@ledger-ai/shared/models';
 
@@ -29,13 +30,14 @@ export function withShares(
   }));
 }
 
-/** Groups already-sorted transactions by calendar day, keeping the order. */
+/** Groups already-sorted transactions by calendar day in the user's zone, keeping the order. */
 export function groupByDay(
   transactions: readonly FeedTransaction[],
+  timeZone: string,
 ): DayGroup[] {
   const groups: { day: string; transactions: FeedTransaction[] }[] = [];
   for (const t of transactions) {
-    const day = t.bookedAt.slice(0, 10);
+    const day = dayKeyIn(t.bookedAt, timeZone);
     const last = groups.at(-1);
     if (last?.day === day) {
       last.transactions.push(t);

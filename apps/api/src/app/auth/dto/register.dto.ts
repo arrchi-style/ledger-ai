@@ -28,4 +28,11 @@ export class RegisterDto {
   @IsOptional()
   @IsIn(LOCALES)
   locale?: Locale;
+
+  /** The Cloudflare Turnstile token; required when the deploy has a CAPTCHA (GET /auth/config). */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(2048)
+  captchaToken?: string;
 }

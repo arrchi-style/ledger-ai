@@ -1,3 +1,8 @@
+import type {
+  ImportLineErrorCode,
+  ImportLineErrorParams,
+} from '@ledger-ai/shared/models';
+import { lineError } from './line-error';
 import { isCurrencyCode } from '@ledger-ai/shared/models';
 import { parseCsv } from './csv';
 import { scientificToMinor, toMinor } from './decimal';
@@ -85,7 +90,10 @@ export function checkMonobankHeader(header: readonly string[]): HeaderCheck {
 
 function findColumns(
   header: readonly string[],
-): { columns: Columns; cardCurrency: string } | string {
+):
+  | { columns: Columns; cardCurrency: string }
+  | 'invalid-card-currency'
+  | 'not-a-header' {
   const names = header.map(headerName);
   for (const spec of Object.values(HEADERS)) {
     const index = (name: string) => names.indexOf(name);
@@ -101,10 +109,10 @@ function findColumns(
     };
     if (Object.values(columns).some((i) => i === -1)) continue;
     const cardCurrency = spec.cardAmount.exec(names[cardAmount])?.[1] ?? '';
-    if (!isCurrencyCode(cardCurrency)) return 'invalid card currency';
+    if (!isCurrencyCode(cardCurrency)) return 'invalid-card-currency';
     return { columns, cardCurrency };
   }
-  return 'not a Monobank statement header (or an unsupported language)';
+  return 'not-a-header';
 }
 
 /**
@@ -114,26 +122,39 @@ function findColumns(
  */
 export function parseMonobankCsv(text: string): ParseResult {
   const [header, ...records] = parseCsv(text);
-  if (!header) return { rows: [], errors: [{ line: 1, reason: 'empty file' }] };
+  if (!header) return { rows: [], errors: [lineError(1, 'empty-file')] };
 
   const found = findColumns(header.fields);
   if (typeof found === 'string')
-    return { rows: [], errors: [{ line: header.line, reason: found }] };
+    return {
+      rows: [],
+      errors: [
+        lineError(
+          header.line,
+          found,
+          found === 'not-a-header' ? { format: 'monobank' } : undefined,
+        ),
+      ],
+    };
   const { columns: c, cardCurrency } = found;
   const uahCard = cardCurrency === 'UAH';
 
   const rows: ParsedRow[] = [];
   const errors: ParseError[] = [];
   for (const { line, fields } of records) {
-    const fail = (reason: string) => errors.push({ line, reason });
+    const fail = (code: ImportLineErrorCode, params?: ImportLineErrorParams) =>
+      errors.push(lineError(line, code, params));
     if (fields.length !== header.fields.length) {
-      fail(`expected ${header.fields.length} columns, got ${fields.length}`);
+      fail('column-count', {
+        expected: header.fields.length,
+        got: fields.length,
+      });
       continue;
     }
 
     const bookedAt = kyivLocalToUtcIso(fields[c.date]);
     if (!bookedAt) {
-      fail('invalid date');
+      fail('invalid-date');
       continue;
     }
     // What left or reached the card, in the card's currency.
@@ -143,23 +164,23 @@ export function parseMonobankCsv(text: string): ParseResult {
     const amountMinor =
       toMinor(fields[c.amount]) ?? scientificToMinor(fields[c.amount]);
     if (cardMinor == null || amountMinor == null) {
-      fail('invalid amount');
+      fail('invalid-amount');
       continue;
     }
     const currency = fields[c.currency].trim();
     if (!isCurrencyCode(currency)) {
-      fail('invalid currency');
+      fail('invalid-currency');
       continue;
     }
     const mccRaw = fields[c.mcc].trim();
     const mcc = /^\d{4}$/.test(mccRaw) ? Number(mccRaw) : null;
     if (mccRaw !== '' && mcc === null) {
-      fail('invalid MCC');
+      fail('invalid-mcc');
       continue;
     }
     const balanceMinor = toMinor(fields[c.balance]);
     if (balanceMinor === undefined) {
-      fail('invalid balance');
+      fail('invalid-balance');
       continue;
     }
 

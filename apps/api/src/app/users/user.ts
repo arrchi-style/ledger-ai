@@ -20,6 +20,8 @@ export interface User {
   readonly emailVerifiedAt: Date | null;
   /** The language picked in the web app; null (or absent) until one is picked. */
   readonly locale?: Locale | null;
+  /** IANA zone whose calendar months the summaries use; null (or absent) until one is saved. */
+  readonly timeZone?: string | null;
   /** The name to show, from the first sign-in provider that gave one; null (or absent): none. */
   readonly name?: string | null;
 }

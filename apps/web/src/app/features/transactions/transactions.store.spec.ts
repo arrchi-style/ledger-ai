@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import {
   MonthKey,
+  NewCashTransaction,
   Paginated,
   RuleEffect,
   SaveRuleRequest,
@@ -11,6 +12,7 @@ import {
 } from '@ledger-ai/shared/models';
 import { Observable, of, Subject, throwError } from 'rxjs';
 import { RulesApi } from '../../core/data/rules-api';
+import { ApiError } from '../../core/http/api-error.interceptor';
 import { TransactionsRepository } from '../../core/data/transactions.repository';
 import {
   SEARCH_DEBOUNCE_MS,
@@ -36,6 +38,10 @@ class FakeRepository extends TransactionsRepository {
   months_: readonly MonthKey[] = ['2026-11', '2026-10'];
   failUpdate = false;
   holdPages = false;
+  /** What createCash and remove answer with, when set: an error instead of success. */
+  cashFailure: Error | null = null;
+  readonly created: NewCashTransaction[] = [];
+  readonly removed: string[] = [];
 
   list(
     filter: TransactionFilter,
@@ -88,6 +94,31 @@ class FakeRepository extends TransactionsRepository {
     const response = new Subject<readonly string[]>();
     this.requests.push({ term, response });
     return response;
+  }
+
+  createCash(entry: NewCashTransaction): Observable<Transaction> {
+    const failure = this.cashFailure;
+    if (failure) return throwError(() => failure);
+    this.created.push(entry);
+    return of({
+      id: `cash-${this.created.length}`,
+      source: 'cash',
+      bookedAt: entry.bookedAt,
+      description: entry.description,
+      amount: entry.amount,
+      amountUahMinor: entry.amount.amountMinor,
+      category: entry.category,
+      isTransfer: false,
+      mcc: null,
+    });
+  }
+
+  remove(id: string): Observable<void> {
+    const failure = this.cashFailure;
+    if (failure) return throwError(() => failure);
+    this.removed.push(id);
+    this.rows = this.rows.filter((t) => t.id !== id);
+    return of(undefined);
   }
 }
 
@@ -518,6 +549,106 @@ describe('TransactionsStore display currency', () => {
     expect(store.transactions()[0]).toMatchObject({
       category: 'groceries',
       display: shown,
+    });
+  });
+});
+
+describe('TransactionsStore cash', () => {
+  let store: InstanceType<typeof TransactionsStore>;
+  let repository: FakeRepository;
+
+  const entry = (
+    bookedAt = '2026-11-15T12:00:00.000Z',
+  ): NewCashTransaction => ({
+    bookedAt,
+    description: 'Market',
+    amount: { amountMinor: -5000, currency: 'UAH' },
+    category: 'groceries',
+  });
+
+  beforeEach(() => {
+    repository = new FakeRepository();
+    repository.rows = [
+      { ...row('c1', 'Taxi'), source: 'cash', mcc: null },
+      row('m1', 'Silpo'),
+    ];
+    TestBed.configureTestingModule({
+      providers: [
+        TransactionsStore,
+        { provide: TransactionsRepository, useValue: repository },
+        { provide: RulesApi, useValue: {} },
+      ],
+    });
+    store = TestBed.inject(TransactionsStore);
+    TestBed.tick();
+  });
+
+  it('adds an entry, closes the form and reloads the feed and the sums', () => {
+    store.openCashForm();
+    const pagesBefore = repository.pagesAsked.length;
+    store.addCash(entry());
+    expect(repository.created).toEqual([entry()]);
+    expect(store.cashFormOpen()).toBe(false);
+    expect(store.saving()).toBe(false);
+    expect(store.editMessage()).toEqual({
+      text: 'Cash entry added.',
+      error: false,
+    });
+    expect(repository.pagesAsked.length).toBe(pagesBefore + 1);
+  });
+
+  it('says when the entry falls outside the period on screen', () => {
+    store.addCash(entry('2026-08-15T12:00:00.000Z'));
+    expect(store.editMessage()?.text).toBe(
+      'Cash entry added to August 2026, outside the period shown.',
+    );
+  });
+
+  it("keeps the form open with the API's reason when the entry is refused", () => {
+    store.openCashForm();
+    repository.cashFailure = new ApiError(
+      422,
+      'There is no NBU exchange rate for this currency and date yet.',
+      '/api/transactions',
+      'no-exchange-rate',
+    );
+    store.addCash(entry());
+    expect(store.cashFormOpen()).toBe(true);
+    expect(store.cashError()).toBe(
+      'There is no NBU exchange rate for this currency and date yet.',
+    );
+
+    // A failure without a code: a general text. The stream lives on.
+    repository.cashFailure = new Error('offline');
+    store.addCash(entry());
+    expect(store.cashError()).toBe('Could not add the entry.');
+    repository.cashFailure = null;
+    store.addCash(entry());
+    expect(store.cashFormOpen()).toBe(false);
+  });
+
+  it('deletes a cash row from the feed and reloads the sums', () => {
+    const cash = store.transactions().find((t) => t.id === 'c1');
+    if (!cash) throw new Error('cash row not loaded');
+    const summariesBefore = repository.summariesAsked.length;
+    store.removeCash(cash);
+    expect(repository.removed).toEqual(['c1']);
+    expect(store.transactions().map((t) => t.id)).toEqual(['m1']);
+    expect(store.editMessage()).toEqual({
+      text: 'Entry deleted.',
+      error: false,
+    });
+    expect(repository.summariesAsked.length).toBe(summariesBefore + 1);
+  });
+
+  it('keeps the row when the delete fails', () => {
+    repository.cashFailure = new Error('500');
+    const [cash] = store.transactions();
+    store.removeCash(cash);
+    expect(store.transactions()).toHaveLength(2);
+    expect(store.editMessage()).toEqual({
+      text: 'Could not delete the entry.',
+      error: true,
     });
   });
 });

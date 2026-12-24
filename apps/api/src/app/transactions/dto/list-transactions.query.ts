@@ -11,6 +11,7 @@ import {
 } from '@ledger-ai/shared/models';
 import { Transform, Type } from 'class-transformer';
 import {
+  IsTimeZone,
   IsIn,
   IsInt,
   IsOptional,
@@ -44,6 +45,25 @@ export class PeriodQuery {
   @IsOptional()
   @Matches(MONTH_KEY_PATTERN, { message: 'to must be YYYY-MM' })
   to?: MonthKey;
+
+  @ApiPropertyOptional({
+    example: 'Europe/Kyiv',
+    description:
+      'IANA time zone whose calendar months the period means; default UTC',
+  })
+  @IsOptional()
+  @MaxLength(64)
+  @IsTimeZone()
+  tz?: string;
+}
+
+/** Only the zone: the months that have data, in the user's calendar. */
+export class TimeZoneQuery {
+  @ApiPropertyOptional({ example: 'Europe/Kyiv', description: 'Default UTC' })
+  @IsOptional()
+  @MaxLength(64)
+  @IsTimeZone()
+  tz?: string;
 }
 
 /** Typeahead for the search box. */

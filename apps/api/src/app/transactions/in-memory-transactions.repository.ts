@@ -1,7 +1,8 @@
 import {
   applyRules,
   isExpense,
-  toMonthKey,
+  DEFAULT_TIME_ZONE,
+  monthKeyIn,
   type CategoryId,
   type DisplayCurrency,
   type FeedTransaction,
@@ -33,7 +34,7 @@ import {
 function matches(t: Transaction, q: TransactionQuery): boolean {
   const term = q.query.trim().toLowerCase();
   if (q.period) {
-    const { gte, lt } = periodRange(q.period);
+    const { gte, lt } = periodRange(q.period, q.timeZone);
     const at = Date.parse(t.bookedAt);
     if (at < gte.getTime() || at >= lt.getTime()) return false;
   }
@@ -225,7 +226,7 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
     const currency = q.displayCurrency ?? 'UAH';
     const totals = new Map<MonthKey, number>();
     for (const t of this.expenses(q)) {
-      const month = toMonthKey(new Date(t.bookedAt).toISOString());
+      const month = monthKeyIn(t.bookedAt, q.timeZone ?? DEFAULT_TIME_ZONE);
       totals.set(
         month,
         (totals.get(month) ?? 0) - this.displayAmount(t, currency),
@@ -236,13 +237,12 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
       .sort((a, b) => (a.month < b.month ? -1 : 1));
   }
 
-  async months(userId: string): Promise<MonthKey[]> {
+  async months(
+    userId: string,
+    timeZone: string = DEFAULT_TIME_ZONE,
+  ): Promise<MonthKey[]> {
     return [
-      ...new Set(
-        this.own(userId).map((t) =>
-          toMonthKey(new Date(t.bookedAt).toISOString()),
-        ),
-      ),
+      ...new Set(this.own(userId).map((t) => monthKeyIn(t.bookedAt, timeZone))),
     ]
       .sort()
       .reverse();

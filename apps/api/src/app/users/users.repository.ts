@@ -22,6 +22,7 @@ export abstract class UsersRepository {
   abstract setPasswordHash(id: string, hash: string | null): Promise<User>;
   abstract findDemo(): Promise<User | null>;
   abstract setLocale(id: string, locale: Locale): Promise<void>;
+  abstract setTimeZone(id: string, timeZone: string): Promise<void>;
   abstract setName(id: string, name: string): Promise<User>;
   /** Removes the user and, through ON DELETE CASCADE, every row that belongs to them. */
   abstract delete(id: string): Promise<void>;

@@ -16,6 +16,7 @@ import type { Request, Response } from 'express';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { EMAIL_OPTIONS, type EmailOptions } from '../email/email.options';
 import { AuthService, type Tokens } from './auth.service';
+import { CaptchaService } from './captcha/captcha.service';
 import {
   clearRefreshCookieOptions,
   readCookie,
@@ -24,9 +25,11 @@ import {
 } from './cookies';
 import { CurrentUser } from './current-user.decorator';
 import { DeleteAccountDto } from './dto/delete-account.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { UpdateMeDto } from './dto/update-me.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
 import type { JwtPayload } from './jwt-auth.guard';
@@ -58,6 +61,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly providers: OAuthProviders,
+    private readonly captcha: CaptchaService,
     @Inject(EMAIL_OPTIONS) private readonly options: EmailOptions,
   ) {}
 
@@ -66,7 +70,12 @@ export class AuthController {
   @Get('config')
   config() {
     // The sign-in providers (Google, GitHub, LinkedIn) that have credentials on this deploy.
-    return { ...this.auth.config(), oauthProviders: this.providers.names() };
+    // and the Turnstile site key when sign-up is behind a CAPTCHA.
+    return {
+      ...this.auth.config(),
+      oauthProviders: this.providers.names(),
+      captchaSiteKey: this.captcha.siteKey,
+    };
   }
 
   /** 202: nothing is signed in yet, a confirmation mail is on its way. */
@@ -74,7 +83,12 @@ export class AuthController {
   @Post('register')
   @authLimit('register')
   @HttpCode(HttpStatus.ACCEPTED)
-  async register(@Body() { email, password, locale }: RegisterDto) {
+  async register(
+    @Body() { email, password, locale, captchaToken }: RegisterDto,
+    @Req() req: Request,
+  ) {
+    // Before any hashing or mail: a bot's request costs no scrypt and sends nothing.
+    await this.captcha.verify(captchaToken, req.ip);
     await this.auth.register(email, password, locale);
     return { status: 'verification-sent' as const };
   }
@@ -96,6 +110,30 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async resendVerification(@Body() { email, locale }: ResendVerificationDto) {
     await this.auth.resendVerification(email, locale);
+  }
+
+  /** 204 whether or not the email has an account: the mailbox owner learns, nobody else. */
+  @Public()
+  @Post('forgot-password')
+  @authLimit('forgot-password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async forgotPassword(
+    @Body() { email, locale, captchaToken }: ForgotPasswordDto,
+    @Req() req: Request,
+  ) {
+    await this.captcha.verify(captchaToken, req.ip);
+    await this.auth.requestPasswordReset(email, locale);
+  }
+
+  @Public()
+  @Post('reset-password')
+  @authLimit('reset-password')
+  @HttpCode(HttpStatus.OK)
+  async resetPassword(
+    @Body() { token, password }: ResetPasswordDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<AccessToken> {
+    return this.signedIn(res, await this.auth.resetPassword(token, password));
   }
 
   @Public()
@@ -164,17 +202,18 @@ export class AuthController {
   }
 
   /**
-   * Saves the language picked in the web app, so a sign-in on another device opens in it (the
-   * next token carries it). Not for the demo: the guard keeps it read-only.
+   * Saves the language or the time zone picked in the web app, so a sign-in on another device
+   * uses them (the next token carries both). Not for the demo: the guard keeps it read-only.
    */
   @ApiBearerAuth()
   @Patch('me')
   @HttpCode(HttpStatus.NO_CONTENT)
   async updateMe(
     @CurrentUser() user: JwtPayload,
-    @Body() { locale }: UpdateMeDto,
+    @Body() { locale, timeZone }: UpdateMeDto,
   ): Promise<void> {
-    await this.auth.setLocale(user.sub, locale);
+    if (locale) await this.auth.setLocale(user.sub, locale);
+    if (timeZone) await this.auth.setTimeZone(user.sub, timeZone);
   }
 
   /** The account page: the email and whether the account has a password. */

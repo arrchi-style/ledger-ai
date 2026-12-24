@@ -1,9 +1,10 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { MAX_IMPORT_BYTES } from '@ledger-ai/shared/models';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import request from 'supertest';
+import { validationPipe } from '../../configure-app';
 import { ExchangeRatesRepository } from '../exchange-rates/exchange-rates.repository';
 import { InMemoryExchangeRatesRepository } from '../exchange-rates/in-memory-exchange-rates.repository';
 import { RateSource } from '../exchange-rates/rate-source';
@@ -51,13 +52,7 @@ describe('ImportsController (HTTP)', () => {
       next();
     });
     // Same pipe as main.ts.
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
-    );
+    app.useGlobalPipes(validationPipe());
     await app.init();
   });
 
@@ -125,8 +120,41 @@ describe('ImportsController (HTTP)', () => {
     await upload('/imports/preview', p2p, 'binance-p2p').expect(200);
   });
 
-  it('answers 422 for a file it does not recognize', async () => {
-    await upload('/imports/preview', Buffer.from('a,b\n1,2'), null).expect(422);
+  it('answers 422 with a code for a file it does not recognize', async () => {
+    const { body } = await upload(
+      '/imports/preview',
+      Buffer.from('a,b\n1,2'),
+      null,
+    ).expect(422);
+    expect(body).toMatchObject({
+      code: 'unknown-format',
+      message: expect.stringContaining('Unknown statement format'),
+    });
+  });
+
+  it('answers 400 with a code for a file that is not UTF-8 text', async () => {
+    const { body } = await upload(
+      '/imports/preview',
+      Buffer.from([0xff, 0xfe, 0x00]),
+      null,
+    ).expect(400);
+    expect(body.code).toBe('file-not-utf8');
+  });
+
+  it('says which line stopped the import when no row could be read', async () => {
+    const header = readFileSync(
+      join(__dirname, 'parsers/fixtures/monobank-en.csv'),
+      'utf8',
+    ).split('\n')[0];
+    const { body } = await upload(
+      '/imports',
+      Buffer.from(`${header}\nnot,a,row`),
+      'monobank',
+    ).expect(422);
+    expect(body).toMatchObject({
+      code: 'nothing-to-import',
+      params: { firstError: { line: 2, code: 'column-count' } },
+    });
   });
 
   describe('statement time zone (Binance)', () => {

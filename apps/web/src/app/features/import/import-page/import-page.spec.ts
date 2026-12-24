@@ -14,7 +14,7 @@ const preview: ImportPreview = {
   source: 'monobank',
   newCount: 1,
   duplicateCount: 1,
-  errors: [{ line: 4, reason: 'invalid date' }],
+  errors: [{ line: 4, code: 'invalid-date', reason: 'invalid date' }],
   rows: [
     {
       line: 2,

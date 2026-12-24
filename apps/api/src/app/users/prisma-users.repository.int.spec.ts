@@ -20,6 +20,18 @@ describe('PrismaUsersRepository locale', () => {
     expect((await users.findByEmail('alice@test.local'))?.locale).toBe('uk');
   });
 
+  it('has no time zone until one is saved, then keeps it', async () => {
+    const users = new PrismaUsersRepository(prisma);
+    const alice = await users.create({ email: 'alice@test.local' });
+    expect(alice.timeZone).toBeNull();
+
+    await users.setTimeZone(alice.id, 'Europe/Kyiv');
+
+    expect((await users.findByEmail('alice@test.local'))?.timeZone).toBe(
+      'Europe/Kyiv',
+    );
+  });
+
   it('refuses a language the app does not have (CHECK)', async () => {
     const { id } = await prisma.user.create({
       data: { email: 'bob@test.local' },

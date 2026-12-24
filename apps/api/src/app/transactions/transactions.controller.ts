@@ -27,6 +27,7 @@ import {
   FilterQuery,
   ListTransactionsQuery,
   MerchantsQuery,
+  TimeZoneQuery,
 } from './dto/list-transactions.query';
 import { UpdateTransactionDto } from './dto/update-transaction.dto';
 import { TransactionsService } from './transactions.service';
@@ -88,8 +89,8 @@ export class TransactionsController {
   @ApiOkResponse({
     description: 'Months that have data, newest first (YYYY-MM)',
   })
-  months(@CurrentUser() user: JwtPayload) {
-    return this.transactions.months(user.sub);
+  months(@CurrentUser() user: JwtPayload, @Query() { tz }: TimeZoneQuery) {
+    return this.transactions.months(user.sub, tz);
   }
 
   @Get('description-count')

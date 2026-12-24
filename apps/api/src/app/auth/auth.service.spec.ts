@@ -51,6 +51,14 @@ class Outbox extends EmailSender {
     if (!token) throw new Error(`No confirmation link to ${to}`);
     return token;
   }
+
+  /** The token from the newest password reset link to `to`. */
+  resetToken(to: string): string {
+    const mail = this.sent.filter((m) => m.to === to).at(-1);
+    const token = mail?.text.match(/reset-password#token=(\S+)/)?.[1];
+    if (!token) throw new Error(`No reset link to ${to}`);
+    return token;
+  }
 }
 
 const emailOptions: EmailOptions = {
@@ -269,6 +277,121 @@ describe('AuthService', () => {
     });
   });
 
+  describe('password reset', () => {
+    const invalid = { response: { code: 'invalid-reset-link' } };
+    const NEW_PW = 'a brand new password';
+
+    it('mails a link that sets a new password and signs in; the old password stops working', async () => {
+      const auth = make();
+      const { sub } = await signUp(auth, 'erin@test.local');
+
+      await auth.requestPasswordReset(' Erin@Test.local ', 'uk');
+      const mail = outbox.sent.at(-1)!;
+      expect(mail.to).toBe('erin@test.local');
+      expect(mail.text).toContain(
+        'https://ledger.example/uk/reset-password#token=',
+      );
+
+      const signedIn = await claims(
+        auth.resetPassword(outbox.resetToken('erin@test.local'), NEW_PW),
+      );
+      expect(signedIn.sub).toBe(sub);
+      await expect(auth.login('erin@test.local', PW)).rejects.toThrow(
+        UnauthorizedException,
+      );
+      await expect(
+        auth.login('erin@test.local', NEW_PW),
+      ).resolves.toHaveProperty('accessToken');
+    });
+
+    it('works once: the link is spent when the password changes', async () => {
+      const auth = make();
+      await signUp(auth, 'erin@test.local');
+      await auth.requestPasswordReset('erin@test.local');
+      const token = outbox.resetToken('erin@test.local');
+
+      await auth.resetPassword(token, NEW_PW);
+
+      await expect(
+        auth.resetPassword(token, 'yet another password'),
+      ).rejects.toMatchObject(invalid);
+    });
+
+    it('signs out every other device', async () => {
+      const auth = make();
+      await signUp(auth, 'erin@test.local');
+      const { refreshToken } = await auth.login('erin@test.local', PW);
+      await auth.requestPasswordReset('erin@test.local');
+
+      const { refreshToken: fresh } = await auth.resetPassword(
+        outbox.resetToken('erin@test.local'),
+        NEW_PW,
+      );
+
+      await expect(auth.refresh(refreshToken!)).rejects.toThrow(
+        UnauthorizedException,
+      );
+      await expect(auth.refresh(fresh!)).resolves.toHaveProperty('accessToken');
+    });
+
+    it('answers the same for an unknown email and the demo, sending nothing', async () => {
+      const auth = make();
+      await auth.requestPasswordReset('nobody@test.local');
+      await auth.requestPasswordReset(demo.email);
+      expect(outbox.sent).toHaveLength(0);
+    });
+
+    it('answers the same when the mail cannot be sent, so nothing tells the account exists', async () => {
+      const auth = make();
+      await signUp(auth, 'erin@test.local');
+      outbox.failing = true;
+      await expect(
+        auth.requestPasswordReset('erin@test.local'),
+      ).resolves.toBeUndefined();
+    });
+
+    it('gives a provider-only account a password as a second way in', async () => {
+      const auth = make();
+      await auth.loginWithIdentity(google('g-1', 'gina@test.local'));
+      await auth.requestPasswordReset('gina@test.local');
+
+      await auth.resetPassword(outbox.resetToken('gina@test.local'), NEW_PW);
+
+      await expect(
+        auth.login('gina@test.local', NEW_PW),
+      ).resolves.toHaveProperty('accessToken');
+    });
+
+    it('confirms an account still waiting for confirmation: the link proves the mailbox', async () => {
+      const auth = make();
+      await auth.register('erin@test.local', PW);
+      await auth.requestPasswordReset('erin@test.local');
+
+      await auth.resetPassword(outbox.resetToken('erin@test.local'), NEW_PW);
+
+      await expect(
+        auth.login('erin@test.local', NEW_PW),
+      ).resolves.toHaveProperty('accessToken');
+    });
+
+    it('refuses garbage, an expired link, a confirmation link and an access token', async () => {
+      const auth = make();
+      await auth.register('erin@test.local', PW);
+      const confirmation = outbox.linkToken('erin@test.local');
+      const { sub } = jwt.decode<{ sub: string }>(confirmation);
+      const expired = await jwt.signAsync(
+        { sub, email: 'erin@test.local', purpose: 'reset-password', pwd: 'x' },
+        { secret: 'email-secret', expiresIn: -10 },
+      );
+      const { accessToken } = await auth.loginDemo();
+
+      for (const token of ['not-a-token', expired, confirmation, accessToken])
+        await expect(auth.resetPassword(token, NEW_PW)).rejects.toMatchObject(
+          invalid,
+        );
+    });
+  });
+
   describe('Google', () => {
     it('creates a confirmed account and finds it by sub next time', async () => {
       const auth = make();
@@ -433,12 +556,14 @@ describe('AuthService', () => {
       const { refreshToken } = await auth.login('erin@test.local', PW);
       const { id } = (await users.findByEmail('erin@test.local'))!;
       await auth.setLocale(id, 'uk');
+      await auth.setTimeZone(id, 'Asia/Makassar');
 
       const refreshed = await auth.refresh(refreshToken!);
 
       expect(await claims(Promise.resolve(refreshed))).toMatchObject({
         sub: id,
         locale: 'uk',
+        tz: 'Asia/Makassar',
       });
       expect(refreshed.refreshToken).not.toBe(refreshToken);
     });

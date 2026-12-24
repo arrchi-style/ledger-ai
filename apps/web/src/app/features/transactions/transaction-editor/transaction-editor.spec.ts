@@ -20,16 +20,18 @@ const transaction: FeedTransaction = {
 @Component({
   imports: [TransactionEditor],
   template: `<la-transaction-editor
-    [transaction]="transaction"
+    [transaction]="transaction()"
     [sameCount]="3"
     (saved)="saved.set($event)"
     (cancelled)="cancelled.set(true)"
+    (deleted)="deleted.set(true)"
   />`,
 })
 class Host {
-  readonly transaction = transaction;
+  readonly transaction = signal(transaction);
   readonly saved = signal<TransactionEdit | null>(null);
   readonly cancelled = signal(false);
+  readonly deleted = signal(false);
 }
 
 describe('TransactionEditor', () => {
@@ -55,6 +57,10 @@ describe('TransactionEditor', () => {
         .find((l) => l.textContent?.includes(text))
         ?.querySelector('input'),
       text,
+    );
+  const button = (text: string) =>
+    [...el.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === text,
     );
   const save = () =>
     must(
@@ -101,5 +107,24 @@ describe('TransactionEditor', () => {
       new KeyboardEvent('keydown', { key: 'Escape' }),
     );
     expect(host.cancelled()).toBe(true);
+  });
+
+  it('offers no delete for a bank row: the next import would bring it back', () => {
+    expect(button('Delete')).toBeUndefined();
+  });
+
+  it('deletes a cash row only after asking once more in place', async () => {
+    host.transaction.set({ ...transaction, source: 'cash', mcc: null });
+    await fixture.whenStable();
+    await click(must(button('Delete'), 'Delete'));
+    expect(host.deleted()).toBe(false);
+    expect(el.textContent).toContain('Delete this entry?');
+
+    await click(must(button('No'), 'No'));
+    expect(button('Yes, delete')).toBeUndefined();
+
+    await click(must(button('Delete'), 'Delete'));
+    await click(must(button('Yes, delete'), 'Yes, delete'));
+    expect(host.deleted()).toBe(true);
   });
 });

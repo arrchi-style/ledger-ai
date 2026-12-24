@@ -60,7 +60,7 @@ describe('parseBinanceP2pCsv', () => {
   ])('rejects a bad line: %o → %s', (changes, reason) => {
     const { orders, errors } = parseBinanceP2pCsv(withFields(changes));
     expect(orders).toEqual([]);
-    expect(errors).toEqual([{ line: 2, reason }]);
+    expect(errors).toMatchObject([{ line: 2, reason }]);
   });
 
   it('rejects an order number seen twice', () => {
@@ -69,13 +69,22 @@ describe('parseBinanceP2pCsv', () => {
     );
     expect(orders).toHaveLength(1);
     expect(errors).toEqual([
-      { line: 3, reason: 'order number repeats an earlier line' },
+      {
+        line: 3,
+        code: 'duplicate-order-number',
+        reason: 'order number repeats an earlier line',
+      },
     ]);
   });
 
   it('refuses a file that is not a P2P order history', () => {
     expect(parseBinanceP2pCsv('"Час","Акаунт"\r\n').errors).toEqual([
-      { line: 1, reason: 'not a Binance P2P order history header' },
+      {
+        line: 1,
+        code: 'not-a-header',
+        params: { format: 'binance-p2p' },
+        reason: 'not a Binance P2P order history header',
+      },
     ]);
   });
 });

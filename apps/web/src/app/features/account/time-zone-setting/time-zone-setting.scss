@@ -1,0 +1,32 @@
+:host {
+  display: grid;
+  gap: 0.75rem;
+}
+h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+p {
+  margin: 0;
+}
+.muted {
+  color: var(--muted);
+}
+.field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+select {
+  font: inherit;
+  max-width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--page);
+  color: var(--ink);
+}
+.error {
+  color: var(--negative);
+}

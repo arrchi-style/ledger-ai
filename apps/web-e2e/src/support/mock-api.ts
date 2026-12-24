@@ -7,6 +7,7 @@ import {
   type DisplayCurrency,
   type FeedTransaction,
   type MonthKey,
+  type NewCashTransaction,
   type Transaction,
 } from '@ledger-ai/shared/models';
 
@@ -280,6 +281,37 @@ export async function mockApi(
         status: 401,
         json: { message: 'Unauthorized', statusCode: 401 },
       });
+    }
+
+    // A cash entry, as the API: priced in UAH (1:1 here), kept for the next requests.
+    if (url.pathname === '/api/transactions' && request.method() === 'POST') {
+      const body = request.postDataJSON() as NewCashTransaction;
+      const created: Transaction = {
+        id: `cash-${transactions.length + 1}`,
+        source: 'cash',
+        ...body,
+        amountUahMinor: body.amount.amountMinor,
+        isTransfer: false,
+        mcc: null,
+      };
+      transactions.push(created);
+      transactions.sort((a, b) => b.bookedAt.localeCompare(a.bookedAt));
+      return route.fulfill({ status: 201, json: created });
+    }
+    const cashId = /^\/api\/transactions\/([^/]+)$/.exec(url.pathname)?.[1];
+    if (cashId && request.method() === 'DELETE') {
+      const index = transactions.findIndex((t) => t.id === cashId);
+      if (index < 0 || transactions[index].source !== 'cash')
+        return route.fulfill({
+          status: 400,
+          json: {
+            statusCode: 400,
+            code: 'only-cash-deletable',
+            message: 'Only cash',
+          },
+        });
+      transactions.splice(index, 1);
+      return route.fulfill({ status: 204 });
     }
 
     if (url.pathname === '/api/transactions') {

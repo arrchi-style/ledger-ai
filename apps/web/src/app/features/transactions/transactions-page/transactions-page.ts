@@ -1,5 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
+import { dayKeyIn } from '@ledger-ai/shared/models';
 import { AuthService } from '../../../core/auth/auth.service';
+import { TimeZoneService } from '../../../core/time-zone/time-zone.service';
+import { CashForm } from '../cash-form/cash-form';
 import { BusyIndicator } from '../../../shared/busy-indicator/busy-indicator';
 import { AiSuggestButton } from '../category-suggestions/ai-suggest-button';
 import { CategorySuggestions } from '../category-suggestions/category-suggestions';
@@ -16,6 +19,7 @@ import { TransactionsStore } from '../transactions.store';
   imports: [
     AiSuggestButton,
     BusyIndicator,
+    CashForm,
     CategorySuggestions,
     FilterBar,
     SpendingSummary,
@@ -28,10 +32,16 @@ export class TransactionsPage {
   protected readonly store = inject(TransactionsStore);
   protected readonly auth = inject(AuthService);
   protected readonly suggestions = inject(CategorySuggestionsStore);
+  protected readonly timeZone = inject(TimeZoneService);
 
   constructor() {
     // The demo is read-only: it could not save a rule, and must not spend the shared AI quota.
     if (!this.auth.isDemo()) this.suggestions.init();
+  }
+
+  /** Today in the user's zone, when the form opens: its default day. */
+  protected today(): string {
+    return dayKeyIn(new Date(), this.timeZone.current());
   }
 
   /** What the page is waiting for, while the old rows and sums are still on screen. */

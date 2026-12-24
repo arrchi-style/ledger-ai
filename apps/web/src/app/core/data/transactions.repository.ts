@@ -1,6 +1,7 @@
 import type {
   FeedTransaction,
   MonthKey,
+  NewCashTransaction,
   Paginated,
   RuleEffect,
   SpendingSummary,
@@ -39,4 +40,10 @@ export abstract class TransactionsRepository {
 
   /** Re-categorize one transaction or mark it as an own transfer. */
   abstract update(id: string, change: RuleEffect): Observable<Transaction>;
+
+  /** Adds a cash entry; the server prices it in UAH at the NBU rate of its day. */
+  abstract createCash(entry: NewCashTransaction): Observable<Transaction>;
+
+  /** Deletes a cash entry (bank rows come back with the next import, so only cash). */
+  abstract remove(id: string): Observable<void>;
 }

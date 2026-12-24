@@ -154,7 +154,7 @@ describe('ImportsService', () => {
     ).resolves.toEqual({
       inserted: 1,
       duplicates: 0,
-      errors: [{ line: 2, reason: 'invalid date' }],
+      errors: [{ line: 2, code: 'invalid-date', reason: 'invalid date' }],
     });
   });
 
@@ -277,8 +277,18 @@ describe('ImportsService', () => {
       ].join('\n');
       const result = await service.commit(USER, 'wise', Buffer.from(text));
       expect(result.errors).toEqual([
-        { line: 2, reason: 'NBU has no rate for XAU' },
-        { line: 2, reason: 'NBU has no rate for XAU' },
+        {
+          line: 2,
+          code: 'nbu-no-rate',
+          params: { currency: 'XAU' },
+          reason: 'NBU has no rate for XAU',
+        },
+        {
+          line: 2,
+          code: 'nbu-no-rate',
+          params: { currency: 'XAU' },
+          reason: 'NBU has no rate for XAU',
+        },
       ]);
       expect(result.inserted).toBe(2); // line 3: the conversion and its fee
     });

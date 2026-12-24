@@ -12,6 +12,7 @@ const columns = {
   isDemo: true,
   emailVerifiedAt: true,
   locale: true,
+  timeZone: true,
   name: true,
 } as const;
 
@@ -99,6 +100,10 @@ export class PrismaUsersRepository extends UsersRepository {
 
   async setLocale(id: string, locale: Locale): Promise<void> {
     await this.prisma.user.update({ where: { id }, data: { locale } });
+  }
+
+  async setTimeZone(id: string, timeZone: string): Promise<void> {
+    await this.prisma.user.update({ where: { id }, data: { timeZone } });
   }
 
   setName(id: string, name: string): Promise<User> {

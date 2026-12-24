@@ -14,7 +14,9 @@ All your spending from every bank, card and cash in one place: import monthly st
 
 - **One feed for every account.** Monobank cards in UAH, USD and EUR (English or Ukrainian
   export), Wise balances in any currency, Binance (transaction history and P2P orders), and cash
-  entered by hand.
+  entered by hand: "+ Add cash" on the feed takes an amount in UAH, USD or EUR, the day and a
+  category; a cash row can be deleted again (a bank row cannot: the next import would bring it
+  back).
 - **Everything in hryvnias, or in dollars.** A foreign amount is converted at the official NBU
   rate of its booking day; the original charge (150 000 IDR) stays visible next to it. A ₴ / $
   switch shows the feed and the summary in dollars, each row at its own day's rate: $100 spent in
@@ -47,6 +49,10 @@ All your spending from every bank, card and cash in one place: import monthly st
 - **Ukrainian and English.** The first visit opens in the browser's language; the switch in the
   header remembers the choice on the device and in the account, so another device opens in it
   too. Dates, money and category names follow the language.
+- **Months in your own time zone.** A month in the summary and a day in the feed begin at
+  midnight where the user lives: a purchase at 00:30 on the 1st in Bali counts in the new month,
+  not in the previous one as it would in UTC. The zone is saved in the account (the browser's on
+  the first sign-in, changeable on **Account**), so every device shows the same totals.
 - **On the phone like an app.** An "Install app" link in the header puts Ledger AI on the home
   screen: in Chrome and Edge it opens the browser's install dialog, on an iPhone (where Safari has
   none) it shows the two taps (Share → Add to Home Screen); once installed it is gone. The app
@@ -110,6 +116,25 @@ SQL for the chosen filter, so years of history never travel to the browser.
   already inlined, so nothing is looked up at runtime and a missing translation fails the build.
   Plurals are ICU messages, because Ukrainian has three forms (1 рядок, 2 рядки, 5 рядків). The
   bundle is picked before the app starts, so the page never flashes in the other language.
+- **Month boundaries in the user's zone, in SQL and in TypeScript alike.** Times are stored as
+  UTC instants (`timestamptz`); the zone only decides where a month is cut. The client sends the
+  account's IANA zone (`tz=Asia/Makassar`, validated against the IANA list) with the feed, the
+  summary and the period picker. A period becomes the instants from midnight of the 1st there,
+  found through `Intl` (the offset read twice, so a DST switch inside the month is right), which
+  keeps the range on the `booked_at` index; the month of each row for the per-month sums is
+  `to_char(booked_at AT TIME ZONE $tz, 'YYYY-MM')`, the zone a bound parameter. The same
+  contract tests run on the in-memory repository and on Postgres, so both cut months alike.
+- **The API says why, the client says it in its language.** An error the user may see carries
+  a `code` (`demo-read-only`, `format-columns-missing`, …) and, where needed, `params` (the
+  format a file resembles, the missing columns, a line number) next to an English `message`
+  for logs and curl. The codes are one union in the shared library; the client turns each into
+  text with a `switch`, so a code added to the API without a translation fails the build. A
+  code from a newer API that this build does not know falls back to the English message.
+  Statement lines that cannot be read work the same way: each carries a code (`invalid-date`,
+  `column-count` with the counts, `nbu-rate-not-published` with the day, which the client writes
+  as a date in its language). A request that breaks a DTO rule gets `invalid-request` with the
+  failed fields as paths (`amount.currency`): the client names them in its language, and the
+  English rules stay in `message`.
 - **Installable, but financial data is never cached.** A web app manifest plus Angular's service
   worker (`ngsw-config.json`): the app shell (HTML, JS, CSS, icons) is cached, so it starts
   offline and instantly; there are no `dataGroups`, so every `/api` request goes to the network
@@ -206,12 +231,19 @@ npx nx e2e web-e2e -- --project=chromium
   are in the API log. To try real delivery, set `EMAIL_PROVIDER=resend`, a `RESEND_API_KEY` and
   `MAIL_FROM=onboarding@resend.dev`, and sign up with the email of your Resend account (until a
   domain is verified there, Resend delivers only to it).
+- **Forgot your password?** on the sign-in page mails a link (valid 1 h, works once) to set a new
+  one; it signs in and signs out every other device. Behind the same CAPTCHA as sign-up.
 - **Google sign-in** (optional): in a Google Cloud project of its own, set up the consent screen
   (External; while it is in _Testing_, only the listed test users can sign in), then create an
   OAuth client of type _Web application_ with the _Authorized redirect URIs_
   `http://localhost:4200/api/auth/google/callback` and `<APP_URL>/api/auth/google/callback`. Its
   client id and secret go in `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`. A Google sign-in with
   the same email as an existing account opens that same account.
+- **CAPTCHA on sign-up**: a [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile)
+  widget (managed mode) with the site's hostname, plus `localhost` for local runs. Its keys go in
+  `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`; without them (local, tests, e2e) there is no
+  CAPTCHA, and in production the API refuses to start without them. Cloudflare's test keys
+  (`1x00000000000000000000AA` / `1x0000000000000000000000000000000AA`) always pass.
 - Set a long random `JWT_SECRET` (`openssl rand -base64 32`). In production the API refuses to
   start without one.
 
@@ -297,6 +329,7 @@ the repository:
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`     | Optional, for GitHub sign-in                                          |
 | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | Optional, for LinkedIn sign-in                                        |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`     | Optional, for Google sign-in                                          |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`   | Cloudflare Turnstile; the API refuses to start in production without  |
 
 ## Scaling
 
@@ -349,6 +382,24 @@ be a person's name, so it would need care).
   and a dummy hash for unknown emails so response time does not reveal who has an account.
   Sign-in routes are rate-limited (10 per minute per IP), counted in Postgres so the limit holds
   across every function instance.
+- **Password reset without new tables.** The link is a short-lived JWT (1 h) holding a
+  fingerprint of the current password hash, signed with the email-link key and a `purpose` claim
+  (a confirmation link is never a reset link, nor the other way round). Setting the password
+  changes the hash, so the link is spent after one use, with nothing stored. The reset ends every
+  session (whoever knew the old password is out; an access token already issued lives out its
+  15 minutes) and confirms the email, since opening the link proves the mailbox.
+  `POST /auth/forgot-password` answers 204 for any email, so it tells nobody which emails exist;
+  an account that signs in only with a provider gets a link too, and the password becomes a
+  second way in.
+- **A CAPTCHA on sign-up, checked on the server.** The rate limit counts per IP; bots spread over
+  many IPs pass it, so sign-up also needs a Cloudflare Turnstile token. The widget alone proves
+  nothing (a bot posts to the API directly): `POST /auth/register` sends the token, the secret and
+  the client IP to Cloudflare's `siteverify` before any password hashing or mail, so a refused
+  request costs no scrypt and sends nothing. A token works once, so the form asks for a new one
+  after every attempt. Cloudflare unreachable → 503, never an unchecked sign-up (fail closed).
+  The site key comes from `GET /auth/config`, and Cloudflare's script loads only on the sign-up
+  page. Sign-in has none, and neither do provider sign-ins: an account there needs a Google,
+  GitHub or LinkedIn identity, which is a bot barrier of its own.
 - **Email confirmation against account pre-hijacking.** With open sign-up, anyone could register
   someone else's email with a password; since a provider sign-in links to the account with the same
   email, the real owner would later land in the stranger's account. So a password account works
@@ -446,7 +497,9 @@ be a person's name, so it would need care).
      by all users: a day is fetched once from bank.gov.ua and kept, since a past rate never changes;
      a day not published yet is not cached. Many missing days come in one range request (a year of
      every currency in ~3 s instead of ~365 daily requests), a few day by day. Exact decimal math in BigInt,
-     USDT/USDC priced as USD, NBU down → 503 instead of a half-converted import.
+     USDT/USDC priced as USD, NBU down → 503 instead of a half-converted import. A cash entry
+     (`POST /api/transactions`) uses the same rates; when its day has none yet (today, before NBU
+     sets it) it takes the latest one of the week before, instead of being refused.
    - ₴ / $ toggle ✅: `GET /api/transactions` and `/summary` take `displayCurrency=USD`. A row in
      dollars (or USDT) keeps its exact amount, the rest is the UAH amount ÷ the USD rate of its
      Kyiv booking day. Sums stay in SQL (a `LATERAL` join to the rate cache, the latest rate on or
@@ -505,13 +558,6 @@ be a person's name, so it would need care).
 - **Two views of the feed.** The current list grouped by day stays the default; a second view shows
   a chart of spending: cumulative spending through the month against the budget line, and a
   breakdown by category. A toggle switches between them, and both use the same filters.
-- **Month boundaries in the user's time zone.** Months are UTC ranges today, so a purchase at
-  00:30 Kyiv time on the 1st counts in the previous month. A time zone setting would fix that.
-- **A CAPTCHA on sign-up.** The strict rate limits are shared by every function instance now
-  (counted in Postgres), but with open sign-up a CAPTCHA would also stop bots spread over many IPs.
-- **Error messages from the API in Ukrainian.** The client's own messages are translated, but the
-  text the API writes (an unknown statement format, a validation error) is still English. Next:
-  the API returns an error code, the client turns it into text in its language.
 - **A monthly subscription.** Sign-up is open; next, a paid plan (Stripe Checkout + webhooks, a
   `subscriptions` table with the period end; an expired plan turns the account read-only, data is
   never deleted). Needs terms, a privacy policy and a support address before taking money.

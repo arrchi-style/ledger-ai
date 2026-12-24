@@ -1,5 +1,12 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import {
+  isApiErrorCode,
+  type ApiErrorCode,
+  type ApiErrorParams,
+} from '@ledger-ai/shared/models';
 import { catchError, retry, throwError, timer } from 'rxjs';
+import { intlLocale } from '../../shared/intl-locale';
+import { apiErrorText } from './api-error-text';
 
 /** An HTTP failure turned into something the UI can show as is. */
 export class ApiError extends Error {
@@ -7,8 +14,8 @@ export class ApiError extends Error {
     readonly status: number,
     message: string,
     readonly url: string | null,
-    /** A machine-readable reason some endpoints add (`email-not-verified`), for the UI to act on. */
-    readonly code: string | null = null,
+    /** Why it failed, when the API says (`email-not-verified`): for the UI to act on. */
+    readonly code: ApiErrorCode | null = null,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -40,18 +47,29 @@ function serverMessage(error: HttpErrorResponse): string | null {
   return typeof message === 'string' ? message : null;
 }
 
-function serverCode(error: HttpErrorResponse): string | null {
+/** A code this build knows; a newer API's unknown code is ignored and its message is shown. */
+function serverCode(error: HttpErrorResponse): ApiErrorCode | null {
   const code: unknown = error.error?.code;
-  return typeof code === 'string' ? code : null;
+  return isApiErrorCode(code) ? code : null;
 }
 
-function messageFor(error: HttpErrorResponse): string {
+function serverParams(error: HttpErrorResponse): ApiErrorParams {
+  const params: unknown = error.error?.params;
+  return typeof params === 'object' && params !== null
+    ? (params as ApiErrorParams)
+    : {};
+}
+
+function messageFor(error: HttpErrorResponse, locale: string): string {
+  // The API's reason, in the app's language. Before the status: a 503 with a code
+  // (the robot check is down) says more than "the server is having trouble".
+  const code = serverCode(error);
+  if (code) return apiErrorText(code, serverParams(error), locale);
   if (error.status === 0)
     return $localize`No connection to the server. Check your internet and try again.`;
   if (error.status === 401)
     return $localize`Your session has expired. Please sign in again.`;
-  // A 403 from this API says why ("The demo is read-only", "Sign-up is closed for now"):
-  // keep that reason, fall back to a generic text only when there is none.
+  // A 403 without a code: keep the server's reason if it gives one.
   if (error.status === 403)
     return serverMessage(error) ?? $localize`You do not have access to this.`;
   if (error.status === 404) return $localize`Not found.`;
@@ -65,8 +83,9 @@ function messageFor(error: HttpErrorResponse): string {
  * then converts any HttpErrorResponse into an ApiError.
  * Callers still decide what to show: the interceptor never swallows an error.
  */
-export const apiErrorInterceptor: HttpInterceptorFn = (req, next) =>
-  next(req).pipe(
+export const apiErrorInterceptor: HttpInterceptorFn = (req, next) => {
+  const locale = intlLocale(); // here, in the injection context
+  return next(req).pipe(
     retry({
       count: RETRYABLE_METHODS.has(req.method) ? MAX_RETRIES : 0,
       delay: (error, attempt) =>
@@ -79,7 +98,7 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) =>
         error instanceof HttpErrorResponse
           ? new ApiError(
               error.status,
-              messageFor(error),
+              messageFor(error, locale),
               error.url,
               serverCode(error),
             )
@@ -87,3 +106,4 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) =>
       ),
     ),
   );
+};

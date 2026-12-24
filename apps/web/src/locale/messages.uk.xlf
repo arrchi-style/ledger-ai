@@ -2241,6 +2241,918 @@
         <target>Місяць кінця</target>
       </segment>
     </unit>
+    <unit id="1889720852638738646">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:10</note>
+      </notes>
+      <segment>
+        <source>The robot check did not pass. Wait for it to finish and try again.</source>
+        <target>Перевірка на робота не пройшла. Дочекайтеся, поки вона завершиться, і спробуйте ще раз.</target>
+      </segment>
+    </unit>
+    <unit id="623266851963795309">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:12</note>
+      </notes>
+      <segment>
+        <source>Could not run the robot check. Please try again in a minute.</source>
+        <target>Не вдалося виконати перевірку на робота. Спробуйте ще раз за хвилину.</target>
+      </segment>
+    </unit>
+    <unit id="177719801544966338">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/register-page/register-page.ts:79</note>
+      </notes>
+      <segment>
+        <source>Wait for the robot check below to finish, then try again.</source>
+        <target>Дочекайтеся, поки завершиться перевірка на робота нижче, і спробуйте ще раз.</target>
+      </segment>
+    </unit>
+    <unit id="7255195268636228473">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/turnstile/turnstile.ts:25,26</note>
+      </notes>
+      <segment>
+        <source> Could not load the robot check. Turn off a blocker for this site or reload the page. </source>
+        <target> Не вдалося завантажити перевірку на робота. Вимкніть блокувальник для цього сайту або перезавантажте сторінку. </target>
+      </segment>
+    </unit>
+    <unit id="2445945551799740904">
+      <notes>
+        <note category="location">apps/web/src/app/app.routes.ts:33</note>
+      </notes>
+      <segment>
+        <source>Reset your password · Ledger AI</source>
+        <target>Скидання пароля · Ledger AI</target>
+      </segment>
+    </unit>
+    <unit id="3516528164635194542">
+      <notes>
+        <note category="location">apps/web/src/app/app.routes.ts:43</note>
+      </notes>
+      <segment>
+        <source>Set a new password · Ledger AI</source>
+        <target>Новий пароль · Ledger AI</target>
+      </segment>
+    </unit>
+    <unit id="7046328496103515765">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/auth-error.ts:10</note>
+      </notes>
+      <segment>
+        <source>This reset link is invalid, expired or already used. Ask for a new one.</source>
+        <target>Це посилання для скидання недійсне, прострочене або вже використане. Попросіть нове.</target>
+      </segment>
+    </unit>
+    <unit id="4371680625121499898">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/forgot-password-page/forgot-password-page.html:2,3</note>
+      </notes>
+      <segment>
+        <source>Reset your password</source>
+        <target>Скидання пароля</target>
+      </segment>
+    </unit>
+    <unit id="51618730889143021">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/forgot-password-page/forgot-password-page.html:5,8</note>
+      </notes>
+      <segment>
+        <source> If <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ email }}"/></pc> has an account, we sent it a link to set a new password. The link works for 1 hour. </source>
+        <target> Якщо для <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ email }}"/></pc> є акаунт, ми надіслали на нього посилання, щоб задати новий пароль. Посилання дійсне 1 годину. </target>
+      </segment>
+    </unit>
+    <unit id="1418658711440612862">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/forgot-password-page/forgot-password-page.html:10,12</note>
+      </notes>
+      <segment>
+        <source> Enter the email of your account, and we will send you a link to set a new password. </source>
+        <target> Введіть email свого акаунта, і ми надішлемо посилання, щоб задати новий пароль. </target>
+      </segment>
+    </unit>
+    <unit id="7606672167560356784">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/forgot-password-page/forgot-password-page.html:28</note>
+      </notes>
+      <segment>
+        <source>Sending…</source>
+        <target>Надсилаємо…</target>
+      </segment>
+    </unit>
+    <unit id="6789358318059319982">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/forgot-password-page/forgot-password-page.html:30</note>
+      </notes>
+      <segment>
+        <source>Send the link</source>
+        <target>Надіслати посилання</target>
+      </segment>
+    </unit>
+    <unit id="2532811326320828372">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/forgot-password-page/forgot-password-page.html:36,38</note>
+        <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:46,48</note>
+      </notes>
+      <segment>
+        <source>Remembered it? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot;&gt;" dispEnd="&lt;/a&gt;">Sign in</pc></source>
+        <target>Згадали? <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot;&gt;" dispEnd="&lt;/a&gt;">Увійти</pc></target>
+      </segment>
+    </unit>
+    <unit id="2012659005494284050">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/login-page/login-page.html:46,47</note>
+      </notes>
+      <segment>
+        <source>Forgot your password?</source>
+        <target>Забули пароль?</target>
+      </segment>
+    </unit>
+    <unit id="8282309360961339523">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:2,3</note>
+      </notes>
+      <segment>
+        <source>Set a new password</source>
+        <target>Новий пароль</target>
+      </segment>
+    </unit>
+    <unit id="2443855373515009305">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:5,7</note>
+      </notes>
+      <segment>
+        <source> This reset link is invalid, expired or already used. </source>
+        <target> Це посилання для скидання недійсне, прострочене або вже використане. </target>
+      </segment>
+    </unit>
+    <unit id="3415771777569828475">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:8,10</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/forgot-password&quot;&gt;" dispEnd="&lt;/a&gt;">Ask for a new link</pc></source>
+        <target><pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/forgot-password&quot;&gt;" dispEnd="&lt;/a&gt;">Попросити нове посилання</pc></target>
+      </segment>
+    </unit>
+    <unit id="2233240514842266175">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:13,14</note>
+      </notes>
+      <segment>
+        <source>New password (at least <ph id="0" equiv="INTERPOLATION" disp="{{ minLength }}"/> characters)</source>
+        <target>Новий пароль (щонайменше <ph id="0" equiv="INTERPOLATION" disp="{{ minLength }}"/> символів)</target>
+      </segment>
+    </unit>
+    <unit id="5741530050853271289">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:34,36</note>
+      </notes>
+      <segment>
+        <source>You will be signed out on your other devices.</source>
+        <target>На інших пристроях ви вийдете з акаунта.</target>
+      </segment>
+    </unit>
+    <unit id="2934190278400693218">
+      <notes>
+        <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:40</note>
+      </notes>
+      <segment>
+        <source>Save and sign in</source>
+        <target>Зберегти й увійти</target>
+      </segment>
+    </unit>
+    <unit id="155637592833255655">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:28</note>
+      </notes>
+      <segment>
+        <source>The confirmation does not match.</source>
+        <target>Підтвердження не збігається.</target>
+      </segment>
+    </unit>
+    <unit id="5725691271714280215">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:30</note>
+      </notes>
+      <segment>
+        <source>Sign-up is closed for now. Try the demo instead.</source>
+        <target>Реєстрацію поки закрито. Спробуйте демо.</target>
+      </segment>
+    </unit>
+    <unit id="5299872944018392655">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:36</note>
+      </notes>
+      <segment>
+        <source>The demo is read-only. Sign up to import your own statements.</source>
+        <target>Демо лише для перегляду. Зареєструйтеся, щоб імпортувати власні виписки.</target>
+      </segment>
+    </unit>
+    <unit id="7048363553831110307">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:40</note>
+      </notes>
+      <segment>
+        <source>This file is not a CSV text file. Export the statement as CSV and try again.</source>
+        <target>Це не текстовий CSV-файл. Експортуйте виписку у форматі CSV і спробуйте ще раз.</target>
+      </segment>
+    </unit>
+    <unit id="2386463610615609540">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:42</note>
+      </notes>
+      <segment>
+        <source>The file is empty.</source>
+        <target>Файл порожній.</target>
+      </segment>
+    </unit>
+    <unit id="7054525718178076736">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:44</note>
+      </notes>
+      <segment>
+        <source>Unknown file format. CSV exports from Monobank, Wise and Binance (transaction history, P2P orders) are supported.</source>
+        <target>Невідомий формат файлу. Підтримуються CSV-експорти з Monobank, Wise і Binance (історія транзакцій, P2P-ордери).</target>
+      </segment>
+    </unit>
+    <unit id="813535528690404180">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:46</note>
+      </notes>
+      <segment>
+        <source>Could not tell which bank this file is from.</source>
+        <target>Не вдалося визначити, з якого банку цей файл.</target>
+      </segment>
+    </unit>
+    <unit id="7747029773495287672">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:51</note>
+      </notes>
+      <segment>
+        <source>Nothing to import: the file has no rows that could be read.</source>
+        <target>Немає чого імпортувати: у файлі немає рядків, які вдалося прочитати.</target>
+      </segment>
+    </unit>
+    <unit id="8479014636185227525">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:54</note>
+      </notes>
+      <segment>
+        <source>Only cash transactions can be deleted.</source>
+        <target>Видаляти можна лише операції з готівкою.</target>
+      </segment>
+    </unit>
+    <unit id="227556849839174816">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:56</note>
+      </notes>
+      <segment>
+        <source>A rule must set a category, mark an own transfer, or both.</source>
+        <target>Правило має задати категорію, позначити власний переказ або і те, і інше.</target>
+      </segment>
+    </unit>
+    <unit id="3046794299250859740">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:63</note>
+      </notes>
+      <segment>
+        <source>Some expected columns are missing: <ph id="0" equiv="columns" disp="list"/>.</source>
+        <target>Бракує очікуваних колонок: <ph id="0" equiv="columns" disp="list"/>.</target>
+      </segment>
+    </unit>
+    <unit id="6101507360908623109">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:66</note>
+      </notes>
+      <segment>
+        <source>This looks like a <ph id="0" equiv="format" disp="label"/>, but expected columns are missing: <ph id="1" equiv="columns" disp="list"/>. <ph id="2" equiv="bank" disp="bank"/> may have changed its export format.</source>
+        <target>Файл схожий на формат «<ph id="0" equiv="format" disp="label"/>», але бракує очікуваних колонок: <ph id="1" equiv="columns" disp="list"/>. Можливо, <ph id="2" equiv="bank" disp="bank"/> змінив формат експорту.</target>
+      </segment>
+    </unit>
+    <unit id="4878236082697416657">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:60</note>
+      </notes>
+      <segment>
+        <source>Nothing to import: no row could be read. Line <ph id="0" equiv="line" disp="first.line"/>: <ph id="1" equiv="reason" disp="why"/></source>
+        <target>Немає чого імпортувати: жоден рядок не вдалося прочитати. Рядок <ph id="0" equiv="line" disp="first.line"/>: <ph id="1" equiv="reason" disp="why"/></target>
+      </segment>
+    </unit>
+    <unit id="4707915241000108410">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:88</note>
+      </notes>
+      <segment>
+        <source>the file is empty</source>
+        <target>файл порожній</target>
+      </segment>
+    </unit>
+    <unit id="3307441963686616256">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:92</note>
+      </notes>
+      <segment>
+        <source>the first line is not the header of a <ph id="0" equiv="format" disp="label"/></source>
+        <target>перший рядок не є заголовком формату «<ph id="0" equiv="format" disp="label"/>»</target>
+      </segment>
+    </unit>
+    <unit id="1849227320082659358">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:93</note>
+      </notes>
+      <segment>
+        <source>the first line is not a statement header</source>
+        <target>перший рядок не є заголовком виписки</target>
+      </segment>
+    </unit>
+    <unit id="6514521287884273795">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:96</note>
+      </notes>
+      <segment>
+        <source>the card currency in the header is not recognized</source>
+        <target>не вдалося розпізнати валюту картки в заголовку</target>
+      </segment>
+    </unit>
+    <unit id="7273480076766186033">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:98</note>
+      </notes>
+      <segment>
+        <source>expected <ph id="0" equiv="expected" disp="params.expected"/> columns, found <ph id="1" equiv="got" disp="params.got"/></source>
+        <target>очікувалося колонок: <ph id="0" equiv="expected" disp="params.expected"/>, а знайдено: <ph id="1" equiv="got" disp="params.got"/></target>
+      </segment>
+    </unit>
+    <unit id="1169943106272110466">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:100</note>
+      </notes>
+      <segment>
+        <source>invalid date</source>
+        <target>неправильна дата</target>
+      </segment>
+    </unit>
+    <unit id="6269642714055302522">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:102</note>
+      </notes>
+      <segment>
+        <source>invalid amount</source>
+        <target>неправильна сума</target>
+      </segment>
+    </unit>
+    <unit id="7632171848729724165">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:104</note>
+      </notes>
+      <segment>
+        <source>invalid currency</source>
+        <target>неправильна валюта</target>
+      </segment>
+    </unit>
+    <unit id="7742484202088406551">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:106</note>
+      </notes>
+      <segment>
+        <source>invalid balance</source>
+        <target>неправильний залишок</target>
+      </segment>
+    </unit>
+    <unit id="2911767896363679501">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:108</note>
+      </notes>
+      <segment>
+        <source>invalid fee</source>
+        <target>неправильна комісія</target>
+      </segment>
+    </unit>
+    <unit id="2355509188234087380">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:110</note>
+      </notes>
+      <segment>
+        <source>invalid MCC (merchant category code)</source>
+        <target>неправильний MCC (код категорії продавця)</target>
+      </segment>
+    </unit>
+    <unit id="6504080319320231027">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:112</note>
+      </notes>
+      <segment>
+        <source>invalid Wise transaction ID</source>
+        <target>неправильний ID транзакції Wise</target>
+      </segment>
+    </unit>
+    <unit id="6865869679392565407">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:114</note>
+      </notes>
+      <segment>
+        <source>invalid order number</source>
+        <target>неправильний номер ордера</target>
+      </segment>
+    </unit>
+    <unit id="8880255837998635309">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:116</note>
+      </notes>
+      <segment>
+        <source>the order number repeats an earlier line</source>
+        <target>номер ордера повторює попередній рядок</target>
+      </segment>
+    </unit>
+    <unit id="3359827043943488837">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:118</note>
+      </notes>
+      <segment>
+        <source>invalid coin</source>
+        <target>неправильна монета</target>
+      </segment>
+    </unit>
+    <unit id="1205601547084171423">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:120</note>
+      </notes>
+      <segment>
+        <source>invalid asset</source>
+        <target>неправильний актив</target>
+      </segment>
+    </unit>
+    <unit id="5224056936389240953">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:122</note>
+      </notes>
+      <segment>
+        <source>invalid fiat currency</source>
+        <target>неправильна фіатна валюта</target>
+      </segment>
+    </unit>
+    <unit id="1133774910798489787">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:124</note>
+      </notes>
+      <segment>
+        <source>this Binance operation is not supported</source>
+        <target>ця операція Binance не підтримується</target>
+      </segment>
+    </unit>
+    <unit id="4800789833963115247">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:126</note>
+      </notes>
+      <segment>
+        <source>this order type is not supported</source>
+        <target>цей тип ордера не підтримується</target>
+      </segment>
+    </unit>
+    <unit id="1733879680014387888">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:128</note>
+      </notes>
+      <segment>
+        <source>the amount is below 0.01</source>
+        <target>сума менша за 0.01</target>
+      </segment>
+    </unit>
+    <unit id="6754124996695646849">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:131</note>
+      </notes>
+      <segment>
+        <source>the NBU has not published the rate for <ph id="0" equiv="day" disp="day"/> yet, try again later</source>
+        <target>НБУ ще не опублікував курс на <ph id="0" equiv="day" disp="day"/>, спробуйте пізніше</target>
+      </segment>
+    </unit>
+    <unit id="2044421837064450593">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:134</note>
+      </notes>
+      <segment>
+        <source>the NBU publishes no rate for <ph id="0" equiv="currency" disp="params.currency ?? &apos;&apos;"/></source>
+        <target>НБУ не публікує курс для <ph id="0" equiv="currency" disp="params.currency ?? &apos;&apos;"/></target>
+      </segment>
+    </unit>
+    <unit id="4872987153696118205">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:1,2</note>
+        <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:7,8</note>
+      </notes>
+      <segment>
+        <source>Time zone</source>
+        <target>Часовий пояс</target>
+      </segment>
+    </unit>
+    <unit id="878554028316078461">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:3,6</note>
+      </notes>
+      <segment>
+        <source> Months and days in the summary begin at midnight in this zone, on every device.
+</source>
+        <target> Місяці й дні в стрічці та підсумках починаються опівночі в цьому поясі, на всіх пристроях.
+</target>
+      </segment>
+    </unit>
+    <unit id="4448306386575363319">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:27,28</note>
+      </notes>
+      <segment>
+        <source>Could not save the time zone. Try again.</source>
+        <target>Не вдалося зберегти часовий пояс. Спробуйте ще раз.</target>
+      </segment>
+    </unit>
+    <unit id="5626206575809542834">
+      <notes>
+        <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:29,30</note>
+      </notes>
+      <segment>
+        <source>This device is in <ph id="0" equiv="INTERPOLATION" disp="{{ device }}"/>.</source>
+        <target>Цей пристрій зараз у поясі <ph id="0" equiv="INTERPOLATION" disp="{{ device }}"/>.</target>
+      </segment>
+    </unit>
+    <unit id="9170511451736294483">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:77</note>
+      </notes>
+      <segment>
+        <source>Some data in the request is invalid. Reload the page and try again.</source>
+        <target>Деякі дані в запиті некоректні. Оновіть сторінку й спробуйте ще раз.</target>
+      </segment>
+    </unit>
+    <unit id="3736532816823212903">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:79</note>
+      </notes>
+      <segment>
+        <source>Check these fields: <ph id="0" equiv="fields" disp="list"/>.</source>
+        <target>Перевірте поля: <ph id="0" equiv="fields" disp="list"/>.</target>
+      </segment>
+    </unit>
+    <unit id="7315714079098881460">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:10</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>email</source>
+        <target>email</target>
+      </segment>
+    </unit>
+    <unit id="4809196861118879526">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:12</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>password</source>
+        <target>пароль</target>
+      </segment>
+    </unit>
+    <unit id="4548306402868687712">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:14</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>link</source>
+        <target>посилання</target>
+      </segment>
+    </unit>
+    <unit id="344652425197311376">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:16</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>robot check</source>
+        <target>перевірка на робота</target>
+      </segment>
+    </unit>
+    <unit id="2347724151568473592">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:18</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>language</source>
+        <target>мова</target>
+      </segment>
+    </unit>
+    <unit id="1887864650351659665">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:21</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>time zone</source>
+        <target>часовий пояс</target>
+      </segment>
+    </unit>
+    <unit id="6796958055059970264">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:23</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>file format</source>
+        <target>формат файлу</target>
+      </segment>
+    </unit>
+    <unit id="2614644563100125829">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:25</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>time zone of the file</source>
+        <target>часовий пояс файлу</target>
+      </segment>
+    </unit>
+    <unit id="3938396793871184620">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:27</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>date</source>
+        <target>дата</target>
+      </segment>
+    </unit>
+    <unit id="6777974573583289938">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:29</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>description</source>
+        <target>опис</target>
+      </segment>
+    </unit>
+    <unit id="794037646018293642">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:32</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>amount</source>
+        <target>сума</target>
+      </segment>
+    </unit>
+    <unit id="7363304392648283058">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:34</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>currency</source>
+        <target>валюта</target>
+      </segment>
+    </unit>
+    <unit id="2022391673229527185">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:36</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>display currency</source>
+        <target>валюта показу</target>
+      </segment>
+    </unit>
+    <unit id="6981830104215014781">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:38</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>category</source>
+        <target>категорія</target>
+      </segment>
+    </unit>
+    <unit id="7178101913251976451">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:44</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>month</source>
+        <target>місяць</target>
+      </segment>
+    </unit>
+    <unit id="7158592746571420879">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:46</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>search</source>
+        <target>пошук</target>
+      </segment>
+    </unit>
+    <unit id="192700802535731981">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/field-labels.ts:48</note>
+        <note category="description">Request field name</note>
+      </notes>
+      <segment>
+        <source>sources</source>
+        <target>джерела</target>
+      </segment>
+    </unit>
+    <unit id="4217555343117871003">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:49</note>
+      </notes>
+      <segment>
+        <source>NBU exchange rates are unavailable right now. Please try again in a few minutes.</source>
+        <target>Курси НБУ зараз недоступні. Спробуйте ще раз за кілька хвилин.</target>
+      </segment>
+    </unit>
+    <unit id="368146607682273866">
+      <notes>
+        <note category="location">apps/web/src/app/core/http/api-error-text.ts:51</note>
+      </notes>
+      <segment>
+        <source>There is no NBU exchange rate for this currency and date yet. Pick another date or try again later.</source>
+        <target>Для цієї валюти й дати ще немає курсу НБУ. Виберіть іншу дату або спробуйте пізніше.</target>
+      </segment>
+    </unit>
+    <unit id="2233546871903803473">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.html:7,9</note>
+      </notes>
+      <segment>
+        <source>Add cash</source>
+        <target>Додати готівку</target>
+      </segment>
+    </unit>
+    <unit id="6813347317521186511">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.html:10,11</note>
+      </notes>
+      <segment>
+        <source>Money out or in</source>
+        <target>Витрата чи надходження</target>
+      </segment>
+    </unit>
+    <unit id="8691920320483720007">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.html:17,18</note>
+      </notes>
+      <segment>
+        <source>Received</source>
+        <target>Отримано</target>
+      </segment>
+    </unit>
+    <unit id="1286983255645370171">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.html:41,42</note>
+      </notes>
+      <segment>
+        <source>Day</source>
+        <target>День</target>
+      </segment>
+    </unit>
+    <unit id="3800206726824128324">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.html:69</note>
+      </notes>
+      <segment>
+        <source>Adding…</source>
+        <target>Додаю…</target>
+      </segment>
+    </unit>
+    <unit id="3249513483374643425">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.html:71</note>
+      </notes>
+      <segment>
+        <source>Add</source>
+        <target>Додати</target>
+      </segment>
+    </unit>
+    <unit id="3057587094392032647">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.ts:101</note>
+      </notes>
+      <segment>
+        <source>Enter an amount above zero, up to 100 000, with at most two decimals.</source>
+        <target>Введіть суму більше нуля, до 100 000, не більше двох знаків після коми.</target>
+      </segment>
+    </unit>
+    <unit id="6241445184683231205">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.ts:103</note>
+      </notes>
+      <segment>
+        <source>Pick a day, today or earlier.</source>
+        <target>Виберіть день: сьогодні або раніше.</target>
+      </segment>
+    </unit>
+    <unit id="6741281531623750649">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.ts:105</note>
+      </notes>
+      <segment>
+        <source>Describe what it was, for example &quot;Market&quot;.</source>
+        <target>Опишіть, що це було, наприклад «Ринок».</target>
+      </segment>
+    </unit>
+    <unit id="6554217554896887261">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:48,49</note>
+      </notes>
+      <segment>
+        <source>Confirm deleting</source>
+        <target>Підтвердження видалення</target>
+      </segment>
+    </unit>
+    <unit id="3736025439494301566">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:51,52</note>
+      </notes>
+      <segment>
+        <source>Delete this entry?</source>
+        <target>Видалити цей запис?</target>
+      </segment>
+    </unit>
+    <unit id="1476723960264950323">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:53,54</note>
+      </notes>
+      <segment>
+        <source> Yes, delete </source>
+        <target> Так, видалити </target>
+      </segment>
+    </unit>
+    <unit id="3603720768157919481">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transaction-editor/transaction-editor.html:56,57</note>
+      </notes>
+      <segment>
+        <source> No </source>
+        <target> Ні </target>
+      </segment>
+    </unit>
+    <unit id="7657936466183461919">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:5,6</note>
+      </notes>
+      <segment>
+        <source> + Add cash </source>
+        <target> + Готівка </target>
+      </segment>
+    </unit>
+    <unit id="2600701107278090138">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:271</note>
+      </notes>
+      <segment>
+        <source>Cash entry added.</source>
+        <target>Готівку додано.</target>
+      </segment>
+    </unit>
+    <unit id="8086397997848967519">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:272</note>
+      </notes>
+      <segment>
+        <source>Cash entry added to <ph id="0" equiv="month" disp="monthName"/>, outside the period shown.</source>
+        <target>Готівку додано за <ph id="0" equiv="month" disp="monthName"/>: це поза показаним періодом.</target>
+      </segment>
+    </unit>
+    <unit id="8411833813171062095">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:283</note>
+      </notes>
+      <segment>
+        <source>Could not add the entry.</source>
+        <target>Не вдалося додати запис.</target>
+      </segment>
+    </unit>
+    <unit id="6420891511685495191">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:306</note>
+      </notes>
+      <segment>
+        <source>Entry deleted.</source>
+        <target>Запис видалено.</target>
+      </segment>
+    </unit>
+    <unit id="8020984810306108191">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:318</note>
+      </notes>
+      <segment>
+        <source>Could not delete the entry.</source>
+        <target>Не вдалося видалити запис.</target>
+      </segment>
+    </unit>
     <unit id="439130533561834924">
       <notes>
         <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:42,43</note>

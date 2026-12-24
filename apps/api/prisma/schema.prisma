@@ -50,6 +50,8 @@ model User {
   isDemo              Boolean              @default(false) @map("is_demo")
   /// The web app's language, 'en' or 'uk' (a CHECK in the migration); null: not picked yet.
   locale              String?
+  /// IANA time zone for month boundaries ('Europe/Kyiv'); null: not saved yet (the client uses the browser's).
+  timeZone            String?              @map("time_zone")
   /// When the email was proven (confirmation link or a provider's verified email); null: not yet.
   emailVerifiedAt     DateTime?            @map("email_verified_at") @db.Timestamptz(3)
   /// The name to show, from the first sign-in provider that gave one (up to 100 characters, a CHECK).

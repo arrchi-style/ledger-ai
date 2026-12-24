@@ -1,3 +1,4 @@
+import { apiErrorBody } from '@ledger-ai/shared/models';
 import {
   applyDecorators,
   CanActivate,
@@ -80,7 +81,11 @@ export class RateLimitGuard implements CanActivate {
       );
       http.getResponse<Response>().setHeader('Retry-After', String(retryAfter));
       throw new HttpException(
-        rule.message ?? DEFAULT_MESSAGE,
+        apiErrorBody(
+          HttpStatus.TOO_MANY_REQUESTS,
+          'rate-limited',
+          rule.message ?? DEFAULT_MESSAGE,
+        ),
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }

@@ -20,11 +20,12 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import type {
-  RuleEffect,
-  SaveRuleResult,
-  SaveRulesResult,
-  TransactionRule,
+import {
+  apiErrorBody,
+  type RuleEffect,
+  type SaveRuleResult,
+  type SaveRulesResult,
+  type TransactionRule,
 } from '@ledger-ai/shared/models';
 import { CurrentUser } from '../auth/current-user.decorator';
 import type { JwtPayload } from '../auth/jwt-auth.guard';
@@ -36,7 +37,11 @@ import { TransactionsRepository } from './transactions.repository';
 function effectOf({ category, isTransfer }: RuleEffect): RuleEffect {
   if (category === undefined && isTransfer === undefined) {
     throw new BadRequestException(
-      'A rule must set a category, the own-transfer flag, or both',
+      apiErrorBody(
+        400,
+        'rule-changes-nothing',
+        'A rule must set a category, the own-transfer flag, or both',
+      ),
     );
   }
   return { category, isTransfer };

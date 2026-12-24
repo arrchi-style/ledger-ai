@@ -1,4 +1,4 @@
-import type { Locale } from '@ledger-ai/shared/models';
+import { apiErrorBody, type Locale } from '@ledger-ai/shared/models';
 import {
   CanActivate,
   ExecutionContext,
@@ -18,6 +18,8 @@ export interface JwtPayload {
   demo: boolean;
   /** The language picked in the web app, when one is. */
   locale?: Locale;
+  /** The IANA zone saved in the account, when one is: where the user's months begin. */
+  tz?: string;
   /** The name to show, when a sign-in provider gave one. */
   name?: string;
 }
@@ -63,7 +65,11 @@ export class JwtAuthGuard implements CanActivate {
 
     if (request.user.demo && !READ_ONLY_METHODS.has(request.method)) {
       throw new ForbiddenException(
-        'The demo is read-only. Sign up to import your own statements.',
+        apiErrorBody(
+          403,
+          'demo-read-only',
+          'The demo is read-only. Sign up to import your own statements.',
+        ),
       );
     }
     return true;
