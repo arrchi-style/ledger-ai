@@ -288,7 +288,9 @@ app does not change):
 | `gemini`      | `GEMINI_API_KEY` from [AI Studio](https://aistudio.google.com/apikey), no billing account | `gemini-3.8-flash`   | Free-tier prompts may be used by Google to improve its products; users in the EEA, UK or Switzerland require the paid tier |
 
 When the free quota runs out (HTTP 429), or the provider times out, the feature answers "temporarily
-unavailable" instead of failing the page. `AI_PROVIDER=fake` answers by keyword without any model
+unavailable" instead of failing the page. There is no automatic failover to another provider:
+switching is manual (change `AI_PROVIDER` and its key, redeploy), and the privacy page follows.
+`AI_PROVIDER=fake` answers by keyword without any model
 (tests). The demo account never sees the feature: it is read-only and must not spend the shared
 quota. Production refuses `ollama` and `fake`: there is no Ollama server next to a
 serverless function.
@@ -543,6 +545,13 @@ be a person's name, so it would need care).
 
 ## Ideas after the MVP
 
+- **Automatic failover between AI providers.** Today one provider answers and a failure is a 503
+  (switching is manual). A `FallbackCategorySuggester` (a composite behind the same port) could try
+  a second provider on `AiUnavailableError` only, never on a bad answer, record usage under the one
+  that answered, and later skip a failing provider for a while (circuit breaker). Worth it only
+  when the fallback has the same data terms as the primary: failing over to Gemini's free tier
+  would send names to Google without the user noticing, so the privacy page would have to name
+  both providers all the time.
 - **Monobank personal API as an import source** (instead of, or next to, CSV statements).
   A personal token from [api.monobank.ua](https://api.monobank.ua) gives read-only access to your
   own accounts: `GET /personal/client-info` lists accounts, `GET /personal/statement/{account}/{from}/{to}`
