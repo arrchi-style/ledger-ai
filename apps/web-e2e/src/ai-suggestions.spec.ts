@@ -10,30 +10,39 @@ test.describe('AI category suggestions', () => {
     await signIn(page);
     await page.goto('/transactions');
 
-    const card = page.locator('la-category-suggestions');
-    await expect(card).toContainText('Only the names go to Groq');
-    await card.getByRole('button', { name: 'Suggest categories' }).click();
+    // December has no "Other" spending: the button gets a row of its own.
+    const summary = page.locator('la-spending-summary');
+    await expect(summary).toContainText('not in this period');
+    const button = summary.getByRole('button', {
+      name: 'Suggest categories for “Other” with AI',
+    });
+    await expect(button).toHaveAttribute('title', /Only the names go to Groq/);
+    await button.click();
 
-    await expect(card.getByRole('listitem')).toHaveCount(2);
-    await card
+    const panel = page.locator('la-category-suggestions');
+    await expect(panel.getByRole('listitem')).toHaveCount(2);
+    await panel
       .getByLabel('Category for Haircut', { exact: true })
       .selectOption('health'); // the user knows better than the model
-    await card
+    await panel
       .getByRole('button', { name: 'Accept the category for Haircut' })
       .click();
     await expect(
-      card.getByRole('status').filter({
+      panel.getByRole('status').filter({
         hasText: 'Rule saved for “Haircut”. Transactions updated: 1.',
       }),
     ).toBeVisible();
 
-    await card.getByRole('button', { name: 'Skip Christmas market' }).click();
-    await expect(card.getByRole('listitem')).toHaveCount(0);
-    // Every name has an answer now: nothing to ask about, no button to spend a request.
-    await expect(card).toContainText('Nothing new to check in “Other”.');
+    await panel.getByRole('button', { name: 'Skip Christmas market' }).click();
+    await expect(panel).toContainText('Nothing new to check in “Other”.');
+    await panel
+      .getByRole('button', { name: 'Close the AI suggestions' })
+      .click();
+    // Nothing left to do: the button gives its place back.
+    await expect(summary.locator('button.ai')).toHaveCount(0);
   });
 
-  test('keeps the suggestions over a reload, folded, without asking again', async ({
+  test('keeps the suggestions over a reload as a badge, without asking again', async ({
     page,
   }) => {
     await mockApi(page, { ai: 'stored' });
@@ -48,15 +57,24 @@ test.describe('AI category suggestions', () => {
     await signIn(page);
     await page.goto('/transactions');
 
-    const card = page.locator('la-category-suggestions');
-    const summary = card.getByText('Suggestions to review: 2');
-    await expect(summary).toBeVisible();
-    await expect(card.getByRole('listitem').first()).toBeHidden(); // folded
-    await summary.click();
-    await expect(card.getByRole('listitem')).toHaveCount(2);
+    const button = page.getByRole('button', {
+      name: 'AI suggestions for “Other”: 2 to review',
+    });
+    await expect(button).toBeVisible();
+    await expect(page.locator('la-category-suggestions section')).toHaveCount(
+      0,
+    );
+    await button.click();
+    await expect(
+      page.locator('la-category-suggestions').getByRole('listitem'),
+    ).toHaveCount(2);
 
     await page.reload();
-    await expect(card.getByText('Suggestions to review: 2')).toBeVisible();
+    await expect(
+      page.getByRole('button', {
+        name: 'AI suggestions for “Other”: 2 to review',
+      }),
+    ).toBeVisible();
     expect(asked).toBe(0);
   });
 
@@ -72,9 +90,12 @@ test.describe('AI category suggestions', () => {
       await signIn(page);
       await page.goto('/transactions');
 
-      const card = page.locator('la-category-suggestions');
-      await card.getByRole('button', { name: 'Suggest categories' }).click();
-      await expect(card.getByRole('status')).toHaveText(text);
+      await page
+        .getByRole('button', { name: 'Suggest categories for “Other” with AI' })
+        .click();
+      await expect(
+        page.locator('la-category-suggestions').getByRole('status'),
+      ).toHaveText(text);
     });
   }
 
@@ -82,9 +103,7 @@ test.describe('AI category suggestions', () => {
     await mockApi(page);
     await signIn(page);
     await page.goto('/transactions');
-    await expect(page.getByRole('listitem').first()).toBeVisible();
-    await expect(
-      page.getByRole('button', { name: 'Suggest categories' }),
-    ).toHaveCount(0);
+    await expect(page.locator('la-spending-summary')).toContainText('Spent');
+    await expect(page.locator('button.ai')).toHaveCount(0);
   });
 });

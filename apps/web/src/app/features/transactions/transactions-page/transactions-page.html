@@ -16,11 +16,6 @@
   (resetFilters)="store.resetFilter()"
 />
 
-<!-- the demo is read-only: it could not save a rule, and must not spend the shared AI quota -->
-@if (!auth.isDemo()) {
-<la-category-suggestions (ruleSaved)="store.ruleSaved($event)" />
-}
-
 <div class="layout">
   <!-- the breakdown is secondary on a phone: load its code when the browser is idle -->
   @defer (on idle) {
@@ -34,11 +29,14 @@
     [byMonth]="store.byMonth()"
     [activeCategory]="store.filter().category"
     (categoryToggle)="store.updateFilter({ category: $event })"
+    [otherAction]="suggestions.hasWork() ? aiButton : null"
   />
   } @placeholder {
   <div class="card skeleton"></div>
   }
+  <ng-template #aiButton><la-ai-suggest-button /></ng-template>
   <div class="list">
+    <la-category-suggestions />
     <p
       class="status"
       [class.error-text]="store.editMessage()?.error"

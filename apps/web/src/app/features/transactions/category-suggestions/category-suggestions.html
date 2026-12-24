@@ -1,74 +1,79 @@
-@if (status()?.enabled) {
+@if (store.enabled() && store.open()) {
 <section
-  class="card"
+  id="ai-suggestions"
+  class="panel"
   aria-labelledby="ai-suggestions-title"
-  [attr.aria-busy]="phase() === 'loading'"
+  [attr.aria-busy]="store.asking()"
 >
-  <h2 id="ai-suggestions-title" i18n>AI category suggestions</h2>
+  <header>
+    <h2 id="ai-suggestions-title" i18n>✨ AI suggestions for “Other”</h2>
+    <button
+      type="button"
+      class="close"
+      aria-label="Close the AI suggestions"
+      i18n-aria-label
+      (click)="store.close()"
+    >
+      ✕
+    </button>
+  </header>
+  <!-- the button's hover text says the same; a phone has no hover -->
   <p class="intro" i18n>
-    For the most frequent names still in “Other”. Only the names go to {{
-    providerName() }}, never amounts or dates. Nothing changes until you accept
-    a suggestion; then it becomes a rule. AI can be wrong.
+    Only the names go to {{ store.providerName() }}. AI can be wrong: nothing
+    changes until you accept.
   </p>
 
-  @if (items().length > 0) {
-  <details [open]="expanded()" (toggle)="toggled($any($event.target).open)">
-    <summary i18n>Suggestions to review: {{ items().length }}</summary>
-    <ul>
-      @for (item of items(); track item.description) {
-      <li>
-        <span class="description">{{ item.description }}</span>
-        <select
-          [attr.aria-label]="categoryLabel(item)"
-          [disabled]="item.saving"
-          (change)="choose(item, $any($event.target).value)"
-        >
-          @for (id of categoryIds; track id) {
-          <option [value]="id" [selected]="id === item.category">
-            {{ categories[id].icon }} {{ categoryLabels[id] }}
-          </option>
-          }
-        </select>
-        <button
-          type="button"
-          class="accept"
-          [attr.aria-label]="acceptLabel(item)"
-          [disabled]="item.saving"
-          (click)="accept(item)"
-          i18n
-        >
-          Accept
-        </button>
-        <button
-          type="button"
-          [attr.aria-label]="skipLabel(item)"
-          [disabled]="item.saving"
-          (click)="skip(item)"
-          i18n
-        >
-          Skip
-        </button>
-      </li>
-      }
-    </ul>
-  </details>
-  } @if (phase() !== 'loading') { @if (unchecked() !== 0) {
-  <button type="button" class="ask" (click)="ask()">
-    @if (items().length === 0) {
-    <ng-container i18n>Suggest categories</ng-container>
-    } @else {
-    <ng-container i18n>Check new names: {{ unchecked() }}</ng-container>
+  @if (store.items().length > 0) {
+  <ul>
+    @for (item of store.items(); track item.description) {
+    <li>
+      <span class="description">{{ item.description }}</span>
+      <select
+        [attr.aria-label]="categoryLabel(item)"
+        [disabled]="item.saving"
+        (change)="choose(item, $any($event.target).value)"
+      >
+        @for (id of categoryIds; track id) {
+        <option [value]="id" [selected]="id === item.category">
+          {{ categories[id].icon }} {{ categoryLabels[id] }}
+        </option>
+        }
+      </select>
+      <button
+        type="button"
+        class="accept"
+        [attr.aria-label]="acceptLabel(item)"
+        [disabled]="item.saving"
+        (click)="store.accept(item)"
+        i18n
+      >
+        Accept
+      </button>
+      <button
+        type="button"
+        [attr.aria-label]="skipLabel(item)"
+        [disabled]="item.saving"
+        (click)="store.skip(item)"
+        i18n
+      >
+        Skip
+      </button>
+    </li>
     }
-  </button>
-  } @else if (items().length === 0) {
+  </ul>
+  } @else if (!store.asking() && !store.canAsk()) {
   <p class="done" i18n>Nothing new to check in “Other”.</p>
-  } }
+  } @if (store.canAsk() && store.items().length > 0) {
+  <button type="button" class="more" (click)="store.ask()" i18n>
+    Check new names: {{ store.unchecked() }}
+  </button>
+  }
 
   <!-- one live region for waiting, saved and refused; the spinner is decoration -->
-  <p class="status" [class.error-text]="message()?.error" role="status">
-    @if (phase() === 'loading') {
+  <p class="status" [class.error-text]="store.message()?.error" role="status">
+    @if (store.asking()) {
     <la-spinner />
-    } {{ statusText() }}
+    } {{ store.statusText() }}
   </p>
 </section>
 }

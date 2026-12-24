@@ -1,4 +1,4 @@
-.card {
+.panel {
   display: grid;
   gap: 0.75rem;
   padding: 1rem;
@@ -6,17 +6,32 @@
   border-radius: 0.75rem;
   background: var(--surface);
 }
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
 h2 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1rem;
+}
+.close {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0.25rem;
+  cursor: pointer;
+}
+.more {
+  justify-self: start;
 }
 .intro {
   margin: 0;
   color: var(--muted);
   font-size: 0.9rem;
-}
-.ask {
-  justify-self: start;
 }
 ul {
   list-style: none;
@@ -66,14 +81,6 @@ select {
   margin: 0;
   font-size: 0.85rem;
   color: var(--muted);
-}
-summary {
-  cursor: pointer;
-  font-weight: 600;
-  padding: 0.25rem 0;
-}
-details[open] > summary {
-  margin-bottom: 0.25rem;
 }
 .done {
   margin: 0;

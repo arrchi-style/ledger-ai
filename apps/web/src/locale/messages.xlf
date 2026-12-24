@@ -147,7 +147,7 @@
         <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:99</note>
         <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:218</note>
         <note category="location">apps/web/src/app/features/login/auth-error.ts:15</note>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:222</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:220</note>
       </notes>
       <segment>
         <source>Something went wrong.</source>
@@ -365,7 +365,7 @@
       <notes>
         <note category="location">apps/web/src/app/features/account/account-page/account-page.html:85,87</note>
         <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:14,15</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:66</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:64</note>
       </notes>
       <segment>
         <source>Loading…</source>
@@ -1475,34 +1475,57 @@
         <source>spending</source>
       </segment>
     </unit>
-    <unit id="7614333602868862053">
+    <unit id="2813475542585838593">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:7,8</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/ai-suggest-button.ts:45</note>
       </notes>
       <segment>
-        <source>AI category suggestions</source>
+        <source>AI suggestions for “Other”: <ph id="0" equiv="count" disp="waiting"/> to review</source>
       </segment>
     </unit>
-    <unit id="1320387357281018243">
+    <unit id="2616305839991038533">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:9,14</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/ai-suggest-button.ts:46</note>
       </notes>
       <segment>
-        <source> For the most frequent names still in “Other”. Only the names go to <ph id="0" equiv="INTERPOLATION" disp="{{
-    providerName() }}"/>, never amounts or dates. Nothing changes until you accept a suggestion; then it becomes a rule. AI can be wrong. </source>
+        <source>Suggest categories for “Other” with AI</source>
       </segment>
     </unit>
-    <unit id="1232543227912826126">
+    <unit id="1013240309885744195">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:16,17</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/ai-suggest-button.ts:51</note>
       </notes>
       <segment>
-        <source>Suggestions to review: <ph id="0" equiv="INTERPOLATION" disp="{{ items().length }}"/></source>
+        <source>AI suggests categories for names in “Other”. Only the names go to <ph id="0" equiv="provider" disp="this.store.providerName()"/>, never amounts or dates. Nothing changes until you accept.</source>
+      </segment>
+    </unit>
+    <unit id="1315115453761333706">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:9,10</note>
+      </notes>
+      <segment>
+        <source>✨ AI suggestions for “Other”</source>
+      </segment>
+    </unit>
+    <unit id="1045643588487500211">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:13,14</note>
+      </notes>
+      <segment>
+        <source>Close the AI suggestions</source>
+      </segment>
+    </unit>
+    <unit id="776506690716127030">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:22,26</note>
+      </notes>
+      <segment>
+        <source> Only the names go to <ph id="0" equiv="INTERPOLATION" disp="{{ store.providerName() }}"/>. AI can be wrong: nothing changes until you accept. </source>
       </segment>
     </unit>
     <unit id="439130533561834924">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:40,41</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:50,51</note>
       </notes>
       <segment>
         <source> Accept </source>
@@ -1510,39 +1533,31 @@
     </unit>
     <unit id="4170719254013309689">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:49,50</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:59,60</note>
       </notes>
       <segment>
         <source> Skip </source>
       </segment>
     </unit>
-    <unit id="3755093039639493512">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:58</note>
-      </notes>
-      <segment>
-        <source>Suggest categories</source>
-      </segment>
-    </unit>
-    <unit id="5340114769535263536">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:60,61</note>
-      </notes>
-      <segment>
-        <source>Check new names: <ph id="0" equiv="INTERPOLATION" disp="{{ unchecked() }}"/></source>
-      </segment>
-    </unit>
     <unit id="161119819659898065">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:64,66</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:65,66</note>
       </notes>
       <segment>
         <source>Nothing new to check in “Other”.</source>
       </segment>
     </unit>
+    <unit id="88757475193282055">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:68,72</note>
+      </notes>
+      <segment>
+        <source> Check new names: <ph id="0" equiv="INTERPOLATION" disp="{{ store.unchecked() }}"/> </source>
+      </segment>
+    </unit>
     <unit id="2365071921365358418">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:68</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:75</note>
       </notes>
       <segment>
         <source>Asking the AI… usually a few seconds, longer the first time.</source>
@@ -1550,7 +1565,7 @@
     </unit>
     <unit id="5709306025978460616">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:103</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:117</note>
       </notes>
       <segment>
         <source>No new suggestions: the AI was not sure about the new names.</source>
@@ -1558,7 +1573,7 @@
     </unit>
     <unit id="1754073044803335031">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:130</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:141</note>
       </notes>
       <segment>
         <source>Rule saved for “<ph id="0" equiv="description" disp="item.description"/>”. Transactions updated: <ph id="1" equiv="count" disp="updated"/>.</source>
@@ -1566,7 +1581,7 @@
     </unit>
     <unit id="8750557983288984487">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:138</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:149</note>
       </notes>
       <segment>
         <source>Could not save the rule.</source>
@@ -1574,39 +1589,15 @@
     </unit>
     <unit id="6327966801912182532">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:153</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:164</note>
       </notes>
       <segment>
         <source>Could not skip the suggestion.</source>
       </segment>
     </unit>
-    <unit id="8668830285014519461">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:161</note>
-      </notes>
-      <segment>
-        <source>Category for <ph id="0" equiv="description" disp="item.description"/></source>
-      </segment>
-    </unit>
-    <unit id="2027461219520500478">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:165</note>
-      </notes>
-      <segment>
-        <source>Accept the category for <ph id="0" equiv="description" disp="item.description"/></source>
-      </segment>
-    </unit>
-    <unit id="5552714170136131235">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:169</note>
-      </notes>
-      <segment>
-        <source>Skip <ph id="0" equiv="description" disp="item.description"/></source>
-      </segment>
-    </unit>
     <unit id="8166681049367894773">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:217</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:215</note>
       </notes>
       <segment>
         <source>Today&apos;s AI suggestions are used up. Try again tomorrow.</source>
@@ -1614,10 +1605,34 @@
     </unit>
     <unit id="3173804531696308611">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:219</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:217</note>
       </notes>
       <segment>
         <source>AI suggestions are temporarily unavailable. Try again later.</source>
+      </segment>
+    </unit>
+    <unit id="8668830285014519461">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:39</note>
+      </notes>
+      <segment>
+        <source>Category for <ph id="0" equiv="description" disp="item.description"/></source>
+      </segment>
+    </unit>
+    <unit id="2027461219520500478">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:43</note>
+      </notes>
+      <segment>
+        <source>Accept the category for <ph id="0" equiv="description" disp="item.description"/></source>
+      </segment>
+    </unit>
+    <unit id="5552714170136131235">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:47</note>
+      </notes>
+      <segment>
+        <source>Skip <ph id="0" equiv="description" disp="item.description"/></source>
       </segment>
     </unit>
     <unit id="1507949699959470925">
@@ -1823,15 +1838,23 @@
     </unit>
     <unit id="2602620364429503470">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:27,29</note>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:38,40</note>
       </notes>
       <segment>
         <source>No spending for this filter.</source>
       </segment>
     </unit>
+    <unit id="809616013095314415">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:49,50</note>
+      </notes>
+      <segment>
+        <source>not in this period</source>
+      </segment>
+    </unit>
     <unit id="472065183480969850">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:32</note>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:55</note>
       </notes>
       <segment>
         <source>Spending per month</source>
@@ -1839,7 +1862,7 @@
     </unit>
     <unit id="1325841334422866995">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:34,35</note>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:57,58</note>
       </notes>
       <segment>
         <source>Per month</source>
@@ -1847,7 +1870,7 @@
     </unit>
     <unit id="3356397341327301770">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:36,38</note>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:59,61</note>
       </notes>
       <segment>
         <source>average <ph id="0" equiv="INTERPOLATION" disp="{{ averagePerMonth() | money: currency() }}"/></source>
@@ -1911,7 +1934,7 @@
     </unit>
     <unit id="7086518600283085828">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:69,71</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:67,69</note>
       </notes>
       <segment>
         <source>Show more (<ph id="0" equiv="INTERPOLATION" disp="{{ store.transactions().length }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ store.total()
@@ -1920,7 +1943,7 @@
     </unit>
     <unit id="811360202433185437">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:81,82</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:79,80</note>
       </notes>
       <segment>
         <source>Loading transactions</source>
@@ -1928,7 +1951,7 @@
     </unit>
     <unit id="1314562873676673298">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:30</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:39</note>
       </notes>
       <segment>
         <source>Saving…</source>
@@ -1936,7 +1959,7 @@
     </unit>
     <unit id="748787421626521342">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:31</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:40</note>
       </notes>
       <segment>
         <source>Converting amounts…</source>
@@ -1944,7 +1967,7 @@
     </unit>
     <unit id="2706312198973609080">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:32</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:41</note>
       </notes>
       <segment>
         <source>Updating…</source>

@@ -6,12 +6,13 @@
 
 <ul class="bars" aria-label="Spending by category" i18n-aria-label>
   @for (item of byCategory(); track item.category) {
-  <li>
-    <!-- a row is a shortcut for the category filter: click again to clear it -->
+  <li [class.active]="item.category === activeCategory()">
+    <!-- a row is a shortcut for the category filter: click again to clear it. The button covers
+         the whole row (::after), so the amount and the bar are clickable too; an action beside
+         "Other" sits above it, between the name and the amount -->
     <button
       type="button"
       class="row"
-      [class.active]="item.category === activeCategory()"
       [attr.aria-pressed]="item.category === activeCategory()"
       (click)="toggle(item.category)"
     >
@@ -19,12 +20,34 @@
         >{{ categories[item.category].icon }} {{ categoryLabels[item.category]
         }}</span
       >
-      <span class="value">{{ item.totalMinor | money: currency() }}</span>
-      <span class="bar" [style.width.%]="item.share * 100"></span>
+      <span class="visually-hidden">
+        {{ item.totalMinor | money: currency() }}</span
+      >
     </button>
+    @if (item.category === 'other' && otherAction()) {
+    <span class="action"
+      ><ng-container [ngTemplateOutlet]="otherAction()"
+    /></span>
+    }
+    <span class="value" aria-hidden="true"
+      >{{ item.totalMinor | money: currency() }}</span
+    >
+    <span class="bar" [style.width.%]="item.share * 100"></span>
   </li>
   } @empty {
   <li class="empty" i18n>No spending for this filter.</li>
+  }
+  <!-- the action is about every "Other" name, not only this period's -->
+  @if (otherAction() && !hasOtherRow()) {
+  <li class="other-elsewhere">
+    <span class="name"
+      >{{ categories.other.icon }} {{ categoryLabels.other }}</span
+    >
+    <span class="action"
+      ><ng-container [ngTemplateOutlet]="otherAction()"
+    /></span>
+    <span class="value hint" i18n>not in this period</span>
+  </li>
   }
 </ul>
 

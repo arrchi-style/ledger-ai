@@ -2268,26 +2268,6 @@
         <target>Місяць кінця</target>
       </segment>
     </unit>
-    <unit id="7614333602868862053">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:3,4</note>
-      </notes>
-      <segment>
-        <source>AI category suggestions</source>
-        <target>AI-підказки категорій</target>
-      </segment>
-    </unit>
-    <unit id="1320387357281018243">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:5,10</note>
-      </notes>
-      <segment>
-        <source> For the most frequent names still in “Other”. Only the names go to <ph id="0" equiv="INTERPOLATION" disp="{{
-    providerName() }}"/>, never amounts or dates. Nothing changes until you accept a suggestion; then it becomes a rule. AI can be wrong. </source>
-        <target> Для найчастіших назв, які ще в «Іншому». До <ph id="0" equiv="INTERPOLATION" disp="{{
-    providerName() }}"/> потрапляють лише назви, без сум і дат. Нічого не зміниться, доки ви не приймете підказку; тоді вона стане правилом. AI може помилятися. </target>
-      </segment>
-    </unit>
     <unit id="439130533561834924">
       <notes>
         <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:42,43</note>
@@ -2369,15 +2349,6 @@
         <target>AI-підказки тимчасово недоступні. Спробуйте пізніше.</target>
       </segment>
     </unit>
-    <unit id="3755093039639493512">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:58</note>
-      </notes>
-      <segment>
-        <source>Suggest categories</source>
-        <target>Підказати категорії</target>
-      </segment>
-    </unit>
     <unit id="2365071921365358418">
       <notes>
         <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:68</note>
@@ -2405,15 +2376,6 @@
         <target>Не вдалося пропустити підказку.</target>
       </segment>
     </unit>
-    <unit id="5340114769535263536">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:60,61</note>
-      </notes>
-      <segment>
-        <source>Check new names: <ph id="0" equiv="INTERPOLATION" disp="{{ unchecked() }}"/></source>
-        <target>Перевірити нові назви: <ph id="0" equiv="INTERPOLATION" disp="{{ unchecked() }}"/></target>
-      </segment>
-    </unit>
     <unit id="161119819659898065">
       <notes>
         <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:64,66</note>
@@ -2423,13 +2385,76 @@
         <target>В «Іншому» немає нових назв для перевірки.</target>
       </segment>
     </unit>
-    <unit id="1232543227912826126">
+    <unit id="1315115453761333706">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:16,17</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:9,10</note>
       </notes>
       <segment>
-        <source>Suggestions to review: <ph id="0" equiv="INTERPOLATION" disp="{{ items().length }}"/></source>
-        <target>Підказок на перегляд: <ph id="0" equiv="INTERPOLATION" disp="{{ items().length }}"/></target>
+        <source>✨ AI suggestions for “Other”</source>
+        <target>✨ AI-підказки для «Іншого»</target>
+      </segment>
+    </unit>
+    <unit id="88757475193282055">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:68,72</note>
+      </notes>
+      <segment>
+        <source> Check new names: <ph id="0" equiv="INTERPOLATION" disp="{{ store.unchecked() }}"/> </source>
+        <target> Перевірити нові назви: <ph id="0" equiv="INTERPOLATION" disp="{{ store.unchecked() }}"/> </target>
+      </segment>
+    </unit>
+    <unit id="1013240309885744195">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/ai-suggest-button.ts:51</note>
+      </notes>
+      <segment>
+        <source>AI suggests categories for names in “Other”. Only the names go to <ph id="0" equiv="provider" disp="this.store.providerName()"/>, never amounts or dates. Nothing changes until you accept.</source>
+        <target>AI підказує категорії для назв з «Іншого». До <ph id="0" equiv="provider" disp="this.store.providerName()"/> потрапляють лише назви, без сум і дат. Нічого не зміниться, доки ви не приймете підказку.</target>
+      </segment>
+    </unit>
+    <unit id="2616305839991038533">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/ai-suggest-button.ts:46</note>
+      </notes>
+      <segment>
+        <source>Suggest categories for “Other” with AI</source>
+        <target>Підказати категорії для «Іншого» за допомогою AI</target>
+      </segment>
+    </unit>
+    <unit id="2813475542585838593">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/ai-suggest-button.ts:45</note>
+      </notes>
+      <segment>
+        <source>AI suggestions for “Other”: <ph id="0" equiv="count" disp="waiting"/> to review</source>
+        <target>AI-підказки для «Іншого»: на перегляд <ph id="0" equiv="count" disp="waiting"/></target>
+      </segment>
+    </unit>
+    <unit id="1045643588487500211">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:13,14</note>
+      </notes>
+      <segment>
+        <source>Close the AI suggestions</source>
+        <target>Закрити AI-підказки</target>
+      </segment>
+    </unit>
+    <unit id="776506690716127030">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:22,26</note>
+      </notes>
+      <segment>
+        <source> Only the names go to <ph id="0" equiv="INTERPOLATION" disp="{{ store.providerName() }}"/>. AI can be wrong: nothing changes until you accept. </source>
+        <target> До <ph id="0" equiv="INTERPOLATION" disp="{{ store.providerName() }}"/> потрапляють лише назви. AI може помилятися: нічого не зміниться, доки ви не приймете підказку. </target>
+      </segment>
+    </unit>
+    <unit id="809616013095314415">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:49,50</note>
+      </notes>
+      <segment>
+        <source>not in this period</source>
+        <target>не в цьому періоді</target>
       </segment>
     </unit>
   </file>

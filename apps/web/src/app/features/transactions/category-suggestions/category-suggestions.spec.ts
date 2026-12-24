@@ -1,3 +1,4 @@
+import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type {
   CategorizationStatus,
@@ -9,7 +10,22 @@ import { Observable, of, Subject, throwError } from 'rxjs';
 import { CategorizationApi } from '../../../core/data/categorization-api';
 import { RulesApi } from '../../../core/data/rules-api';
 import { ApiError } from '../../../core/http/api-error.interceptor';
+import { TransactionsStore } from '../transactions.store';
+import { AiSuggestButton } from './ai-suggest-button';
 import { CategorySuggestions } from './category-suggestions';
+import { CategorySuggestionsStore } from './category-suggestions.store';
+
+/** The two pieces as the page puts them: the button (in the summary) and the panel. */
+@Component({
+  imports: [AiSuggestButton, CategorySuggestions],
+  providers: [CategorySuggestionsStore],
+  template: `<la-ai-suggest-button /><la-category-suggestions />`,
+})
+class Host {
+  constructor() {
+    inject(CategorySuggestionsStore).init();
+  }
+}
 
 const answered: CategorySuggestionList = {
   suggestions: [
@@ -26,8 +42,10 @@ describe('CategorySuggestions', () => {
   let suggest: ReturnType<typeof vi.fn>;
   let dismiss: ReturnType<typeof vi.fn>;
   let save: ReturnType<typeof vi.fn>;
+  let ruleSaved: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
+    ruleSaved = vi.fn();
     status = of({ enabled: true, provider: 'groq' });
     list = vi.fn(() => of(nothingYet));
     suggest = vi.fn(() => of(answered));
@@ -54,12 +72,13 @@ describe('CategorySuggestions', () => {
           useValue: { status: () => status, list, suggest, dismiss },
         },
         { provide: RulesApi, useValue: { save } },
+        { provide: TransactionsStore, useValue: { ruleSaved } },
       ],
     });
-    const fixture = TestBed.createComponent(CategorySuggestions);
-    const saved: TransactionRule[] = [];
-    fixture.componentInstance.ruleSaved.subscribe((rule) => saved.push(rule));
+    const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
+    const saved = (): TransactionRule[] =>
+      ruleSaved.mock.calls.map(([rule]) => rule as TransactionRule);
     const el: HTMLElement = fixture.nativeElement;
     const click = async (selector: string) => {
       el.querySelector<HTMLButtonElement>(selector)?.click();
@@ -69,86 +88,126 @@ describe('CategorySuggestions', () => {
       el.querySelector('[role="status"]')?.textContent?.trim();
     const names = () =>
       [...el.querySelectorAll('li .description')].map((d) => d.textContent);
-    const details = () => el.querySelector('details');
-    return { fixture, el, saved, click, statusText, names, details };
+    const button = () => el.querySelector<HTMLButtonElement>('button.ai');
+    const panel = () => el.querySelector('section.panel');
+    const openPanel = () => click('button.ai');
+    return {
+      fixture,
+      el,
+      saved,
+      click,
+      statusText,
+      names,
+      button,
+      panel,
+      openPanel,
+    };
   }
 
-  it('is hidden while the server says the feature is off, and loads nothing', async () => {
+  it('shows no button while the server says the feature is off, and loads nothing', async () => {
     status = of({ enabled: false, provider: null });
-    const { el } = await render();
-    expect(el.querySelector('section')).toBeNull();
+    const { button, panel } = await render();
+    expect(button()).toBeNull();
+    expect(panel()).toBeNull();
     expect(list).not.toHaveBeenCalled();
   });
 
-  it('is hidden when the status cannot be loaded', async () => {
+  it('shows no button when the status cannot be loaded', async () => {
     status = throwError(() => new Error('offline'));
-    const { el } = await render();
-    expect(el.querySelector('section')).toBeNull();
+    const { button } = await render();
+    expect(button()).toBeNull();
   });
 
-  it('names the provider and asks only when the user presses the button', async () => {
-    const { el, click, names, details } = await render();
-    expect(el.textContent).toContain('Only the names go to Groq');
-    expect(el.textContent).toContain('AI can be wrong');
-    expect(suggest).not.toHaveBeenCalled();
-
-    await click('button.ask');
-    expect(suggest).toHaveBeenCalledTimes(1);
-    expect(details()?.open).toBe(true); // unfolded: the user just asked
-    expect(names()).toEqual(['Warung Bu Rah', 'Gojek']);
-  });
-
-  it('shows stored suggestions on arrival, folded, without asking the AI', async () => {
-    list.mockReturnValue(of({ ...answered, unchecked: 0 }));
-    const { el, details } = await render();
-
-    expect(suggest).not.toHaveBeenCalled();
-    expect(details()?.open).toBe(false);
-    expect(el.querySelector('summary')?.textContent?.trim()).toBe(
-      'Suggestions to review: 2',
+  it('is a compact button that explains itself on hover; the panel stays closed', async () => {
+    const { button, panel } = await render();
+    expect(button()?.textContent?.trim()).toBe('✨');
+    expect(button()?.getAttribute('aria-label')).toBe(
+      'Suggest categories for “Other” with AI',
     );
-    // Nothing new to ask about: no button that would spend a request for nothing.
-    expect(el.querySelector('button.ask')).toBeNull();
+    expect(button()?.title).toContain('Only the names go to Groq');
+    expect(button()?.getAttribute('aria-expanded')).toBe('false');
+    expect(panel()).toBeNull();
+    expect(suggest).not.toHaveBeenCalled();
+  });
+
+  it('asks the AI on the first press and opens the panel with the answers', async () => {
+    const { el, button, openPanel, names } = await render();
+    await openPanel();
+
+    expect(suggest).toHaveBeenCalledTimes(1);
+    expect(button()?.getAttribute('aria-expanded')).toBe('true');
+    expect(el.textContent).toContain('AI can be wrong'); // for touch screens: no hover there
+    expect(names()).toEqual(['Warung Bu Rah', 'Gojek']);
+    expect(button()?.querySelector('.badge')?.textContent).toBe('2');
+  });
+
+  it('shows stored suggestions as a badge, and opens them without asking the AI', async () => {
+    list.mockReturnValue(of(answered));
+    const { button, panel, openPanel, names } = await render();
+    expect(button()?.querySelector('.badge')?.textContent).toBe('2');
+    expect(button()?.getAttribute('aria-label')).toBe(
+      'AI suggestions for “Other”: 2 to review',
+    );
+    expect(panel()).toBeNull();
+
+    await openPanel();
+    expect(names()).toEqual(['Warung Bu Rah', 'Gojek']);
+    expect(suggest).not.toHaveBeenCalled();
+  });
+
+  it('closes with the button or ✕', async () => {
+    list.mockReturnValue(of(answered));
+    const { panel, openPanel, click } = await render();
+    await openPanel();
+    await openPanel();
+    expect(panel()).toBeNull();
+    await openPanel();
+    await click('[aria-label="Close the AI suggestions"]');
+    expect(panel()).toBeNull();
   });
 
   it('offers to check only the new names when some are waiting', async () => {
     list.mockReturnValue(of({ ...answered, unchecked: 3 }));
-    const { el } = await render();
-    expect(el.querySelector('button.ask')?.textContent?.trim()).toBe(
+    const { el, openPanel } = await render();
+    await openPanel();
+    expect(suggest).not.toHaveBeenCalled();
+    expect(el.querySelector('button.more')?.textContent?.trim()).toBe(
       'Check new names: 3',
     );
   });
 
-  it('says so when there is nothing left to check', async () => {
+  it('says so when there is nothing left to check, without asking', async () => {
     list.mockReturnValue(of({ suggestions: [], unchecked: 0 }));
-    const { el } = await render();
+    const { el, openPanel } = await render();
+    await openPanel();
+    expect(suggest).not.toHaveBeenCalled();
     expect(el.textContent).toContain('Nothing new to check in “Other”.');
-    expect(el.querySelector('button.ask')).toBeNull();
   });
 
-  it('shows a spinner and what it is waiting for while the AI answers', async () => {
+  it('spins and says what it is waiting for while the AI answers', async () => {
     suggest.mockReturnValue(new Subject<CategorySuggestionList>());
-    const { el, click, statusText } = await render();
-    await click('button.ask');
+    const { el, button, openPanel, statusText } = await render();
+    await openPanel();
 
+    expect(button()?.disabled).toBe(true); // no second request while waiting
+    expect(button()?.querySelector('la-spinner')).not.toBeNull();
     expect(el.querySelector('section')?.getAttribute('aria-busy')).toBe('true');
     expect(el.querySelector('[role="status"] la-spinner')).not.toBeNull();
     expect(statusText()).toBe(
       'Asking the AI… usually a few seconds, longer the first time.',
     );
-    expect(el.querySelector('button.ask')).toBeNull(); // no second request while waiting
   });
 
   it('saves the suggested category as a rule and tells the page', async () => {
-    const { saved, click, names, statusText } = await render();
-    await click('button.ask');
+    const { saved, openPanel, click, names, statusText } = await render();
+    await openPanel();
     await click('[aria-label="Accept the category for Gojek"]');
 
     expect(save).toHaveBeenCalledWith({
       description: 'Gojek',
       category: 'transport',
     });
-    expect(saved.map((r) => r.description)).toEqual(['Gojek']);
+    expect(saved().map((r) => r.description)).toEqual(['Gojek']);
     expect(names()).toEqual(['Warung Bu Rah']);
     expect(statusText()).toBe(
       'Rule saved for “Gojek”. Transactions updated: 3.',
@@ -156,8 +215,8 @@ describe('CategorySuggestions', () => {
   });
 
   it('saves the category the user picked instead', async () => {
-    const { el, fixture, click } = await render();
-    await click('button.ask');
+    const { el, fixture, openPanel, click } = await render();
+    await openPanel();
     const select = el.querySelector<HTMLSelectElement>(
       '[aria-label="Category for Warung Bu Rah"]',
     );
@@ -174,20 +233,20 @@ describe('CategorySuggestions', () => {
   });
 
   it('skips a suggestion on the server, without saving a rule', async () => {
-    const { saved, click, names } = await render();
-    await click('button.ask');
+    const { saved, openPanel, click, names } = await render();
+    await openPanel();
     await click('[aria-label="Skip Warung Bu Rah"]');
 
     expect(dismiss).toHaveBeenCalledWith('Warung Bu Rah');
     expect(names()).toEqual(['Gojek']);
     expect(save).not.toHaveBeenCalled();
-    expect(saved).toEqual([]);
+    expect(saved()).toEqual([]);
   });
 
   it('keeps a suggestion whose skip failed', async () => {
     dismiss.mockReturnValue(throwError(() => new ApiError(500, 'x', null)));
-    const { click, names, statusText } = await render();
-    await click('button.ask');
+    const { openPanel, click, names, statusText } = await render();
+    await openPanel();
     await click('[aria-label="Skip Gojek"]');
 
     expect(names()).toEqual(['Warung Bu Rah', 'Gojek']);
@@ -196,8 +255,8 @@ describe('CategorySuggestions', () => {
 
   it('keeps the suggestion and reports a failed save', async () => {
     save.mockReturnValue(throwError(() => new ApiError(500, 'x', null)));
-    const { click, names, statusText } = await render();
-    await click('button.ask');
+    const { openPanel, click, names, statusText } = await render();
+    await openPanel();
     await click('[aria-label="Accept the category for Gojek"]');
 
     expect(names()).toEqual(['Warung Bu Rah', 'Gojek']);
@@ -213,18 +272,18 @@ describe('CategorySuggestions', () => {
       suggest.mockReturnValue(
         throwError(() => new ApiError(code, 'server text', null)),
       );
-      const { el, click, statusText } = await render();
-      await click('button.ask');
+      const { button, openPanel, statusText } = await render();
+      await openPanel();
 
       expect(statusText()).toBe(text);
-      expect(el.querySelector('button.ask')).not.toBeNull();
+      expect(button()?.disabled).toBe(false);
     },
   );
 
   it('says so when asking brought nothing new', async () => {
     suggest.mockReturnValue(of({ suggestions: [], unchecked: 0 }));
-    const { click, statusText } = await render();
-    await click('button.ask');
+    const { openPanel, statusText } = await render();
+    await openPanel();
     expect(statusText()).toContain('No new suggestions');
   });
 });

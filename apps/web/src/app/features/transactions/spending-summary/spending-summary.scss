@@ -27,42 +27,78 @@ strong {
   display: grid;
   gap: 0.6rem;
 }
-li,
-.row {
+li {
+  position: relative;
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.25rem 1rem;
-  font-size: 0.9rem;
-}
-.row {
-  width: 100%;
+  /* name, action (beside "Other" only), free space, amount; the bar on its own line */
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 0.25rem 0;
   margin: -0.3rem -0.4rem;
   padding: 0.3rem 0.4rem;
-  box-sizing: content-box;
-  border: 0;
   border-radius: 0.4rem;
+  font-size: 0.9rem;
+}
+li:has(.row:hover),
+li.active {
+  background: var(--line);
+}
+.row {
+  padding: 0;
+  border: 0;
   background: none;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
-.row:hover,
-.row.active {
-  background: var(--line);
+/* the whole row is the filter button's click area */
+.row::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
 }
 .row:focus-visible {
+  outline: none;
+}
+.row:focus-visible::after {
   outline: 2px solid var(--accent);
 }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.row,
+.name {
+  grid-column: 1;
+}
+.action {
+  grid-column: 2;
+  margin-left: 0.5rem;
+  position: relative; /* above the row's click area */
+  z-index: 1;
+  display: inline-flex;
+}
 .value {
+  grid-column: 4;
+  margin-left: 1rem;
   font-variant-numeric: tabular-nums;
 }
 .bar {
   grid-column: 1 / -1;
+  justify-self: start;
   height: 0.4rem;
   border-radius: 999px;
   background: var(--accent);
   min-width: 2px;
+}
+.other-elsewhere {
+  color: var(--muted);
 }
 .empty {
   color: var(--muted);
