@@ -60,6 +60,12 @@ describe('BudgetCard', () => {
     return found;
   };
 
+  function field<T extends HTMLElement>(selector: string): T {
+    const found = el.querySelector<T>(selector);
+    if (!found) throw new Error(`${selector} not found`);
+    return found;
+  }
+
   async function update(change: () => void): Promise<void> {
     change();
     fixture.detectChanges();
@@ -98,11 +104,11 @@ describe('BudgetCard', () => {
 
   it('saves a budget from the month shown on, in the chosen currency', async () => {
     await update(() => button('Change').click());
-    const amount = el.querySelector<HTMLInputElement>('input')!;
+    const amount = field<HTMLInputElement>('input');
     expect(amount.value).toBe('20000');
     amount.value = '700,50';
     amount.dispatchEvent(new Event('input'));
-    const currency = el.querySelector<HTMLSelectElement>('select')!;
+    const currency = field<HTMLSelectElement>('select');
     currency.value = 'USD';
     currency.dispatchEvent(new Event('change'));
     await update(() => button('Save from').click());
@@ -115,7 +121,7 @@ describe('BudgetCard', () => {
 
   it('refuses an amount it cannot read', async () => {
     await update(() => button('Change').click());
-    const amount = el.querySelector<HTMLInputElement>('input')!;
+    const amount = field<HTMLInputElement>('input');
     amount.value = '-5';
     amount.dispatchEvent(new Event('input'));
     await update(() => button('Save from').click());
