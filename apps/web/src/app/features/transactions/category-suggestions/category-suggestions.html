@@ -11,53 +11,64 @@
     a suggestion; then it becomes a rule. AI can be wrong.
   </p>
 
-  <!-- while loading, only the status line below speaks: one live region, read once -->
-  @if (phase() !== 'loading' && items().length === 0) {
-  <button type="button" class="ask" (click)="ask()" i18n>
-    Suggest categories
-  </button>
-  } @else if (items().length > 0) {
-  <ul>
-    @for (item of items(); track item.description) {
-    <li>
-      <span class="description">{{ item.description }}</span>
-      <select
-        [attr.aria-label]="categoryLabel(item)"
-        [disabled]="item.saving"
-        (change)="choose(item, $any($event.target).value)"
-      >
-        @for (id of categoryIds; track id) {
-        <option [value]="id" [selected]="id === item.category">
-          {{ categories[id].icon }} {{ categoryLabels[id] }}
-        </option>
-        }
-      </select>
-      <button
-        type="button"
-        class="accept"
-        [attr.aria-label]="acceptLabel(item)"
-        [disabled]="item.saving"
-        (click)="accept(item)"
-        i18n
-      >
-        Accept
-      </button>
-      <button
-        type="button"
-        [attr.aria-label]="skipLabel(item)"
-        [disabled]="item.saving"
-        (click)="skip(item)"
-        i18n
-      >
-        Skip
-      </button>
-    </li>
+  @if (items().length > 0) {
+  <details [open]="expanded()" (toggle)="toggled($any($event.target).open)">
+    <summary i18n>Suggestions to review: {{ items().length }}</summary>
+    <ul>
+      @for (item of items(); track item.description) {
+      <li>
+        <span class="description">{{ item.description }}</span>
+        <select
+          [attr.aria-label]="categoryLabel(item)"
+          [disabled]="item.saving"
+          (change)="choose(item, $any($event.target).value)"
+        >
+          @for (id of categoryIds; track id) {
+          <option [value]="id" [selected]="id === item.category">
+            {{ categories[id].icon }} {{ categoryLabels[id] }}
+          </option>
+          }
+        </select>
+        <button
+          type="button"
+          class="accept"
+          [attr.aria-label]="acceptLabel(item)"
+          [disabled]="item.saving"
+          (click)="accept(item)"
+          i18n
+        >
+          Accept
+        </button>
+        <button
+          type="button"
+          [attr.aria-label]="skipLabel(item)"
+          [disabled]="item.saving"
+          (click)="skip(item)"
+          i18n
+        >
+          Skip
+        </button>
+      </li>
+      }
+    </ul>
+  </details>
+  } @if (phase() !== 'loading') { @if (unchecked() !== 0) {
+  <button type="button" class="ask" (click)="ask()">
+    @if (items().length === 0) {
+    <ng-container i18n>Suggest categories</ng-container>
+    } @else {
+    <ng-container i18n>Check new names: {{ unchecked() }}</ng-container>
     }
-  </ul>
-  }
+  </button>
+  } @else if (items().length === 0) {
+  <p class="done" i18n>Nothing new to check in “Other”.</p>
+  } }
 
+  <!-- one live region for waiting, saved and refused; the spinner is decoration -->
   <p class="status" [class.error-text]="message()?.error" role="status">
-    {{ statusText() }}
+    @if (phase() === 'loading') {
+    <la-spinner />
+    } {{ statusText() }}
   </p>
 </section>
 }

@@ -147,7 +147,7 @@
         <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:99</note>
         <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:218</note>
         <note category="location">apps/web/src/app/features/login/auth-error.ts:15</note>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:178</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:222</note>
       </notes>
       <segment>
         <source>Something went wrong.</source>
@@ -1492,17 +1492,17 @@
     providerName() }}"/>, never amounts or dates. Nothing changes until you accept a suggestion; then it becomes a rule. AI can be wrong. </source>
       </segment>
     </unit>
-    <unit id="8634853154827618010">
+    <unit id="1232543227912826126">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:17,18</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:16,17</note>
       </notes>
       <segment>
-        <source> Suggest categories </source>
+        <source>Suggestions to review: <ph id="0" equiv="INTERPOLATION" disp="{{ items().length }}"/></source>
       </segment>
     </unit>
     <unit id="439130533561834924">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:43,44</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:40,41</note>
       </notes>
       <segment>
         <source> Accept </source>
@@ -1510,31 +1510,55 @@
     </unit>
     <unit id="4170719254013309689">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:52,53</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:49,50</note>
       </notes>
       <segment>
         <source> Skip </source>
       </segment>
     </unit>
-    <unit id="2613969897727530441">
+    <unit id="3755093039639493512">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:60</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:58</note>
       </notes>
       <segment>
-        <source>Asking the AI… this can take a few seconds.</source>
+        <source>Suggest categories</source>
       </segment>
     </unit>
-    <unit id="4689855412163652961">
+    <unit id="5340114769535263536">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:97</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:60,61</note>
       </notes>
       <segment>
-        <source>No suggestions: the AI was not sure about any name, or nothing is left in “Other”.</source>
+        <source>Check new names: <ph id="0" equiv="INTERPOLATION" disp="{{ unchecked() }}"/></source>
+      </segment>
+    </unit>
+    <unit id="161119819659898065">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:64,66</note>
+      </notes>
+      <segment>
+        <source>Nothing new to check in “Other”.</source>
+      </segment>
+    </unit>
+    <unit id="2365071921365358418">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:68</note>
+      </notes>
+      <segment>
+        <source>Asking the AI… usually a few seconds, longer the first time.</source>
+      </segment>
+    </unit>
+    <unit id="5709306025978460616">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:103</note>
+      </notes>
+      <segment>
+        <source>No new suggestions: the AI was not sure about the new names.</source>
       </segment>
     </unit>
     <unit id="1754073044803335031">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:120</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:130</note>
       </notes>
       <segment>
         <source>Rule saved for “<ph id="0" equiv="description" disp="item.description"/>”. Transactions updated: <ph id="1" equiv="count" disp="updated"/>.</source>
@@ -1542,15 +1566,23 @@
     </unit>
     <unit id="8750557983288984487">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:128</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:138</note>
       </notes>
       <segment>
         <source>Could not save the rule.</source>
       </segment>
     </unit>
+    <unit id="6327966801912182532">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:153</note>
+      </notes>
+      <segment>
+        <source>Could not skip the suggestion.</source>
+      </segment>
+    </unit>
     <unit id="8668830285014519461">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:141</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:161</note>
       </notes>
       <segment>
         <source>Category for <ph id="0" equiv="description" disp="item.description"/></source>
@@ -1558,7 +1590,7 @@
     </unit>
     <unit id="2027461219520500478">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:145</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:165</note>
       </notes>
       <segment>
         <source>Accept the category for <ph id="0" equiv="description" disp="item.description"/></source>
@@ -1566,7 +1598,7 @@
     </unit>
     <unit id="5552714170136131235">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:149</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:169</note>
       </notes>
       <segment>
         <source>Skip <ph id="0" equiv="description" disp="item.description"/></source>
@@ -1574,7 +1606,7 @@
     </unit>
     <unit id="8166681049367894773">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:173</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:217</note>
       </notes>
       <segment>
         <source>Today&apos;s AI suggestions are used up. Try again tomorrow.</source>
@@ -1582,7 +1614,7 @@
     </unit>
     <unit id="3173804531696308611">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:175</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:219</note>
       </notes>
       <segment>
         <source>AI suggestions are temporarily unavailable. Try again later.</source>

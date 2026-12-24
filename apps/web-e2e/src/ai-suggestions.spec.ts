@@ -29,10 +29,35 @@ test.describe('AI category suggestions', () => {
 
     await card.getByRole('button', { name: 'Skip Christmas market' }).click();
     await expect(card.getByRole('listitem')).toHaveCount(0);
-    // Back to the start: the user may ask again.
-    await expect(
-      card.getByRole('button', { name: 'Suggest categories' }),
-    ).toBeVisible();
+    // Every name has an answer now: nothing to ask about, no button to spend a request.
+    await expect(card).toContainText('Nothing new to check in “Other”.');
+  });
+
+  test('keeps the suggestions over a reload, folded, without asking again', async ({
+    page,
+  }) => {
+    await mockApi(page, { ai: 'stored' });
+    let asked = 0;
+    page.on('request', (r) => {
+      if (
+        r.method() === 'POST' &&
+        r.url().endsWith('/categorization/suggestions')
+      )
+        asked++;
+    });
+    await signIn(page);
+    await page.goto('/transactions');
+
+    const card = page.locator('la-category-suggestions');
+    const summary = card.getByText('Suggestions to review: 2');
+    await expect(summary).toBeVisible();
+    await expect(card.getByRole('listitem').first()).toBeHidden(); // folded
+    await summary.click();
+    await expect(card.getByRole('listitem')).toHaveCount(2);
+
+    await page.reload();
+    await expect(card.getByText('Suggestions to review: 2')).toBeVisible();
+    expect(asked).toBe(0);
   });
 
   for (const [ai, text] of [

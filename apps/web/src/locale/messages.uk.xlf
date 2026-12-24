@@ -2288,15 +2288,6 @@
     providerName() }}"/> потрапляють лише назви, без сум і дат. Нічого не зміниться, доки ви не приймете підказку; тоді вона стане правилом. AI може помилятися. </target>
       </segment>
     </unit>
-    <unit id="8634853154827618010">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:16,17</note>
-      </notes>
-      <segment>
-        <source> Suggest categories </source>
-        <target> Підказати категорії </target>
-      </segment>
-    </unit>
     <unit id="439130533561834924">
       <notes>
         <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:42,43</note>
@@ -2313,15 +2304,6 @@
       <segment>
         <source> Skip </source>
         <target> Пропустити </target>
-      </segment>
-    </unit>
-    <unit id="4689855412163652961">
-      <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:90</note>
-      </notes>
-      <segment>
-        <source>No suggestions: the AI was not sure about any name, or nothing is left in “Other”.</source>
-        <target>Підказок немає: AI не впевнений у жодній назві, або в «Іншому» нічого не лишилось.</target>
       </segment>
     </unit>
     <unit id="1754073044803335031">
@@ -2387,13 +2369,67 @@
         <target>AI-підказки тимчасово недоступні. Спробуйте пізніше.</target>
       </segment>
     </unit>
-    <unit id="2613969897727530441">
+    <unit id="3755093039639493512">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:60</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:58</note>
       </notes>
       <segment>
-        <source>Asking the AI… this can take a few seconds.</source>
-        <target>Питаємо AI… це може тривати кілька секунд.</target>
+        <source>Suggest categories</source>
+        <target>Підказати категорії</target>
+      </segment>
+    </unit>
+    <unit id="2365071921365358418">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:68</note>
+      </notes>
+      <segment>
+        <source>Asking the AI… usually a few seconds, longer the first time.</source>
+        <target>Питаємо AI… зазвичай кілька секунд, уперше довше.</target>
+      </segment>
+    </unit>
+    <unit id="5709306025978460616">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:103</note>
+      </notes>
+      <segment>
+        <source>No new suggestions: the AI was not sure about the new names.</source>
+        <target>Нових підказок немає: AI не впевнений у нових назвах.</target>
+      </segment>
+    </unit>
+    <unit id="6327966801912182532">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:153</note>
+      </notes>
+      <segment>
+        <source>Could not skip the suggestion.</source>
+        <target>Не вдалося пропустити підказку.</target>
+      </segment>
+    </unit>
+    <unit id="5340114769535263536">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:60,61</note>
+      </notes>
+      <segment>
+        <source>Check new names: <ph id="0" equiv="INTERPOLATION" disp="{{ unchecked() }}"/></source>
+        <target>Перевірити нові назви: <ph id="0" equiv="INTERPOLATION" disp="{{ unchecked() }}"/></target>
+      </segment>
+    </unit>
+    <unit id="161119819659898065">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:64,66</note>
+      </notes>
+      <segment>
+        <source>Nothing new to check in “Other”.</source>
+        <target>В «Іншому» немає нових назв для перевірки.</target>
+      </segment>
+    </unit>
+    <unit id="1232543227912826126">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:16,17</note>
+      </notes>
+      <segment>
+        <source>Suggestions to review: <ph id="0" equiv="INTERPOLATION" disp="{{ items().length }}"/></source>
+        <target>Підказок на перегляд: <ph id="0" equiv="INTERPOLATION" disp="{{ items().length }}"/></target>
       </segment>
     </unit>
   </file>

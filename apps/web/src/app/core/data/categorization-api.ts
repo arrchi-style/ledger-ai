@@ -2,11 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import type {
   CategorizationStatus,
-  CategorySuggestion,
+  CategorySuggestionList,
 } from '@ledger-ai/shared/models';
 import { Observable } from 'rxjs';
 
-/** AI category suggestions. Suggesting saves nothing; confirming one saves a rule (RulesApi). */
+/**
+ * AI category suggestions. The server keeps the AI's answers, so listing them is free and only
+ * asking costs a request. Confirming one saves a rule (RulesApi).
+ */
 @Service()
 export class CategorizationApi {
   private readonly http = inject(HttpClient);
@@ -15,14 +18,29 @@ export class CategorizationApi {
     return this.http.get<CategorizationStatus>('/api/categorization/status');
   }
 
+  /** The stored suggestions; no AI call. */
+  list(): Observable<CategorySuggestionList> {
+    return this.http.get<CategorySuggestionList>(
+      '/api/categorization/suggestions',
+    );
+  }
+
   /**
-   * The server picks the user's most frequent descriptions still in "other" and asks the model.
-   * Fails with 429 (a daily limit) or 503 (the provider cannot answer right now).
+   * Asks the AI about up to 50 of the user's names in "other" it has not seen, then returns
+   * the whole list. Fails with 429 (a daily limit) or 503 (the provider cannot answer now).
+   * Never retried automatically: a retry would spend quota.
    */
-  suggest(): Observable<CategorySuggestion[]> {
-    return this.http.post<CategorySuggestion[]>(
+  suggest(): Observable<CategorySuggestionList> {
+    return this.http.post<CategorySuggestionList>(
       '/api/categorization/suggestions',
       {},
     );
+  }
+
+  /** Not shown again; no rule is saved. */
+  dismiss(description: string): Observable<void> {
+    return this.http.post<void>('/api/categorization/suggestions/dismiss', {
+      description,
+    });
   }
 }

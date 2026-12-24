@@ -128,10 +128,11 @@ interface MockOptions {
    */
   sessionExpired?: boolean;
   /**
-   * AI category suggestions: on, answering with two suggestions (`ok`), refusing with our daily
-   * limit (`limit`, 429) or with the provider down (`unavailable`, 503). Unset: the feature is off.
+   * AI category suggestions: on, answering with two suggestions (`ok`), on with those two already
+   * stored from an earlier visit (`stored`), refusing with our daily limit (`limit`, 429) or with
+   * the provider down (`unavailable`, 503). Unset: the feature is off.
    */
-  ai?: 'ok' | 'limit' | 'unavailable';
+  ai?: 'ok' | 'stored' | 'limit' | 'unavailable';
 }
 
 export async function mockApi(
@@ -143,6 +144,19 @@ export async function mockApi(
   );
 
   let refreshes = 0;
+  // The server's stored AI answers: two names, asked about once.
+  const aiAnswers = [
+    { description: 'Haircut', category: 'beauty' },
+    { description: 'Christmas market', category: 'shopping' },
+  ];
+  let aiAsked = options.ai === 'stored';
+  const aiDismissed = new Set<string>();
+  const aiList = () => ({
+    suggestions: aiAsked
+      ? aiAnswers.filter((a) => !aiDismissed.has(a.description))
+      : [],
+    unchecked: aiAsked ? 0 : aiAnswers.length,
+  });
   const unauthorized = (route: Route) =>
     route.fulfill({
       status: 401,
@@ -328,6 +342,7 @@ export async function mockApi(
     }
 
     if (url.pathname === '/api/categorization/suggestions' && options.ai) {
+      if (request.method() === 'GET') return route.fulfill({ json: aiList() });
       if (options.ai === 'limit')
         return route.fulfill({
           status: 429,
@@ -338,12 +353,19 @@ export async function mockApi(
           status: 503,
           json: { message: 'Unavailable', statusCode: 503 },
         });
-      return route.fulfill({
-        json: [
-          { description: 'Haircut', category: 'beauty' },
-          { description: 'Christmas market', category: 'shopping' },
-        ],
-      });
+      aiAsked = true;
+      return route.fulfill({ json: aiList() });
+    }
+
+    if (
+      url.pathname === '/api/categorization/suggestions/dismiss' &&
+      options.ai
+    ) {
+      const { description } = request.postDataJSON() as {
+        description: string;
+      };
+      aiDismissed.add(description);
+      return route.fulfill({ status: 204 });
     }
 
     if (url.pathname === '/api/transactions/merchants') {

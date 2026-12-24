@@ -3,6 +3,7 @@ import {
   CATEGORIES,
   SUGGESTIBLE_CATEGORY_IDS,
   type CategorizationStatus,
+  type CategorySuggestionList,
   type SuggestibleCategoryId,
   type TransactionRule,
 } from '@ledger-ai/shared/models';
@@ -10,6 +11,7 @@ import { CategorizationApi } from '../../../core/data/categorization-api';
 import { RulesApi } from '../../../core/data/rules-api';
 import { ApiError } from '../../../core/http/api-error.interceptor';
 import { CATEGORY_LABELS } from '../../../shared/labels';
+import { Spinner } from '../../../shared/spinner/spinner';
 
 /** One suggestion on screen: the user may pick another category before confirming. */
 interface Item {
@@ -19,7 +21,7 @@ interface Item {
   readonly saving: boolean;
 }
 
-type Phase = 'idle' | 'loading' | 'ready';
+type Phase = 'idle' | 'loading';
 
 /** Who reads the names, said in the card: the user should know before pressing the button. */
 const PROVIDER_NAMES: Readonly<Record<string, string>> = {
@@ -31,13 +33,15 @@ const PROVIDER_NAMES: Readonly<Record<string, string>> = {
 
 /**
  * AI category suggestions for the user's transactions still in "Other". Hidden while the server
- * says the feature is off. Asking saves nothing; confirming a suggestion saves a rule (the same
- * as "Apply to all" in the row editor), so a name goes to the AI only until it has a rule.
+ * says the feature is off. The server keeps the AI's answers: suggestions the user has not dealt
+ * with wait, folded, for later, and asking again sends only names the AI has not seen.
+ * Confirming one saves a rule (the same as "Apply to all" in the row editor).
  */
 @Component({
   selector: 'la-category-suggestions',
   templateUrl: './category-suggestions.html',
   styleUrl: './category-suggestions.scss',
+  imports: [Spinner],
 })
 export class CategorySuggestions {
   private readonly api = inject(CategorizationApi);
@@ -49,6 +53,10 @@ export class CategorySuggestions {
   protected readonly status = signal<CategorizationStatus | null>(null);
   protected readonly phase = signal<Phase>('idle');
   protected readonly items = signal<readonly Item[]>([]);
+  /** Names the AI has not seen; null until the list has loaded. */
+  protected readonly unchecked = signal<number | null>(null);
+  /** Folded on arrival: the list waits until the user wants it; unfolded after asking. */
+  protected readonly expanded = signal(false);
   protected readonly message = signal<{
     readonly text: string;
     readonly error: boolean;
@@ -57,7 +65,7 @@ export class CategorySuggestions {
   /** One live region for everything: waiting, saved, refused. */
   protected readonly statusText = computed(() =>
     this.phase() === 'loading'
-      ? $localize`Asking the AI… this can take a few seconds.`
+      ? $localize`Asking the AI… usually a few seconds, longer the first time.`
       : (this.message()?.text ?? ''),
   );
 
@@ -68,7 +76,10 @@ export class CategorySuggestions {
   constructor() {
     // No status (an old server, a network error): no card, the rest of the page is unaffected.
     this.api.status().subscribe({
-      next: (status) => this.status.set(status),
+      next: (status) => {
+        this.status.set(status);
+        if (status.enabled) this.loadList();
+      },
       error: () => this.status.set(null),
     });
   }
@@ -81,20 +92,15 @@ export class CategorySuggestions {
   protected ask(): void {
     this.phase.set('loading');
     this.message.set(null);
+    const before = this.items().length;
     this.api.suggest().subscribe({
-      next: (suggestions) => {
-        this.items.set(
-          suggestions.map(({ description, category }) => ({
-            description,
-            suggested: category,
-            category,
-            saving: false,
-          })),
-        );
-        this.phase.set('ready');
-        if (suggestions.length === 0)
+      next: (list) => {
+        this.show(list);
+        this.phase.set('idle');
+        this.expanded.set(true);
+        if (list.suggestions.length === before)
           this.message.set({
-            text: $localize`No suggestions: the AI was not sure about any name, or nothing is left in “Other”.`,
+            text: $localize`No new suggestions: the AI was not sure about the new names.`,
             error: false,
           });
       },
@@ -103,6 +109,10 @@ export class CategorySuggestions {
         this.message.set({ text: askFailure(error), error: true });
       },
     });
+  }
+
+  protected toggled(open: boolean): void {
+    this.expanded.set(open);
   }
 
   protected choose(item: Item, category: SuggestibleCategoryId): void {
@@ -132,9 +142,19 @@ export class CategorySuggestions {
       });
   }
 
-  /** No rule: the name comes back next time the user asks. */
+  /** No rule; the server remembers it, so it is neither shown nor sent to the AI again. */
   protected skip(item: Item): void {
-    this.remove(item.description);
+    this.update(item.description, { saving: true });
+    this.api.dismiss(item.description).subscribe({
+      next: () => this.remove(item.description),
+      error: () => {
+        this.update(item.description, { saving: false });
+        this.message.set({
+          text: $localize`Could not skip the suggestion.`,
+          error: true,
+        });
+      },
+    });
   }
 
   protected categoryLabel(item: Item): string {
@@ -147,6 +167,30 @@ export class CategorySuggestions {
 
   protected skipLabel(item: Item): string {
     return $localize`Skip ${item.description}:description:`;
+  }
+
+  /** No status line on failure: the card just shows the button, as before any suggestion. */
+  private loadList(): void {
+    this.api.list().subscribe({
+      next: (list) => this.show(list),
+      error: () => this.unchecked.set(null),
+    });
+  }
+
+  /** Keeps a category the user already picked for a suggestion still on screen. */
+  private show(list: CategorySuggestionList): void {
+    const picked = new Map(
+      this.items().map((i) => [i.description, i.category]),
+    );
+    this.items.set(
+      list.suggestions.map(({ description, category }) => ({
+        description,
+        suggested: category,
+        category: picked.get(description) ?? category,
+        saving: false,
+      })),
+    );
+    this.unchecked.set(list.unchecked);
   }
 
   private update(description: string, patch: Partial<Item>): void {

@@ -60,9 +60,25 @@ select {
   }
 }
 .status {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
   margin: 0;
   font-size: 0.85rem;
   color: var(--muted);
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.25rem 0;
+}
+details[open] > summary {
+  margin-bottom: 0.25rem;
+}
+.done {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 .status:empty {
   display: none;
