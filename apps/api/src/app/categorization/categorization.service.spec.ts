@@ -128,6 +128,48 @@ describe('CategorizationService', () => {
     });
   });
 
+  it('does not bring back an accepted suggestion when the user puts a row back in "other"', async () => {
+    const suggester = new CountingSuggester();
+    const { service, transactions } = await setup(suggester);
+    await service.suggestFor('alice');
+    // Accepted: a rule, the rows move to the category...
+    await transactions.saveRule('alice', 'Crate Cafe', {
+      category: 'restaurants',
+    });
+    // ...then the user decides one row is "other" after all.
+    const back = await transactions.create(
+      'alice',
+      uncategorizedSpending('Crate Cafe'),
+    );
+    await transactions.update('alice', back.id, { category: 'other' });
+
+    await expect(service.list('alice')).resolves.toEqual({
+      suggestions: [{ description: 'Warung Bu Rah', category: 'restaurants' }],
+      unchecked: 0,
+    });
+    await service.suggestFor('alice'); // nor is it sent to the AI again
+    expect(suggester.asked).toHaveLength(1);
+  });
+
+  it('treats "other" saved as a rule as decided, and opens the name again when the rule is deleted', async () => {
+    const { service, transactions } = await setup();
+    await service.suggestFor('alice');
+    const { rule } = await transactions.saveRule('alice', 'Warung Bu Rah', {
+      category: 'other',
+    });
+    await expect(service.list('alice')).resolves.toMatchObject({
+      suggestions: [{ description: 'Crate Cafe' }],
+    });
+
+    await transactions.deleteRule('alice', rule.id);
+    await expect(service.list('alice')).resolves.toMatchObject({
+      suggestions: [
+        { description: 'Warung Bu Rah' },
+        { description: 'Crate Cafe' },
+      ],
+    });
+  });
+
   it('does not show a skipped suggestion again, nor ask about it', async () => {
     const suggester = new CountingSuggester();
     const { service } = await setup(suggester);

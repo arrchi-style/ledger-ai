@@ -40,8 +40,8 @@ export class CategorizationService {
 
   /**
    * The stored suggestions for the user's descriptions still in "other", most frequent first.
-   * No AI call: free, so the page asks for it on every visit. A description that got a rule or
-   * a category since drops out here, without the stored answer being touched.
+   * No AI call: free, so the page asks for it on every visit. A description that got a category
+   * or a rule since drops out here, without the stored answer being touched.
    */
   async list(userId: string): Promise<CategorySuggestionList> {
     const names = await this.uncategorized(userId);
@@ -91,11 +91,21 @@ export class CategorizationService {
     await this.stored.dismiss(userId, description);
   }
 
-  private uncategorized(userId: string): Promise<string[]> {
-    return this.transactions.uncategorizedDescriptions(
-      userId,
-      MAX_TRACKED_DESCRIPTIONS,
-    );
+  /**
+   * The user's names in "other" that are still open: a name with a rule was decided by the user
+   * (say, they accepted a suggestion and later put a row back in "other", or saved "other" as
+   * the rule), so it is neither shown nor sent to the AI. Deleting the rule opens it again.
+   */
+  private async uncategorized(userId: string): Promise<string[]> {
+    const [names, rules] = await Promise.all([
+      this.transactions.uncategorizedDescriptions(
+        userId,
+        MAX_TRACKED_DESCRIPTIONS,
+      ),
+      this.transactions.listRules(userId),
+    ]);
+    const decided = new Set(rules.map((rule) => rule.description));
+    return names.filter((name) => !decided.has(name));
   }
 
   private async ask(descriptions: readonly string[]) {
