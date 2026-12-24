@@ -1971,15 +1971,6 @@
         <target>Політика конфіденційності</target>
       </segment>
     </unit>
-    <unit id="84026389765931868">
-      <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:3,5</note>
-      </notes>
-      <segment>
-        <source>Last updated: 21 December 2026</source>
-        <target>Оновлено: 21 грудня 2026</target>
-      </segment>
-    </unit>
     <unit id="6311567167165033556">
       <notes>
         <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:6,8</note>
@@ -2106,15 +2097,6 @@
         <target><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Національний банк України</pc>: звідти завантажуються курси валют. Про вас нічого не надсилається.</target>
       </segment>
     </unit>
-    <unit id="1862085202498719319">
-      <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:64,66</note>
-      </notes>
-      <segment>
-        <source> No AI service receives your data today. If AI categorization is added, this page will say what is sent before it is turned on. </source>
-        <target>Сьогодні жоден AI-сервіс не отримує ваших даних. Якщо з'явиться AI-категоризація, ця сторінка скаже, що саме надсилається, ще до її ввімкнення.</target>
-      </segment>
-    </unit>
     <unit id="656169892835699006">
       <notes>
         <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:68,69</note>
@@ -2140,15 +2122,6 @@
       <segment>
         <source>How long it is kept, and how to delete it</source>
         <target>Як довго дані зберігаються і як їх видалити</target>
-      </segment>
-    </unit>
-    <unit id="8941181468662271588">
-      <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:77,83</note>
-      </notes>
-      <segment>
-        <source> Everything is kept until you delete your account. A session ends after 30 days without use. To delete everything at once, open <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/account&quot;&gt;" dispEnd="&lt;/a&gt;">Account</pc> and choose “Delete account”: the account, all transactions, rules, orders and sessions are removed right away and cannot be restored. Database backups held by Neon expire on their own shortly after. </source>
-        <target>Усе зберігається, доки ви не видалите акаунт. Сесія завершується після 30 днів без використання. Щоб видалити все одразу, відкрийте <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/account&quot;&gt;" dispEnd="&lt;/a&gt;">Акаунт</pc> і виберіть «Видалити акаунт»: акаунт, усі транзакції, правила, ордери і сесії буде видалено одразу й без можливості відновлення. Резервні копії бази в Neon самі зникають невдовзі після цього.</target>
       </segment>
     </unit>
     <unit id="3076415211718366684">
@@ -3178,6 +3151,356 @@
       <segment>
         <source>Could not delete the entry.</source>
         <target>Не вдалося видалити запис.</target>
+      </segment>
+    </unit>
+    <unit id="439130533561834924">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:42,43</note>
+      </notes>
+      <segment>
+        <source> Accept </source>
+        <target> Прийняти </target>
+      </segment>
+    </unit>
+    <unit id="4170719254013309689">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:51,52</note>
+      </notes>
+      <segment>
+        <source> Skip </source>
+        <target> Пропустити </target>
+      </segment>
+    </unit>
+    <unit id="1754073044803335031">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:113</note>
+      </notes>
+      <segment>
+        <source>Rule saved for “<ph id="0" equiv="description" disp="item.description"/>”. Transactions updated: <ph id="1" equiv="count" disp="updated"/>.</source>
+        <target>Правило для «<ph id="0" equiv="description" disp="item.description"/>» збережено. Оновлено транзакцій: <ph id="1" equiv="count" disp="updated"/>.</target>
+      </segment>
+    </unit>
+    <unit id="8750557983288984487">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:121</note>
+      </notes>
+      <segment>
+        <source>Could not save the rule.</source>
+        <target>Не вдалося зберегти правило.</target>
+      </segment>
+    </unit>
+    <unit id="8668830285014519461">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:134</note>
+      </notes>
+      <segment>
+        <source>Category for <ph id="0" equiv="description" disp="item.description"/></source>
+        <target>Категорія для <ph id="0" equiv="description" disp="item.description"/></target>
+      </segment>
+    </unit>
+    <unit id="2027461219520500478">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:138</note>
+      </notes>
+      <segment>
+        <source>Accept the category for <ph id="0" equiv="description" disp="item.description"/></source>
+        <target>Прийняти категорію для <ph id="0" equiv="description" disp="item.description"/></target>
+      </segment>
+    </unit>
+    <unit id="5552714170136131235">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:142</note>
+      </notes>
+      <segment>
+        <source>Skip <ph id="0" equiv="description" disp="item.description"/></source>
+        <target>Пропустити <ph id="0" equiv="description" disp="item.description"/></target>
+      </segment>
+    </unit>
+    <unit id="8166681049367894773">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:166</note>
+      </notes>
+      <segment>
+        <source>Today&apos;s AI suggestions are used up. Try again tomorrow.</source>
+        <target>AI-підказки на сьогодні вичерпано. Спробуйте завтра.</target>
+      </segment>
+    </unit>
+    <unit id="3173804531696308611">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:168</note>
+      </notes>
+      <segment>
+        <source>AI suggestions are temporarily unavailable. Try again later.</source>
+        <target>AI-підказки тимчасово недоступні. Спробуйте пізніше.</target>
+      </segment>
+    </unit>
+    <unit id="2365071921365358418">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:68</note>
+      </notes>
+      <segment>
+        <source>Asking the AI… usually a few seconds, longer the first time.</source>
+        <target>Питаємо AI… зазвичай кілька секунд, уперше довше.</target>
+      </segment>
+    </unit>
+    <unit id="5709306025978460616">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:103</note>
+      </notes>
+      <segment>
+        <source>No new suggestions: the AI was not sure about the new names.</source>
+        <target>Нових підказок немає: AI не впевнений у нових назвах.</target>
+      </segment>
+    </unit>
+    <unit id="6327966801912182532">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:153</note>
+      </notes>
+      <segment>
+        <source>Could not skip the suggestion.</source>
+        <target>Не вдалося пропустити підказку.</target>
+      </segment>
+    </unit>
+    <unit id="161119819659898065">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:64,66</note>
+      </notes>
+      <segment>
+        <source>Nothing new to check in “Other”.</source>
+        <target>В «Іншому» немає нових назв для перевірки.</target>
+      </segment>
+    </unit>
+    <unit id="1315115453761333706">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:9,10</note>
+      </notes>
+      <segment>
+        <source>✨ AI suggestions for “Other”</source>
+        <target>✨ AI-підказки для «Іншого»</target>
+      </segment>
+    </unit>
+    <unit id="88757475193282055">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:68,72</note>
+      </notes>
+      <segment>
+        <source> Check new names: <ph id="0" equiv="INTERPOLATION" disp="{{ store.unchecked() }}"/> </source>
+        <target> Перевірити нові назви: <ph id="0" equiv="INTERPOLATION" disp="{{ store.unchecked() }}"/> </target>
+      </segment>
+    </unit>
+    <unit id="1013240309885744195">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/ai-suggest-button.ts:51</note>
+      </notes>
+      <segment>
+        <source>AI suggests categories for names in “Other”. Only the names go to <ph id="0" equiv="provider" disp="this.store.providerName()"/>, never amounts or dates. Nothing changes until you accept.</source>
+        <target>AI підказує категорії для назв з «Іншого». До <ph id="0" equiv="provider" disp="this.store.providerName()"/> потрапляють лише назви, без сум і дат. Нічого не зміниться, доки ви не приймете підказку.</target>
+      </segment>
+    </unit>
+    <unit id="2616305839991038533">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/ai-suggest-button.ts:46</note>
+      </notes>
+      <segment>
+        <source>Suggest categories for “Other” with AI</source>
+        <target>Підказати категорії для «Іншого» за допомогою AI</target>
+      </segment>
+    </unit>
+    <unit id="2813475542585838593">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/ai-suggest-button.ts:45</note>
+      </notes>
+      <segment>
+        <source>AI suggestions for “Other”: <ph id="0" equiv="count" disp="waiting"/> to review</source>
+        <target>AI-підказки для «Іншого»: на перегляд <ph id="0" equiv="count" disp="waiting"/></target>
+      </segment>
+    </unit>
+    <unit id="1045643588487500211">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:13,14</note>
+      </notes>
+      <segment>
+        <source>Close the AI suggestions</source>
+        <target>Закрити AI-підказки</target>
+      </segment>
+    </unit>
+    <unit id="776506690716127030">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:22,26</note>
+      </notes>
+      <segment>
+        <source> Only the names go to <ph id="0" equiv="INTERPOLATION" disp="{{ store.providerName() }}"/>. AI can be wrong: nothing changes until you accept. </source>
+        <target> До <ph id="0" equiv="INTERPOLATION" disp="{{ store.providerName() }}"/> потрапляють лише назви. AI може помилятися: нічого не зміниться, доки ви не приймете підказку. </target>
+      </segment>
+    </unit>
+    <unit id="809616013095314415">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:49,50</note>
+      </notes>
+      <segment>
+        <source>not in this period</source>
+        <target>не в цьому періоді</target>
+      </segment>
+    </unit>
+    <unit id="87452582736482988">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:184</note>
+      </notes>
+      <segment>
+        <source>Rules saved: <ph id="0" equiv="rules" disp="rules.length"/>. Transactions updated: <ph id="1" equiv="count" disp="updated"/>.</source>
+        <target>Збережено правил: <ph id="0" equiv="rules" disp="rules.length"/>. Оновлено транзакцій: <ph id="1" equiv="count" disp="updated"/>.</target>
+      </segment>
+    </unit>
+    <unit id="3800656849833650224">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:77,78</note>
+      </notes>
+      <segment>
+        <source> Yes, save </source>
+        <target> Так, зберегти </target>
+      </segment>
+    </unit>
+    <unit id="9113583466084830115">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:90,92</note>
+      </notes>
+      <segment>
+        <source> Accept all (<ph id="0" equiv="INTERPOLATION" disp="{{ store.items().length }}"/>) </source>
+        <target> Прийняти всі (<ph id="0" equiv="INTERPOLATION" disp="{{ store.items().length }}"/>) </target>
+      </segment>
+    </unit>
+    <unit id="2702833079345387645">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:69,70</note>
+      </notes>
+      <segment>
+        <source>Save <ph id="0" equiv="INTERPOLATION" disp="{{ store.items().length }}"/> rules?</source>
+        <target> Зберегти правил: <ph id="0" equiv="INTERPOLATION" disp="{{ store.items().length }}"/>? </target>
+      </segment>
+    </unit>
+    <unit id="3174572125516952964">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:192</note>
+      </notes>
+      <segment>
+        <source>Could not save the rules.</source>
+        <target>Не вдалося зберегти правила.</target>
+      </segment>
+    </unit>
+    <unit id="5726267534379463776">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:120,123</note>
+      </notes>
+      <segment>
+        <source> A description can contain whatever your bank wrote, for example a person&apos;s name. Own transfers and income are never sent. The AI may be wrong, so nothing changes until you accept a suggestion, which then becomes a rule. Its answers are stored with your account and deleted with it. </source>
+        <target> Опис може містити будь-що, що написав банк, наприклад ім'я людини. Власні перекази й доходи не надсилаються ніколи. AI може помилятися, тому нічого не зміниться, доки ви не приймете підказку, а тоді вона стане правилом. Відповіді AI зберігаються з вашим акаунтом і видаляються разом із ним. </target>
+      </segment>
+    </unit>
+    <unit id="2833918073236283117">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:136,142</note>
+      </notes>
+      <segment>
+        <source> Everything is kept until you delete your account. A session ends after 30 days without use. To delete everything at once, open <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/account&quot;&gt;" dispEnd="&lt;/a&gt;">Account</pc> and choose “Delete account”: the account, all transactions, rules, AI suggestions, orders and sessions are removed right away and cannot be restored. Database backups held by Neon expire on their own shortly after. </source>
+        <target> Усе зберігається, доки ви не видалите акаунт. Сесія завершується після 30 днів без використання. Щоб видалити все одразу, відкрийте <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/account&quot;&gt;" dispEnd="&lt;/a&gt;">Акаунт</pc> і виберіть «Видалити акаунт»: акаунт, усі транзакції, правила, AI-підказки, ордери і сесії буде видалено одразу й без можливості відновлення. Резервні копії бази в Neon самі зникають невдовзі після цього. </target>
+      </segment>
+    </unit>
+    <unit id="1327595742536469268">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:30,34</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">AI suggestions:</pc> if you use them, the category suggested for each description (or that the AI was not sure), and the ones you skipped, so a name is not sent twice. Daily totals of AI requests and tokens are kept too, with no account and no text in them. </source>
+        <target><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">AI-підказки:</pc> якщо ви ними користуєтесь: запропонована категорія для кожного опису (або те, що AI не впевнений) і пропущені підказки, щоб назва не надсилалась двічі. Також зберігаються денні суми AI-запитів і токенів, без акаунта й без тексту. </target>
+      </segment>
+    </unit>
+    <unit id="1048506339624896305">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:103,105</note>
+      </notes>
+      <segment>
+        <source> Optional. The descriptions of your spending still in “Other” are sent to an AI model that runs on this server&apos;s own machine (Ollama): they do not leave it. </source>
+        <target> Необов'язково. Описи ваших витрат, які ще в «Іншому», надсилаються AI-моделі, що працює на власній машині цього сервера (Ollama): вони її не залишають. </target>
+      </segment>
+    </unit>
+    <unit id="360006343757768423">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:90,101</note>
+      </notes>
+      <segment>
+        <source> Optional. Only when you press ✨ beside “Other” are up to 50 descriptions of your spending still in “Other” sent to <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong
+      &gt;" dispEnd="&lt;/strong
+    &gt;">Google (Gemini API, free tier)</pc>, which runs the AI model. Only the descriptions, as your bank wrote them: never amounts, dates, your email or your account. <pc id="1" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong
+      &gt;" dispEnd="&lt;/strong
+    &gt;">On this free tier Google may use what it receives to improve its products, and people may review it.</pc> If you do not want that, do not use the suggestions. </source>
+        <target> Необов'язково. Лише коли ви натискаєте ✨ біля «Іншого», до 50 описів ваших витрат, які ще в «Іншому», надсилаються до <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong
+      &gt;" dispEnd="&lt;/strong
+    &gt;">Google (Gemini API, безкоштовний план)</pc>, де працює AI-модель. Лише описи, як їх записав банк: ніколи суми, дати, ваш email чи акаунт. <pc id="1" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong
+      &gt;" dispEnd="&lt;/strong
+    &gt;">На цьому безкоштовному плані Google може використовувати отримане для покращення своїх продуктів, і його можуть переглядати люди.</pc> Якщо ви цього не хочете, не користуйтеся підказками. </target>
+      </segment>
+    </unit>
+    <unit id="7614333602868862053">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:78,79</note>
+      </notes>
+      <segment>
+        <source>AI category suggestions</source>
+        <target>AI-підказки категорій</target>
+      </segment>
+    </unit>
+    <unit id="9068090016885882699">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:109,111</note>
+      </notes>
+      <segment>
+        <source> This is a test setup: suggestions come from simple keyword matching and no AI service receives anything. </source>
+        <target> Це тестове налаштування: підказки дає простий пошук за ключовими словами, і жоден AI-сервіс нічого не отримує. </target>
+      </segment>
+    </unit>
+    <unit id="3973797485475928501">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:45,47</note>
+      </notes>
+      <segment>
+        <source> Only to show you your own spending. Your data is not sold and not shared for advertising. Nobody else can see it in the app. The AI provider&apos;s own terms apply to the names sent to it: see “AI category suggestions” below. </source>
+        <target> Лише щоб показати вам ваші власні витрати. Ваші дані не продаються і не передаються для реклами. Ніхто інший не бачить їх у застосунку. До назв, надісланих AI-провайдеру, застосовуються його власні умови: див. «AI-підказки категорій» нижче. </target>
+      </segment>
+    </unit>
+    <unit id="1738073624465491648">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:81,87</note>
+      </notes>
+      <segment>
+        <source> Optional. Only when you press ✨ beside “Other” are up to 50 descriptions of your spending still in “Other” sent to <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Groq</pc> (USA), which runs the AI model. Only the descriptions, as your bank wrote them: never amounts, dates, your email or your account. By its terms Groq does not keep the content of requests by default; it may log them for up to 30 days only to fix errors or investigate abuse, in the United States. </source>
+        <target> Необов'язково. Лише коли ви натискаєте ✨ біля «Іншого», до 50 описів ваших витрат, які ще в «Іншому», надсилаються до <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Groq</pc> (США), де працює AI-модель. Лише описи, як їх записав банк: ніколи суми, дати, ваш email чи акаунт. За умовами Groq вміст запитів за замовчуванням не зберігається; їх можуть записувати в журнал до 30 днів лише для виправлення помилок або розслідування зловживань, у США. </target>
+      </segment>
+    </unit>
+    <unit id="6731637968638592130">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:114,116</note>
+      </notes>
+      <segment>
+        <source> AI suggestions are turned off: no AI service receives your data. If they are turned on, this section will say which service receives what before that happens. </source>
+        <target> AI-підказки вимкнено: жоден AI-сервіс не отримує ваших даних. Якщо їх увімкнуть, цей розділ скаже, який сервіс що отримує, ще до того. </target>
+      </segment>
+    </unit>
+    <unit id="3550963459296828475">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:3,5</note>
+      </notes>
+      <segment>
+        <source>Last updated: 24 December 2026</source>
+        <target>Оновлено: 24 грудня 2026</target>
+      </segment>
+    </unit>
+    <unit id="6197724036022088837">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:69,72</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Cloudflare Turnstile</pc> checks that a person, not a bot, is signing up: on the sign-up page only, it sees your IP address and details of your browser. </source>
+        <target> <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Cloudflare Turnstile</pc> перевіряє, що реєструється людина, а не бот: лише на сторінці реєстрації він бачить вашу IP-адресу й дані вашого браузера. </target>
       </segment>
     </unit>
   </file>

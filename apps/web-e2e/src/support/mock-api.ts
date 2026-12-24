@@ -128,6 +128,12 @@ interface MockOptions {
    * 401, and so does every refresh but the first (the one on start).
    */
   sessionExpired?: boolean;
+  /**
+   * AI category suggestions: on, answering with two suggestions (`ok`), on with those two already
+   * stored from an earlier visit (`stored`), refusing with our daily limit (`limit`, 429) or with
+   * the provider down (`unavailable`, 503). Unset: the feature is off.
+   */
+  ai?: 'ok' | 'stored' | 'limit' | 'unavailable';
 }
 
 export async function mockApi(
@@ -139,6 +145,19 @@ export async function mockApi(
   );
 
   let refreshes = 0;
+  // The server's stored AI answers: two names, asked about once.
+  const aiAnswers = [
+    { description: 'Haircut', category: 'beauty' },
+    { description: 'Christmas market', category: 'shopping' },
+  ];
+  let aiAsked = options.ai === 'stored';
+  const aiDismissed = new Set<string>();
+  const aiList = () => ({
+    suggestions: aiAsked
+      ? aiAnswers.filter((a) => !aiDismissed.has(a.description))
+      : [],
+    unchecked: aiAsked ? 0 : aiAnswers.length,
+  });
   const unauthorized = (route: Route) =>
     route.fulfill({
       status: 401,
@@ -249,6 +268,11 @@ export async function mockApi(
       return route.fulfill({ status: 204 });
     }
 
+    // Public, as on the server: the privacy notice reads it before anyone signs in.
+    if (url.pathname === '/api/categorization/status' && options.ai) {
+      return route.fulfill({ json: { enabled: true, provider: 'groq' } });
+    }
+
     if (
       options.sessionExpired ||
       !request.headers()['authorization']?.startsWith('Bearer ')
@@ -328,6 +352,26 @@ export async function mockApi(
       });
     }
 
+    if (url.pathname === '/api/rules/batch' && request.method() === 'POST') {
+      const { rules } = request.postDataJSON() as {
+        rules: { description: string; category?: string }[];
+      };
+      return route.fulfill({
+        json: {
+          rules: rules.map((r, i) => ({
+            id: `rule-${i + 1}`,
+            description: r.description,
+            category: r.category ?? null,
+            isTransfer: null,
+            createdAt: '2026-12-24T00:00:00.000Z',
+          })),
+          updated: transactions.filter((t) =>
+            rules.some((r) => r.description === t.description),
+          ).length,
+        },
+      });
+    }
+
     if (url.pathname === '/api/rules' && request.method() === 'POST') {
       const body = request.postDataJSON() as {
         description: string;
@@ -348,6 +392,33 @@ export async function mockApi(
           ).length,
         },
       });
+    }
+
+    if (url.pathname === '/api/categorization/suggestions' && options.ai) {
+      if (request.method() === 'GET') return route.fulfill({ json: aiList() });
+      if (options.ai === 'limit')
+        return route.fulfill({
+          status: 429,
+          json: { message: 'Daily limit', statusCode: 429 },
+        });
+      if (options.ai === 'unavailable')
+        return route.fulfill({
+          status: 503,
+          json: { message: 'Unavailable', statusCode: 503 },
+        });
+      aiAsked = true;
+      return route.fulfill({ json: aiList() });
+    }
+
+    if (
+      url.pathname === '/api/categorization/suggestions/dismiss' &&
+      options.ai
+    ) {
+      const { description } = request.postDataJSON() as {
+        description: string;
+      };
+      aiDismissed.add(description);
+      return route.fulfill({ status: 204 });
     }
 
     if (url.pathname === '/api/transactions/merchants') {

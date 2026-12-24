@@ -46,11 +46,14 @@
     [byMonth]="store.byMonth()"
     [activeCategory]="store.filter().category"
     (categoryToggle)="store.updateFilter({ category: $event })"
+    [otherAction]="suggestions.hasWork() ? aiButton : null"
   />
   } @placeholder {
   <div class="card skeleton"></div>
   }
+  <ng-template #aiButton><la-ai-suggest-button /></ng-template>
   <div class="list">
+    <la-category-suggestions />
     <p
       class="status"
       [class.error-text]="store.editMessage()?.error"

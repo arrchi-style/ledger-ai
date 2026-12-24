@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ImportsModule } from './imports/imports.module';
 import { CronModule } from './cron/cron.module';
+import { CategorizationModule } from './categorization/categorization.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { CronModule } from './cron/cron.module';
     TransactionsModule,
     ImportsModule,
     CronModule,
+    CategorizationModule,
   ],
   controllers: [AppController],
   providers: [AppService],

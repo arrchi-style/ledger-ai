@@ -7,5 +7,6 @@ export * from './lib/paginated';
 export * from './lib/import';
 export * from './lib/rule';
 export * from './lib/locale';
+export * from './lib/category-suggestion';
 export * from './lib/api-error';
 export * from './lib/time-zone';

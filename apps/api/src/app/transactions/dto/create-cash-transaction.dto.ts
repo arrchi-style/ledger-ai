@@ -1,7 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { CATEGORY_IDS, type CategoryId } from '@ledger-ai/shared/models';
 import { Type } from 'class-transformer';
-import { IsIn, IsISO8601, IsNotEmpty, IsString, MaxLength, ValidateNested } from 'class-validator';
+import {
+  IsIn,
+  IsISO8601,
+  IsNotEmpty,
+  IsString,
+  MaxLength,
+  ValidateNested,
+} from 'class-validator';
 import { MoneyDto } from './money.dto';
 
 /** Manual cash entry. Bank transactions arrive via statement import, not this endpoint. */

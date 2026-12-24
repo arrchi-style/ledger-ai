@@ -526,6 +526,7 @@
         <note category="location">apps/web/src/app/features/account/account-page/account-page.ts:100</note>
         <note category="location">apps/web/src/app/features/import/import-page/import-page.ts:218</note>
         <note category="location">apps/web/src/app/features/login/auth-error.ts:8</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:263</note>
       </notes>
       <segment>
         <source>Something went wrong.</source>
@@ -900,6 +901,7 @@
       <notes>
         <note category="location">apps/web/src/app/features/account/account-page/account-page.html:82,83</note>
         <note category="location">apps/web/src/app/features/transactions/cash-form/cash-form.html:75,76</note>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:80,81</note>
       </notes>
       <segment>
         <source> Cancel </source>
@@ -909,7 +911,7 @@
       <notes>
         <note category="location">apps/web/src/app/features/account/account-page/account-page.html:89,91</note>
         <note category="location">apps/web/src/app/features/rules/rules-page/rules-page.html:14,15</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:79</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:82</note>
       </notes>
       <segment>
         <source>Loading…</source>
@@ -961,7 +963,7 @@
       <notes>
         <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:23</note>
         <note category="location">apps/web/src/app/features/login/reset-password-page/reset-password-page.html:38</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:38</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:49</note>
       </notes>
       <segment>
         <source>Saving…</source>
@@ -970,7 +972,7 @@
     <unit id="3319622416410005872">
       <notes>
         <note category="location">apps/web/src/app/features/account/time-zone-setting/time-zone-setting.html:25</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:451</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:465</note>
       </notes>
       <segment>
         <source>Saved.</source>
@@ -1561,7 +1563,7 @@
     <unit id="4939428286618017421">
       <notes>
         <note category="location">apps/web/src/app/features/login/login-callback-page/login-callback-page.html:5,6</note>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:97,98</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:161,162</note>
       </notes>
       <segment>
         <source>Back to sign in</source>
@@ -1917,12 +1919,12 @@
         <source>Privacy notice</source>
       </segment>
     </unit>
-    <unit id="84026389765931868">
+    <unit id="3550963459296828475">
       <notes>
         <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:3,5</note>
       </notes>
       <segment>
-        <source>Last updated: 21 December 2026</source>
+        <source>Last updated: 24 December 2026</source>
       </segment>
     </unit>
     <unit id="6311567167165033556">
@@ -1965,9 +1967,17 @@
         <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Your finances:</pc> the rows of the statements you import (date, description, amount, currency, merchant category code), cash you add, your categories and rules, and Binance P2P orders. The uploaded file itself is not kept: it is read, and only its rows are saved. </source>
       </segment>
     </unit>
+    <unit id="1327595742536469268">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:30,34</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">AI suggestions:</pc> if you use them, the category suggested for each description (or that the AI was not sure), and the ones you skipped, so a name is not sent twice. Daily totals of AI requests and tokens are kept too, with no account and no text in them. </source>
+      </segment>
+    </unit>
     <unit id="1050108260626978071">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:30,33</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:36,39</note>
       </notes>
       <segment>
         <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Sessions:</pc> one cookie that keeps a device signed in (only a hash of it is stored on the server). There are no tracking or advertising cookies, and no analytics. </source>
@@ -1975,15 +1985,23 @@
     </unit>
     <unit id="1872967339046644730">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:37</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:43</note>
       </notes>
       <segment>
         <source>Why</source>
       </segment>
     </unit>
+    <unit id="3973797485475928501">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:45,47</note>
+      </notes>
+      <segment>
+        <source> Only to show you your own spending. Your data is not sold and not shared for advertising. Nobody else can see it in the app. The AI provider&apos;s own terms apply to the names sent to it: see “AI category suggestions” below. </source>
+      </segment>
+    </unit>
     <unit id="2462640379563310773">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:38,40</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:51,53</note>
       </notes>
       <segment>
         <source> Only to show you your own spending. Your data is not sold, not shared for advertising, and not used to train AI models. Nobody else can see it. </source>
@@ -1991,7 +2009,7 @@
     </unit>
     <unit id="5979326713619346825">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:42,43</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:56,57</note>
       </notes>
       <segment>
         <source>Who processes it</source>
@@ -1999,7 +2017,7 @@
     </unit>
     <unit id="669718514385141218">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:45,47</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:59,61</note>
       </notes>
       <segment>
         <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Vercel</pc> hosts the app and its server (region: Singapore). </source>
@@ -2007,7 +2025,7 @@
     </unit>
     <unit id="8128142224249937113">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:48,50</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:62,64</note>
       </notes>
       <segment>
         <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Neon</pc> hosts the PostgreSQL database, in the same region. </source>
@@ -2015,15 +2033,23 @@
     </unit>
     <unit id="9109693499283337307">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:51,54</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:65,68</note>
       </notes>
       <segment>
         <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Resend</pc> sends the email confirmation link, so it sees your email address. </source>
       </segment>
     </unit>
+    <unit id="6197724036022088837">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:69,72</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Cloudflare Turnstile</pc> checks that a person, not a bot, is signing up: on the sign-up page only, it sees your IP address and details of your browser. </source>
+      </segment>
+    </unit>
     <unit id="7961821049528336067">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:55,58</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:74,77</note>
       </notes>
       <segment>
         <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Google, GitHub, LinkedIn</pc>: only if you sign in with them. The app receives your email, name and account id from them. </source>
@@ -2031,23 +2057,75 @@
     </unit>
     <unit id="3652182451780064233">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:59,62</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:78,81</note>
       </notes>
       <segment>
         <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">National Bank of Ukraine</pc>: exchange rates are downloaded from it. Nothing about you is sent. </source>
       </segment>
     </unit>
-    <unit id="1862085202498719319">
+    <unit id="7614333602868862053">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:64,66</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:83,84</note>
       </notes>
       <segment>
-        <source> No AI service receives your data today. If AI categorization is added, this page will say what is sent before it is turned on. </source>
+        <source>AI category suggestions</source>
+      </segment>
+    </unit>
+    <unit id="1738073624465491648">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:86,92</note>
+      </notes>
+      <segment>
+        <source> Optional. Only when you press ✨ beside “Other” are up to 50 descriptions of your spending still in “Other” sent to <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Groq</pc> (USA), which runs the AI model. Only the descriptions, as your bank wrote them: never amounts, dates, your email or your account. By its terms Groq does not keep the content of requests by default; it may log them for up to 30 days only to fix errors or investigate abuse, in the United States. </source>
+      </segment>
+    </unit>
+    <unit id="360006343757768423">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:95,106</note>
+      </notes>
+      <segment>
+        <source> Optional. Only when you press ✨ beside “Other” are up to 50 descriptions of your spending still in “Other” sent to <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong
+      &gt;" dispEnd="&lt;/strong
+    &gt;">Google (Gemini API, free tier)</pc>, which runs the AI model. Only the descriptions, as your bank wrote them: never amounts, dates, your email or your account. <pc id="1" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong
+      &gt;" dispEnd="&lt;/strong
+    &gt;">On this free tier Google may use what it receives to improve its products, and people may review it.</pc> If you do not want that, do not use the suggestions. </source>
+      </segment>
+    </unit>
+    <unit id="1048506339624896305">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:108,110</note>
+      </notes>
+      <segment>
+        <source> Optional. The descriptions of your spending still in “Other” are sent to an AI model that runs on this server&apos;s own machine (Ollama): they do not leave it. </source>
+      </segment>
+    </unit>
+    <unit id="9068090016885882699">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:114,116</note>
+      </notes>
+      <segment>
+        <source> This is a test setup: suggestions come from simple keyword matching and no AI service receives anything. </source>
+      </segment>
+    </unit>
+    <unit id="6731637968638592130">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:119,121</note>
+      </notes>
+      <segment>
+        <source> AI suggestions are turned off: no AI service receives your data. If they are turned on, this section will say which service receives what before that happens. </source>
+      </segment>
+    </unit>
+    <unit id="5726267534379463776">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:125,128</note>
+      </notes>
+      <segment>
+        <source> A description can contain whatever your bank wrote, for example a person&apos;s name. Own transfers and income are never sent. The AI may be wrong, so nothing changes until you accept a suggestion, which then becomes a rule. Its answers are stored with your account and deleted with it. </source>
       </segment>
     </unit>
     <unit id="656169892835699006">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:68,69</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:132,133</note>
       </notes>
       <segment>
         <source>How it is protected</source>
@@ -2055,7 +2133,7 @@
     </unit>
     <unit id="5362299097160741907">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:70,72</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:134,136</note>
       </notes>
       <segment>
         <source> HTTPS everywhere; every request is checked against your account, so you see only your own rows; passwords are hashed; the sign-in token lives in memory, and the session cookie cannot be read by scripts on the page. </source>
@@ -2063,23 +2141,23 @@
     </unit>
     <unit id="3161879255979524521">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:75,76</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:139,140</note>
       </notes>
       <segment>
         <source>How long it is kept, and how to delete it</source>
       </segment>
     </unit>
-    <unit id="8941181468662271588">
+    <unit id="2833918073236283117">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:77,83</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:141,147</note>
       </notes>
       <segment>
-        <source> Everything is kept until you delete your account. A session ends after 30 days without use. To delete everything at once, open <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/account&quot;&gt;" dispEnd="&lt;/a&gt;">Account</pc> and choose “Delete account”: the account, all transactions, rules, orders and sessions are removed right away and cannot be restored. Database backups held by Neon expire on their own shortly after. </source>
+        <source> Everything is kept until you delete your account. A session ends after 30 days without use. To delete everything at once, open <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/account&quot;&gt;" dispEnd="&lt;/a&gt;">Account</pc> and choose “Delete account”: the account, all transactions, rules, AI suggestions, orders and sessions are removed right away and cannot be restored. Database backups held by Neon expire on their own shortly after. </source>
       </segment>
     </unit>
     <unit id="3076415211718366684">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:85,90</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:149,154</note>
       </notes>
       <segment>
         <source> You can also see and correct your data in the app at any time. For a copy of your data or any other question, write to <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [href]=&quot;&apos;mailto:&apos; + contact&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ contact }}"/></pc>. </source>
@@ -2087,7 +2165,7 @@
     </unit>
     <unit id="3713756119624581044">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:90,91</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:154,155</note>
       </notes>
       <segment>
         <source>Changes</source>
@@ -2095,7 +2173,7 @@
     </unit>
     <unit id="8559580872086527993">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:92,94</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:156,158</note>
       </notes>
       <segment>
         <source> If this notice changes, the date at the top changes too. A change in what is collected or who receives it will be shown in the app before it applies. </source>
@@ -2255,6 +2333,206 @@
       </notes>
       <segment>
         <source>Describe what it was, for example &quot;Market&quot;.</source>
+      </segment>
+    </unit>
+    <unit id="2813475542585838593">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/ai-suggest-button.ts:45</note>
+      </notes>
+      <segment>
+        <source>AI suggestions for “Other”: <ph id="0" equiv="count" disp="waiting"/> to review</source>
+      </segment>
+    </unit>
+    <unit id="2616305839991038533">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/ai-suggest-button.ts:46</note>
+      </notes>
+      <segment>
+        <source>Suggest categories for “Other” with AI</source>
+      </segment>
+    </unit>
+    <unit id="1013240309885744195">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/ai-suggest-button.ts:51</note>
+      </notes>
+      <segment>
+        <source>AI suggests categories for names in “Other”. Only the names go to <ph id="0" equiv="provider" disp="this.store.providerName()"/>, never amounts or dates. Nothing changes until you accept.</source>
+      </segment>
+    </unit>
+    <unit id="1315115453761333706">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:9,10</note>
+      </notes>
+      <segment>
+        <source>✨ AI suggestions for “Other”</source>
+      </segment>
+    </unit>
+    <unit id="1045643588487500211">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:13,14</note>
+      </notes>
+      <segment>
+        <source>Close the AI suggestions</source>
+      </segment>
+    </unit>
+    <unit id="776506690716127030">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:22,26</note>
+      </notes>
+      <segment>
+        <source> Only the names go to <ph id="0" equiv="INTERPOLATION" disp="{{ store.providerName() }}"/>. AI can be wrong: nothing changes until you accept. </source>
+      </segment>
+    </unit>
+    <unit id="439130533561834924">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:50,51</note>
+      </notes>
+      <segment>
+        <source> Accept </source>
+      </segment>
+    </unit>
+    <unit id="4170719254013309689">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:59,60</note>
+      </notes>
+      <segment>
+        <source> Skip </source>
+      </segment>
+    </unit>
+    <unit id="161119819659898065">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:65,66</note>
+      </notes>
+      <segment>
+        <source>Nothing new to check in “Other”.</source>
+      </segment>
+    </unit>
+    <unit id="2702833079345387645">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:69,70</note>
+      </notes>
+      <segment>
+        <source>Save <ph id="0" equiv="INTERPOLATION" disp="{{ store.items().length }}"/> rules?</source>
+      </segment>
+    </unit>
+    <unit id="3800656849833650224">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:77,78</note>
+      </notes>
+      <segment>
+        <source> Yes, save </source>
+      </segment>
+    </unit>
+    <unit id="9113583466084830115">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:90,92</note>
+      </notes>
+      <segment>
+        <source> Accept all (<ph id="0" equiv="INTERPOLATION" disp="{{ store.items().length }}"/>) </source>
+      </segment>
+    </unit>
+    <unit id="88757475193282055">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:96,100</note>
+      </notes>
+      <segment>
+        <source> Check new names: <ph id="0" equiv="INTERPOLATION" disp="{{ store.unchecked() }}"/> </source>
+      </segment>
+    </unit>
+    <unit id="2365071921365358418">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:78</note>
+      </notes>
+      <segment>
+        <source>Asking the AI… usually a few seconds, longer the first time.</source>
+      </segment>
+    </unit>
+    <unit id="5709306025978460616">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:120</note>
+      </notes>
+      <segment>
+        <source>No new suggestions: the AI was not sure about the new names.</source>
+      </segment>
+    </unit>
+    <unit id="1754073044803335031">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:144</note>
+      </notes>
+      <segment>
+        <source>Rule saved for “<ph id="0" equiv="description" disp="item.description"/>”. Transactions updated: <ph id="1" equiv="count" disp="updated"/>.</source>
+      </segment>
+    </unit>
+    <unit id="8750557983288984487">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:152</note>
+      </notes>
+      <segment>
+        <source>Could not save the rule.</source>
+      </segment>
+    </unit>
+    <unit id="87452582736482988">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:184</note>
+      </notes>
+      <segment>
+        <source>Rules saved: <ph id="0" equiv="rules" disp="rules.length"/>. Transactions updated: <ph id="1" equiv="count" disp="updated"/>.</source>
+      </segment>
+    </unit>
+    <unit id="3174572125516952964">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:192</note>
+      </notes>
+      <segment>
+        <source>Could not save the rules.</source>
+      </segment>
+    </unit>
+    <unit id="6327966801912182532">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:207</note>
+      </notes>
+      <segment>
+        <source>Could not skip the suggestion.</source>
+      </segment>
+    </unit>
+    <unit id="8166681049367894773">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:258</note>
+      </notes>
+      <segment>
+        <source>Today&apos;s AI suggestions are used up. Try again tomorrow.</source>
+      </segment>
+    </unit>
+    <unit id="3173804531696308611">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:260</note>
+      </notes>
+      <segment>
+        <source>AI suggestions are temporarily unavailable. Try again later.</source>
+      </segment>
+    </unit>
+    <unit id="8668830285014519461">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:39</note>
+      </notes>
+      <segment>
+        <source>Category for <ph id="0" equiv="description" disp="item.description"/></source>
+      </segment>
+    </unit>
+    <unit id="2027461219520500478">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:43</note>
+      </notes>
+      <segment>
+        <source>Accept the category for <ph id="0" equiv="description" disp="item.description"/></source>
+      </segment>
+    </unit>
+    <unit id="5552714170136131235">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.ts:47</note>
+      </notes>
+      <segment>
+        <source>Skip <ph id="0" equiv="description" disp="item.description"/></source>
       </segment>
     </unit>
     <unit id="1507949699959470925">
@@ -2444,15 +2722,23 @@
     </unit>
     <unit id="2602620364429503470">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:27,29</note>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:38,40</note>
       </notes>
       <segment>
         <source>No spending for this filter.</source>
       </segment>
     </unit>
+    <unit id="809616013095314415">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:49,50</note>
+      </notes>
+      <segment>
+        <source>not in this period</source>
+      </segment>
+    </unit>
     <unit id="472065183480969850">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:32</note>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:55</note>
       </notes>
       <segment>
         <source>Spending per month</source>
@@ -2460,7 +2746,7 @@
     </unit>
     <unit id="1325841334422866995">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:34,35</note>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:57,58</note>
       </notes>
       <segment>
         <source>Per month</source>
@@ -2468,7 +2754,7 @@
     </unit>
     <unit id="3356397341327301770">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:36,38</note>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:59,61</note>
       </notes>
       <segment>
         <source>average <ph id="0" equiv="INTERPOLATION" disp="{{ averagePerMonth() | money: currency() }}"/></source>
@@ -2572,7 +2858,7 @@
     </unit>
     <unit id="7086518600283085828">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:82,84</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:85,87</note>
       </notes>
       <segment>
         <source>Show more (<ph id="0" equiv="INTERPOLATION" disp="{{ store.transactions().length }}"/> of <ph id="1" equiv="INTERPOLATION_1" disp="{{ store.total()
@@ -2581,7 +2867,7 @@
     </unit>
     <unit id="811360202433185437">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:94,95</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.html:97,98</note>
       </notes>
       <segment>
         <source>Loading transactions</source>
@@ -2589,7 +2875,7 @@
     </unit>
     <unit id="748787421626521342">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:39</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:50</note>
       </notes>
       <segment>
         <source>Converting amounts…</source>
@@ -2597,7 +2883,7 @@
     </unit>
     <unit id="2706312198973609080">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:40</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions-page/transactions-page.ts:51</note>
       </notes>
       <segment>
         <source>Updating…</source>
@@ -2605,8 +2891,8 @@
     </unit>
     <unit id="2286446458214122738">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:194</note>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:369</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:195</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:370</note>
       </notes>
       <segment>
         <source>Could not load transactions.</source>
@@ -2614,7 +2900,7 @@
     </unit>
     <unit id="2600701107278090138">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:271</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:272</note>
       </notes>
       <segment>
         <source>Cash entry added.</source>
@@ -2622,7 +2908,7 @@
     </unit>
     <unit id="8086397997848967519">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:272</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:273</note>
       </notes>
       <segment>
         <source>Cash entry added to <ph id="0" equiv="month" disp="monthName"/>, outside the period shown.</source>
@@ -2630,7 +2916,7 @@
     </unit>
     <unit id="8411833813171062095">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:283</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:284</note>
       </notes>
       <segment>
         <source>Could not add the entry.</source>
@@ -2638,7 +2924,7 @@
     </unit>
     <unit id="6420891511685495191">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:306</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:307</note>
       </notes>
       <segment>
         <source>Entry deleted.</source>
@@ -2646,7 +2932,7 @@
     </unit>
     <unit id="8020984810306108191">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:318</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:319</note>
       </notes>
       <segment>
         <source>Could not delete the entry.</source>
@@ -2654,7 +2940,7 @@
     </unit>
     <unit id="2088494297117718182">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:440</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:454</note>
       </notes>
       <segment>
         <source>Rule saved. Transactions updated: <ph id="0" equiv="count" disp="updated"/>.</source>
@@ -2662,7 +2948,7 @@
     </unit>
     <unit id="2481369935758498391">
       <notes>
-        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:470</note>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:484</note>
       </notes>
       <segment>
         <source>Could not save the change.</source>

@@ -184,6 +184,22 @@ export class InMemoryTransactionsRepository extends TransactionsRepository {
       .slice(0, limit);
   }
 
+  async uncategorizedDescriptions(
+    userId: string,
+    limit: number,
+  ): Promise<string[]> {
+    const counts = new Map<string, number>();
+    for (const t of this.own(userId)) {
+      if (t.category === 'other' && !t.isTransfer && t.amount.amountMinor < 0) {
+        counts.set(t.description, (counts.get(t.description) ?? 0) + 1);
+      }
+    }
+    return [...counts]
+      .sort(([a, x], [b, y]) => y - x || (a < b ? -1 : a > b ? 1 : 0))
+      .slice(0, limit)
+      .map(([description]) => description);
+  }
+
   async spendingByCategory(q: TransactionQuery): Promise<CategoryTotal[]> {
     const currency = q.displayCurrency ?? 'UAH';
     const totals = new Map<CategoryId, CategoryTotal>();

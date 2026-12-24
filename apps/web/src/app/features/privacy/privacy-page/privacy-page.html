@@ -1,6 +1,6 @@
 <article>
   <h1 i18n>Privacy notice</h1>
-  <p class="updated" i18n>Last updated: 21 December 2026</p>
+  <p class="updated" i18n>Last updated: 24 December 2026</p>
 
   <p i18n>
     Ledger AI is a personal, non-commercial project built and run by one
@@ -27,6 +27,12 @@
       itself is not kept: it is read, and only its rows are saved.
     </li>
     <li i18n>
+      <strong>AI suggestions:</strong> if you use them, the category suggested
+      for each description (or that the AI was not sure), and the ones you
+      skipped, so a name is not sent twice. Daily totals of AI requests and
+      tokens are kept too, with no account and no text in them.
+    </li>
+    <li i18n>
       <strong>Sessions:</strong> one cookie that keeps a device signed in (only
       a hash of it is stored on the server). There are no tracking or
       advertising cookies, and no analytics.
@@ -34,10 +40,18 @@
   </ul>
 
   <h2 i18n>Why</h2>
+  @if (sharedForTraining()) {
+  <p i18n>
+    Only to show you your own spending. Your data is not sold and not shared for
+    advertising. Nobody else can see it in the app. The AI provider's own terms
+    apply to the names sent to it: see “AI category suggestions” below.
+  </p>
+  } @else {
   <p i18n>
     Only to show you your own spending. Your data is not sold, not shared for
     advertising, and not used to train AI models. Nobody else can see it.
   </p>
+  }
 
   <h2 i18n>Who processes it</h2>
   <ul>
@@ -52,6 +66,11 @@
       email address.
     </li>
     <li i18n>
+      <strong>Cloudflare Turnstile</strong> checks that a person, not a bot, is
+      signing up: on the sign-up page only, it sees your IP address and details
+      of your browser.
+    </li>
+    <li i18n>
       <strong>Google, GitHub, LinkedIn</strong>: only if you sign in with them.
       The app receives your email, name and account id from them.
     </li>
@@ -60,10 +79,55 @@
       from it. Nothing about you is sent.
     </li>
   </ul>
+
+  <h2 i18n>AI category suggestions</h2>
+  @switch (ai()?.provider) { @case ('groq') {
   <p i18n>
-    No AI service receives your data today. If AI categorization is added, this
-    page will say what is sent before it is turned on.
+    Optional. Only when you press ✨ beside “Other” are up to 50 descriptions of
+    your spending still in “Other” sent to <strong>Groq</strong> (USA), which
+    runs the AI model. Only the descriptions, as your bank wrote them: never
+    amounts, dates, your email or your account. By its terms Groq does not keep
+    the content of requests by default; it may log them for up to 30 days only
+    to fix errors or investigate abuse, in the United States.
   </p>
+  } @case ('gemini') {
+  <p i18n>
+    Optional. Only when you press ✨ beside “Other” are up to 50 descriptions of
+    your spending still in “Other” sent to
+    <strong>Google (Gemini API, free tier)</strong>, which runs the AI model.
+    Only the descriptions, as your bank wrote them: never amounts, dates, your
+    email or your account.
+    <strong
+      >On this free tier Google may use what it receives to improve its
+      products, and people may review it.</strong
+    >
+    If you do not want that, do not use the suggestions.
+  </p>
+  } @case ('ollama') {
+  <p i18n>
+    Optional. The descriptions of your spending still in “Other” are sent to an
+    AI model that runs on this server's own machine (Ollama): they do not leave
+    it.
+  </p>
+  } @case ('fake') {
+  <p i18n>
+    This is a test setup: suggestions come from simple keyword matching and no
+    AI service receives anything.
+  </p>
+  } @default {
+  <p i18n>
+    AI suggestions are turned off: no AI service receives your data. If they are
+    turned on, this section will say which service receives what before that
+    happens.
+  </p>
+  } } @if (ai()?.enabled) {
+  <p i18n>
+    A description can contain whatever your bank wrote, for example a person's
+    name. Own transfers and income are never sent. The AI may be wrong, so
+    nothing changes until you accept a suggestion, which then becomes a rule.
+    Its answers are stored with your account and deleted with it.
+  </p>
+  }
 
   <h2 i18n>How it is protected</h2>
   <p i18n>
@@ -77,9 +141,9 @@
     Everything is kept until you delete your account. A session ends after 30
     days without use. To delete everything at once, open
     <a routerLink="/account">Account</a> and choose “Delete account”: the
-    account, all transactions, rules, orders and sessions are removed right away
-    and cannot be restored. Database backups held by Neon expire on their own
-    shortly after.
+    account, all transactions, rules, AI suggestions, orders and sessions are
+    removed right away and cannot be restored. Database backups held by Neon
+    expire on their own shortly after.
   </p>
   <p i18n>
     You can also see and correct your data in the app at any time. For a copy of

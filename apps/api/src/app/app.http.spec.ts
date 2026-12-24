@@ -20,6 +20,14 @@ import { TransactionsModule } from './transactions/transactions.module';
 import { TransactionsRepository } from './transactions/transactions.repository';
 import { InMemorySessionsRepository } from './auth/sessions/in-memory-sessions.repository';
 import { SessionsRepository } from './auth/sessions/sessions.repository';
+import {
+  AiUsageStore,
+  InMemoryAiUsageStore,
+} from './categorization/ai-usage.store';
+import { CategorizationModule } from './categorization/categorization.module';
+import { CATEGORIZATION_OPTIONS } from './categorization/categorization.options';
+import { CategorySuggestionsRepository } from './categorization/category-suggestions.repository';
+import { InMemoryCategorySuggestionsRepository } from './categorization/in-memory-category-suggestions.repository';
 import { InMemoryUsersRepository } from './users/in-memory-users.repository';
 import { DEMO_USER_ID } from './users/user';
 import { UsersRepository } from './users/users.repository';
@@ -43,8 +51,20 @@ describe('API (HTTP, in-memory storage)', () => {
   beforeEach(async () => {
     sent = [];
     const moduleRef = await Test.createTestingModule({
-      imports: [AuthModule, TransactionsModule, ImportsModule],
+      imports: [
+        AuthModule,
+        TransactionsModule,
+        ImportsModule,
+        CategorizationModule,
+      ],
     })
+      // AI: the keyword fake, no network, no database.
+      .overrideProvider(CATEGORIZATION_OPTIONS)
+      .useValue({ provider: 'fake' })
+      .overrideProvider(AiUsageStore)
+      .useValue(new InMemoryAiUsageStore())
+      .overrideProvider(CategorySuggestionsRepository)
+      .useValue(new InMemoryCategorySuggestionsRepository())
       .overrideProvider(RateLimitStore)
       .useValue(new InMemoryRateLimitStore())
       .overrideProvider(UsersRepository)
@@ -362,12 +382,53 @@ describe('API (HTTP, in-memory storage)', () => {
     await http().delete(`/rules/${ruleId}`).set(bearer(alice)).expect(204);
     await http().get('/rules').set(bearer(alice)).expect(200, []);
 
+    // Several at once ("accept all" AI suggestions), checked before anything is saved.
+    await http()
+      .post('/rules/batch')
+      .set(bearer(alice))
+      .send({
+        rules: [
+          { description: 'Top-up from Wise', isTransfer: true },
+          { description: 'Nothing' },
+        ],
+      })
+      .expect(400);
+    await http().get('/rules').set(bearer(alice)).expect(200, []);
+    await http()
+      .post('/rules/batch')
+      .set(bearer(alice))
+      .send({ rules: [] })
+      .expect(400);
+    const batch = await http()
+      .post('/rules/batch')
+      .set(bearer(alice))
+      .send({
+        rules: [
+          { description: 'Top-up from Wise', isTransfer: true },
+          { description: 'Coffee nowhere', category: 'restaurants' },
+        ],
+      })
+      .expect(200);
+    expect(batch.body.updated).toBe(1);
+    expect(
+      batch.body.rules.map((r: { description: string }) => r.description),
+    ).toEqual(['Top-up from Wise', 'Coffee nowhere']);
+    await http()
+      .get('/rules')
+      .set(bearer(alice))
+      .expect((res) => expect(res.body).toHaveLength(2));
+
     // The demo stays read-only for rules too.
     const { body } = await http().post('/auth/demo').expect(200);
     await http()
       .post('/rules')
       .set(bearer(body.accessToken))
       .send({ description: 'Coffee', isTransfer: true })
+      .expect(403);
+    await http()
+      .post('/rules/batch')
+      .set(bearer(body.accessToken))
+      .send({ rules: [{ description: 'Coffee', isTransfer: true }] })
       .expect(403);
   });
 
@@ -482,6 +543,15 @@ describe('API (HTTP, in-memory storage)', () => {
     expect(String(demo.headers['set-cookie'] ?? '')).not.toContain(
       'la_refresh',
     );
+  });
+
+  it('tells anyone whether AI suggestions are on, and nothing else without signing in', async () => {
+    // Public: the privacy notice names the provider before anyone signs up.
+    await http()
+      .get('/categorization/status')
+      .expect(200, { enabled: true, provider: 'fake' });
+    await http().get('/categorization/suggestions').expect(401);
+    await http().post('/categorization/suggestions').expect(401);
   });
 
   it('rejects a short password with 400 and names the field', async () => {
