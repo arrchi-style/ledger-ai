@@ -309,6 +309,25 @@ describe('TransactionsStore edits', () => {
     );
   });
 
+  it('applies a rule saved elsewhere (an AI suggestion) to the loaded rows and refreshes the sums', () => {
+    const before = repository.summariesAsked.length;
+    store.rulesSaved([
+      {
+        id: 'r2',
+        description: 'Ketut',
+        category: 'transport',
+        isTransfer: null,
+        createdAt: '2026-12-23T00:00:00.000Z',
+      },
+    ]);
+    expect([byId('a').category, byId('c').category]).toEqual([
+      'transfers',
+      'transport',
+    ]);
+    expect(repository.summariesAsked).toHaveLength(before + 1);
+    expect(saveRule).not.toHaveBeenCalled();
+  });
+
   it('is saving until the server answers', () => {
     const answer = new Subject<{ rule: unknown; updated: number }>();
     saveRule.mockReturnValueOnce(answer);

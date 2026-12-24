@@ -111,6 +111,14 @@ export abstract class TransactionsRepository {
     limit: number,
   ): Promise<string[]>;
   /**
+   * Distinct descriptions of spending still in "other" (money out, not an own transfer): what an
+   * AI could categorize. Most frequent first, so a short list covers the most rows; ties A→Z.
+   */
+  abstract uncategorizedDescriptions(
+    userId: string,
+    limit: number,
+  ): Promise<string[]>;
+  /**
    * Real spending (money out, transfers excluded) per category, biggest first. Sums and months
    * are in `displayCurrency`, each row at its own day's rate, so the months add up to the total.
    */

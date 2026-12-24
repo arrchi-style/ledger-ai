@@ -4,6 +4,9 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { TimeZoneService } from '../../../core/time-zone/time-zone.service';
 import { CashForm } from '../cash-form/cash-form';
 import { BusyIndicator } from '../../../shared/busy-indicator/busy-indicator';
+import { AiSuggestButton } from '../category-suggestions/ai-suggest-button';
+import { CategorySuggestions } from '../category-suggestions/category-suggestions';
+import { CategorySuggestionsStore } from '../category-suggestions/category-suggestions.store';
 import { FilterBar } from '../filter-bar/filter-bar';
 import { BudgetCard } from '../budget-card/budget-card';
 import { SpendingSummary } from '../spending-summary/spending-summary';
@@ -15,20 +18,28 @@ import { TransactionsStore } from '../transactions.store';
   templateUrl: './transactions-page.html',
   styleUrl: './transactions-page.scss',
   imports: [
+    AiSuggestButton,
     BusyIndicator,
     CashForm,
+    CategorySuggestions,
     FilterBar,
     BudgetCard,
     SpendingSummary,
     TransactionList,
   ],
-  // Component-level provider: one store per page instance, destroyed with the page.
-  providers: [TransactionsStore],
+  // Component-level providers: one store per page instance, destroyed with the page.
+  providers: [TransactionsStore, CategorySuggestionsStore],
 })
 export class TransactionsPage {
   protected readonly store = inject(TransactionsStore);
   protected readonly auth = inject(AuthService);
+  protected readonly suggestions = inject(CategorySuggestionsStore);
   protected readonly timeZone = inject(TimeZoneService);
+
+  constructor() {
+    // The demo is read-only: it could not save a rule, and must not spend the shared AI quota.
+    if (!this.auth.isDemo()) this.suggestions.init();
+  }
 
   /** Today in the user's zone, when the form opens: its default day. */
   protected today(): string {

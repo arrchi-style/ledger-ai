@@ -1,4 +1,11 @@
-import { Component, computed, input, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  input,
+  output,
+  type TemplateRef,
+} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   CATEGORIES,
   CategoryId,
@@ -15,7 +22,7 @@ import { intlLocale } from '../../../shared/intl-locale';
   selector: 'la-spending-summary',
   templateUrl: './spending-summary.html',
   styleUrl: './spending-summary.scss',
-  imports: [MoneyPipe],
+  imports: [MoneyPipe, NgTemplateOutlet],
 })
 export class SpendingSummary {
   readonly totalMinor = input.required<number>();
@@ -28,6 +35,16 @@ export class SpendingSummary {
   readonly activeCategory = input<CategoryId | 'all'>('all');
   /** The category to filter by, or 'all' when the active one is clicked again. */
   readonly categoryToggle = output<CategoryId | 'all'>();
+  /**
+   * Shown beside the "Other" row (the page puts the AI suggestions button there). A template,
+   * so this component stays presentational and knows nothing about AI.
+   */
+  readonly otherAction = input<TemplateRef<unknown> | null>(null);
+
+  /** Whether "Other" has spending in this period: if not, the action gets a row of its own. */
+  protected readonly hasOtherRow = computed(() =>
+    this.byCategory().some((item) => item.category === 'other'),
+  );
 
   protected toggle(category: CategoryId): void {
     this.categoryToggle.emit(

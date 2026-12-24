@@ -1,0 +1,112 @@
+.panel {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.close {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0.25rem;
+  cursor: pointer;
+}
+.all {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+.more {
+  justify-self: start;
+}
+.intro {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+/*
+ * A long list (dozens of names) scrolls inside the panel, so the transactions below stay one
+ * scroll away. No virtual scroll: a few hundred rows are cheap for the browser, and real rows
+ * keep find-in-page and screen readers working.
+ */
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.25rem 0 0;
+  max-height: min(24rem, 55vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+li {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0;
+}
+li + li {
+  border-top: 1px solid var(--line);
+}
+.description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+select {
+  font: inherit;
+  color: var(--ink);
+  padding: 0.3rem 2rem 0.3rem 0.5rem; // right: room for the chevron from styles.scss
+  max-width: 14rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background-color: var(--surface);
+}
+.accept {
+  color: var(--accent);
+}
+/* on a phone the name gets its own line, the controls go under it */
+@media (max-width: 560px) {
+  li {
+    grid-template-columns: 1fr auto auto;
+  }
+  .description {
+    grid-column: 1 / -1;
+  }
+}
+.status {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.done {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.status:empty {
+  display: none;
+}
+.error-text {
+  color: var(--negative);
+}

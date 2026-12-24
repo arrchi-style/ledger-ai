@@ -320,6 +320,25 @@ export class PrismaTransactionsRepository extends TransactionsRepository {
     return rows.map((r) => r.description);
   }
 
+  async uncategorizedDescriptions(
+    userId: string,
+    limit: number,
+  ): Promise<string[]> {
+    // SELECT description ... GROUP BY description ORDER BY count(*) DESC, description LIMIT $n
+    const groups = await this.prisma.transaction.groupBy({
+      by: ['description'],
+      where: {
+        userId,
+        category: 'other',
+        isTransfer: false,
+        amountMinor: { lt: 0 },
+      },
+      orderBy: [{ _count: { description: 'desc' } }, { description: 'asc' }],
+      take: limit,
+    });
+    return groups.map((g) => g.description);
+  }
+
   async spendingByCategory(q: TransactionQuery): Promise<CategoryTotal[]> {
     // Raw SQL: Prisma's groupBy cannot sum an amount computed with a join to the rate table.
     // SUM over BIGINT is NUMERIC in Postgres; back to BIGINT, then a safe JS number.
