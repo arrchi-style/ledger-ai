@@ -3494,5 +3494,14 @@
         <target>Оновлено: 24 грудня 2026</target>
       </segment>
     </unit>
+    <unit id="6197724036022088837">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:69,72</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Cloudflare Turnstile</pc> checks that a person, not a bot, is signing up: on the sign-up page only, it sees your IP address and details of your browser. </source>
+        <target> <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Cloudflare Turnstile</pc> перевіряє, що реєструється людина, а не бот: лише на сторінці реєстрації він бачить вашу IP-адресу й дані вашого браузера. </target>
+      </segment>
+    </unit>
   </file>
 </xliff>

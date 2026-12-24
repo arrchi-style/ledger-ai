@@ -43,7 +43,7 @@ All your spending from every bank, card and cash in one place: import monthly st
   anyone can try a read-only demo with generated data. The header shows who is signed in: the
   name from the first provider that gave one, else the email.
 - **Privacy notice and account deletion.** A public `/privacy` page says what is stored, who
-  processes it (Vercel, Neon, Resend, the sign-in providers) and for how long. **Account** →
+  processes it (Vercel, Neon, Resend, Cloudflare Turnstile, the sign-in providers, the AI provider) and for how long. **Account** →
   "Delete account" erases the user and all their rows at once, after the password, or the email
   typed by hand when a sign-in provider is linked (a Google user need not remember a password).
 - **Ukrainian and English.** The first visit opens in the browser's language; the switch in the

@@ -1563,7 +1563,7 @@
     <unit id="4939428286618017421">
       <notes>
         <note category="location">apps/web/src/app/features/login/login-callback-page/login-callback-page.html:5,6</note>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:156,157</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:161,162</note>
       </notes>
       <segment>
         <source>Back to sign in</source>
@@ -2039,9 +2039,17 @@
         <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Resend</pc> sends the email confirmation link, so it sees your email address. </source>
       </segment>
     </unit>
-    <unit id="7961821049528336067">
+    <unit id="6197724036022088837">
       <notes>
         <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:69,72</note>
+      </notes>
+      <segment>
+        <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Cloudflare Turnstile</pc> checks that a person, not a bot, is signing up: on the sign-up page only, it sees your IP address and details of your browser. </source>
+      </segment>
+    </unit>
+    <unit id="7961821049528336067">
+      <notes>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:74,77</note>
       </notes>
       <segment>
         <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Google, GitHub, LinkedIn</pc>: only if you sign in with them. The app receives your email, name and account id from them. </source>
@@ -2049,7 +2057,7 @@
     </unit>
     <unit id="3652182451780064233">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:73,76</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:78,81</note>
       </notes>
       <segment>
         <source><pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">National Bank of Ukraine</pc>: exchange rates are downloaded from it. Nothing about you is sent. </source>
@@ -2057,7 +2065,7 @@
     </unit>
     <unit id="7614333602868862053">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:78,79</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:83,84</note>
       </notes>
       <segment>
         <source>AI category suggestions</source>
@@ -2065,7 +2073,7 @@
     </unit>
     <unit id="1738073624465491648">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:81,87</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:86,92</note>
       </notes>
       <segment>
         <source> Optional. Only when you press ✨ beside “Other” are up to 50 descriptions of your spending still in “Other” sent to <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Groq</pc> (USA), which runs the AI model. Only the descriptions, as your bank wrote them: never amounts, dates, your email or your account. By its terms Groq does not keep the content of requests by default; it may log them for up to 30 days only to fix errors or investigate abuse, in the United States. </source>
@@ -2073,7 +2081,7 @@
     </unit>
     <unit id="360006343757768423">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:90,101</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:95,106</note>
       </notes>
       <segment>
         <source> Optional. Only when you press ✨ beside “Other” are up to 50 descriptions of your spending still in “Other” sent to <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong
@@ -2085,7 +2093,7 @@
     </unit>
     <unit id="1048506339624896305">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:103,105</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:108,110</note>
       </notes>
       <segment>
         <source> Optional. The descriptions of your spending still in “Other” are sent to an AI model that runs on this server&apos;s own machine (Ollama): they do not leave it. </source>
@@ -2093,7 +2101,7 @@
     </unit>
     <unit id="9068090016885882699">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:109,111</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:114,116</note>
       </notes>
       <segment>
         <source> This is a test setup: suggestions come from simple keyword matching and no AI service receives anything. </source>
@@ -2101,7 +2109,7 @@
     </unit>
     <unit id="6731637968638592130">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:114,116</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:119,121</note>
       </notes>
       <segment>
         <source> AI suggestions are turned off: no AI service receives your data. If they are turned on, this section will say which service receives what before that happens. </source>
@@ -2109,7 +2117,7 @@
     </unit>
     <unit id="5726267534379463776">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:120,123</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:125,128</note>
       </notes>
       <segment>
         <source> A description can contain whatever your bank wrote, for example a person&apos;s name. Own transfers and income are never sent. The AI may be wrong, so nothing changes until you accept a suggestion, which then becomes a rule. Its answers are stored with your account and deleted with it. </source>
@@ -2117,7 +2125,7 @@
     </unit>
     <unit id="656169892835699006">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:127,128</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:132,133</note>
       </notes>
       <segment>
         <source>How it is protected</source>
@@ -2125,7 +2133,7 @@
     </unit>
     <unit id="5362299097160741907">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:129,131</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:134,136</note>
       </notes>
       <segment>
         <source> HTTPS everywhere; every request is checked against your account, so you see only your own rows; passwords are hashed; the sign-in token lives in memory, and the session cookie cannot be read by scripts on the page. </source>
@@ -2133,7 +2141,7 @@
     </unit>
     <unit id="3161879255979524521">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:134,135</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:139,140</note>
       </notes>
       <segment>
         <source>How long it is kept, and how to delete it</source>
@@ -2141,7 +2149,7 @@
     </unit>
     <unit id="2833918073236283117">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:136,142</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:141,147</note>
       </notes>
       <segment>
         <source> Everything is kept until you delete your account. A session ends after 30 days without use. To delete everything at once, open <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/account&quot;&gt;" dispEnd="&lt;/a&gt;">Account</pc> and choose “Delete account”: the account, all transactions, rules, AI suggestions, orders and sessions are removed right away and cannot be restored. Database backups held by Neon expire on their own shortly after. </source>
@@ -2149,7 +2157,7 @@
     </unit>
     <unit id="3076415211718366684">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:144,149</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:149,154</note>
       </notes>
       <segment>
         <source> You can also see and correct your data in the app at any time. For a copy of your data or any other question, write to <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [href]=&quot;&apos;mailto:&apos; + contact&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ contact }}"/></pc>. </source>
@@ -2157,7 +2165,7 @@
     </unit>
     <unit id="3713756119624581044">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:149,150</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:154,155</note>
       </notes>
       <segment>
         <source>Changes</source>
@@ -2165,7 +2173,7 @@
     </unit>
     <unit id="8559580872086527993">
       <notes>
-        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:151,153</note>
+        <note category="location">apps/web/src/app/features/privacy/privacy-page/privacy-page.html:156,158</note>
       </notes>
       <segment>
         <source> If this notice changes, the date at the top changes too. A change in what is collected or who receives it will be shown in the app before it applies. </source>
