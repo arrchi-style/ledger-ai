@@ -300,12 +300,53 @@ describe('API (HTTP, in-memory storage)', () => {
     await http().delete(`/rules/${ruleId}`).set(bearer(alice)).expect(204);
     await http().get('/rules').set(bearer(alice)).expect(200, []);
 
+    // Several at once ("accept all" AI suggestions), checked before anything is saved.
+    await http()
+      .post('/rules/batch')
+      .set(bearer(alice))
+      .send({
+        rules: [
+          { description: 'Top-up from Wise', isTransfer: true },
+          { description: 'Nothing' },
+        ],
+      })
+      .expect(400);
+    await http().get('/rules').set(bearer(alice)).expect(200, []);
+    await http()
+      .post('/rules/batch')
+      .set(bearer(alice))
+      .send({ rules: [] })
+      .expect(400);
+    const batch = await http()
+      .post('/rules/batch')
+      .set(bearer(alice))
+      .send({
+        rules: [
+          { description: 'Top-up from Wise', isTransfer: true },
+          { description: 'Coffee nowhere', category: 'restaurants' },
+        ],
+      })
+      .expect(200);
+    expect(batch.body.updated).toBe(1);
+    expect(
+      batch.body.rules.map((r: { description: string }) => r.description),
+    ).toEqual(['Top-up from Wise', 'Coffee nowhere']);
+    await http()
+      .get('/rules')
+      .set(bearer(alice))
+      .expect((res) => expect(res.body).toHaveLength(2));
+
     // The demo stays read-only for rules too.
     const { body } = await http().post('/auth/demo').expect(200);
     await http()
       .post('/rules')
       .set(bearer(body.accessToken))
       .send({ description: 'Coffee', isTransfer: true })
+      .expect(403);
+    await http()
+      .post('/rules/batch')
+      .set(bearer(body.accessToken))
+      .send({ rules: [{ description: 'Coffee', isTransfer: true }] })
       .expect(403);
   });
 

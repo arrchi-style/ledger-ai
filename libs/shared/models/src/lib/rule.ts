@@ -31,6 +31,20 @@ export interface SaveRuleResult {
   readonly updated: number;
 }
 
+/** Most rules one batch may save: an "accept all" of AI suggestions is at most 50. */
+export const MAX_RULES_PER_BATCH = 100;
+
+/** Several rules in one request ("accept all" AI suggestions). */
+export interface SaveRulesRequest {
+  readonly rules: readonly SaveRuleRequest[];
+}
+
+export interface SaveRulesResult {
+  readonly rules: readonly TransactionRule[];
+  /** Existing transactions the rules changed, all together. */
+  readonly updated: number;
+}
+
 /**
  * Applies the rule with this description, if any, to an imported row. Pure: used by the API.
  * A returned payment keeps its flag: it nets to zero, so a "spending" rule for the shop must not

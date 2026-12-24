@@ -20,11 +20,27 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import type { SaveRuleResult, TransactionRule } from '@ledger-ai/shared/models';
+import type {
+  RuleEffect,
+  SaveRuleResult,
+  SaveRulesResult,
+  TransactionRule,
+} from '@ledger-ai/shared/models';
 import { CurrentUser } from '../auth/current-user.decorator';
 import type { JwtPayload } from '../auth/jwt-auth.guard';
 import { SaveRuleDto } from './dto/save-rule.dto';
+import { SaveRulesDto } from './dto/save-rules.dto';
 import { TransactionsRepository } from './transactions.repository';
+
+/** The rule's effect; refused when it would change nothing. */
+function effectOf({ category, isTransfer }: RuleEffect): RuleEffect {
+  if (category === undefined && isTransfer === undefined) {
+    throw new BadRequestException(
+      'A rule must set a category, the own-transfer flag, or both',
+    );
+  }
+  return { category, isTransfer };
+}
 
 /**
  * Description rules. No service layer: the only business rule ("a rule must change something")
@@ -54,15 +70,44 @@ export class RulesController {
     @CurrentUser() user: JwtPayload,
     @Body() { description, category, isTransfer }: SaveRuleDto,
   ): Promise<SaveRuleResult> {
-    if (category === undefined && isTransfer === undefined) {
-      throw new BadRequestException(
-        'A rule must set a category, the own-transfer flag, or both',
+    return this.repository.saveRule(
+      user.sub,
+      description,
+      effectOf({ category, isTransfer }),
+    );
+  }
+
+  /**
+   * Several rules in one request ("accept all" AI suggestions): one round trip instead of one
+   * per rule. Saved one after the other, each atomically. Not all-or-nothing, but every save is
+   * an upsert, so repeating the request after a failure is safe (idempotent).
+   */
+  @Post('batch')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({
+    description: 'The rules and how many existing transactions they changed',
+  })
+  @ApiBadRequestResponse({
+    description: 'A rule changes nothing, or the batch is empty or too big',
+  })
+  async saveMany(
+    @CurrentUser() user: JwtPayload,
+    @Body() { rules }: SaveRulesDto,
+  ): Promise<SaveRulesResult> {
+    // Check them all first: a bad rule refuses the batch before anything is saved.
+    const effects = rules.map((rule) => effectOf(rule));
+    const saved: TransactionRule[] = [];
+    let updated = 0;
+    for (const [i, { description }] of rules.entries()) {
+      const result = await this.repository.saveRule(
+        user.sub,
+        description,
+        effects[i],
       );
+      saved.push(result.rule);
+      updated += result.updated;
     }
-    return this.repository.saveRule(user.sub, description, {
-      category,
-      isTransfer,
-    });
+    return { rules: saved, updated };
   }
 
   @Delete(':id')
