@@ -117,3 +117,33 @@ li.active {
 .month-bar {
   background: var(--muted);
 }
+.track {
+  grid-column: 1 / -1;
+  position: relative;
+  display: block;
+  .bar {
+    display: block;
+  }
+}
+.month-bar.over {
+  background: var(--negative);
+}
+.budget-mark {
+  position: absolute;
+  top: -0.2rem;
+  bottom: -0.2rem;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+.over-mark {
+  color: var(--negative);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

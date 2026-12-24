@@ -1,0 +1,143 @@
+:host {
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+p {
+  margin: 0;
+}
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+strong {
+  font-size: 1.3rem;
+}
+.of,
+.hint {
+  color: var(--muted);
+}
+.hint {
+  font-size: 0.8rem;
+}
+.meter {
+  display: block;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.fill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: inherit;
+  background: var(--positive);
+}
+.pace .fill {
+  background: var(--accent);
+}
+.over .fill {
+  background: var(--negative);
+}
+.left {
+  font-variant-numeric: tabular-nums;
+}
+// Never display: none, or screen readers would not announce the warning when it appears;
+// empty, it only takes back the grid gap above it.
+.warning:empty {
+  margin-top: -0.5rem;
+}
+.warning {
+  font-weight: 600;
+}
+form {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.row > .amount {
+  flex: 1 1 8rem;
+}
+input,
+select {
+  width: 100%;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--ink);
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background-color: var(--surface);
+}
+select {
+  padding-right: 2rem;
+}
+.error {
+  color: var(--negative);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  button {
+    font: inherit;
+    min-height: 2.75rem; // 44px touch target
+    padding: 0.5rem 1.2rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+.primary {
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.secondary {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+.link {
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.link.danger {
+  color: var(--negative);
+}

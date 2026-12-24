@@ -5,8 +5,13 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import {
+  addMonths,
   apiErrorBody,
+  budgetFor,
   DEFAULT_TIME_ZONE,
+  type DisplayCurrency,
+  type MonthSpent,
+  type MonthSummary,
   monthsOf,
   singleMonth,
   type MonthKey,
@@ -16,6 +21,7 @@ import {
   type FeedTransaction,
   type Transaction,
 } from '@ledger-ai/shared/models';
+import { BudgetsRepository } from '../budgets/budgets.repository';
 import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
 import { CreateCashTransactionDto } from './dto/create-cash-transaction.dto';
 import {
@@ -49,6 +55,7 @@ export class TransactionsService {
   constructor(
     private readonly repository: TransactionsRepository,
     private readonly rates: ExchangeRatesService,
+    private readonly budgets: BudgetsRepository,
   ) {}
 
   /**
@@ -117,12 +124,13 @@ export class TransactionsService {
       this.repository.spendingByMonth(query),
     ]);
     const spent = new Map(spentByMonth.map((m) => [m.month, m.spentMinor]));
-    const byMonth = query.period
+    const months: MonthSpent[] = query.period
       ? monthsOf(query.period).map((month) => ({
           month,
           spentMinor: spent.get(month) ?? 0,
         }))
       : spentByMonth;
+    const byMonth = await this.withBudgets(userId, months, q.displayCurrency);
     return {
       period: query.period ?? null,
       currency: q.displayCurrency,
@@ -130,6 +138,53 @@ export class TransactionsService {
       byCategory,
       byMonth,
     };
+  }
+
+  /** Each month with the budget in force for it, in the display currency. */
+  private async withBudgets(
+    userId: string,
+    months: readonly MonthSpent[],
+    display: DisplayCurrency,
+  ): Promise<MonthSummary[]> {
+    const budgets = await this.budgets.list(userId);
+    return Promise.all(
+      months.map(async (m) => {
+        const budget = budgetFor(budgets, m.month);
+        const budgetMinor = !budget
+          ? null
+          : budget.currency === display
+            ? budget.amountMinor
+            : await this.convertBudget(budget.amountMinor, display, m.month);
+        return { ...m, budgetMinor };
+      }),
+    );
+  }
+
+  /**
+   * A budget into the other display currency at the NBU rate of the month's last day, or today's
+   * for the current (or a future) month: a fixed rate per month, so a past month's budget line
+   * never moves. No rate (NBU never quoted that far back) → null: the month shows no budget
+   * rather than a wrong one.
+   */
+  private async convertBudget(
+    amountMinor: number,
+    to: DisplayCurrency,
+    month: MonthKey,
+  ): Promise<number | null> {
+    const lastDay =
+      new Date(`${addMonths(month, 1)}-01T00:00:00Z`).getTime() - 1;
+    const bookedAt = new Date(Math.min(lastDay, Date.now())).toISOString();
+    // UAH per dollar, from a large amount so the rounding of minor units does not show.
+    const probeUsdMinor = 1_000_000_00;
+    const uah = await this.rates.toUahAtLatest({
+      bookedAt,
+      amount: { amountMinor: probeUsdMinor, currency: 'USD' },
+    });
+    if (!uah.ok) return null;
+    const uahPerUsd = uah.amountUahMinor / probeUsdMinor;
+    return Math.round(
+      to === 'UAH' ? amountMinor * uahPerUsd : amountMinor / uahPerUsd,
+    );
   }
 
   /** Months that have data, newest first: the choices of the period picker. */

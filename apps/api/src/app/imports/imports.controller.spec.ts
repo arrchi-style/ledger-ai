@@ -1,3 +1,5 @@
+import { BudgetsRepository } from '../budgets/budgets.repository';
+import { InMemoryBudgetsRepository } from '../budgets/in-memory-budgets.repository';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { MAX_IMPORT_BYTES } from '@ledger-ai/shared/models';
@@ -35,6 +37,8 @@ describe('ImportsController (HTTP)', () => {
     })
       .overrideProvider(RateLimitStore)
       .useValue(limits)
+      .overrideProvider(BudgetsRepository)
+      .useValue(new InMemoryBudgetsRepository())
       .overrideProvider(TransactionsRepository)
       .useValue(new InMemoryTransactionsRepository())
       // No database and no network in a unit test.

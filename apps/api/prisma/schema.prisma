@@ -63,6 +63,7 @@ model User {
   oauthAccounts       OAuthAccount[]
   sessions            Session[]
   categorySuggestions CategorySuggestion[]
+  budgets             Budget[]
 
   @@map("users")
 }
@@ -166,6 +167,22 @@ model P2pOrder {
 
   @@id([userId, orderNo])
   @@map("p2p_orders")
+}
+
+/// A monthly spending budget "from this month on": it holds for from_month and every later month
+/// until a row with a later from_month. CHECKs (format, amount > 0, currency) in the migration.
+model Budget {
+  userId      String   @map("user_id") @db.Uuid
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// 'YYYY-MM'.
+  fromMonth   String   @map("from_month") @db.Char(7)
+  amountMinor BigInt   @map("amount_minor")
+  /// 'UAH' or 'USD': the currency the user set it in.
+  currency    String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([userId, fromMonth])
+  @@map("budgets")
 }
 
 /// A sign-in provider linked to a user. The provider's stable account id is the key (emails can

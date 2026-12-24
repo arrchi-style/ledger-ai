@@ -3503,5 +3503,183 @@
         <target> <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">Cloudflare Turnstile</pc> перевіряє, що реєструється людина, а не бот: лише на сторінці реєстрації він бачить вашу IP-адресу й дані вашого браузера. </target>
       </segment>
     </unit>
+    <unit id="6885844978916799621">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/budget-card/budget-card.html:2,3</note>
+      </notes>
+      <segment>
+        <source>Budget</source>
+        <target>Бюджет</target>
+      </segment>
+    </unit>
+    <unit id="1230154438678955604">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/budget-card/budget-card.html:6</note>
+      </notes>
+      <segment>
+        <source>Change</source>
+        <target>Змінити</target>
+      </segment>
+    </unit>
+    <unit id="5305749593217868275">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/budget-card/budget-card.html:8</note>
+      </notes>
+      <segment>
+        <source>Set a budget</source>
+        <target>Задати бюджет</target>
+      </segment>
+    </unit>
+    <unit id="2266163016683537825">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/budget-card/budget-card.html:17,19</note>
+      </notes>
+      <segment>
+        <source>of <ph id="0" equiv="INTERPOLATION" disp="{{ budgetMinor()! | money: currency() }}"/></source>
+        <target>з <ph id="0" equiv="INTERPOLATION" disp="{{ budgetMinor()! | money: currency() }}"/></target>
+      </segment>
+    </unit>
+    <unit id="7034038933072933009">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/budget-card/budget-card.html:28,29</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ s.leftMinor | money: currency() }}"/> left</source>
+        <target>Лишилось <ph id="0" equiv="INTERPOLATION" disp="{{ s.leftMinor | money: currency() }}"/></target>
+      </segment>
+    </unit>
+    <unit id="1247293750878006632">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/budget-card/budget-card.html:31,32</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ -s.leftMinor | money: currency() }}"/> over budget</source>
+        <target>Перевищено на <ph id="0" equiv="INTERPOLATION" disp="{{ -s.leftMinor | money: currency() }}"/></target>
+      </segment>
+    </unit>
+    <unit id="7834805799358227304">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/budget-card/budget-card.html:37,40</note>
+      </notes>
+      <segment>
+        <source> The budget is for all spending: clear the category, source and search filters to compare.
+</source>
+        <target>Бюджет — на всі витрати: приберіть фільтри категорії, джерела й пошуку, щоб порівняти.</target>
+      </segment>
+    </unit>
+    <unit id="3426724655000388300">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/budget-card/budget-card.html:42,45</note>
+      </notes>
+      <segment>
+        <source> No exchange rate yet to show the budget in <ph id="0" equiv="INTERPOLATION" disp="{{ currency() }}"/>.
+</source>
+        <target>Ще немає курсу, щоб показати бюджет у <ph id="0" equiv="INTERPOLATION" disp="{{ currency() }}"/>.</target>
+      </segment>
+    </unit>
+    <unit id="8953143678207881297">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/budget-card/budget-card.html:45,48</note>
+      </notes>
+      <segment>
+        <source>No budget for <ph id="0" equiv="INTERPOLATION" disp="{{ monthLabel(month()) }}"/>.</source>
+        <target>Немає бюджету на <ph id="0" equiv="INTERPOLATION" disp="{{ monthLabel(month()) }}"/>.</target>
+      </segment>
+    </unit>
+    <unit id="4497932896435511807">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/budget-card/budget-card.html:52</note>
+      </notes>
+      <segment>
+        <source>Over the budget for this month.</source>
+        <target>Бюджет на цей місяць перевищено.</target>
+      </segment>
+    </unit>
+    <unit id="613927780989848571">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/budget-card/budget-card.html:56,58</note>
+      </notes>
+      <segment>
+        <source>At this pace the month ends at <ph id="0" equiv="INTERPOLATION" disp="{{ status()!.projectedMinor! | money:
+    currency() }}"/>, above the budget.</source>
+        <target>Таким темпом місяць закінчиться на <ph id="0" equiv="INTERPOLATION" disp="{{ status()!.projectedMinor! | money:
+    currency() }}"/> — більше за бюджет.</target>
+      </segment>
+    </unit>
+    <unit id="4437321814885081831">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/budget-card/budget-card.html:65,68</note>
+      </notes>
+      <segment>
+        <source> Set as <ph id="0" equiv="INTERPOLATION" disp="{{ b.amountMinor | money: b.currency }}"/> from <ph id="1" equiv="INTERPOLATION_1" disp="{{ monthLabel(b.fromMonth)
+  }}"/> on.
+</source>
+        <target>Задано як <ph id="0" equiv="INTERPOLATION" disp="{{ b.amountMinor | money: b.currency }}"/> на <ph id="1" equiv="INTERPOLATION_1" disp="{{ monthLabel(b.fromMonth)
+  }}"/> і далі.</target>
+      </segment>
+    </unit>
+    <unit id="2290339066329997025">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/budget-card/budget-card.html:76,77</note>
+      </notes>
+      <segment>
+        <source>Budget per month</source>
+        <target>Бюджет на місяць</target>
+      </segment>
+    </unit>
+    <unit id="6503061391959326014">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/budget-card/budget-card.html:98,100</note>
+      </notes>
+      <segment>
+        <source> Save from <ph id="0" equiv="INTERPOLATION" disp="{{ monthLabel(month()) }}"/> on </source>
+        <target>Зберегти на <ph id="0" equiv="INTERPOLATION" disp="{{ monthLabel(month()) }}"/> і далі</target>
+      </segment>
+    </unit>
+    <unit id="3884548418883873926">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/budget-card/budget-card.html:112,115</note>
+      </notes>
+      <segment>
+        <source> Remove the budget set from <ph id="0" equiv="INTERPOLATION" disp="{{ monthLabel(b.fromMonth) }}"/> </source>
+        <target>Прибрати бюджет, заданий на <ph id="0" equiv="INTERPOLATION" disp="{{ monthLabel(b.fromMonth) }}"/> і далі</target>
+      </segment>
+    </unit>
+    <unit id="2217318783270340821">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/budget-card/budget-card.ts:104</note>
+      </notes>
+      <segment>
+        <source>Enter an amount above zero, up to 10 000 000, with at most two decimals.</source>
+        <target>Введіть суму більше нуля, до 10 000 000, щонайбільше з двома знаками після коми.</target>
+      </segment>
+    </unit>
+    <unit id="172362742977784706">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:61</note>
+      </notes>
+      <segment>
+        <source>, | budget</source>
+        <target>, | бюджет</target>
+      </segment>
+    </unit>
+    <unit id="1514798730363681997">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/spending-summary/spending-summary.html:73,74</note>
+      </notes>
+      <segment>
+        <source>over the budget of <ph id="0" equiv="INTERPOLATION" disp="{{ m.budgetMinor! | money: currency() }}"/></source>
+        <target>понад бюджет <ph id="0" equiv="INTERPOLATION" disp="{{ m.budgetMinor! | money: currency() }}"/></target>
+      </segment>
+    </unit>
+    <unit id="5597183273108311035">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/transactions.store.ts:290</note>
+      </notes>
+      <segment>
+        <source>Could not save the budget.</source>
+        <target>Не вдалося зберегти бюджет.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

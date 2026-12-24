@@ -8,6 +8,7 @@ import {
   buildDemoTransactions,
   type Transaction,
 } from '@ledger-ai/shared/models';
+import { InMemoryBudgetsRepository } from '../budgets/in-memory-budgets.repository';
 import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
 import { InMemoryExchangeRatesRepository } from '../exchange-rates/in-memory-exchange-rates.repository';
 import { FakeRateSource } from '../exchange-rates/testing/fake-rate-source';
@@ -26,10 +27,12 @@ const USER = 'test-user';
 function serviceOf(
   repository: InMemoryTransactionsRepository,
   source = new FakeRateSource(),
+  budgets = new InMemoryBudgetsRepository(),
 ): TransactionsService {
   return new TransactionsService(
     repository,
     new ExchangeRatesService(new InMemoryExchangeRatesRepository(), source),
+    budgets,
   );
 }
 describe('TransactionsService', () => {
@@ -316,5 +319,102 @@ describe('TransactionsService in another display currency', () => {
     await expect(service.findAll(USER, query())).resolves.toMatchObject({
       total: 2,
     });
+  });
+});
+
+describe('TransactionsService summary budgets', () => {
+  const filter = (more: Partial<FilterQuery> = {}): FilterQuery =>
+    Object.assign(new FilterQuery(), more);
+
+  it('gives each month the budget in force for it, null before the first one', async () => {
+    const budgets = new InMemoryBudgetsRepository();
+    await budgets.save(USER, {
+      fromMonth: '2026-10',
+      amountMinor: 20_000_00,
+      currency: 'UAH',
+    });
+    await budgets.save(USER, {
+      fromMonth: '2026-12',
+      amountMinor: 25_000_00,
+      currency: 'UAH',
+    });
+    const service = serviceOf(
+      new InMemoryTransactionsRepository([...buildDemoTransactions()]),
+      new FakeRateSource(),
+      budgets,
+    );
+    const summary = await service.summary(
+      USER,
+      filter({ from: '2026-09', to: '2027-01' }),
+    );
+    expect(summary.byMonth.map((m) => [m.month, m.budgetMinor])).toEqual([
+      ['2026-09', null],
+      ['2026-10', 20_000_00],
+      ['2026-11', 20_000_00],
+      ['2026-12', 25_000_00],
+      ['2027-01', 25_000_00],
+    ]);
+  });
+
+  it('converts a budget set in the other currency at the NBU rate of the month end', async () => {
+    const budgets = new InMemoryBudgetsRepository();
+    await budgets.save(USER, {
+      fromMonth: '2026-01',
+      amountMinor: 500_00,
+      currency: 'USD',
+    });
+    const source = new FakeRateSource({
+      '2026-10-31': { USD: '41.5' },
+      '2026-11-30': { USD: '42' },
+    });
+    const service = serviceOf(
+      new InMemoryTransactionsRepository([]),
+      source,
+      budgets,
+    );
+    const summary = await service.summary(
+      USER,
+      filter({ from: '2026-10', to: '2026-11' }),
+    );
+    expect(summary.byMonth.map((m) => m.budgetMinor)).toEqual([
+      20_750_00, 21_000_00,
+    ]);
+  });
+
+  it('a UAH budget in dollars: divided by the same rate', async () => {
+    const budgets = new InMemoryBudgetsRepository();
+    await budgets.save(USER, {
+      fromMonth: '2026-11',
+      amountMinor: 21_000_00,
+      currency: 'UAH',
+    });
+    const service = serviceOf(
+      new InMemoryTransactionsRepository([]),
+      new FakeRateSource({}, { USD: '42' }),
+      budgets,
+    );
+    const summary = await service.summary(
+      USER,
+      filter({ month: '2026-11', displayCurrency: 'USD' }),
+    );
+    expect(summary.byMonth).toEqual([
+      { month: '2026-11', spentMinor: 0, budgetMinor: 500_00 },
+    ]);
+  });
+
+  it('no NBU rate for the month: no budget shown rather than a wrong one', async () => {
+    const budgets = new InMemoryBudgetsRepository();
+    await budgets.save(USER, {
+      fromMonth: '2026-11',
+      amountMinor: 500_00,
+      currency: 'USD',
+    });
+    const service = serviceOf(
+      new InMemoryTransactionsRepository([]),
+      new FakeRateSource(),
+      budgets,
+    );
+    const summary = await service.summary(USER, filter({ month: '2026-11' }));
+    expect(summary.byMonth[0].budgetMinor).toBeNull();
   });
 });
