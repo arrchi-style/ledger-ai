@@ -2457,5 +2457,50 @@
         <target>не в цьому періоді</target>
       </segment>
     </unit>
+    <unit id="87452582736482988">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:184</note>
+      </notes>
+      <segment>
+        <source>Rules saved: <ph id="0" equiv="rules" disp="rules.length"/>. Transactions updated: <ph id="1" equiv="count" disp="updated"/>.</source>
+        <target>Збережено правил: <ph id="0" equiv="rules" disp="rules.length"/>. Оновлено транзакцій: <ph id="1" equiv="count" disp="updated"/>.</target>
+      </segment>
+    </unit>
+    <unit id="3800656849833650224">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:77,78</note>
+      </notes>
+      <segment>
+        <source> Yes, save </source>
+        <target> Так, зберегти </target>
+      </segment>
+    </unit>
+    <unit id="9113583466084830115">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:90,92</note>
+      </notes>
+      <segment>
+        <source> Accept all (<ph id="0" equiv="INTERPOLATION" disp="{{ store.items().length }}"/>) </source>
+        <target> Прийняти всі (<ph id="0" equiv="INTERPOLATION" disp="{{ store.items().length }}"/>) </target>
+      </segment>
+    </unit>
+    <unit id="2702833079345387645">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.html:69,70</note>
+      </notes>
+      <segment>
+        <source>Save <ph id="0" equiv="INTERPOLATION" disp="{{ store.items().length }}"/> rules?</source>
+        <target> Зберегти правил: <ph id="0" equiv="INTERPOLATION" disp="{{ store.items().length }}"/>? </target>
+      </segment>
+    </unit>
+    <unit id="3174572125516952964">
+      <notes>
+        <note category="location">apps/web/src/app/features/transactions/category-suggestions/category-suggestions.store.ts:192</note>
+      </notes>
+      <segment>
+        <source>Could not save the rules.</source>
+        <target>Не вдалося зберегти правила.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

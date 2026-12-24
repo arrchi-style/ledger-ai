@@ -30,7 +30,7 @@
       <span class="description">{{ item.description }}</span>
       <select
         [attr.aria-label]="categoryLabel(item)"
-        [disabled]="item.saving"
+        [disabled]="item.saving || store.savingAll()"
         (change)="choose(item, $any($event.target).value)"
       >
         @for (id of categoryIds; track id) {
@@ -43,7 +43,7 @@
         type="button"
         class="accept"
         [attr.aria-label]="acceptLabel(item)"
-        [disabled]="item.saving"
+        [disabled]="item.saving || store.savingAll()"
         (click)="store.accept(item)"
         i18n
       >
@@ -52,7 +52,7 @@
       <button
         type="button"
         [attr.aria-label]="skipLabel(item)"
-        [disabled]="item.saving"
+        [disabled]="item.saving || store.savingAll()"
         (click)="store.skip(item)"
         i18n
       >
@@ -63,6 +63,34 @@
   </ul>
   } @else if (!store.asking() && !store.canAsk()) {
   <p class="done" i18n>Nothing new to check in “Other”.</p>
+  } @if (store.items().length > 1) {
+  <div class="all">
+    @if (store.confirmingAll()) {
+    <span i18n>Save {{ store.items().length }} rules?</span>
+    <button
+      type="button"
+      class="accept"
+      [disabled]="store.savingAll()"
+      (click)="store.acceptAll()"
+      i18n
+    >
+      Yes, save
+    </button>
+    <button type="button" (click)="store.confirmingAll.set(false)" i18n>
+      Cancel
+    </button>
+    } @else {
+    <button
+      type="button"
+      class="accept"
+      [disabled]="store.savingAll()"
+      (click)="store.confirmingAll.set(true)"
+      i18n
+    >
+      Accept all ({{ store.items().length }})
+    </button>
+    }
+  </div>
   } @if (store.canAsk() && store.items().length > 0) {
   <button type="button" class="more" (click)="store.ask()" i18n>
     Check new names: {{ store.unchecked() }}

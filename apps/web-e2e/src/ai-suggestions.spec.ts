@@ -78,6 +78,27 @@ test.describe('AI category suggestions', () => {
     expect(asked).toBe(0);
   });
 
+  test('accepts every suggestion at once after a confirmation', async ({
+    page,
+  }) => {
+    await mockApi(page, { ai: 'stored' });
+    await signIn(page);
+    await page.goto('/transactions');
+    await page
+      .getByRole('button', { name: 'AI suggestions for “Other”: 2 to review' })
+      .click();
+
+    const panel = page.locator('la-category-suggestions');
+    await panel.getByRole('button', { name: 'Accept all (2)' }).click();
+    await expect(panel).toContainText('Save 2 rules?');
+    await panel.getByRole('button', { name: 'Yes, save' }).click();
+
+    await expect(panel.getByRole('status')).toHaveText(
+      /Rules saved: 2\. Transactions updated: \d+\./,
+    );
+    await expect(panel.getByRole('listitem')).toHaveCount(0);
+  });
+
   for (const [ai, text] of [
     ['limit', "Today's AI suggestions are used up. Try again tomorrow."],
     [

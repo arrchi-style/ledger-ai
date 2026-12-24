@@ -315,6 +315,26 @@ export async function mockApi(
       });
     }
 
+    if (url.pathname === '/api/rules/batch' && request.method() === 'POST') {
+      const { rules } = request.postDataJSON() as {
+        rules: { description: string; category?: string }[];
+      };
+      return route.fulfill({
+        json: {
+          rules: rules.map((r, i) => ({
+            id: `rule-${i + 1}`,
+            description: r.description,
+            category: r.category ?? null,
+            isTransfer: null,
+            createdAt: '2026-12-24T00:00:00.000Z',
+          })),
+          updated: transactions.filter((t) =>
+            rules.some((r) => r.description === t.description),
+          ).length,
+        },
+      });
+    }
+
     if (url.pathname === '/api/rules' && request.method() === 'POST') {
       const body = request.postDataJSON() as {
         description: string;

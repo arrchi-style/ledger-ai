@@ -49,6 +49,9 @@ export class CategorySuggestionsStore {
   /** Closed on arrival: the suggestions wait, the button's badge says how many. */
   readonly open = signal(false);
   readonly message = signal<StatusMessage | null>(null);
+  /** "Accept all" asked for a second click: a rule changes rows for good, so it is confirmed. */
+  readonly confirmingAll = signal(false);
+  readonly savingAll = signal(false);
 
   readonly enabled = computed(() => this.status()?.enabled === true);
   readonly providerName = computed(() => {
@@ -141,12 +144,52 @@ export class CategorySuggestionsStore {
             text: $localize`Rule saved for “${item.description}:description:”. Transactions updated: ${updated}:count:.`,
             error: false,
           });
-          this.transactions.ruleSaved(rule);
+          this.transactions.rulesSaved([rule]);
         },
         error: () => {
           this.update(item.description, { saving: false });
           this.message.set({
             text: $localize`Could not save the rule.`,
+            error: true,
+          });
+        },
+      });
+  }
+
+  /**
+   * Every suggestion on screen, with the category the user picked where they changed one, as
+   * rules in one request. The rows they change keep their new category even if a rule is
+   * deleted later, hence the confirmation step in the panel.
+   */
+  acceptAll(): void {
+    const items = this.items().filter((i) => !i.saving);
+    if (items.length === 0) return;
+    this.confirmingAll.set(false);
+    this.savingAll.set(true);
+    this.rules
+      .saveMany({
+        rules: items.map(({ description, category }) => ({
+          description,
+          category,
+        })),
+      })
+      .subscribe({
+        next: ({ rules, updated }) => {
+          const done = new Set(rules.map((r) => r.description));
+          this.items.update((all) =>
+            all.filter((i) => !done.has(i.description)),
+          );
+          this.savingAll.set(false);
+          this.message.set({
+            text: $localize`Rules saved: ${rules.length}:rules:. Transactions updated: ${updated}:count:.`,
+            error: false,
+          });
+          this.transactions.rulesSaved(rules);
+        },
+        error: () => {
+          this.savingAll.set(false);
+          this.message.set({
+            text: $localize`Could not save the rules.`,
             error: true,
           });
         },

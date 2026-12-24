@@ -4,6 +4,7 @@ import type {
   CategorizationStatus,
   CategorySuggestionList,
   SaveRuleRequest,
+  SaveRulesRequest,
   TransactionRule,
 } from '@ledger-ai/shared/models';
 import { Observable, of, Subject, throwError } from 'rxjs';
@@ -42,10 +43,23 @@ describe('CategorySuggestions', () => {
   let suggest: ReturnType<typeof vi.fn>;
   let dismiss: ReturnType<typeof vi.fn>;
   let save: ReturnType<typeof vi.fn>;
-  let ruleSaved: ReturnType<typeof vi.fn>;
+  let rulesSaved: ReturnType<typeof vi.fn>;
+  let saveMany: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    ruleSaved = vi.fn();
+    rulesSaved = vi.fn();
+    saveMany = vi.fn((req: SaveRulesRequest) =>
+      of({
+        rules: req.rules.map((r, i) => ({
+          id: `r${i}`,
+          description: r.description,
+          category: r.category ?? null,
+          isTransfer: null,
+          createdAt: '2026-12-24T00:00:00.000Z',
+        })),
+        updated: 5,
+      }),
+    );
     status = of({ enabled: true, provider: 'groq' });
     list = vi.fn(() => of(nothingYet));
     suggest = vi.fn(() => of(answered));
@@ -71,14 +85,14 @@ describe('CategorySuggestions', () => {
           provide: CategorizationApi,
           useValue: { status: () => status, list, suggest, dismiss },
         },
-        { provide: RulesApi, useValue: { save } },
-        { provide: TransactionsStore, useValue: { ruleSaved } },
+        { provide: RulesApi, useValue: { save, saveMany } },
+        { provide: TransactionsStore, useValue: { rulesSaved } },
       ],
     });
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
     const saved = (): TransactionRule[] =>
-      ruleSaved.mock.calls.map(([rule]) => rule as TransactionRule);
+      rulesSaved.mock.calls.flatMap(([rules]) => rules as TransactionRule[]);
     const el: HTMLElement = fixture.nativeElement;
     const click = async (selector: string) => {
       el.querySelector<HTMLButtonElement>(selector)?.click();
@@ -230,6 +244,68 @@ describe('CategorySuggestions', () => {
       description: 'Warung Bu Rah',
       category: 'groceries',
     });
+  });
+
+  it('accepts all suggestions in one request after a confirmation, with the categories picked', async () => {
+    const { el, fixture, saved, openPanel, click, names, statusText } =
+      await render();
+    await openPanel();
+    const select = el.querySelector<HTMLSelectElement>(
+      '[aria-label="Category for Gojek"]',
+    );
+    if (!select) throw new Error('no select');
+    select.value = 'travel';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    await click('.all button.accept');
+    expect(saveMany).not.toHaveBeenCalled(); // first click only asks
+    expect(el.querySelector('.all')?.textContent).toContain('Save 2 rules?');
+
+    await click('.all button.accept');
+    expect(saveMany).toHaveBeenCalledWith({
+      rules: [
+        { description: 'Warung Bu Rah', category: 'restaurants' },
+        { description: 'Gojek', category: 'travel' },
+      ],
+    });
+    expect(save).not.toHaveBeenCalled();
+    expect(saved().map((r) => r.description)).toEqual([
+      'Warung Bu Rah',
+      'Gojek',
+    ]);
+    expect(names()).toEqual([]);
+    expect(statusText()).toBe('Rules saved: 2. Transactions updated: 5.');
+  });
+
+  it('lets the user back out of accepting all', async () => {
+    const { el, openPanel, click } = await render();
+    await openPanel();
+    await click('.all button.accept');
+    await click('.all button:not(.accept)');
+    expect(el.querySelector('.all')?.textContent?.trim()).toBe(
+      'Accept all (2)',
+    );
+    expect(saveMany).not.toHaveBeenCalled();
+  });
+
+  it('keeps every suggestion when accepting all fails', async () => {
+    saveMany.mockReturnValue(throwError(() => new ApiError(500, 'x', null)));
+    const { openPanel, click, names, statusText } = await render();
+    await openPanel();
+    await click('.all button.accept');
+    await click('.all button.accept');
+    expect(names()).toEqual(['Warung Bu Rah', 'Gojek']);
+    expect(statusText()).toBe('Could not save the rules.');
+  });
+
+  it('offers no "accept all" for a single suggestion', async () => {
+    list.mockReturnValue(
+      of({ suggestions: [answered.suggestions[0]], unchecked: 0 }),
+    );
+    const { el, openPanel } = await render();
+    await openPanel();
+    expect(el.querySelector('.all')).toBeNull();
   });
 
   it('skips a suggestion on the server, without saving a rule', async () => {

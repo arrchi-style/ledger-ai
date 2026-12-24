@@ -278,13 +278,15 @@ describe('TransactionsStore edits', () => {
 
   it('applies a rule saved elsewhere (an AI suggestion) to the loaded rows and refreshes the sums', () => {
     const before = repository.summariesAsked.length;
-    store.ruleSaved({
-      id: 'r2',
-      description: 'Ketut',
-      category: 'transport',
-      isTransfer: null,
-      createdAt: '2026-12-23T00:00:00.000Z',
-    });
+    store.rulesSaved([
+      {
+        id: 'r2',
+        description: 'Ketut',
+        category: 'transport',
+        isTransfer: null,
+        createdAt: '2026-12-23T00:00:00.000Z',
+      },
+    ]);
     expect([byId('a').category, byId('c').category]).toEqual([
       'transfers',
       'transport',

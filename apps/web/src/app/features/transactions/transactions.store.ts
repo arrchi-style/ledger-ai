@@ -287,14 +287,14 @@ export const TransactionsStore = signalStore(
           ),
         ),
         /**
-         * A rule saved elsewhere on the page (an AI suggestion the user confirmed): the server
-         * already changed the rows, so do the same to the loaded ones and refresh the sums.
+         * Rules saved elsewhere on the page (AI suggestions the user confirmed): the server
+         * already changed the rows, so do the same to the loaded ones and refresh the sums once.
          */
-        ruleSaved(rule: TransactionRule): void {
-          const rules = new Map([[rule.description, rule]]);
+        rulesSaved(saved: readonly TransactionRule[]): void {
+          const rules = new Map(saved.map((rule) => [rule.description, rule]));
           patchState(store, (state) => ({
             transactions: state.transactions.map((t) =>
-              t.description === rule.description ? applyRules(t, rules) : t,
+              rules.has(t.description) ? applyRules(t, rules) : t,
             ),
           }));
           refreshSummary();
