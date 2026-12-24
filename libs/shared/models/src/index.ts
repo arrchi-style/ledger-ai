@@ -9,3 +9,4 @@ export * from './lib/rule';
 export * from './lib/locale';
 export * from './lib/api-error';
 export * from './lib/time-zone';
+export * from './lib/budget';
